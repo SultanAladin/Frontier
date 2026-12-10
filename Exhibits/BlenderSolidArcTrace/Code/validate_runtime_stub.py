@@ -189,9 +189,22 @@ def LoadRuntime(BlendPath: Path, Scene: FakeScene):
     BpyModule.props = PropsModule
     BpyModule.types = TypesModule
     RegisteredClasses = set()
+
+    def RegisterClass(Class) -> None:
+        if hasattr(TypesModule, Class.__name__):
+            raise RuntimeError(f"already registered as a subclass '{Class.__name__}'")
+        setattr(TypesModule, Class.__name__, Class)
+        RegisteredClasses.add(Class)
+
+    def UnregisterClass(Class) -> None:
+        if getattr(TypesModule, Class.__name__, None) is not Class:
+            raise RuntimeError(f"'{Class.__name__}' is not registered")
+        delattr(TypesModule, Class.__name__)
+        RegisteredClasses.discard(Class)
+
     BpyModule.utils = SimpleNamespace(
-        register_class=lambda Class: RegisteredClasses.add(Class),
-        unregister_class=lambda Class: RegisteredClasses.discard(Class),
+        register_class=RegisterClass,
+        unregister_class=UnregisterClass,
     )
 
     sys.modules["bpy"] = BpyModule
@@ -245,8 +258,10 @@ class SolidArcTraceRuntimeStubValidation(unittest.TestCase):
             try:
                 BpyModule.context = type("RestrictedContext", (), {})()
                 Runtime.register()
-                self.assertIn(Runtime.SOLIDARC_PT_ModelTrace, RegisteredClasses)
+                Runtime.register()
+                self.assertEqual(RegisteredClasses, set(Runtime._CLASSES))
                 self.assertEqual(len(HandlerModule.depsgraph_update_post), 1)
+                self.assertEqual(len(HandlerModule.save_pre), 1)
             finally:
                 RemoveRuntime(Runtime)
 

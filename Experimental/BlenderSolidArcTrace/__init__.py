@@ -3,7 +3,7 @@
 bl_info = {
     "name": "SolidArc Blender Trace",
     "author": "SolidArc",
-    "version": (0, 1, 1),
+    "version": (0, 1, 2),
     "blender": (5, 3, 0),
     "location": "3D View > Sidebar > SolidArc",
     "description": "Capture evaluated modeling changes and sidecar snapshots for SolidArc.",

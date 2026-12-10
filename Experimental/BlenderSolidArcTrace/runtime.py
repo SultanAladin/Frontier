@@ -1036,25 +1036,52 @@ def _ResumeTraceCaptureIfEnabled() -> None:
         _BeginTraceCapture(Scene)
 
 
+def _RegisterClassSafely(Class: type) -> None:
+    RegisteredClass = getattr(bpy.types, Class.__name__, None)
+    if RegisteredClass is Class:
+        return
+    if RegisteredClass is not None:
+        bpy.utils.unregister_class(RegisteredClass)
+    else:
+        try:
+            bpy.utils.unregister_class(Class)
+        except RuntimeError:
+            pass
+    bpy.utils.register_class(Class)
+
+
+def _RegisterHandlerSafely(HandlerList: Any, Callback: Any) -> None:
+    CallbackModule = getattr(Callback, "__module__", "")
+    CallbackName = getattr(Callback, "__name__", "")
+    for ExistingCallback in tuple(HandlerList):
+        IsSameCallback = ExistingCallback is Callback
+        IsStaleCallback = (
+            getattr(ExistingCallback, "__module__", "") == CallbackModule
+            and getattr(ExistingCallback, "__name__", "") == CallbackName
+        )
+        if IsSameCallback or IsStaleCallback:
+            HandlerList.remove(ExistingCallback)
+    HandlerList.append(Callback)
+
+
 def register() -> None:
     for Class in _CLASSES:
-        bpy.utils.register_class(Class)
-    bpy.types.Scene.solidarc_trace_capture_enabled = bpy.props.BoolProperty(
-        name="SolidArc Trace Capture",
-        description="Capture evaluated modeling changes for SolidArc reconstruction",
-        default=False,
-    )
+        _RegisterClassSafely(Class)
+    if not hasattr(bpy.types.Scene, "solidarc_trace_capture_enabled"):
+        bpy.types.Scene.solidarc_trace_capture_enabled = bpy.props.BoolProperty(
+            name="SolidArc Trace Capture",
+            description="Capture evaluated modeling changes for SolidArc reconstruction",
+            default=False,
+        )
 
-    if OnDependencyEvaluationChange not in bpy.app.handlers.depsgraph_update_post:
-        bpy.app.handlers.depsgraph_update_post.append(OnDependencyEvaluationChange)
-    if OnBlendSavePre not in bpy.app.handlers.save_pre:
-        bpy.app.handlers.save_pre.append(OnBlendSavePre)
-    if OnBlendSavePost not in bpy.app.handlers.save_post:
-        bpy.app.handlers.save_post.append(OnBlendSavePost)
-    if OnBlendLoadPre not in bpy.app.handlers.load_pre:
-        bpy.app.handlers.load_pre.append(OnBlendLoadPre)
-    if OnBlendLoadPost not in bpy.app.handlers.load_post:
-        bpy.app.handlers.load_post.append(OnBlendLoadPost)
+    for HandlerList, Callback in (
+        (bpy.app.handlers.depsgraph_update_post, OnDependencyEvaluationChange),
+        (bpy.app.handlers.save_pre, OnBlendSavePre),
+        (bpy.app.handlers.save_post, OnBlendSavePost),
+        (bpy.app.handlers.load_pre, OnBlendLoadPre),
+        (bpy.app.handlers.load_post, OnBlendLoadPost),
+    ):
+        _RegisterHandlerSafely(HandlerList, Callback)
 
     _LoadTraceForCurrentBlend()
     _ResumeTraceCaptureIfEnabled()
