@@ -237,6 +237,19 @@ def RemoveRuntime(Runtime) -> None:
 
 
 class SolidArcTraceRuntimeStubValidation(unittest.TestCase):
+    def test_register_tolerates_restricted_context_without_scene(self) -> None:
+        with tempfile.TemporaryDirectory() as TemporaryDirectory:
+            BlendPath = Path(TemporaryDirectory) / "Demo.blend"
+            Scene = FakeScene(FakeGeometryTarget("Plate"))
+            Runtime, BpyModule, HandlerModule, RegisteredClasses = LoadRuntime(BlendPath, Scene)
+            try:
+                BpyModule.context = type("RestrictedContext", (), {})()
+                Runtime.register()
+                self.assertIn(Runtime.SOLIDARC_PT_ModelTrace, RegisteredClasses)
+                self.assertEqual(len(HandlerModule.depsgraph_update_post), 1)
+            finally:
+                RemoveRuntime(Runtime)
+
     def test_baseline_edit_and_flush_write_sibling_bundle(self) -> None:
         with tempfile.TemporaryDirectory() as TemporaryDirectory:
             BlendPath = Path(TemporaryDirectory) / "Demo.blend"

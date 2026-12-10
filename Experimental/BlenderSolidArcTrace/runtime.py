@@ -1057,8 +1057,7 @@ def register() -> None:
         bpy.app.handlers.load_post.append(OnBlendLoadPost)
 
     _LoadTraceForCurrentBlend()
-    if bool(getattr(bpy.context.scene, "solidarc_trace_capture_enabled", False)):
-        _ResumeTraceCaptureIfEnabled()
+    _ResumeTraceCaptureIfEnabled()
 
 
 def unregister() -> None:

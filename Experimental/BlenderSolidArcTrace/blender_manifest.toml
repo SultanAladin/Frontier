@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "solidarc_blender_trace"
-version = "0.1.0"
+version = "0.1.1"
 name = "SolidArc Blender Trace"
 tagline = "Capture modeling changes for SolidArc reconstruction"
 maintainer = "SolidArc"

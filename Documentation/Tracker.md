@@ -443,7 +443,7 @@ The new appearance files use Allman braces, flat namespace indentation, and desc
 - Each settled change is represented in a versioned JSON event trace. Compressed polygon surfaces and binary STL references
   are written to a sibling asset directory; the manifest is a sibling of the `.blend` file. Trace capture does not use
   Blender undo/redo callbacks.
-- Validation passes: 8 format tests, 1 stubbed runtime test, Python 3.11 syntax compilation, and `git diff --check`.
+- Validation passes: 8 format tests, 2 stubbed runtime tests, Python 3.11 syntax compilation, and `git diff --check`.
   Results and the Blender runtime limitation are recorded in `Exhibits/BlenderSolidArcTrace/Results/Validation.txt`.
 - Open: Blender 5.3 is not installed in this host, so add-on registration, real dependency-graph capture, and save/load
   behavior are not runtime-verified. The sidecar is not a native `.solidarc` feature tree; SolidArc still needs an importer

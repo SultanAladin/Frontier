@@ -32,7 +32,7 @@ python -m py_compile \
 | Save As assets | Only contained referenced files are copied | Passed |
 | SolidArc feature hints | Candidate hints never claim translation | Passed |
 | Undo/redo integration | No undo/redo handlers registered | Passed |
-| Runtime state machine | Stub scene baseline, geometry edit, and sibling writes | Passed (stub only) |
+| Runtime state machine | Stub registration, baseline, edit, and sibling writes | Passed (stub only) |
 
 The current run is retained in `Results/Validation.txt`.
 
