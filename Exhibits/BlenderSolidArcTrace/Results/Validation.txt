@@ -1,0 +1,28 @@
+Blender SolidArc Trace Validation
+===================================
+
+Run date: 2026-12-10 UTC
+Host: Linux, Python 3.11.2
+Blender executable: unavailable
+bpy module: unavailable
+
+Automated checks
+----------------
+
+- validate_trace_format.py: 8 tests passed.
+- validate_runtime_stub.py: 1 test passed (stubbed Blender API only).
+- py_compile: passed for the add-on and both validation scripts.
+- git diff --check: passed.
+- Python source line-width check (120 columns): passed.
+- Blender extension ZIP integrity: passed; required files are at the archive root.
+
+The stub test covers a baseline, an evaluated-geometry change, operator-candidate batching, and sibling sidecar writes.
+The format tests include deterministic surface serialization, STL encoding, manifest lifecycle, Save As asset copying,
+and rejection of traversal and Windows-style asset paths.
+
+Not verified
+------------
+
+No Blender 5.3 runtime is installed here. Add-on registration, real dependency-graph callbacks, active-operator
+visibility, interactive modeling, and save/load behavior still require validation in Blender 5.3. The generated sidecar
+is a SolidArc-oriented interchange trace, not a native .solidarc feature-tree document.

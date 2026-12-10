@@ -31,8 +31,10 @@ Frontier/
 │   │   ├── Code/
 │   │   ├── Images/
 │   │   └── Results/
+│   ├── BlenderSolidArcTrace/   # Blender trace interchange validation
 │   └── EditorMirror/           # Comparison mirror of the C++ editor
 ├── Experimental/              # Prototypes and experimental HTML
+│   └── BlenderSolidArcTrace/   # Blender 5.3+ SolidArc trace extension source
 ├── EngineDocs/AgenticInstuctions/  # Four retained authoritative skills
 └── _ClaudeScratch/            # Ignored logs/, build/, tmp/
 ```

@@ -1,0 +1,10 @@
+schema_version = "1.0.0"
+id = "solidarc_blender_trace"
+version = "0.1.0"
+name = "SolidArc Blender Trace"
+tagline = "Capture modeling changes for SolidArc reconstruction"
+maintainer = "SolidArc"
+type = "add-on"
+blender_version_min = "5.3.0"
+license = ["SPDX:GPL-3.0-or-later"]
+tags = ["Modeling", "Import-Export"]

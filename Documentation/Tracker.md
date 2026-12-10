@@ -22,6 +22,7 @@ Single progress and violation tracker. Detailed evidence belongs in Exhibits, no
 | 014 | Control Centre and quick panel        | CPU checked | Windows interaction validation next.  |
 | 015 | Open fonts and catalogue              | Checked     | Four families, 30 faces, OFL retained. |
 | 016 | Appearance persistence                | Checked     | Reload and invalid-save checks passed.|
+| 017 | Blender-to-SolidArc trace extension   | Prototype   | Validate format; Blender 5.3 runtime and CAD reader pending. |
 
 ## Verification
 
@@ -434,3 +435,16 @@ The new appearance files use Allman braces, flat namespace indentation, and desc
     unattended full-library pass (risk of silently regressing 100+ shipped pattern designs without
     per-pattern visual verification).
 
+
+## Blender-to-SolidArc trace extension
+
+- Added `Experimental/BlenderSolidArcTrace/`, a Blender 5.3+ extension that observes active-scene dependency-graph
+  changes, captures evaluated polygon surfaces and modifier/target metadata, and stores best-effort operator candidates.
+- Each settled change is represented in a versioned JSON event trace. Compressed polygon surfaces and binary STL references
+  are written to a sibling asset directory; the manifest is a sibling of the `.blend` file. Trace capture does not use
+  Blender undo/redo callbacks.
+- Validation passes: 8 format tests, 1 stubbed runtime test, Python 3.11 syntax compilation, and `git diff --check`.
+  Results and the Blender runtime limitation are recorded in `Exhibits/BlenderSolidArcTrace/Results/Validation.txt`.
+- Open: Blender 5.3 is not installed in this host, so add-on registration, real dependency-graph capture, and save/load
+  behavior are not runtime-verified. The sidecar is not a native `.solidarc` feature tree; SolidArc still needs an importer
+  that maps candidate operations and stable topology to native B-rep features.
