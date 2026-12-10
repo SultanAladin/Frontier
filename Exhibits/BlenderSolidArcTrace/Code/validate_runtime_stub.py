@@ -265,7 +265,7 @@ class SolidArcTraceRuntimeStubValidation(unittest.TestCase):
             finally:
                 RemoveRuntime(Runtime)
 
-    def test_baseline_edit_and_flush_write_sibling_bundle(self) -> None:
+    def test_capture_buffers_until_blend_save_then_writes_sibling_bundle(self) -> None:
         with tempfile.TemporaryDirectory() as TemporaryDirectory:
             BlendPath = Path(TemporaryDirectory) / "Demo.blend"
             GeometryTarget = FakeGeometryTarget("Plate")
@@ -278,10 +278,12 @@ class SolidArcTraceRuntimeStubValidation(unittest.TestCase):
                 self.assertIn(Runtime.SOLIDARC_PT_ModelTrace, RegisteredClasses)
 
                 ManifestPath, AssetRoot = Runtime.trace_format.BuildSidecarPaths(BlendPath)
-                self.assertTrue(ManifestPath.is_file())
-                Manifest = Runtime.trace_format.LoadTraceManifest(ManifestPath)
+                self.assertFalse(ManifestPath.exists())
+                self.assertFalse(AssetRoot.exists())
+                Manifest = Runtime._TraceManifest
                 self.assertEqual(Manifest["events"][0]["event_type"], "baseline")
                 self.assertEqual(len(Manifest["assets"]), 1)
+                self.assertEqual(len(Runtime._PendingAssetBytes), 1)
 
                 Candidate = {
                     "operator_identifier": "MESH_OT_bevel",
@@ -298,7 +300,7 @@ class SolidArcTraceRuntimeStubValidation(unittest.TestCase):
                 Runtime._LastDependencyChange = time.monotonic() - 1.0
                 Runtime._CaptureDeferredChanges()
 
-                Manifest = Runtime.trace_format.LoadTraceManifest(ManifestPath)
+                Manifest = Runtime._TraceManifest
                 self.assertEqual([Entry["sequence"] for Entry in Manifest["events"]], [1, 2])
                 self.assertEqual(Manifest["events"][1]["event_type"], "modeling_change")
                 self.assertEqual(Manifest["events"][1]["target_changes"][0]["change_reasons"], ["evaluated_geometry"])
@@ -308,8 +310,20 @@ class SolidArcTraceRuntimeStubValidation(unittest.TestCase):
                 )
                 Runtime._QueueOperatorCandidate()
                 self.assertEqual(len(Runtime._PendingOperatorCandidates), 1)
+                Runtime._PendingOperatorCandidates.clear()
                 self.assertEqual(len(Manifest["assets"]), 2)
+                self.assertEqual(len(Runtime._PendingAssetBytes), 2)
+                self.assertFalse(ManifestPath.exists())
+                self.assertFalse(AssetRoot.exists())
+
+                Runtime.OnBlendSavePre(None)
+                Runtime.OnBlendSavePost(None)
+                self.assertTrue(ManifestPath.is_file())
                 self.assertTrue(any(AssetRoot.glob("geometry/*.stl")))
+                SavedManifest = Runtime.trace_format.LoadTraceManifest(ManifestPath)
+                self.assertEqual([Entry["sequence"] for Entry in SavedManifest["events"]], [1, 2])
+                self.assertEqual(len(SavedManifest["assets"]), 2)
+                self.assertEqual(len(Runtime._PendingAssetBytes), 0)
                 self.assertFalse(hasattr(HandlerModule, "undo_post"))
                 self.assertFalse(hasattr(HandlerModule, "redo_post"))
 

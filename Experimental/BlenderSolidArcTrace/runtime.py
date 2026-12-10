@@ -759,11 +759,7 @@ def _BeginTraceCapture(Scene: Any) -> tuple[bool, str]:
         _TraceCaptureEnabled = False
         Scene.solidarc_trace_capture_enabled = False
         return False, _LastDiagnostic
-    if _CurrentBlendPath() is not None and not _PersistTrace():
-        _TraceCaptureEnabled = False
-        Scene.solidarc_trace_capture_enabled = False
-        return False, _LastDiagnostic
-    return True, "SolidArc trace capture started."
+    return True, "Trace capture started; changes are buffered until the .blend is saved."
 
 
 def _EndTraceCapture(Scene: Any) -> tuple[bool, str]:
@@ -784,14 +780,11 @@ def _EndTraceCapture(Scene: Any) -> tuple[bool, str]:
     except Exception:
         pass
     _UnregisterCaptureTimer()
-    if _TraceManifest is not None and _CurrentBlendPath() is not None:
-        if not _PersistTrace():
-            return False, _LastDiagnostic
-    elif _TraceManifest is not None:
-        return True, "Capture stopped; trace data will write beside the .blend after the first save."
     if not CaptureSucceeded:
         return False, CaptureDiagnostic
-    return True, "SolidArc trace capture stopped and flushed."
+    if _TraceManifest is not None:
+        return True, "Capture stopped; buffered trace will write on the next .blend save or explicit trace write."
+    return True, "SolidArc trace capture stopped."
 
 
 def _CaptureDeferredChanges() -> float | None:
@@ -813,8 +806,6 @@ def _CaptureDeferredChanges() -> float | None:
     CaptureSucceeded, _ = _CaptureSafely(_TraceScene)
     _PendingOperatorCandidates = []
     if not CaptureSucceeded:
-        return None
-    if _CurrentBlendPath() is not None and not _PersistTrace():
         return None
     _LastDiagnostic = ""
     return None
@@ -869,9 +860,6 @@ def OnBlendLoadPre(_BlendContext: Any) -> None:
     global _TraceScene
     global _CaptureQueued
 
-    if _TraceCaptureEnabled and _TraceScene is not None:
-        _CaptureSafely(_TraceScene)
-        _PersistTrace()
     _TraceCaptureEnabled = False
     _TraceScene = None
     _CaptureQueued = False
@@ -915,9 +903,7 @@ def _AppendUserNote(Note: str) -> tuple[bool, str]:
         Scene.name_full,
         Note=Note.strip(),
     )
-    if _CurrentBlendPath() is not None and not _PersistTrace():
-        return False, _LastDiagnostic
-    return True, "CAD note added to the SolidArc trace."
+    return True, "CAD note buffered in memory; it will write on the next .blend save or explicit trace write."
 
 
 class SOLIDARC_OT_BeginTraceCapture(Operator):
@@ -934,10 +920,10 @@ class SOLIDARC_OT_BeginTraceCapture(Operator):
 
 
 class SOLIDARC_OT_EndTraceCapture(Operator):
-    """Stop capture and flush the current trace bundle."""
+    """Stop capture without writing buffered changes to disk."""
 
     bl_idname = "solidarc_trace.stop"
-    bl_label = "Stop and Flush Trace"
+    bl_label = "Stop Trace Capture"
     bl_options = {"REGISTER"}
 
     def execute(self, context: Any) -> set[str]:
@@ -995,7 +981,7 @@ class SOLIDARC_PT_ModelTrace(Panel):
     def draw(self, context: Any) -> None:
         Layout = self.layout
         if _TraceCaptureEnabled:
-            Layout.operator(SOLIDARC_OT_EndTraceCapture.bl_idname, text="Stop and Flush", icon="PAUSE")
+            Layout.operator(SOLIDARC_OT_EndTraceCapture.bl_idname, text="Stop Capture", icon="PAUSE")
         else:
             Layout.operator(SOLIDARC_OT_BeginTraceCapture.bl_idname, text="Start Trace Capture", icon="REC")
 
@@ -1003,7 +989,7 @@ class SOLIDARC_PT_ModelTrace(Panel):
         Layout.operator(SOLIDARC_OT_AddNote.bl_idname, text="Add CAD Note", icon="ADD")
 
         EventCount = len(_TraceManifest.get("events", [])) if _TraceManifest else 0
-        Layout.label(text=f"Events: {EventCount}")
+        Layout.label(text=f"Buffered trace events: {EventCount}")
         Layout.label(text=f"Scene: {context.scene.name_full}")
 
         BlendPath = _CurrentBlendPath()
@@ -1017,7 +1003,8 @@ class SOLIDARC_PT_ModelTrace(Panel):
         if _LastDiagnostic:
             Layout.label(text=_LastDiagnostic, icon="ERROR")
         Layout.separator()
-        Layout.label(text="Evaluated mesh snapshots + operator candidates")
+        Layout.label(text="Changes buffered in memory; sidecar writes on .blend save.")
+        Layout.label(text="Write Trace Now is an explicit manual disk flush.")
         Layout.label(text="Active scene only; CAD feature replay needs SolidArc support.")
 
 

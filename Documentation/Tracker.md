@@ -440,9 +440,9 @@ The new appearance files use Allman braces, flat namespace indentation, and desc
 
 - Added `Experimental/BlenderSolidArcTrace/`, a Blender 5.3+ extension that observes active-scene dependency-graph
   changes, captures evaluated polygon surfaces and modifier/target metadata, and stores best-effort operator candidates.
-- Each settled change is represented in a versioned JSON event trace. Compressed polygon surfaces and binary STL references
-  are written to a sibling asset directory; the manifest is a sibling of the `.blend` file. Trace capture does not use
-  Blender undo/redo callbacks.
+- Relevant dependency-graph updates schedule a 0.35-second quiet timer; settled scene checkpoints and their assets stay
+  in memory rather than writing on every frame or update. The versioned JSON trace and binary STL/surface assets are written
+  beside the `.blend` on save, with **Write Trace Now** as an explicit manual flush. Trace capture does not use undo/redo.
 - Validation passes: 8 format tests, 2 stubbed runtime tests, Python 3.11 syntax compilation, and `git diff --check`.
   Results and the Blender runtime limitation are recorded in `Exhibits/BlenderSolidArcTrace/Results/Validation.txt`.
 - Open: Blender 5.3 is not installed in this host, so add-on registration, real dependency-graph capture, and save/load

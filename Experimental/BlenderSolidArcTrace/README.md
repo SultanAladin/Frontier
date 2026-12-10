@@ -15,9 +15,12 @@ The package source is this folder. Do not ZIP the enclosing `Experimental` direc
 
 1. Open a `.blend` file and save it once so Blender has a destination folder.
 2. In the 3D View, open the sidebar with `N`, select **SolidArc**, then choose **Start Trace Capture**.
-3. Model normally. The extension captures the active scene after dependency-graph changes settle for 0.35 seconds.
-4. Choose **Stop and Flush** or save the `.blend`; the sidecar is written or refreshed automatically.
-5. Use **Add CAD Note** to preserve an intended SolidArc feature or reconstruction decision.
+3. Model normally. Relevant dependency-graph updates schedule one quiet timer; after 0.35 seconds with no further relevant
+   updates, the extension captures a checkpoint into memory. It does not write a sidecar for each update.
+4. Save the `.blend` to write or refresh the sidecar. **Stop Capture** only stops observing; **Write Trace Now** is an
+   explicit manual disk flush.
+5. Use **Add CAD Note** to preserve an intended SolidArc feature or reconstruction decision; notes stay in memory until
+   the next `.blend` save or explicit trace write.
 
 For `Assembly.blend`, the bundle is:
 
@@ -42,12 +45,13 @@ faceted references. Assets are content-addressed and deduplicated. A Save As cop
 | Surface snapshot | Evaluated vertices, edges, polygon loops, material indices, smoothing flags, and triangulation. |
 | Operator metadata | Best-effort candidate ID and serializable RNA properties when Blender exposes an active operator. |
 | SolidArc hints | Possible `Extrude`, `Blend`, `Boolean`, `Transform`, or primitive correspondence; never marked as translated. |
-| Save behavior | Writes on stable changes after the `.blend` has a path, before/after save, and on explicit flush/stop. |
+| Save behavior | Checkpoints stay in memory; disk writes occur on `.blend` save or explicit **Write Trace Now**. |
 
-The extension records only the active scene. Geometry is captured after a short quiet interval, not for every mouse-motion
-sample. Several very rapid operations can share one settled snapshot; when available, their operator candidates are retained
-in the same event. Blender does not expose a reliable general-purpose Python post-operator callback, so operator metadata is
-explicitly best-effort and must not be treated as a guaranteed causal history.
+The extension records only the active scene. Capture is event-driven: relevant dependency-graph updates schedule a quiet
+timer, and the evaluated scene is checkpointed in memory after 0.35 seconds without further relevant updates. This is not a
+per-frame disk save or a per-frame capture loop. The quiet interval is a best-effort operation-completion signal, not a
+Blender post-operator callback; rapid operations can share one settled snapshot, and a long paused modal operation could
+checkpoint before it fully ends. When available, operator candidates are attached as metadata, not execution proof.
 
 ## SolidArc boundary
 
@@ -64,7 +68,9 @@ geometry is captured as an ordinary scene change; the add-on does not consult or
 
 - Target version: Blender 5.3 or newer; no external Python packages are required inside Blender.
 - Saved files and sidecars use UTF-8 JSON plus gzip-compressed JSON and binary STL assets.
-- Unsaved sessions retain pending snapshots in memory until the first `.blend` save.
+- Settled checkpoints and CAD notes stay in memory until the next `.blend` save; an unsaved session chooses its sidecar folder
+  after the first save.
+- If you close Blender or load another file without saving or choosing **Write Trace Now**, pending in-memory checkpoints are lost.
 - The `.blend` stores a small `_solidarc_trace_uuid` custom property on tracked targets for identity continuity.
 - Non-mesh target types are captured only when Blender can evaluate them to a polygon surface.
 - Materials, animation, sculpt brushes, UVs, and arbitrary custom attributes are not CAD feature history.
