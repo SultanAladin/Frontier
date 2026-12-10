@@ -16,9 +16,9 @@ Automated checks
 - Python source line-width check (120 columns): passed.
 - Blender extension ZIP integrity: passed; required files are at the archive root.
 
-The stub tests cover repeated registration without a scene on a restricted context, plus a baseline and an
-evaluated-geometry change buffered without disk writes until the save callback, operator-candidate batching, and sibling
-sidecar writes.
+The stub tests cover stale-class cleanup and repeated registration without a scene on a restricted context, plus a
+baseline and an evaluated-geometry change buffered without disk writes until the save callback, operator-candidate
+batching, and sibling sidecar writes.
 The format tests include deterministic surface serialization, STL encoding, manifest lifecycle, Save As asset copying,
 and rejection of traversal and Windows-style asset paths.
 

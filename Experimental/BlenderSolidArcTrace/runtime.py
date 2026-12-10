@@ -21,6 +21,7 @@ TRACE_IDENTIFIER_PROPERTY = "_solidarc_trace_uuid"
 TRACKED_TARGET_TYPES = {"MESH", "CURVE", "SURFACE", "FONT", "META"}
 CAPTURE_QUIET_SECONDS = 0.35
 MAX_PENDING_OPERATORS = 64
+_REGISTERED_CLASSES_REGISTRY_KEY = "_solidarc_blender_trace_registered_classes"
 
 _TraceManifest: dict[str, Any] | None = None
 _TraceOriginManifestPath: Path | None = None
@@ -1023,18 +1024,84 @@ def _ResumeTraceCaptureIfEnabled() -> None:
         _BeginTraceCapture(Scene)
 
 
+def _ClassesNamed(ClassName: str) -> list[type]:
+    Candidates: list[type] = []
+
+    def AddCandidate(Candidate: Any) -> None:
+        if isinstance(Candidate, type) and Candidate.__name__ == ClassName and Candidate not in Candidates:
+            Candidates.append(Candidate)
+
+    AddCandidate(getattr(bpy.types, ClassName, None))
+    DriverNamespace = getattr(bpy.app, "driver_namespace", None)
+    if isinstance(DriverNamespace, dict):
+        for Candidate in DriverNamespace.get(_REGISTERED_CLASSES_REGISTRY_KEY, ()):
+            AddCandidate(Candidate)
+
+    PendingClasses = [bpy.types.Operator, bpy.types.Panel]
+    VisitedClasses = set()
+    while PendingClasses:
+        BaseClass = PendingClasses.pop()
+        if BaseClass in VisitedClasses:
+            continue
+        VisitedClasses.add(BaseClass)
+        try:
+            Subclasses = BaseClass.__subclasses__()
+        except Exception:
+            continue
+        for Candidate in Subclasses:
+            if Candidate not in VisitedClasses:
+                PendingClasses.append(Candidate)
+            AddCandidate(Candidate)
+    return Candidates
+
+
 def _RegisterClassSafely(Class: type) -> None:
     RegisteredClass = getattr(bpy.types, Class.__name__, None)
-    if RegisteredClass is Class:
+    DriverNamespace = getattr(bpy.app, "driver_namespace", None)
+    StoredClasses = (
+        DriverNamespace.get(_REGISTERED_CLASSES_REGISTRY_KEY, ())
+        if isinstance(DriverNamespace, dict)
+        else ()
+    )
+    if RegisteredClass is Class or Class in StoredClasses:
         return
-    if RegisteredClass is not None:
-        bpy.utils.unregister_class(RegisteredClass)
-    else:
+
+    for ExistingClass in _ClassesNamed(Class.__name__):
+        if ExistingClass is Class:
+            continue
         try:
-            bpy.utils.unregister_class(Class)
+            bpy.utils.unregister_class(ExistingClass)
         except RuntimeError:
             pass
-    bpy.utils.register_class(Class)
+
+    try:
+        bpy.utils.unregister_class(Class)
+    except RuntimeError:
+        pass
+    try:
+        bpy.utils.register_class(Class)
+    except RuntimeError as Error:
+        if "already registered as a subclass" not in str(Error):
+            raise
+        ExistingClasses = [
+            Candidate for Candidate in _ClassesNamed(Class.__name__) if Candidate is not Class
+        ]
+        if not ExistingClasses:
+            raise RuntimeError(
+                f"Blender still has an orphaned registration for {Class.__name__}; restart Blender and retry."
+            ) from Error
+        for ExistingClass in ExistingClasses:
+            try:
+                bpy.utils.unregister_class(ExistingClass)
+            except RuntimeError:
+                pass
+        bpy.utils.register_class(Class)
+
+
+def _StoreRegisteredClassReferences() -> None:
+    DriverNamespace = getattr(bpy.app, "driver_namespace", None)
+    if isinstance(DriverNamespace, dict):
+        DriverNamespace[_REGISTERED_CLASSES_REGISTRY_KEY] = _CLASSES
 
 
 def _RegisterHandlerSafely(HandlerList: Any, Callback: Any) -> None:
@@ -1054,6 +1121,7 @@ def _RegisterHandlerSafely(HandlerList: Any, Callback: Any) -> None:
 def register() -> None:
     for Class in _CLASSES:
         _RegisterClassSafely(Class)
+    _StoreRegisteredClassReferences()
     if not hasattr(bpy.types.Scene, "solidarc_trace_capture_enabled"):
         bpy.types.Scene.solidarc_trace_capture_enabled = bpy.props.BoolProperty(
             name="SolidArc Trace Capture",
@@ -1089,4 +1157,10 @@ def unregister() -> None:
         del bpy.types.Scene.solidarc_trace_capture_enabled
     for Class in reversed(_CLASSES):
         bpy.utils.unregister_class(Class)
+    DriverNamespace = getattr(bpy.app, "driver_namespace", None)
+    if (
+        isinstance(DriverNamespace, dict)
+        and DriverNamespace.get(_REGISTERED_CLASSES_REGISTRY_KEY) == _CLASSES
+    ):
+        DriverNamespace.pop(_REGISTERED_CLASSES_REGISTRY_KEY, None)
     _ResetRuntime()

@@ -159,6 +159,7 @@ def LoadRuntime(BlendPath: Path, Scene: FakeScene):
     HandlerModule.load_post = []
     AppModule.handlers = HandlerModule
     AppModule.timers = FakeTimerRegistry()
+    AppModule.driver_namespace = {}
 
     PropsModule = types.ModuleType("bpy.props")
     PropsModule.StringProperty = lambda **_Arguments: ""
@@ -197,9 +198,10 @@ def LoadRuntime(BlendPath: Path, Scene: FakeScene):
         RegisteredClasses.add(Class)
 
     def UnregisterClass(Class) -> None:
-        if getattr(TypesModule, Class.__name__, None) is not Class:
+        if Class not in RegisteredClasses:
             raise RuntimeError(f"'{Class.__name__}' is not registered")
-        delattr(TypesModule, Class.__name__)
+        if getattr(TypesModule, Class.__name__, None) is Class:
+            delattr(TypesModule, Class.__name__)
         RegisteredClasses.discard(Class)
 
     BpyModule.utils = SimpleNamespace(
@@ -257,7 +259,14 @@ class SolidArcTraceRuntimeStubValidation(unittest.TestCase):
             Runtime, BpyModule, HandlerModule, RegisteredClasses = LoadRuntime(BlendPath, Scene)
             try:
                 BpyModule.context = type("RestrictedContext", (), {})()
+                StaleBeginClass = type(
+                    "SOLIDARC_OT_BeginTraceCapture",
+                    (BpyModule.types.Operator,),
+                    {"bl_idname": "solidarc_trace.begin"},
+                )
+                RegisteredClasses.add(StaleBeginClass)
                 Runtime.register()
+                self.assertNotIn(StaleBeginClass, RegisteredClasses)
                 Runtime.register()
                 self.assertEqual(RegisteredClasses, set(Runtime._CLASSES))
                 self.assertEqual(len(HandlerModule.depsgraph_update_post), 1)
