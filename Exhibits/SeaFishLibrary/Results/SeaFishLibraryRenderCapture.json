@@ -1,0 +1,490 @@
+{
+  "GeneratedAt": "2026-12-14T15:45:02.535Z",
+  "PageUrl": "http://127.0.0.1:4180/index.html?nothumbs&still",
+  "SpeciesCount": 36,
+  "Images": [
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/great-white-shark.png",
+      "Species": "great-white-shark",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 572582,
+      "Sha256": "002dd0a40340e149",
+      "VertexCount": 7762,
+      "TriangleCount": 14160,
+      "PartCount": 10
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/tiger-shark.png",
+      "Species": "tiger-shark",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 582730,
+      "Sha256": "a0a33d9aa37f6dd2",
+      "VertexCount": 7920,
+      "TriangleCount": 14488,
+      "PartCount": 11
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/whale-shark.png",
+      "Species": "whale-shark",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 618245,
+      "Sha256": "c96f1ceaddd3ea13",
+      "VertexCount": 7754,
+      "TriangleCount": 14288,
+      "PartCount": 10
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/hammerhead-shark.png",
+      "Species": "hammerhead-shark",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 564666,
+      "Sha256": "4d29ce399cbb86fe",
+      "VertexCount": 8438,
+      "TriangleCount": 15512,
+      "PartCount": 11
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/shortfin-mako.png",
+      "Species": "shortfin-mako",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 573461,
+      "Sha256": "584d695eeb408e42",
+      "VertexCount": 7786,
+      "TriangleCount": 14168,
+      "PartCount": 10
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/blue-shark.png",
+      "Species": "blue-shark",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 557658,
+      "Sha256": "b04b1a8a368a2b48",
+      "VertexCount": 7806,
+      "TriangleCount": 14240,
+      "PartCount": 10
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/zebra-shark.png",
+      "Species": "zebra-shark",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 524673,
+      "Sha256": "6362fde386bdee59",
+      "VertexCount": 7756,
+      "TriangleCount": 14368,
+      "PartCount": 11
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/nurse-shark.png",
+      "Species": "nurse-shark",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 542663,
+      "Sha256": "cccef9992571ca54",
+      "VertexCount": 7900,
+      "TriangleCount": 14652,
+      "PartCount": 11
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/goblin-shark.png",
+      "Species": "goblin-shark",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 357607,
+      "Sha256": "6c9d49e7f7117863",
+      "VertexCount": 8202,
+      "TriangleCount": 14976,
+      "PartCount": 11
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/thresher-shark.png",
+      "Species": "thresher-shark",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 540921,
+      "Sha256": "0c060d2cb914b9e3",
+      "VertexCount": 7734,
+      "TriangleCount": 14308,
+      "PartCount": 10
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/basking-shark.png",
+      "Species": "basking-shark",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 562746,
+      "Sha256": "01eb3915d38b94ba",
+      "VertexCount": 7568,
+      "TriangleCount": 14200,
+      "PartCount": 9
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/blacktip-reef-shark.png",
+      "Species": "blacktip-reef-shark",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 516559,
+      "Sha256": "1450a62257b3a45a",
+      "VertexCount": 7618,
+      "TriangleCount": 14112,
+      "PartCount": 10
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/kohaku-koi.png",
+      "Species": "kohaku-koi",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 565438,
+      "Sha256": "3dbe91afb10b6f99",
+      "VertexCount": 7751,
+      "TriangleCount": 14576,
+      "PartCount": 9
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/showa-koi.png",
+      "Species": "showa-koi",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 604290,
+      "Sha256": "9b0223769f0354d3",
+      "VertexCount": 7751,
+      "TriangleCount": 14576,
+      "PartCount": 9
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/taisho-sanke.png",
+      "Species": "taisho-sanke",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 596151,
+      "Sha256": "9b728dc61ca861df",
+      "VertexCount": 7751,
+      "TriangleCount": 14576,
+      "PartCount": 9
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/ogon-koi.png",
+      "Species": "ogon-koi",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 568353,
+      "Sha256": "73c58c17b1883bbf",
+      "VertexCount": 7751,
+      "TriangleCount": 14576,
+      "PartCount": 9
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/tancho-koi.png",
+      "Species": "tancho-koi",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 525657,
+      "Sha256": "fdf0bb1a5b287ad8",
+      "VertexCount": 7751,
+      "TriangleCount": 14576,
+      "PartCount": 9
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/asagi-koi.png",
+      "Species": "asagi-koi",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 602768,
+      "Sha256": "7d7150407c440f41",
+      "VertexCount": 7751,
+      "TriangleCount": 14576,
+      "PartCount": 9
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/butterfly-koi.png",
+      "Species": "butterfly-koi",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 556940,
+      "Sha256": "d567b4ce67f7cdf9",
+      "VertexCount": 8701,
+      "TriangleCount": 16376,
+      "PartCount": 9
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/goliath-tigerfish.png",
+      "Species": "goliath-tigerfish",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 602726,
+      "Sha256": "1d4903e6e961164d",
+      "VertexCount": 7788,
+      "TriangleCount": 14208,
+      "PartCount": 10
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/tiger-barb.png",
+      "Species": "tiger-barb",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 603516,
+      "Sha256": "5d2d781c2a8d31eb",
+      "VertexCount": 7452,
+      "TriangleCount": 13992,
+      "PartCount": 9
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/siamese-tigerfish.png",
+      "Species": "siamese-tigerfish",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 609330,
+      "Sha256": "e7d0f49f40d2dbc5",
+      "VertexCount": 7709,
+      "TriangleCount": 14352,
+      "PartCount": 9
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/mandarinfish.png",
+      "Species": "mandarinfish",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 586351,
+      "Sha256": "ca83e8051341cc4e",
+      "VertexCount": 8054,
+      "TriangleCount": 15120,
+      "PartCount": 9
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/lionfish.png",
+      "Species": "lionfish",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 676266,
+      "Sha256": "a631d229d03283a2",
+      "VertexCount": 9403,
+      "TriangleCount": 17640,
+      "PartCount": 9
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/moorish-idol.png",
+      "Species": "moorish-idol",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 551940,
+      "Sha256": "d8f808ffe3f1c5d8",
+      "VertexCount": 8521,
+      "TriangleCount": 16040,
+      "PartCount": 9
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/emperor-angelfish.png",
+      "Species": "emperor-angelfish",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 663591,
+      "Sha256": "4a6383886e8ec40c",
+      "VertexCount": 8671,
+      "TriangleCount": 16136,
+      "PartCount": 9
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/clownfish.png",
+      "Species": "clownfish",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 575884,
+      "Sha256": "04b18b211a713a26",
+      "VertexCount": 7457,
+      "TriangleCount": 14032,
+      "PartCount": 8
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/regal-blue-tang.png",
+      "Species": "regal-blue-tang",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 581635,
+      "Sha256": "018f6431ba4347d0",
+      "VertexCount": 7979,
+      "TriangleCount": 14984,
+      "PartCount": 8
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/yellow-tang.png",
+      "Species": "yellow-tang",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 559481,
+      "Sha256": "e2a940d92c62935a",
+      "VertexCount": 8867,
+      "TriangleCount": 16544,
+      "PartCount": 10
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/clown-triggerfish.png",
+      "Species": "clown-triggerfish",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 636859,
+      "Sha256": "653e24aa2c8dd6d1",
+      "VertexCount": 7631,
+      "TriangleCount": 14280,
+      "PartCount": 9
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/seahorse.png",
+      "Species": "seahorse",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 596860,
+      "Sha256": "d4946e231255f50e",
+      "VertexCount": 7130,
+      "TriangleCount": 13465,
+      "PartCount": 7
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/ocean-sunfish.png",
+      "Species": "ocean-sunfish",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 583901,
+      "Sha256": "83d4cc95fc2a1cf1",
+      "VertexCount": 7795,
+      "TriangleCount": 14672,
+      "PartCount": 8
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/anglerfish.png",
+      "Species": "anglerfish",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 379981,
+      "Sha256": "ec91330e88ac3efd",
+      "VertexCount": 7768,
+      "TriangleCount": 14224,
+      "PartCount": 11
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/sailfish.png",
+      "Species": "sailfish",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 554641,
+      "Sha256": "b9c1b17f0250e1e2",
+      "VertexCount": 9092,
+      "TriangleCount": 16624,
+      "PartCount": 11
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/betta-fish.png",
+      "Species": "betta-fish",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 412977,
+      "Sha256": "b84351586062da5e",
+      "VertexCount": 9479,
+      "TriangleCount": 17840,
+      "PartCount": 8
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/pufferfish.png",
+      "Species": "pufferfish",
+      "Width": 1280,
+      "Height": 800,
+      "Bytes": 669283,
+      "Sha256": "5cc3dc1c589536dd",
+      "VertexCount": 8383,
+      "TriangleCount": 13584,
+      "PartCount": 9
+    },
+    {
+      "File": "Exhibits/SeaFishLibrary/Images/Application.png",
+      "Species": "application",
+      "Width": 1440,
+      "Height": 900,
+      "Bytes": 526530
+    }
+  ],
+  "ShaderCompile": {
+    "Errors": [],
+    "Clean": true
+  },
+  "MotionFrames": [
+    {
+      "Species": "great-white-shark",
+      "AnimatedFirst": "7f09acec98012658",
+      "AnimatedSecond": "d95ef9f0e89d0292",
+      "AnimatedChanged": true,
+      "StaticIdentical": true
+    },
+    {
+      "Species": "kohaku-koi",
+      "AnimatedFirst": "90a5f55a077564e7",
+      "AnimatedSecond": "4b8a3aaff5d84e7a",
+      "AnimatedChanged": true,
+      "StaticIdentical": true
+    },
+    {
+      "Species": "lionfish",
+      "AnimatedFirst": "64eaa365225e5b46",
+      "AnimatedSecond": "941d5dd0472bd853",
+      "AnimatedChanged": true,
+      "StaticIdentical": true
+    },
+    {
+      "Species": "seahorse",
+      "AnimatedFirst": "d4f06cbd86c3562f",
+      "AnimatedSecond": "95e15a627be3250c",
+      "AnimatedChanged": true,
+      "StaticIdentical": true
+    }
+  ],
+  "Environments": [
+    {
+      "Environment": "DeepReef",
+      "File": "Exhibits/SeaFishLibrary/Images/Environments/DeepReef.png"
+    },
+    {
+      "Environment": "Abyss",
+      "File": "Exhibits/SeaFishLibrary/Images/Environments/Abyss.png"
+    },
+    {
+      "Environment": "ClearLagoon",
+      "File": "Exhibits/SeaFishLibrary/Images/Environments/ClearLagoon.png"
+    },
+    {
+      "Environment": "Studio",
+      "File": "Exhibits/SeaFishLibrary/Images/Environments/Studio.png"
+    }
+  ],
+  "Seeds": [
+    {
+      "Seed": 1,
+      "File": "Exhibits/SeaFishLibrary/Images/Seeds/showa-koi-seed-1.png"
+    },
+    {
+      "Seed": 5,
+      "File": "Exhibits/SeaFishLibrary/Images/Seeds/showa-koi-seed-5.png"
+    },
+    {
+      "Seed": 17,
+      "File": "Exhibits/SeaFishLibrary/Images/Seeds/showa-koi-seed-17.png"
+    },
+    {
+      "Seed": 33,
+      "File": "Exhibits/SeaFishLibrary/Images/Seeds/showa-koi-seed-33.png"
+    }
+  ],
+  "Sheets": [
+    "Exhibits/SeaFishLibrary/Images/Sheets/SheetSharks.jpg",
+    "Exhibits/SeaFishLibrary/Images/Sheets/SheetKoiAndTigerFish.jpg",
+    "Exhibits/SeaFishLibrary/Images/Sheets/SheetExotic.jpg",
+    "Exhibits/SeaFishLibrary/Images/Sheets/SheetAll36.jpg",
+    "Exhibits/SeaFishLibrary/Images/Sheets/SheetEnvironments.png",
+    "Exhibits/SeaFishLibrary/Images/Sheets/SheetSeeds.png"
+  ],
+  "ConsoleLogs": [],
+  "ShaderErrors": []
+}

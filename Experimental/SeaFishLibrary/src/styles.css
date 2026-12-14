@@ -1,0 +1,900 @@
+:root
+{
+    --Ink:            #e8f1f5;
+    --InkDim:         #93a9b8;
+    --InkFaint:       #5f7686;
+    --SurfaceDeep:    #050d15;
+    --SurfacePanel:   #091722;
+    --SurfaceRaised:  #0f2231;
+    --SurfaceHover:   #163042;
+    --Boundary:       #173245;
+    --BoundaryBright: #234a63;
+    --Accent:         #5fd6e8;
+    --AccentWarm:     #ffb45c;
+    --AccentAlert:    #ff7a5c;
+    --Serif:          "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --Sans:           "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --Mono:           "SFMono-Regular", ui-monospace, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body
+{
+    margin: 0;
+    height: 100%;
+    background: var(--SurfaceDeep);
+    color: var(--Ink);
+    font-family: var(--Sans);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+}
+
+button, input, select { font-family: inherit; color: inherit; }
+button { cursor: pointer; }
+
+/*------------------------------------------------------------------------------------------------------------------------
+                                                          SHELL LAYOUT
+------------------------------------------------------------------------------------------------------------------------*/
+
+.AppShell
+{
+    display: grid;
+    grid-template-columns: 296px minmax(0, 1fr) 328px;
+    grid-template-rows: 58px minmax(0, 1fr);
+    height: 100vh;
+    width: 100vw;
+}
+
+.TopBar
+{
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 0 20px;
+    background: linear-gradient(180deg, #0b1a27 0%, #081521 100%);
+    border-bottom: 1px solid var(--Boundary);
+    z-index: 5;
+}
+
+.BrandMark
+{
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+.BrandMark strong
+{
+    font-family: var(--Serif);
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--Ink);
+}
+
+.BrandMark span
+{
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--Accent);
+}
+
+.TopBarSpacer { flex: 1; }
+
+.TopStat
+{
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    padding-left: 16px;
+    border-left: 1px solid var(--Boundary);
+    white-space: nowrap;
+}
+
+.TopStat b
+{
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--Ink);
+}
+
+.TopStat span
+{
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--InkFaint);
+}
+
+.TopAction
+{
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid var(--BoundaryBright);
+    background: linear-gradient(180deg, #123044 0%, #0d2535 100%);
+    color: var(--Ink);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition: border-color 120ms ease, background 120ms ease;
+    white-space: nowrap;
+}
+
+.TopAction:hover { border-color: var(--Accent); background: #143449; }
+.TopAction.Active { border-color: var(--Accent); color: var(--Accent); }
+
+/*------------------------------------------------------------------------------------------------------------------------
+                                                          LIBRARY PANEL
+------------------------------------------------------------------------------------------------------------------------*/
+
+.LibraryPanel
+{
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--SurfacePanel);
+    border-right: 1px solid var(--Boundary);
+}
+
+.PanelHeader
+{
+    padding: 14px 16px 10px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.PanelHeader h2
+{
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--InkDim);
+}
+
+.PanelHeader .Count
+{
+    font-family: var(--Mono);
+    font-size: 10.5px;
+    color: var(--InkFaint);
+}
+
+.SearchRow
+{
+    padding: 0 14px 10px;
+}
+
+.SearchInput
+{
+    width: 100%;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--Boundary);
+    background: var(--SurfaceDeep);
+    color: var(--Ink);
+    font-size: 12.5px;
+    outline: none;
+    transition: border-color 120ms ease;
+}
+
+.SearchInput::placeholder { color: var(--InkFaint); }
+.SearchInput:focus { border-color: var(--Accent); }
+
+.SectionTabs
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 0 14px 10px;
+}
+
+.SectionTab
+{
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--Boundary);
+    background: transparent;
+    color: var(--InkDim);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: all 120ms ease;
+}
+
+.SectionTab:hover { border-color: var(--BoundaryBright); color: var(--Ink); }
+
+.SectionTab.Selected
+{
+    background: rgba(95, 214, 232, 0.14);
+    border-color: var(--Accent);
+    color: var(--Accent);
+}
+
+.SpeciesList
+{
+    flex: 1;
+    overflow-y: auto;
+    padding: 2px 10px 16px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--BoundaryBright) transparent;
+}
+
+.SpeciesList::-webkit-scrollbar { width: 7px; }
+.SpeciesList::-webkit-scrollbar-thumb { background: var(--BoundaryBright); border-radius: 4px; }
+
+.SectionLabel
+{
+    padding: 10px 6px 2px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--AccentWarm);
+}
+
+.SpeciesCard
+{
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    padding: 6px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    text-align: left;
+    transition: background 120ms ease, border-color 120ms ease;
+}
+
+.SpeciesCard:hover { background: var(--SurfaceRaised); }
+
+.SpeciesCard.Selected
+{
+    background: linear-gradient(90deg, rgba(95, 214, 232, 0.15), rgba(95, 214, 232, 0.04));
+    border-color: var(--Accent);
+}
+
+.SpeciesThumb
+{
+    width: 84px;
+    height: 56px;
+    border-radius: 7px;
+    background: radial-gradient(ellipse at 50% 35%, #16405a 0%, #071720 78%);
+    display: block;
+    object-fit: cover;
+    border: 1px solid var(--Boundary);
+}
+
+.SpeciesCardBody { min-width: 0; }
+
+.SpeciesCardName
+{
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--Ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.SpeciesCardLatin
+{
+    margin-top: 2px;
+    font-family: var(--Serif);
+    font-style: italic;
+    font-size: 11.5px;
+    color: var(--InkDim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.SpeciesCardMeta
+{
+    margin-top: 4px;
+    font-family: var(--Mono);
+    font-size: 9.5px;
+    color: var(--InkFaint);
+    letter-spacing: 0.04em;
+}
+
+.EmptyMessage
+{
+    padding: 30px 14px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--InkFaint);
+}
+
+/*------------------------------------------------------------------------------------------------------------------------
+                                                          VIEWPORT COLUMN
+------------------------------------------------------------------------------------------------------------------------*/
+
+.StageColumn
+{
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: #04121c;
+}
+
+.ViewportFrame
+{
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.ViewportCanvas
+{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+}
+
+.ViewportCanvas.Dragging { cursor: grabbing; }
+
+.ViewportVignette
+{
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 140px 20px rgba(1, 6, 10, 0.55);
+}
+
+.ViewportTitle
+{
+    position: absolute;
+    top: 18px;
+    left: 22px;
+    pointer-events: none;
+    max-width: 60%;
+}
+
+.ViewportTitle .SectionPill
+{
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: rgba(5, 15, 22, 0.62);
+    border: 1px solid rgba(255, 180, 92, 0.5);
+    color: var(--AccentWarm);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    backdrop-filter: blur(4px);
+}
+
+.ViewportTitle h1
+{
+    margin: 8px 0 0;
+    font-family: var(--Serif);
+    font-size: clamp(26px, 3.3vw, 42px);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    color: #f6fbfd;
+    text-shadow: 0 2px 22px rgba(1, 8, 14, 0.75);
+}
+
+.ViewportTitle .Latin
+{
+    margin-top: 4px;
+    font-family: var(--Serif);
+    font-style: italic;
+    font-size: 15px;
+    color: rgba(220, 238, 246, 0.85);
+    text-shadow: 0 1px 12px rgba(1, 8, 14, 0.8);
+}
+
+.ViewportHud
+{
+    position: absolute;
+    right: 16px;
+    bottom: 14px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 62%;
+}
+
+.HudChip
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: rgba(5, 15, 22, 0.66);
+    border: 1px solid rgba(120, 168, 194, 0.28);
+    font-family: var(--Mono);
+    font-size: 10px;
+    color: #cfe4ef;
+    backdrop-filter: blur(4px);
+    white-space: nowrap;
+}
+
+.HudChip b { color: var(--Accent); font-weight: 600; }
+
+.ViewportControls
+{
+    position: absolute;
+    left: 18px;
+    bottom: 14px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    max-width: 46%;
+}
+
+.PillButton
+{
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(120, 168, 194, 0.3);
+    background: rgba(5, 15, 22, 0.68);
+    color: #d7eaf3;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    backdrop-filter: blur(5px);
+    transition: all 120ms ease;
+    white-space: nowrap;
+}
+
+.PillButton:hover { border-color: var(--Accent); color: var(--Accent); }
+.PillButton.Active { border-color: var(--Accent); color: var(--Accent); background: rgba(95, 214, 232, 0.16); }
+
+.NavigationArrow
+{
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 58px;
+    border-radius: 10px;
+    border: 1px solid rgba(120, 168, 194, 0.24);
+    background: rgba(5, 15, 22, 0.52);
+    color: #d7eaf3;
+    font-size: 20px;
+    line-height: 1;
+    backdrop-filter: blur(4px);
+    transition: all 120ms ease;
+}
+
+.NavigationArrow:hover { border-color: var(--Accent); color: var(--Accent); background: rgba(11, 34, 48, 0.8); }
+.NavigationArrow.Previous { left: 10px; }
+.NavigationArrow.Next { right: 10px; }
+
+/*------------------------------------------------------------------------------------------------------------------------
+                                                          FACTS STRIP
+------------------------------------------------------------------------------------------------------------------------*/
+
+.FactsStrip
+{
+    display: grid;
+    grid-template-columns: 0.85fr 0.85fr 1.1fr 2fr;
+    gap: 0;
+    background: linear-gradient(180deg, #081723 0%, #06121c 100%);
+    border-top: 1px solid var(--Boundary);
+    min-height: 74px;
+}
+
+.FactCell
+{
+    padding: 12px 16px;
+    border-right: 1px solid var(--Boundary);
+    min-width: 0;
+}
+
+.FactCell:last-child { border-right: 0; }
+
+.FactCell span
+{
+    display: block;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--InkFaint);
+    margin-bottom: 4px;
+}
+
+.FactCell b
+{
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--Ink);
+    line-height: 1.3;
+}
+
+.FactCell p
+{
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.42;
+    color: var(--InkDim);
+}
+
+/*------------------------------------------------------------------------------------------------------------------------
+                                                          INSPECTOR PANEL
+------------------------------------------------------------------------------------------------------------------------*/
+
+.InspectorPanel
+{
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--SurfacePanel);
+    border-left: 1px solid var(--Boundary);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--BoundaryBright) transparent;
+}
+
+.InspectorPanel::-webkit-scrollbar { width: 7px; }
+.InspectorPanel::-webkit-scrollbar-thumb { background: var(--BoundaryBright); border-radius: 4px; }
+
+.InspectorSection
+{
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--Boundary);
+}
+
+.InspectorSection h3
+{
+    margin: 0 0 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--InkDim);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.InspectorSection h3 em
+{
+    font-style: normal;
+    font-family: var(--Mono);
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    color: var(--InkFaint);
+}
+
+.PaletteStrip
+{
+    display: flex;
+    height: 26px;
+    border-radius: 7px;
+    overflow: hidden;
+    border: 1px solid var(--Boundary);
+    margin-bottom: 10px;
+}
+
+.PaletteSwatch
+{
+    flex: 1;
+    position: relative;
+}
+
+.PaletteSwatch::after
+{
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.25);
+}
+
+.SliderRow
+{
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr) 42px;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+}
+
+.SliderRow label
+{
+    font-size: 11.5px;
+    color: var(--InkDim);
+}
+
+.SliderRow output
+{
+    font-family: var(--Mono);
+    font-size: 10.5px;
+    text-align: right;
+    color: var(--Accent);
+    font-variant-numeric: tabular-nums;
+}
+
+input[type="range"]
+{
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: #17384b;
+    outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb
+{
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--Accent);
+    border: 2px solid #08202c;
+    box-shadow: 0 0 0 1px var(--Accent);
+    cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb
+{
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--Accent);
+    border: 2px solid #08202c;
+    cursor: pointer;
+}
+
+.Segmented
+{
+    display: flex;
+    gap: 4px;
+    background: var(--SurfaceDeep);
+    border: 1px solid var(--Boundary);
+    border-radius: 8px;
+    padding: 3px;
+}
+
+.SegmentButton
+{
+    flex: 1;
+    height: 28px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--InkDim);
+    font-size: 11px;
+    font-weight: 600;
+    transition: all 120ms ease;
+    white-space: nowrap;
+    padding: 0 6px;
+}
+
+.SegmentButton:hover { color: var(--Ink); }
+.SegmentButton.Active { background: var(--SurfaceRaised); color: var(--Accent); box-shadow: inset 0 0 0 1px rgba(95, 214, 232, 0.35); }
+
+.ChipGrid
+{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+.ChipButton
+{
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--Boundary);
+    background: var(--SurfaceDeep);
+    color: var(--InkDim);
+    font-size: 11.5px;
+    font-weight: 600;
+    transition: all 120ms ease;
+}
+
+.ChipButton:hover { border-color: var(--BoundaryBright); color: var(--Ink); }
+.ChipButton.Active { border-color: var(--Accent); color: var(--Accent); background: rgba(95, 214, 232, 0.1); }
+
+.ToggleRow
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 12px;
+    color: var(--InkDim);
+}
+
+.ToggleSwitch
+{
+    position: relative;
+    width: 38px;
+    height: 21px;
+    border-radius: 999px;
+    border: 1px solid var(--BoundaryBright);
+    background: var(--SurfaceDeep);
+    transition: all 140ms ease;
+}
+
+.ToggleSwitch::after
+{
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--InkDim);
+    transition: all 140ms ease;
+}
+
+.ToggleSwitch.Active
+{
+    background: rgba(95, 214, 232, 0.24);
+    border-color: var(--Accent);
+}
+
+.ToggleSwitch.Active::after
+{
+    left: 19px;
+    background: var(--Accent);
+}
+
+.ToggleSwitch:disabled { opacity: 0.4; cursor: default; }
+
+.SeedRow
+{
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.SeedDisplay
+{
+    flex: 1;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--Boundary);
+    background: var(--SurfaceDeep);
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-family: var(--Mono);
+    font-size: 11px;
+    color: var(--InkDim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ActionButton
+{
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--BoundaryBright);
+    background: var(--SurfaceRaised);
+    color: var(--Ink);
+    font-size: 11.5px;
+    font-weight: 600;
+    transition: all 120ms ease;
+    white-space: nowrap;
+}
+
+.ActionButton:hover { border-color: var(--Accent); color: var(--Accent); }
+.ActionButton.Warm { border-color: rgba(255, 180, 92, 0.45); color: var(--AccentWarm); }
+.ActionButton.Warm:hover { border-color: var(--AccentWarm); background: rgba(255, 180, 92, 0.12); }
+
+.InspectorNote
+{
+    margin: 10px 0 0;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--InkFaint);
+}
+
+.LoadingOverlay
+{
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 13, 20, 0.82);
+    color: var(--InkDim);
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    z-index: 4;
+    transition: opacity 220ms ease;
+    pointer-events: none;
+}
+
+.LoadingOverlay.Hidden { opacity: 0; }
+
+.NoSupportMessage
+{
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 30px;
+    background: #05121c;
+    color: var(--InkDim);
+    font-size: 14px;
+    line-height: 1.6;
+    z-index: 6;
+}
+
+.NoSupportMessage.Visible { display: flex; }
+
+/*------------------------------------------------------------------------------------------------------------------------
+                                                          RESPONSIVE
+------------------------------------------------------------------------------------------------------------------------*/
+
+@media (max-width: 1180px)
+{
+    .AppShell { grid-template-columns: 252px minmax(0, 1fr) 292px; }
+    .FactsStrip { grid-template-columns: 0.9fr 0.9fr 1.2fr 2fr; }
+    .FactCell { padding: 10px 12px; }
+}
+
+@media (max-width: 940px)
+{
+    html, body { overflow: auto; }
+    .AppShell
+    {
+        grid-template-columns: 1fr;
+        grid-template-rows: 54px auto auto auto auto;
+        height: auto;
+        min-height: 100vh;
+    }
+    .TopBar { grid-column: 1; position: sticky; top: 0; }
+    .TopStat.Optional { display: none; }
+    .LibraryPanel { border-right: 0; border-bottom: 1px solid var(--Boundary); }
+    .SpeciesList { flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 6px 10px 12px; }
+    .SectionLabel { display: none; }
+    .SpeciesCard { flex: 0 0 216px; }
+    .StageColumn { order: 2; }
+    .ViewportFrame { height: 62vh; min-height: 380px; }
+    .FactsStrip { grid-template-columns: 1fr 1fr; }
+    .FactCell:nth-child(2) { border-right: 0; }
+    .FactCell:nth-child(3) { grid-column: 1 / -1; border-top: 1px solid var(--Boundary); }
+    .FactCell:nth-child(4) { grid-column: 1 / -1; border-top: 1px solid var(--Boundary); }
+    .InspectorPanel { border-left: 0; border-top: 1px solid var(--Boundary); overflow: visible; }
+    .ViewportControls { max-width: 80%; }
+}

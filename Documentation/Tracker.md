@@ -434,3 +434,39 @@ The new appearance files use Allman braces, flat namespace indentation, and desc
     unattended full-library pass (risk of silently regressing 100+ shipped pattern designs without
     per-pattern visual verification).
 
+
+## Procedural Sea Fish Library (2026-12-14, branch arena/a80ebce4-frontier)
+
+- New prototype `Experimental/SeaFishLibrary/`: plain ES modules, no build step. `index.html` + `src/main.js` host a
+  dark specimen viewer (catalogue with lazily baked thumbnails, search, section tabs, orbit/turntable, zoom, swim
+  toggle, amplitude/cadence/flutter sliders, mutation seed with reseed, environment presets, facts strip, PNG export,
+  `window.__SeaFishLibrary` automation bridge). `tools/serve.mjs` is a zero-dependency local static server.
+- 36 species recipes in `src/FishSpecies.js`: Sharks 12, Koi 7, Tiger Fish 3, Exotic 14 — including great white,
+  tiger, whale, hammerhead, mako, blue, zebra, nurse, goblin, thresher, basking, blacktip reef sharks; kohaku, showa,
+  taisho sanke, ogon, tancho, asagi and butterfly koi; goliath tigerfish, tiger barb and Siamese tigerfish; mandarinfish,
+  lionfish, Moorish idol, emperor angelfish, clownfish, regal blue tang, yellow tang, clown triggerfish, seahorse,
+  ocean sunfish, anglerfish, sailfish, betta and pufferfish.
+- Geometry (`src/FishGeometry.js`): body loft with monotone-cubic half-height/half-width profiles, cross-section
+  exponent, longitudinal ridges, snout/tail caps, dorsal/anal/pectoral/pelvic/caudal fin sweeps with ray counts,
+  length profiles, spine overhangs, fin flutter, lunate/thresher/forked/spade/rounded/clavus tails, eyes with sockets,
+  teeth rows, barbels, hammerhead cephalofoil, rostrum, anglerfish lure, puffer spikes and seahorse rings.
+- Skin (`src/FishShaders.js`, `src/FishSchema.js`): procedural body gradient, stripes, angular bands, bars with
+  optional edges, lateral ribbon, spots with spot lines, three-layer patches, maze, single mark, scales, speckle,
+  gills, eye iris/limbus/pupil, bioluminescent glow, iridescent sheen; tri-light + environment reflection plus an
+  underwater backdrop with caustics, god rays and suspended particulates. Vertex shader drives travelling swim wave
+  and fin flutter from interleaved vertex attributes (position/normal/tangent/uv/part-meta/swim coordinate).
+- Seed control is deterministic and meaningful: non-authored seeds rescale body depth/width, fin lengths, palette
+  rotation/tone and pattern placement; the authored seed reproduces the species exactly.
+- Verification: `Exhibits/SeaFishLibrary/Code/SeaFishLibraryValidation.mjs` (19/19 checks, 36 species, 288,630 verts,
+  535,041 tris, per species 13,465–17,840 tris). `CaptureSeaFishExhibit.mjs` drove the live page in headless Chromium
+  (SwiftShader WebGL2): shader compile clean (`ShaderCompile.Clean`), 36 hero stills + application screenshot + 4
+  environment + 4 seed variants in `Exhibits/SeaFishLibrary/Images/`, contact sheets in `Images/Sheets/`, manifest in
+  `Results/SeaFishLibraryRenderCapture.json`; animation hashes differ across swim phases and match when motion is
+  disabled. UI smoke checks recorded in `Results/SeaFishLibraryUiInteractionChecks.json` (13 interactions, 0 errors).
+  Evidence index: `Exhibits/SeaFishLibrary/README.md`; hub entry added to `Exhibits/index.html`.
+- Fixes found during rendering: the `Parts` attribute buffer is 5 floats per vertex and had been bound as 4-float,
+  exploding animated geometry; `aSwimS` is now bound from the same buffer at location 6 with stride 20/offset 16.
+  Motion-disabled renders freeze shader time so deterministic stills hash identically. `uPatchC` added for a third
+  patch layer (used by showa koi sumi).
+- Honest blockers: no hardware-GPU or Windows browser capture yet; all evidence is Linux software WebGL2. No GitHub
+  Actions were run. Anatomy stays stylised (no mouth cavity, skeletal rig or soft-body motion).

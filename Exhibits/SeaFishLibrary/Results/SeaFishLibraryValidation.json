@@ -1,0 +1,1305 @@
+{
+  "GeneratedAt": "2026-12-14T15:44:32.839Z",
+  "Node": "v22.22.3",
+  "Platform": "linux x64",
+  "Species": [
+    {
+      "Id": "great-white-shark",
+      "Name": "Great white shark",
+      "Section": "Sharks",
+      "Environment": "DeepReef",
+      "Seed": 11,
+      "PartCount": 10,
+      "VertexCount": 7762,
+      "TriangleCount": 14160,
+      "BoundsMinimum": [
+        -0.35825657844543457,
+        -0.1818486452102661,
+        -0.7699251770973206
+      ],
+      "BoundsMaximum": [
+        0.35825657844543457,
+        0.33722904324531555,
+        0.503000020980835
+      ],
+      "Size": [
+        0.7165131568908691,
+        0.5190776884555817,
+        1.2729251980781555
+      ],
+      "NormalRange": [
+        0.9999999603241625,
+        1.0000000395154058
+      ],
+      "UnitNormalWorst": 3.967583750430492e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "tiger-shark",
+      "Name": "Tiger shark",
+      "Section": "Sharks",
+      "Environment": "DeepReef",
+      "Seed": 12,
+      "PartCount": 11,
+      "VertexCount": 7920,
+      "TriangleCount": 14488,
+      "BoundsMinimum": [
+        -0.3549312651157379,
+        -0.18619371950626373,
+        -0.7735379338264465
+      ],
+      "BoundsMaximum": [
+        0.3549312651157379,
+        0.30329081416130066,
+        0.503000020980835
+      ],
+      "Size": [
+        0.7098625302314758,
+        0.4894845336675644,
+        1.2765379548072815
+      ],
+      "NormalRange": [
+        0.9999999599116598,
+        1.000000039579508
+      ],
+      "UnitNormalWorst": 4.0088340202970585e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "whale-shark",
+      "Name": "Whale shark",
+      "Section": "Sharks",
+      "Environment": "DeepReef",
+      "Seed": 13,
+      "PartCount": 10,
+      "VertexCount": 7754,
+      "TriangleCount": 14288,
+      "BoundsMinimum": [
+        -0.4044351279735565,
+        -0.19602125883102417,
+        -0.8046826720237732
+      ],
+      "BoundsMaximum": [
+        0.4044351279735565,
+        0.3318956196308136,
+        0.503000020980835
+      ],
+      "Size": [
+        0.808870255947113,
+        0.5279168784618378,
+        1.3076826930046082
+      ],
+      "NormalRange": [
+        0.9999999601407454,
+        1.0000000399812798
+      ],
+      "UnitNormalWorst": 3.9981279842393747e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "hammerhead-shark",
+      "Name": "Great hammerhead",
+      "Section": "Sharks",
+      "Environment": "DeepReef",
+      "Seed": 14,
+      "PartCount": 11,
+      "VertexCount": 8438,
+      "TriangleCount": 15512,
+      "BoundsMinimum": [
+        -0.3429804742336273,
+        -0.19526039063930511,
+        -0.8100081086158752
+      ],
+      "BoundsMaximum": [
+        0.3429804742336273,
+        0.3543902337551117,
+        0.503000020980835
+      ],
+      "Size": [
+        0.6859609484672546,
+        0.5496506243944168,
+        1.3130081295967102
+      ],
+      "NormalRange": [
+        0.9999999600237544,
+        1.00000004170994
+      ],
+      "UnitNormalWorst": 4.1709939946343866e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "shortfin-mako",
+      "Name": "Shortfin mako",
+      "Section": "Sharks",
+      "Environment": "DeepReef",
+      "Seed": 15,
+      "PartCount": 10,
+      "VertexCount": 7786,
+      "TriangleCount": 14168,
+      "BoundsMinimum": [
+        -0.3565168082714081,
+        -0.2101263850927353,
+        -0.7567716240882874
+      ],
+      "BoundsMaximum": [
+        0.3565168082714081,
+        0.3031558096408844,
+        0.503000020980835
+      ],
+      "Size": [
+        0.7130336165428162,
+        0.5132821947336197,
+        1.2597716450691223
+      ],
+      "NormalRange": [
+        0.9999999603999435,
+        1.0000000388822745
+      ],
+      "UnitNormalWorst": 3.960005645620157e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "blue-shark",
+      "Name": "Blue shark",
+      "Section": "Sharks",
+      "Environment": "DeepReef",
+      "Seed": 16,
+      "PartCount": 10,
+      "VertexCount": 7806,
+      "TriangleCount": 14240,
+      "BoundsMinimum": [
+        -0.4008033871650696,
+        -0.16452188789844513,
+        -0.8075166344642639
+      ],
+      "BoundsMaximum": [
+        0.4008033871650696,
+        0.2456362545490265,
+        0.503000020980835
+      ],
+      "Size": [
+        0.8016067743301392,
+        0.4101581424474716,
+        1.3105166554450989
+      ],
+      "NormalRange": [
+        0.9999999590733736,
+        1.0000000392493908
+      ],
+      "UnitNormalWorst": 4.092662642118938e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "zebra-shark",
+      "Name": "Zebra shark",
+      "Section": "Sharks",
+      "Environment": "ClearLagoon",
+      "Seed": 17,
+      "PartCount": 11,
+      "VertexCount": 7756,
+      "TriangleCount": 14368,
+      "BoundsMinimum": [
+        -0.2736613154411316,
+        -0.15524829924106598,
+        -0.9072428345680237
+      ],
+      "BoundsMaximum": [
+        0.2736613154411316,
+        0.2734869420528412,
+        0.503000020980835
+      ],
+      "Size": [
+        0.5473226308822632,
+        0.42873524129390717,
+        1.4102428555488586
+      ],
+      "NormalRange": [
+        0.9999999602450448,
+        1.0000000415809835
+      ],
+      "UnitNormalWorst": 4.1580983545230765e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "nurse-shark",
+      "Name": "Nurse shark",
+      "Section": "Sharks",
+      "Environment": "ClearLagoon",
+      "Seed": 18,
+      "PartCount": 11,
+      "VertexCount": 7900,
+      "TriangleCount": 14652,
+      "BoundsMinimum": [
+        -0.2639198899269104,
+        -0.15795277059078217,
+        -0.7337473630905151
+      ],
+      "BoundsMaximum": [
+        0.2639198899269104,
+        0.2252729833126068,
+        0.5143433213233948
+      ],
+      "Size": [
+        0.5278397798538208,
+        0.383225753903389,
+        1.24809068441391
+      ],
+      "NormalRange": [
+        0.9999999596324823,
+        1.0000000398265767
+      ],
+      "UnitNormalWorst": 4.0367517661898944e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "goblin-shark",
+      "Name": "Goblin shark",
+      "Section": "Sharks",
+      "Environment": "Abyss",
+      "Seed": 19,
+      "PartCount": 11,
+      "VertexCount": 8202,
+      "TriangleCount": 14976,
+      "BoundsMinimum": [
+        -0.2881664037704468,
+        -0.16504992544651031,
+        -0.7647979855537415
+      ],
+      "BoundsMaximum": [
+        0.2881664037704468,
+        0.22245948016643524,
+        0.8100000023841858
+      ],
+      "Size": [
+        0.5763328075408936,
+        0.38750940561294556,
+        1.5747979879379272
+      ],
+      "NormalRange": [
+        0.9999999605354902,
+        1.0000000397888065
+      ],
+      "UnitNormalWorst": 3.9788806471818816e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "thresher-shark",
+      "Name": "Common thresher",
+      "Section": "Sharks",
+      "Environment": "DeepReef",
+      "Seed": 20,
+      "PartCount": 10,
+      "VertexCount": 7734,
+      "TriangleCount": 14308,
+      "BoundsMinimum": [
+        -0.3781128227710724,
+        -0.15658695995807648,
+        -1.2625479698181152
+      ],
+      "BoundsMaximum": [
+        0.3781128227710724,
+        0.30845651030540466,
+        0.503000020980835
+      ],
+      "Size": [
+        0.7562256455421448,
+        0.46504347026348114,
+        1.7655479907989502
+      ],
+      "NormalRange": [
+        0.9999999610507903,
+        1.0000000421056714
+      ],
+      "UnitNormalWorst": 4.2105671393954935e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "basking-shark",
+      "Name": "Basking shark",
+      "Section": "Sharks",
+      "Environment": "DeepReef",
+      "Seed": 21,
+      "PartCount": 9,
+      "VertexCount": 7568,
+      "TriangleCount": 14200,
+      "BoundsMinimum": [
+        -0.3920896053314209,
+        -0.27693137526512146,
+        -0.8852722644805908
+      ],
+      "BoundsMaximum": [
+        0.3920896053314209,
+        0.37810391187667847,
+        0.503000020980835
+      ],
+      "Size": [
+        0.7841792106628418,
+        0.6550352871417999,
+        1.3882722854614258
+      ],
+      "NormalRange": [
+        0.9999999612053536,
+        1.0000000404290459
+      ],
+      "UnitNormalWorst": 4.042904588885676e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "blacktip-reef-shark",
+      "Name": "Blacktip reef shark",
+      "Section": "Sharks",
+      "Environment": "ClearLagoon",
+      "Seed": 22,
+      "PartCount": 10,
+      "VertexCount": 7618,
+      "TriangleCount": 14112,
+      "BoundsMinimum": [
+        -0.31482866406440735,
+        -0.164633646607399,
+        -0.7782301902770996
+      ],
+      "BoundsMaximum": [
+        0.31482866406440735,
+        0.28986895084381104,
+        0.503000020980835
+      ],
+      "Size": [
+        0.6296573281288147,
+        0.45450259745121,
+        1.2812302112579346
+      ],
+      "NormalRange": [
+        0.9999999547846776,
+        1.0000000429943716
+      ],
+      "UnitNormalWorst": 4.521532237511394e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "kohaku-koi",
+      "Name": "Kohaku koi",
+      "Section": "Koi",
+      "Environment": "ClearLagoon",
+      "Seed": 31,
+      "PartCount": 9,
+      "VertexCount": 7751,
+      "TriangleCount": 14576,
+      "BoundsMinimum": [
+        -0.23857605457305908,
+        -0.20665118098258972,
+        -0.6793316602706909
+      ],
+      "BoundsMaximum": [
+        0.23857605457305908,
+        0.24625588953495026,
+        0.5198385715484619
+      ],
+      "Size": [
+        0.47715210914611816,
+        0.45290707051754,
+        1.1991702318191528
+      ],
+      "NormalRange": [
+        0.9999999576005889,
+        1.0000000414757728
+      ],
+      "UnitNormalWorst": 4.239941109318579e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "showa-koi",
+      "Name": "Showa koi",
+      "Section": "Koi",
+      "Environment": "ClearLagoon",
+      "Seed": 32,
+      "PartCount": 9,
+      "VertexCount": 7751,
+      "TriangleCount": 14576,
+      "BoundsMinimum": [
+        -0.23857605457305908,
+        -0.20665118098258972,
+        -0.6793316602706909
+      ],
+      "BoundsMaximum": [
+        0.23857605457305908,
+        0.24625588953495026,
+        0.5198385715484619
+      ],
+      "Size": [
+        0.47715210914611816,
+        0.45290707051754,
+        1.1991702318191528
+      ],
+      "NormalRange": [
+        0.9999999576005889,
+        1.0000000414757728
+      ],
+      "UnitNormalWorst": 4.239941109318579e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "taisho-sanke",
+      "Name": "Taisho sanke koi",
+      "Section": "Koi",
+      "Environment": "ClearLagoon",
+      "Seed": 33,
+      "PartCount": 9,
+      "VertexCount": 7751,
+      "TriangleCount": 14576,
+      "BoundsMinimum": [
+        -0.23857605457305908,
+        -0.20665118098258972,
+        -0.6793316602706909
+      ],
+      "BoundsMaximum": [
+        0.23857605457305908,
+        0.24625588953495026,
+        0.5198385715484619
+      ],
+      "Size": [
+        0.47715210914611816,
+        0.45290707051754,
+        1.1991702318191528
+      ],
+      "NormalRange": [
+        0.9999999576005889,
+        1.0000000414757728
+      ],
+      "UnitNormalWorst": 4.239941109318579e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "ogon-koi",
+      "Name": "Yamabuki ogon koi",
+      "Section": "Koi",
+      "Environment": "ClearLagoon",
+      "Seed": 34,
+      "PartCount": 9,
+      "VertexCount": 7751,
+      "TriangleCount": 14576,
+      "BoundsMinimum": [
+        -0.23857605457305908,
+        -0.20665118098258972,
+        -0.6793316602706909
+      ],
+      "BoundsMaximum": [
+        0.23857605457305908,
+        0.24625588953495026,
+        0.5198385715484619
+      ],
+      "Size": [
+        0.47715210914611816,
+        0.45290707051754,
+        1.1991702318191528
+      ],
+      "NormalRange": [
+        0.9999999576005889,
+        1.0000000414757728
+      ],
+      "UnitNormalWorst": 4.239941109318579e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "tancho-koi",
+      "Name": "Tancho koi",
+      "Section": "Koi",
+      "Environment": "ClearLagoon",
+      "Seed": 35,
+      "PartCount": 9,
+      "VertexCount": 7751,
+      "TriangleCount": 14576,
+      "BoundsMinimum": [
+        -0.23857605457305908,
+        -0.20665118098258972,
+        -0.6793316602706909
+      ],
+      "BoundsMaximum": [
+        0.23857605457305908,
+        0.24625588953495026,
+        0.5198385715484619
+      ],
+      "Size": [
+        0.47715210914611816,
+        0.45290707051754,
+        1.1991702318191528
+      ],
+      "NormalRange": [
+        0.9999999576005889,
+        1.0000000414757728
+      ],
+      "UnitNormalWorst": 4.239941109318579e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "asagi-koi",
+      "Name": "Asagi koi",
+      "Section": "Koi",
+      "Environment": "ClearLagoon",
+      "Seed": 36,
+      "PartCount": 9,
+      "VertexCount": 7751,
+      "TriangleCount": 14576,
+      "BoundsMinimum": [
+        -0.23857605457305908,
+        -0.20665118098258972,
+        -0.6793316602706909
+      ],
+      "BoundsMaximum": [
+        0.23857605457305908,
+        0.24625588953495026,
+        0.5198385715484619
+      ],
+      "Size": [
+        0.47715210914611816,
+        0.45290707051754,
+        1.1991702318191528
+      ],
+      "NormalRange": [
+        0.9999999576005889,
+        1.0000000414757728
+      ],
+      "UnitNormalWorst": 4.239941109318579e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "butterfly-koi",
+      "Name": "Butterfly koi",
+      "Section": "Koi",
+      "Environment": "ClearLagoon",
+      "Seed": 37,
+      "PartCount": 9,
+      "VertexCount": 8701,
+      "TriangleCount": 16376,
+      "BoundsMinimum": [
+        -0.31570613384246826,
+        -0.26068589091300964,
+        -1.0004639625549316
+      ],
+      "BoundsMaximum": [
+        0.31570613384246826,
+        0.33459165692329407,
+        0.5194021463394165
+      ],
+      "Size": [
+        0.6314122676849365,
+        0.5952775478363037,
+        1.5198661088943481
+      ],
+      "NormalRange": [
+        0.9999999576005889,
+        1.0000000414757728
+      ],
+      "UnitNormalWorst": 4.239941109318579e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "goliath-tigerfish",
+      "Name": "Goliath tigerfish",
+      "Section": "Tiger Fish",
+      "Environment": "DeepReef",
+      "Seed": 51,
+      "PartCount": 10,
+      "VertexCount": 7788,
+      "TriangleCount": 14208,
+      "BoundsMinimum": [
+        -0.2745160162448883,
+        -0.2046365737915039,
+        -0.7000805735588074
+      ],
+      "BoundsMaximum": [
+        0.2745160162448883,
+        0.246418297290802,
+        0.503000020980835
+      ],
+      "Size": [
+        0.5490320324897766,
+        0.4510548710823059,
+        1.2030805945396423
+      ],
+      "NormalRange": [
+        0.999999961822542,
+        1.0000000502712738
+      ],
+      "UnitNormalWorst": 5.027127381040941e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "tiger-barb",
+      "Name": "Tiger barb",
+      "Section": "Tiger Fish",
+      "Environment": "ClearLagoon",
+      "Seed": 52,
+      "PartCount": 9,
+      "VertexCount": 7452,
+      "TriangleCount": 13992,
+      "BoundsMinimum": [
+        -0.21247659623622894,
+        -0.2019062042236328,
+        -0.6623821258544922
+      ],
+      "BoundsMaximum": [
+        0.21247659623622894,
+        0.33020463585853577,
+        0.503000020980835
+      ],
+      "Size": [
+        0.4249531924724579,
+        0.5321108400821686,
+        1.1653821468353271
+      ],
+      "NormalRange": [
+        0.9999999582844015,
+        1.000000039632515
+      ],
+      "UnitNormalWorst": 4.1715598531055775e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "siamese-tigerfish",
+      "Name": "Siamese tigerfish",
+      "Section": "Tiger Fish",
+      "Environment": "ClearLagoon",
+      "Seed": 53,
+      "PartCount": 9,
+      "VertexCount": 7709,
+      "TriangleCount": 14352,
+      "BoundsMinimum": [
+        -0.23690055310726166,
+        -0.2596144676208496,
+        -0.7020000219345093
+      ],
+      "BoundsMaximum": [
+        0.23690055310726166,
+        0.3429548740386963,
+        0.503000020980835
+      ],
+      "Size": [
+        0.4738011062145233,
+        0.6025693416595459,
+        1.2050000429153442
+      ],
+      "NormalRange": [
+        0.9999999621541572,
+        1.0000000385067855
+      ],
+      "UnitNormalWorst": 3.850678553796172e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "mandarinfish",
+      "Name": "Mandarinfish",
+      "Section": "Exotic",
+      "Environment": "ClearLagoon",
+      "Seed": 61,
+      "PartCount": 9,
+      "VertexCount": 8054,
+      "TriangleCount": 15120,
+      "BoundsMinimum": [
+        -0.2634221017360687,
+        -0.19114595651626587,
+        -0.722000002861023
+      ],
+      "BoundsMaximum": [
+        0.2634221017360687,
+        0.25349318981170654,
+        0.503000020980835
+      ],
+      "Size": [
+        0.5268442034721375,
+        0.4446391463279724,
+        1.225000023841858
+      ],
+      "NormalRange": [
+        0.9999999607833063,
+        1.0000000403221003
+      ],
+      "UnitNormalWorst": 4.032210032534067e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "lionfish",
+      "Name": "Red lionfish",
+      "Section": "Exotic",
+      "Environment": "DeepReef",
+      "Seed": 62,
+      "PartCount": 9,
+      "VertexCount": 9403,
+      "TriangleCount": 17640,
+      "BoundsMinimum": [
+        -0.4324962794780731,
+        -0.2978329062461853,
+        -0.6819999814033508
+      ],
+      "BoundsMaximum": [
+        0.4324962794780731,
+        0.5171770453453064,
+        0.503000020980835
+      ],
+      "Size": [
+        0.8649925589561462,
+        0.8150099515914917,
+        1.1850000023841858
+      ],
+      "NormalRange": [
+        0.9999999604277057,
+        1.000000040073357
+      ],
+      "UnitNormalWorst": 4.0073357077119454e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "moorish-idol",
+      "Name": "Moorish idol",
+      "Section": "Exotic",
+      "Environment": "ClearLagoon",
+      "Seed": 63,
+      "PartCount": 9,
+      "VertexCount": 8521,
+      "TriangleCount": 16040,
+      "BoundsMinimum": [
+        -0.18658427894115448,
+        -0.2653309404850006,
+        -0.671999990940094
+      ],
+      "BoundsMaximum": [
+        0.18658427894115448,
+        0.3818916082382202,
+        0.5669999718666077
+      ],
+      "Size": [
+        0.37316855788230896,
+        0.6472225487232208,
+        1.2389999628067017
+      ],
+      "NormalRange": [
+        0.99999995998009,
+        1.0000000386810177
+      ],
+      "UnitNormalWorst": 4.001991005253558e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "emperor-angelfish",
+      "Name": "Emperor angelfish",
+      "Section": "Exotic",
+      "Environment": "ClearLagoon",
+      "Seed": 64,
+      "PartCount": 9,
+      "VertexCount": 8671,
+      "TriangleCount": 16136,
+      "BoundsMinimum": [
+        -0.21591651439666748,
+        -0.26547807455062866,
+        -0.671999990940094
+      ],
+      "BoundsMaximum": [
+        0.21591651439666748,
+        0.294720321893692,
+        0.503000020980835
+      ],
+      "Size": [
+        0.43183302879333496,
+        0.5601983964443207,
+        1.175000011920929
+      ],
+      "NormalRange": [
+        0.9999999532436473,
+        1.0000000406869531
+      ],
+      "UnitNormalWorst": 4.675635267847866e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "clownfish",
+      "Name": "Clownfish",
+      "Section": "Exotic",
+      "Environment": "ClearLagoon",
+      "Seed": 65,
+      "PartCount": 8,
+      "VertexCount": 7457,
+      "TriangleCount": 14032,
+      "BoundsMinimum": [
+        -0.24106919765472412,
+        -0.19697293639183044,
+        -0.6769999861717224
+      ],
+      "BoundsMaximum": [
+        0.24106919765472412,
+        0.2702414393424988,
+        0.503000020980835
+      ],
+      "Size": [
+        0.48213839530944824,
+        0.4672143757343292,
+        1.1800000071525574
+      ],
+      "NormalRange": [
+        0.9999999615174118,
+        1.0000000398733095
+      ],
+      "UnitNormalWorst": 3.9873309543025925e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "regal-blue-tang",
+      "Name": "Regal blue tang",
+      "Section": "Exotic",
+      "Environment": "ClearLagoon",
+      "Seed": 66,
+      "PartCount": 8,
+      "VertexCount": 7979,
+      "TriangleCount": 14984,
+      "BoundsMinimum": [
+        -0.19512467086315155,
+        -0.23130349814891815,
+        -0.6620000004768372
+      ],
+      "BoundsMaximum": [
+        0.19512467086315155,
+        0.24627095460891724,
+        0.503000020980835
+      ],
+      "Size": [
+        0.3902493417263031,
+        0.4775744527578354,
+        1.1650000214576721
+      ],
+      "NormalRange": [
+        0.9999999601267628,
+        1.0000000396883642
+      ],
+      "UnitNormalWorst": 3.987323715648472e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "yellow-tang",
+      "Name": "Yellow tang",
+      "Section": "Exotic",
+      "Environment": "ClearLagoon",
+      "Seed": 67,
+      "PartCount": 10,
+      "VertexCount": 8867,
+      "TriangleCount": 16544,
+      "BoundsMinimum": [
+        -0.18616358935832977,
+        -0.28844738006591797,
+        -0.6919999718666077
+      ],
+      "BoundsMaximum": [
+        0.18616358935832977,
+        0.334989994764328,
+        0.5550000071525574
+      ],
+      "Size": [
+        0.37232717871665955,
+        0.623437374830246,
+        1.246999979019165
+      ],
+      "NormalRange": [
+        0.9999999623799554,
+        1.00000003956684
+      ],
+      "UnitNormalWorst": 3.956684002659472e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "clown-triggerfish",
+      "Name": "Clown triggerfish",
+      "Section": "Exotic",
+      "Environment": "ClearLagoon",
+      "Seed": 68,
+      "PartCount": 9,
+      "VertexCount": 7631,
+      "TriangleCount": 14280,
+      "BoundsMinimum": [
+        -0.23286399245262146,
+        -0.253497838973999,
+        -0.6769999861717224
+      ],
+      "BoundsMaximum": [
+        0.23286399245262146,
+        0.3246992230415344,
+        0.503000020980835
+      ],
+      "Size": [
+        0.4657279849052429,
+        0.5781970620155334,
+        1.1800000071525574
+      ],
+      "NormalRange": [
+        0.9999999592823229,
+        1.0000000391217025
+      ],
+      "UnitNormalWorst": 4.071767711888441e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "seahorse",
+      "Name": "Seahorse",
+      "Section": "Exotic",
+      "Environment": "ClearLagoon",
+      "Seed": 69,
+      "PartCount": 7,
+      "VertexCount": 7130,
+      "TriangleCount": 13465,
+      "BoundsMinimum": [
+        -0.13601240515708923,
+        -0.1438830941915512,
+        -0.313347190618515
+      ],
+      "BoundsMaximum": [
+        0.13601240515708923,
+        0.5631901025772095,
+        0.30783480405807495
+      ],
+      "Size": [
+        0.27202481031417847,
+        0.7070731967687607,
+        0.62118199467659
+      ],
+      "NormalRange": [
+        0.9999999584534948,
+        1.0000000430975282
+      ],
+      "UnitNormalWorst": 4.3097528212854286e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "ocean-sunfish",
+      "Name": "Ocean sunfish",
+      "Section": "Exotic",
+      "Environment": "DeepReef",
+      "Seed": 70,
+      "PartCount": 8,
+      "VertexCount": 7795,
+      "TriangleCount": 14672,
+      "BoundsMinimum": [
+        -0.18546634912490845,
+        -0.5792164206504822,
+        -0.5838000178337097
+      ],
+      "BoundsMaximum": [
+        0.18546634912490845,
+        0.5987585783004761,
+        0.503000020980835
+      ],
+      "Size": [
+        0.3709326982498169,
+        1.1779749989509583,
+        1.0868000388145447
+      ],
+      "NormalRange": [
+        0.9999999609847358,
+        1.00000003967265
+      ],
+      "UnitNormalWorst": 3.9672650054001224e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "anglerfish",
+      "Name": "Humpback anglerfish",
+      "Section": "Exotic",
+      "Environment": "Abyss",
+      "Seed": 71,
+      "PartCount": 11,
+      "VertexCount": 7768,
+      "TriangleCount": 14224,
+      "BoundsMinimum": [
+        -0.23099881410598755,
+        -0.23475907742977142,
+        -0.6620000004768372
+      ],
+      "BoundsMaximum": [
+        0.23099881410598755,
+        0.26502832770347595,
+        0.7632485628128052
+      ],
+      "Size": [
+        0.4619976282119751,
+        0.4997874051332474,
+        1.4252485632896423
+      ],
+      "NormalRange": [
+        0.9999999568588372,
+        1.0000000403552403
+      ],
+      "UnitNormalWorst": 4.3141162753279616e-8,
+      "DegenerateTriangles": 124,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "sailfish",
+      "Name": "Indo-Pacific sailfish",
+      "Section": "Exotic",
+      "Environment": "DeepReef",
+      "Seed": 72,
+      "PartCount": 11,
+      "VertexCount": 9092,
+      "TriangleCount": 16624,
+      "BoundsMinimum": [
+        -0.28881368041038513,
+        -0.24188999831676483,
+        -0.6926491260528564
+      ],
+      "BoundsMaximum": [
+        0.28881368041038513,
+        0.38784462213516235,
+        0.8980000019073486
+      ],
+      "Size": [
+        0.5776273608207703,
+        0.6297346204519272,
+        1.590649127960205
+      ],
+      "NormalRange": [
+        0.9999999627725711,
+        1.0000000399936566
+      ],
+      "UnitNormalWorst": 3.999365660867227e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "betta-fish",
+      "Name": "Halfmoon betta",
+      "Section": "Exotic",
+      "Environment": "Studio",
+      "Seed": 73,
+      "PartCount": 8,
+      "VertexCount": 9479,
+      "TriangleCount": 17840,
+      "BoundsMinimum": [
+        -0.15763045847415924,
+        -0.2946348488330841,
+        -0.9683640003204346
+      ],
+      "BoundsMaximum": [
+        0.15763045847415924,
+        0.30069953203201294,
+        0.503000020980835
+      ],
+      "Size": [
+        0.3152609169483185,
+        0.595334380865097,
+        1.4713640213012695
+      ],
+      "NormalRange": [
+        0.9999999609484208,
+        1.0000000394802016
+      ],
+      "UnitNormalWorst": 3.9480201552422045e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    },
+    {
+      "Id": "pufferfish",
+      "Name": "White-spotted puffer",
+      "Section": "Exotic",
+      "Environment": "ClearLagoon",
+      "Seed": 74,
+      "PartCount": 9,
+      "VertexCount": 8383,
+      "TriangleCount": 13584,
+      "BoundsMinimum": [
+        -0.27845481038093567,
+        -0.24405260384082794,
+        -0.6570000052452087
+      ],
+      "BoundsMaximum": [
+        0.27845481038093567,
+        0.25168371200561523,
+        0.503000020980835
+      ],
+      "Size": [
+        0.5569096207618713,
+        0.4957363158464432,
+        1.1600000262260437
+      ],
+      "NormalRange": [
+        0.9999999585772015,
+        1.0000000389444899
+      ],
+      "UnitNormalWorst": 4.142279852459296e-8,
+      "DegenerateTriangles": 88,
+      "PaletteCount": 8,
+      "Problems": []
+    }
+  ],
+  "Sections": [
+    "Sharks",
+    "Koi",
+    "Tiger Fish",
+    "Exotic"
+  ],
+  "TotalVertices": 288630,
+  "TotalTriangles": 535041,
+  "MinimumTriangles": 13465,
+  "MaximumTriangles": 17840,
+  "Checks": 19,
+  "FailedChecks": 0,
+  "Failures": [],
+  "Checks_detail": [
+    {
+      "Name": "Species count is 36",
+      "Passed": true,
+      "Detail": "Found 36"
+    },
+    {
+      "Name": "Four biological sections",
+      "Passed": true,
+      "Detail": "Sharks, Koi, Tiger Fish, Exotic"
+    },
+    {
+      "Name": "Unique identifiers",
+      "Passed": true,
+      "Detail": "36 unique of 36"
+    },
+    {
+      "Name": "All species geometry passed",
+      "Passed": true,
+      "Detail": "0 species with problems"
+    },
+    {
+      "Name": "Total triangle budget under 700k",
+      "Passed": true,
+      "Detail": "535041 triangles"
+    },
+    {
+      "Name": "Seed determinism (same seed identical)",
+      "Passed": true,
+      "Detail": "Bit-identical across repeated builds"
+    },
+    {
+      "Name": "Seed variation produces different geometry",
+      "Passed": true,
+      "Detail": "Bounds delta 5.58e-3"
+    },
+    {
+      "Name": "Seed variation shifts palette and pattern",
+      "Passed": true,
+      "Detail": "Palette delta 6.631, patch seed 1 -> 29"
+    },
+    {
+      "Name": "Seahorse height dominates length",
+      "Passed": true,
+      "Detail": "0.27 x 0.71 x 0.62"
+    },
+    {
+      "Name": "Thresher tail extends bounds",
+      "Passed": true,
+      "Detail": "Length 1.77"
+    },
+    {
+      "Name": "NormalizeVector falls back on zero",
+      "Passed": true,
+      "Detail": "0,0,0"
+    },
+    {
+      "Name": "Orbit camera matrices finite",
+      "Passed": true,
+      "Detail": "Eye 1.17, 0.50, 2.15"
+    },
+    {
+      "Name": "Rotation and translation matrices compose",
+      "Passed": true,
+      "Detail": "Rotation[2] = -1.000, Composed[12] = 3.00"
+    },
+    {
+      "Name": "Perspective and look-at matrices finite",
+      "Passed": true,
+      "Detail": "Both finite"
+    },
+    {
+      "Name": "Environment preset DeepReef",
+      "Passed": true,
+      "Detail": "All colour and light vectors finite"
+    },
+    {
+      "Name": "Environment preset Abyss",
+      "Passed": true,
+      "Detail": "All colour and light vectors finite"
+    },
+    {
+      "Name": "Environment preset ClearLagoon",
+      "Passed": true,
+      "Detail": "All colour and light vectors finite"
+    },
+    {
+      "Name": "Environment preset Studio",
+      "Passed": true,
+      "Detail": "All colour and light vectors finite"
+    },
+    {
+      "Name": "Every static check passed",
+      "Passed": true,
+      "Detail": "No failures"
+    }
+  ]
+}
