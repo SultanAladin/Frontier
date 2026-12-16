@@ -149,10 +149,10 @@
   <main class="wrap">
     <header class="head">
       <div>
-        <div class="eyebrow">Blender 5.0.1 · Cycles CPU · OpenImageDenoise</div>
+        <div class="eyebrow">Blender 5.0.1 · Cycles CPU · OpenImageDenoise · v2 Combat Rig</div>
         <h1>Industrial Tactical Bipedal Mecha</h1>
       </div>
-      <div class="sub">Seamless 360° Turntable · Rigged Idle Animation</div>
+      <div class="sub">Walk Cycle → Shoulder Aim → Rapid Burst Fire</div>
     </header>
 
     <section class="stage">
@@ -174,17 +174,19 @@
     </section>
 
     <section class="stats">
-      <div class="stat"><div class="k">Geometry</div><div class="v">3,320 verts · 3,172 faces</div></div>
-      <div class="stat"><div class="k">Animation</div><div class="v">60 frames · 20 fps · 3.0s loop</div></div>
+      <div class="stat"><div class="k">Geometry</div><div class="v">10,360 verts · 9,008 faces</div></div>
+      <div class="stat"><div class="k">Sequence</div><div class="v">90 frames · 20 fps · 4.5s loop</div></div>
       <div class="stat"><div class="k">Resolution</div><div class="v">640 × 480 H.264 (yuv420p)</div></div>
-      <div class="stat"><div class="k">Engine</div><div class="v">Cycles CPU · AgX · OIDN</div></div>
+      <div class="stat"><div class="k">Features</div><div class="v">Walk · Aim · Burst · Decals</div></div>
     </section>
 
     <p class="note">
-      Procedurally modeled, rigged, animated, and path-traced in headless Blender 5.0.1 via
-      <code>build_mecha.py</code>. Articulated rig features torso breathing, grounded pelvis weight shift,
-      target-scanning sensor head, rotating turret pod, left-arm sway, and antenna vibration during a full
-      360° studio orbit. Open <code>tactical_mecha.blend</code> directly in Blender to inspect or edit every mesh and keyframe.
+      Procedurally modeled, textured (packed RGBA stencils: <code>UNIT-13</code>, <code>MK-IV</code>,
+      <code>A-09</code>, hazard stripes, test-bay grid), rigged, animated, and path-traced in headless Blender 5.0.1
+      via <code>build_mecha.py</code> + <code>textures.py</code>. Multi-phase combat sequence features two heavy
+      stomping bipedal strides, braced crouch stance, quaternion-slerped rifle raise, four burst shots with
+      translucent fiery muzzle blast, orange dynamic bounce light, tracer bolts, ejecting brass casings,
+      recoil antenna whip, and handheld camera shake.
     </p>
   </main>
 
