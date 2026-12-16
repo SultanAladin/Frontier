@@ -28,10 +28,15 @@ export const TI=[
     ink:'#ebfff2',edge:'#5cf09448',spec:'#beffd660',rail:'#4fd96c',rim:'#34d96d',chipFill:'#a6f0be',chipLine:'#052611a8'
 },
 {
-    name:'Amethyst',code:'0009 · Am',price:9.99,note:'Early builds',kind:'neo',
-    metal:'linear-gradient(138deg,#2a183f 0%,#160c22 52%,#0b0611 100%)',
-    conic:'conic-gradient(from 24deg at 46% 52%,#0e0717,#47286e,#170c26,#583287,#0f081a,#3d225e,#0e0717)',
-    conicOp:'.74',ink:'#e9dafc',edge:'#b384f540',spec:'#d2b3ff62',rail:'#b384f5',rim:'#8f5ad9',chipFill:'#a98ccf',chipLine:'#15082699'
+    name:'Amber',code:'0016 · Ab',price:9.99,note:'Early builds',kind:'neo',
+    metal:'linear-gradient(138deg,#3a2006 0%,#1d0f03 52%,#0c0601 100%)',
+    conic:'conic-gradient(from 24deg at 46% 52%,#140a02,#7a3f08,#221104,#b06010,#180b02,#5f3107,#140a02)',
+    conicOp:'.76',ink:'#ffeed2',edge:'#f5a63844',spec:'#ffd89464',rail:'#f5a638',rim:'#d9861f',chipFill:'#f0c175',chipLine:'#261302aa'
+},
+{
+    name:'Arctic',code:'0032 · Ar',price:14.99,note:'Frost sync',kind:'arctic',
+    metal:'#04111c',conic:'none',conicOp:'0',
+    ink:'#eefaff',edge:'#92e4ff4c',spec:'#d6f6ff66',rail:'#7ce8ff',rim:'#58d0f5',chipFill:'#bfefff',chipLine:'#062030aa'
 },
 {
     name:'Chrome',code:'0024 · Cr',price:19.99,note:'Private rooms',kind:'chrome',

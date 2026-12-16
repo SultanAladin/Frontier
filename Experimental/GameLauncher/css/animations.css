@@ -1,6 +1,6 @@
 /* Shelf — Centralized keyframes, self-animations, carousel parallax & reduced-motion rules */
 
-/* Amethyst continuous anisotropy rotation */
+/* Amber continuous anisotropy rotation */
 @keyframes neoSpin{to{transform:rotate(360deg)}}
 
 /* Emerald drifting aurora orbs */
@@ -41,6 +41,6 @@
     .carousel-track,.v,.ccar-track,.ccar-track .tc,
     .ccar-track .tc .mcard-top,.ccar-track .tc .mcard-mid,.ccar-track .tc .mcard-ring,
     .topup-drawer,.topup-drawer-inner{transition:none !important}
-    .em-orb,.mcard-neo .mcard-grain,.mcard.mcard-chrome,
+    .em-orb,.arc-orb,.mcard-neo .mcard-grain,.mcard.mcard-chrome,
     .mcard.mcard-chrome::before,.mcard.mcard-chrome::after,.coin-holo-sweep{animation:none !important}
 }

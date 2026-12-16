@@ -1,4 +1,4 @@
-/* Shelf — Pixelcoin card finishes (Quartz, Carbon, Emerald, Amethyst, Chrome), carousel & inline top-up drawer */
+/* Shelf — Pixelcoin card finishes (Quartz, Carbon, Emerald, Amber, Arctic, Chrome), carousel & inline top-up drawer */
 
 .cards-grid-wrap{background:#000;border:1px solid var(--ln);border-radius:24px;padding:28px}
 .cards-stage{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:26px}
@@ -96,6 +96,19 @@
 .em-orb.o1{width:76%;height:92%;left:-14%;top:-24%;background:radial-gradient(circle,#34ff88 0%,rgba(22,190,94,.55) 42%,transparent 72%);opacity:.84;animation:emDrift1 5.2s ease-in-out infinite alternate}
 .em-orb.o2{width:72%;height:86%;right:-18%;bottom:-26%;background:radial-gradient(circle,#14d998 0%,rgba(12,130,118,.48) 45%,transparent 74%);opacity:.78;animation:emDrift2 6.4s ease-in-out infinite alternate}
 .em-orb.o3{width:54%;height:68%;left:24%;top:18%;background:radial-gradient(circle,#1f8cff 0%,rgba(20,160,120,.38) 46%,transparent 74%);opacity:.42;animation:emDrift3 4.6s ease-in-out infinite alternate}
+
+/* Arctic glacial frost aurora card */
+.mcard.mcard-arctic{
+    background:#04111c;
+    border-color:rgba(146,228,255,.32);
+    box-shadow:inset 0 1px 0 rgba(214,246,255,.38),inset 0 -1px 0 rgba(0,0,0,.7),0 24px 44px -20px #000,0 0 34px -16px rgba(96,214,255,.4);
+}
+.mcard.mcard-arctic::before,.mcard.mcard-arctic::after{display:none}
+.mcard-arctic .mcard-grain{display:none}
+.arc-orb{position:absolute;border-radius:50%;filter:blur(34px);mix-blend-mode:screen;will-change:transform,opacity}
+.arc-orb.o1{width:76%;height:92%;left:-16%;top:-22%;background:radial-gradient(circle,#8eeeff 0%,rgba(72,196,245,.52) 44%,transparent 74%);opacity:.74;animation:emDrift1 5.8s ease-in-out infinite alternate}
+.arc-orb.o2{width:72%;height:86%;right:-18%;bottom:-24%;background:radial-gradient(circle,#3b8dff 0%,rgba(24,116,224,.46) 46%,transparent 74%);opacity:.68;animation:emDrift2 6.8s ease-in-out infinite alternate}
+.arc-orb.o3{width:56%;height:70%;left:20%;top:16%;background:radial-gradient(circle,#e6fbff 0%,rgba(142,232,255,.34) 48%,transparent 76%);opacity:.42;animation:emDrift3 5.1s ease-in-out infinite alternate}
 
 /* Chrome liquid-mirror card (continuously self-animates; faster sweep on hover) */
 .mcard.mcard-chrome{

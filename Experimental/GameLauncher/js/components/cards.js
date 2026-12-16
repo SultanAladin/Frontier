@@ -19,10 +19,11 @@ export const carbonRibbons=(tag='sm')=>`<svg class="mcard-ribbons" viewBox="0 0 
     <path d="M-10 192 C 110 192 214 142 280 -12 L 298 -12 C 232 152 122 212 -10 212 Z" fill="url(#crb2-${tag})"/>
 </svg>`;
 export const emeraldAurora=()=>`<div class="em-aurora" aria-hidden="true"><span class="em-orb o1"></span><span class="em-orb o2"></span><span class="em-orb o3"></span></div>`;
+export const arcticAurora=()=>`<div class="em-aurora" aria-hidden="true"><span class="arc-orb o1"></span><span class="arc-orb o2"></span><span class="arc-orb o3"></span></div>`;
 
 export function renderMetalCard(spec, large=false, isOwned=false, showPrice=false){
     const cls=spec.kind?` mcard-${spec.kind}`:'';
-    const fx=spec.kind==='carbon'?carbonRibbons(large?'lg':'sm'):spec.kind==='emerald'?emeraldAurora():'';
+    const fx=spec.kind==='carbon'?carbonRibbons(large?'lg':'sm'):spec.kind==='emerald'?emeraldAurora():spec.kind==='arctic'?arcticAurora():'';
     const mid=isOwned?`<div class="mcard-owner"><b>${S.profile.name}</b><small>${S.profile.uid}</small></div>`:`<span class="mcard-serial">${spec.code}</span>`;
     const priceTxt=typeof spec.price==='number'?(spec.free?'0.00 P · Free':`${spec.price.toFixed(2)} P/mo`):'';
     const priceTag=showPrice&&priceTxt?`<span class="mcard-price">${priceTxt}</span>`:'';

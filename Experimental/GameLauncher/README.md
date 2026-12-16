@@ -16,7 +16,7 @@ Open `http://localhost:8780/`.
 
 - `index.html` — Semantic shell loading modular CSS and `js/app.js`
 - `css/base.css` — Tokens, offline `DM Sans` fonts, layout, header, Library, Downloads, Profile & modals
-- `css/cards.css` — Pixelcoin card finishes (`Quartz`, `Carbon`, `Emerald`, `Amethyst`, `Chrome`), carousel & inline top-up drawer
+- `css/cards.css` — Pixelcoin card finishes (`Quartz`, `Carbon`, `Emerald`, `Amber`, `Arctic`, `Chrome`), carousel & inline top-up drawer
 - `css/animations.css` — Centralized `@keyframes`, self-animations, carousel parallax & `prefers-reduced-motion` rules
 - `js/data.js` — Constants, Pixelcoin catalog, state store `S`, DOM & file helpers
 - `js/animations.js` — Dedicated motion controller (toast, 3D card tilt, page carousel, card parallax, top-up drawer toggle)
