@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tactical Bipedal Mecha · Blender 5.0.1 Render</title>
+  <meta http-equiv="Cache-Control" content="no-store, must-revalidate" />
+  <title>Tactical Bipedal Mecha v2 · Walk, Aim &amp; Burst Fire</title>
   <style>
     :root {
       color-scheme: dark;
@@ -13,6 +14,7 @@
       --text: #f3f4f6;
       --muted: #8b929d;
       --olive: #6e876f;
+      --amber: #f59e0b;
       --cyan: #2bc6ff;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -50,6 +52,21 @@
       font-size: clamp(20px, 4vw, 28px);
       font-weight: 700;
       letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
     }
     .sub {
       color: var(--muted);
@@ -70,6 +87,45 @@
       aspect-ratio: 4 / 3;
       background: #cdd0d4;
       cursor: pointer;
+    }
+    .phases {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 10px 14px;
+      background: #0a0b0e;
+      border-top: 1px solid var(--line);
+    }
+    .phase-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #12151a;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 140ms ease;
+    }
+    .phase-btn span {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 500;
+      opacity: 0.72;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .phase-btn.active {
+      background: rgba(110, 135, 111, 0.24);
+      border-color: #89a58a;
+      color: #e6f4e7;
+    }
+    .phase-btn.fire.active {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(245, 158, 11, 0.75);
+      color: #fde68a;
     }
     .controls {
       display: flex;
@@ -149,14 +205,20 @@
   <main class="wrap">
     <header class="head">
       <div>
-        <div class="eyebrow">Blender 5.0.1 · Cycles CPU · OpenImageDenoise · v2 Combat Rig</div>
-        <h1>Industrial Tactical Bipedal Mecha</h1>
+        <div class="eyebrow">Blender 5.0.1 · Cycles CPU · OpenImageDenoise</div>
+        <h1>Industrial Tactical Bipedal Mecha <span class="badge">v2 Combat</span></h1>
       </div>
       <div class="sub">Walk Cycle → Shoulder Aim → Rapid Burst Fire</div>
     </header>
 
     <section class="stage">
-      <video id="vid" src="tactical_mecha.mp4" poster="poster.png" autoplay loop muted playsinline controls></video>
+      <video id="vid" src="tactical_mecha.mp4?v=164d4e6" poster="poster.png?v=164d4e6" autoplay loop muted playsinline controls></video>
+      <div class="phases" role="group" aria-label="Animation phases">
+        <button class="phase-btn active" data-time="0.0" type="button">1 · Walk<span>0.00s – 1.50s</span></button>
+        <button class="phase-btn" data-time="1.5" type="button">2 · Aim &amp; Brace<span>1.50s – 2.20s</span></button>
+        <button class="phase-btn fire" data-time="2.25" type="button">3 · Burst Fire<span>2.20s – 3.80s</span></button>
+        <button class="phase-btn" data-time="3.8" type="button">4 · Recover<span>3.80s – 4.50s</span></button>
+      </div>
       <div class="controls">
         <div class="btn-row">
           <button id="toggleBtn" type="button">Pause</button>
@@ -166,15 +228,15 @@
           <button id="fsBtn" type="button">Fullscreen</button>
         </div>
         <div class="btn-row">
-          <a class="btn" href="poster.png" download="tactical_mecha_poster.png">Poster PNG</a>
-          <a class="btn" href="tactical_mecha.mp4" download="tactical_mecha.mp4">MP4</a>
-          <a class="btn primary" href="tactical_mecha.blend" download="tactical_mecha.blend">Download .blend</a>
+          <a class="btn" href="poster.png?v=164d4e6" download="tactical_mecha_v2_poster.png">Poster PNG</a>
+          <a class="btn" href="tactical_mecha.mp4?v=164d4e6" download="tactical_mecha_v2.mp4">MP4</a>
+          <a class="btn primary" href="tactical_mecha.blend?v=164d4e6" download="tactical_mecha_v2.blend">Download .blend</a>
         </div>
       </div>
     </section>
 
     <section class="stats">
-      <div class="stat"><div class="k">Geometry</div><div class="v">10,360 verts · 9,008 faces</div></div>
+      <div class="stat"><div class="k">Geometry</div><div class="v">10,384 verts · 9,020 faces</div></div>
       <div class="stat"><div class="k">Sequence</div><div class="v">90 frames · 20 fps · 4.5s loop</div></div>
       <div class="stat"><div class="k">Resolution</div><div class="v">640 × 480 H.264 (yuv420p)</div></div>
       <div class="stat"><div class="k">Features</div><div class="v">Walk · Aim · Burst · Decals</div></div>
@@ -195,11 +257,27 @@
     const toggleBtn = document.getElementById('toggleBtn');
     const fsBtn = document.getElementById('fsBtn');
     const speeds = document.querySelectorAll('.spd');
+    const phases = document.querySelectorAll('.phase-btn');
 
     const syncLabel = () => { toggleBtn.textContent = vid.paused ? 'Play' : 'Pause'; };
     toggleBtn.addEventListener('click', () => { vid.paused ? vid.play() : vid.pause(); });
     vid.addEventListener('play', syncLabel);
     vid.addEventListener('pause', syncLabel);
+
+    phases.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        vid.currentTime = Number(btn.dataset.time);
+        vid.play().catch(() => {});
+      });
+    });
+
+    const syncPhase = () => {
+      const t = vid.currentTime || 0;
+      const idx = t < 1.5 ? 0 : t < 2.2 ? 1 : t < 3.8 ? 2 : 3;
+      phases.forEach((b, i) => b.classList.toggle('active', i === idx));
+    };
+    vid.addEventListener('timeupdate', syncPhase);
+    syncPhase();
 
     speeds.forEach((btn) => {
       btn.addEventListener('click', () => {
