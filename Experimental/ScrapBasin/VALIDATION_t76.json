@@ -1,0 +1,90 @@
+{
+  "blender": "4.2.0",
+  "variants": [
+    {
+      "variant": "FullCorrugated_T76",
+      "meshes_audited": 60,
+      "inverted_meshes": [],
+      "min_signed_volume_m3": 0.000803
+    },
+    {
+      "variant": "LShapeCleanValley_T76",
+      "meshes_audited": 80,
+      "inverted_meshes": [],
+      "min_signed_volume_m3": 0.000764
+    },
+    {
+      "variant": "CantileverTwoStorey_T76 (meshes)",
+      "meshes_audited": 105,
+      "inverted_meshes": [],
+      "min_signed_volume_m3": 0.000955
+    }
+  ],
+  "cantilever_posts": {
+    "posts": [
+      {
+        "x": -2.25,
+        "y": 2.56,
+        "bottom_centroid_xy": [
+          -2.25,
+          2.56
+        ],
+        "top_centroid_xy": [
+          -2.25,
+          2.56
+        ],
+        "plumb_drift_m": 0.0,
+        "min_z": 0.0,
+        "max_z": 2.82
+      },
+      {
+        "x": -0.75,
+        "y": 2.56,
+        "bottom_centroid_xy": [
+          -0.75,
+          2.56
+        ],
+        "top_centroid_xy": [
+          -0.75,
+          2.56
+        ],
+        "plumb_drift_m": 0.0,
+        "min_z": 0.0,
+        "max_z": 2.82
+      },
+      {
+        "x": 0.75,
+        "y": 2.56,
+        "bottom_centroid_xy": [
+          0.75,
+          2.56
+        ],
+        "top_centroid_xy": [
+          0.75,
+          2.56
+        ],
+        "plumb_drift_m": 0.0,
+        "min_z": 0.0,
+        "max_z": 2.82
+      },
+      {
+        "x": 2.25,
+        "y": 2.56,
+        "bottom_centroid_xy": [
+          2.25,
+          2.56
+        ],
+        "top_centroid_xy": [
+          2.25,
+          2.56
+        ],
+        "plumb_drift_m": 0.0,
+        "min_z": 0.0,
+        "max_z": 2.82
+      }
+    ],
+    "failures": [],
+    "sill_z": 2.8200000000000003
+  },
+  "ok": true
+}
