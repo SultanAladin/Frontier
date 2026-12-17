@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Frontier // Scrap Basin — Photorealistic Shacks &amp; Modular Kit (T73)</title>
+<title>Frontier // Scrap Basin — Bare Shack Variations (T75) &amp; Lookdev History</title>
 <style>
   :root {
     --bg: #0f0e0c;
@@ -194,26 +194,131 @@
 <header>
   <div>
     <div class="kicker">FRONTIER // EXPERIMENTAL / SCRAP BASIN LOOKDEV</div>
-    <h1>Photorealistic Shacks &amp; Modular Component Presets (T73)</h1>
+    <h1>Bare Shack Variations (T75) &amp; Lookdev History</h1>
   </div>
   <div class="badges">
     <div class="badge">ENGINE <strong>Blender 5.0.1 Cycles CPU · AgX</strong></div>
+    <div class="badge">PROPS <strong>ZERO (bare shacks only)</strong></div>
+    <div class="badge">T75 LINEUP <strong>4 Variants · 641 obj · 242k verts</strong></div>
     <div class="badge">SCANS <strong>7 × 4K Quixel Megascans</strong></div>
-    <div class="badge">VARIANTS <strong>31 Metal Colour Shaders</strong></div>
-    <div class="badge">CLUSTER <strong>476 obj · 103.8k verts · 90.1k faces</strong></div>
   </div>
 </header>
 
 <nav class="tabs">
-  <button class="active" data-tab="t73-shacks">Shacks &amp; Hero AC (T73)</button>
+  <button class="active" data-tab="t75-vars">Bare Variations (T75)</button>
+  <button data-tab="t74-bare">Bare Shack v2 (T74)</button>
+  <button data-tab="t73-shacks">Shacks &amp; Hero AC (T73)</button>
   <button data-tab="t73-kit">Component Presets &amp; 4K Variants</button>
   <button data-tab="t73-assets">Drive Assets &amp; Limits</button>
   <button data-tab="t72-ref">Earlier T72 Scene Reference</button>
 </nav>
 
 <main>
+  <!-- TAB 0: T75 BARE SHACK VARIATIONS -->
+  <div id="t75-vars" class="tab-pane active">
+    <section>
+      <h2>Bare Shack Variations Lineup <span>Zero props · T-shape, longhouse, L-compound, '^' gables, mixed roof pitches &amp; variable support heights</span></h2>
+      <figure onclick="openLB(this)">
+        <img src="shack_t75_lineup.png?v=75" alt="Lineup of 4 bare photorealistic shack variations: L-compound, slope mixed-angles, T-shape cross-gable, and long gable house" />
+        <figcaption><strong>shack_t75_lineup.png</strong><span>Left → Right: V4 L-Compound (low 7.8° vs steep 28° '^', 1.0/2.05m stilts) · V3 Mixed Angles (+25° vs -12°, tall X-braced) · V2 T-Shape Cross-Gable (19°/22° '^', 1.40m stilts) · V1 Long Gable (8.4m, 22° '^', 0.58m squat stubs)</span></figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Individual Hero Renders <span>Click any image to zoom · real 4K Quixel metal + axis-aligned cracked timber</span></h2>
+      <div class="grid-2">
+        <figure onclick="openLB(this)">
+          <img src="shack_t75_tshape.png?v=75" alt="V2 T-shaped bare shack with cross-gable '^' roofs and medium 1.40m stilts" />
+          <figcaption><strong>shack_t75_tshape.png</strong><span>V2 T-Shape · cross-gable '^' (19° + 22°) · 1.40m V-braced stilts</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t75_long_gable.png?v=75" alt="V1 8.4m long 3-bay bare shack with 22 degree '^' gable roof and squat 0.58m supports" />
+          <figcaption><strong>shack_t75_long_gable.png</strong><span>V1 Longhouse · 8.4m · 22° '^' + 8° porch · 0.58m squat stubs</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t75_slope_tall.png?v=75" alt="V3 hillside bare shack with tall 2.65m downhill stilts, short uphill stilts, and opposing +25 / -12 degree roofs" />
+          <figcaption><strong>shack_t75_slope_tall.png</strong><span>V3 Hillside · +25° vs -12° opposing · tall X-braced → short stilts</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t75_lcompound.png?v=75" alt="V4 L-shaped compound combining steep 28 degree '^' wing on 2.05m stilts with low 7.8 degree shed wing on 1.00m stilts" />
+          <figcaption><strong>shack_t75_lcompound.png</strong><span>V4 L-Compound · 7.8° shed vs 28° '^' · 1.00m / 2.05m stepped stilts</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>Variation Breakdown <span>Saved standalone: shack_variants_t75.blend (3.1 MB)</span></h2>
+      <table>
+        <thead>
+          <tr><th>Variant</th><th>Plan / Footprint</th><th>Roof Shape &amp; Pitch</th><th>Support Heights</th><th>Details</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>V1 LongGable</code></td><td>Long 3-bay (8.4×3.4m + 1.15m veranda)</td><td>Steep <code>^</code> gable (22°) + low porch lean-to (8°)</td><td>Squat 0.58m stub stilts on stone blocks</td><td>Corrugated ridge cap, collar ties, 1 ajar door + 7 windows</td></tr>
+          <tr><td><code>V2 TShape</code></td><td>True T-plan (7.6×3.0m bar + 3.4×3.6m stem)</td><td>Cross-gable <code>^</code> (19° bar + 22° stem)</td><td>Medium 1.40m V-braced stilts</td><td>Intersecting ridge caps, front porch, flanking cheek bays</td></tr>
+          <tr><td><code>V3 SlopeMixed</code></td><td>Split dual wing + breezeway (7.0×3.5m)</td><td>Opposing split-pitch (+25° steep vs -12° inverted)</td><td>Uneven slope (~0.75m uphill → ~2.65m downhill)</td><td>Double X-braced tall bays, long hillside stair on sloped terrain</td></tr>
+          <tr><td><code>V4 LCompound</code></td><td>L-compound (6.2m bar + 5.6m forward wing)</td><td>Low shed (7.8°) + steep A-frame <code>^</code> (28°)</td><td>Stepped 1.00m low deck → 2.05m high bay</td><td>Dual stairs, X-braced tall bay, sealed end gables</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- TAB 1: T74 BARE PHOTOREALISTIC SHACK -->
+  <div id="t74-bare" class="tab-pane">
+    <section>
+      <h2>Bare Shack v2 — Prop-Free Photorealism Study <span>Zero props · 7 × 4K Quixel Megascans · oxidized desaturated palette · warped patchwork tin</span></h2>
+      <div class="grid-2">
+        <figure onclick="openLB(this)">
+          <img src="shack_t74_hero.png?v=74" alt="T74 bare asymmetrical stilt shack hero view" />
+          <figcaption><strong>shack_t74_hero.png</strong><span>Golden-hour hero · 1440×900 · 42 spp · zero props</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t74_closeup.png?v=74" alt="T74 macro close-up showing weathered timber, warped corrugated metal, barred cracked window, ajar plank door" />
+          <figcaption><strong>shack_t74_closeup.png</strong><span>Close-up lookdev · 4K tin + fibrous timber + barred window</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t74_rear.png?v=74" alt="T74 rear 3/4 view showing diagonal wind brace, gable infill wedge, boarded window, stilt bracing" />
+          <figcaption><strong>shack_t74_rear.png</strong><span>Rear 3/4 · diagonal wind brace · sealed gable wedges</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t74_elevation.png?v=74" alt="T74 front elevation under overcast lighting" />
+          <figcaption><strong>shack_t74_elevation.png</strong><span>Overcast front elevation · full footing-to-rafter check</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>What Changed from T73 (Reference Study Findings) <span>Real-world township/salvage photos + UE5 modular slum breakdowns</span></h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Silhouettes &amp; Patchwork</h3>
+          <ul>
+            <li>Replaced single continuous flat wall sheets with <strong>multi-cell overlapping patchwork</strong> mixing vertical/horizontal corrugated tin and plank patches.</li>
+            <li>Exposed weathered timber stilts with <strong>diagonal V-braces</strong>, floor joists, stepped stairs, gapped decking, and dark sunk footing stones.</li>
+            <li>Added <strong>sagging staggered roofs</strong> sitting flush on exposed rafters with sealed triangular timber gable wedges.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Materials &amp; Grime</h3>
+          <ul>
+            <li>Killed candy-saturated paints in favor of <strong>sun-bleached oxidized zinc, slate, terracotta, ochre, olive, and rust</strong> across the 7 Drive 4K scans.</li>
+            <li>Layered <strong>world-space Z dust splash</strong>, rain-drip streaks, per-object random UV offsets, and scanned 4K AO multiply.</li>
+            <li>Rebuilt timber shader from zebra wave bands into <strong>fibrous multi-scale cracked desert wood</strong> with macro stain blotches.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Openings &amp; Ground</h3>
+          <ul>
+            <li><strong>Zero props</strong> (no signs, counter, AC, dish, tank, chimney, clothesline, tyres, barrels, or clutter).</li>
+            <li>Built slightly ajar plank door with forged strap hinges + <strong>barred cracked-glass, boarded, and mesh windows</strong> looking into the framed interior.</li>
+            <li>Flattened wavy dunes into <strong>matte rocky hardpan</strong> with sparse stones; saved standalone <code>shack_t74.blend</code> (941 KB).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
   <!-- TAB 1: T73 HERO SHACKS -->
-  <div id="t73-shacks" class="tab-pane active">
+  <div id="t73-shacks" class="tab-pane">
     <section>
       <h2>Hero Photorealistic Shacks <span>Golden-hour Cycles · AgX - Medium High Contrast · real 4K Quixel PBR</span></h2>
       <div class="grid-2">
@@ -319,7 +424,7 @@
           <tr><td><code>rusty_painted_metal_sheet_xhtnbhlg_4k.zip</code></td><td>43.8 MB</td><td class="tag-ok">DOWNLOADED &amp; USED</td><td>Peeling paint (Crimson, Orange, Cobalt, Cream, Mustard)</td></tr>
           <tr><td><code>junkyard_high.zip</code></td><td>1,143.7 MB</td><td class="tag-warn">&gt;100 MB CAP</td><td>Exceeds Drive connector <code>download_file</code> 100 MB limit — re-upload split per-asset zips or 1K/2K (&lt;100 MB) to pull in</td></tr>
           <tr><td><code>rusty_metal_sheet_tjuleibn_4k.zip</code></td><td>147.0 MB</td><td class="tag-warn">&gt;100 MB CAP</td><td>Exceeds 100 MB cap — re-upload JPG/2K version (&lt;100 MB) if needed</td></tr>
-          <tr><td>Polyhaven AC Unit</td><td>n/a</td><td class="tag-warn">EGRESS BLOCKED</td><td>Sandbox allows only GitHub/npm/PyPI; custom hero AC condenser built in <code>ac_unit_hero.py</code></td></tr>
+          <tr><td>Polyhaven AC Unit</td><td>n/a</td><td class="tag-warn">EGRESS BLOCKED</td><td>Sandbox allows only GitHub/npm/PyPI — cannot download expiring external links or <code>dl.polyhaven.org</code> directly to relay to Drive (<code>upload_file</code> only accepts workspace files &le;100 MB). Custom AC condenser exists in T73 <code>ac_unit_hero.py</code>; T74 keeps shack bare.</td></tr>
         </tbody>
       </table>
     </section>
