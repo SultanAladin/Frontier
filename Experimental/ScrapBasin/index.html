@@ -206,6 +206,7 @@
 
 <nav class="tabs">
   <button class="active" data-tab="t76-vars">Vibrant Variations (T76)</button>
+  <button data-tab="t76-new">Plastic &amp; Container Shacks (T76·new)</button>
   <button data-tab="t75-vars">Bare Variations (T75)</button>
   <button data-tab="t74-bare">Bare Shack v2 (T74)</button>
   <button data-tab="t73-shacks">Shacks &amp; Hero AC (T73)</button>
@@ -220,7 +221,7 @@
     <section>
       <h2>Five Reference-Inspired Shack &amp; Container Builds <span>Vibrant weathered metal · stair silhouettes · clean roof junctions · no set-dressing props</span></h2>
       <figure onclick="openLB(this)">
-        <img src="shack_t76_lineup.png?v=78" alt="Lineup of five colorful post-apocalyptic shack and shipping-container architectural variations" />
+        <img src="shack_t76_lineup.png?v=80" alt="Lineup of five colorful post-apocalyptic shack and shipping-container architectural variations" />
         <figcaption><strong>shack_t76_lineup.png</strong><span>Left → right: staggered container tower · single container shack · cantilevered two-storey shack · full-corrugated shack · L-shaped gable-roof shack</span></figcaption>
       </figure>
     </section>
@@ -229,19 +230,19 @@
       <h2>Individual Hero Renders <span>Click any image to zoom · the L-shaped roof shows the corrected hip and valley cuts</span></h2>
       <div class="grid-2">
         <figure onclick="openLB(this)">
-          <img src="shack_t76_containers.png?v=78" alt="Staggered stack of vivid cyan, teal, crimson and orange shipping-container shacks with stairs and walkways" />
+          <img src="shack_t76_containers.png?v=80" alt="Staggered stack of vivid cyan, teal, crimson and orange shipping-container shacks with stairs and walkways" />
           <figcaption><strong>shack_t76_containers.png</strong><span>Staggered ISO container tower + single-container house · steel stairs and access decks</span></figcaption>
         </figure>
         <figure onclick="openLB(this)">
-          <img src="shack_t76_full_corrugated.png?v=78" alt="Fully corrugated post-apocalyptic shack with outward-facing sheet normals, internal timber framing, armor patches and a side stair to a roof landing" />
+          <img src="shack_t76_full_corrugated.png?v=80" alt="Fully corrugated post-apocalyptic shack with outward-facing sheet normals, internal timber framing, armor patches and a side stair to a roof landing" />
           <figcaption><strong>shack_t76_full_corrugated.png</strong><span>Continuous corrugated-metal shell · timber support frame kept inside · side-hugging stair</span></figcaption>
         </figure>
         <figure onclick="openLB(this)">
-          <img src="shack_t76_cantilever.png?v=78" alt="Two-storey cantilevered shack with full-height vertical timber supports, side stair and a safety-yellow landing rail" />
+          <img src="shack_t76_cantilever.png?v=80" alt="Two-storey cantilevered shack with full-height vertical timber supports, side stair and a safety-yellow landing rail" />
           <figcaption><strong>shack_t76_cantilever.png</strong><span>Offset upper storey · vertical timber supports continue down to grade · exterior stair to a railed entry landing</span></figcaption>
         </figure>
         <figure onclick="openLB(this)">
-          <img src="shack_t76_lvalley.png?v=78" alt="L-shaped corrugated shack with outward-facing sheet normals, cleanly cut gable-roof hip and valley intersections and metal flashing" />
+          <img src="shack_t76_lvalley.png?v=80" alt="L-shaped corrugated shack with outward-facing sheet normals, cleanly cut gable-roof hip and valley intersections and metal flashing" />
           <figcaption><strong>shack_t76_lvalley.png</strong><span>Clean valley + hip intersections · extended ridge cap · closed east gable</span></figcaption>
         </figure>
       </div>
@@ -250,7 +251,7 @@
     <section>
       <h2>Geometry Verification <span>Untextured scan placeholders · same geometry, lighting and cameras as the hero renders</span></h2>
       <figure onclick="openLB(this)">
-        <img src="shack_t76_geometry_check.png?v=78" alt="Four-panel geometry check of the T76 builds rendered with neutral placeholder scans: plumb cantilever posts, outward-facing corrugated sheet normals, crisp rib tessellation and the clean L-roof valley" />
+        <img src="shack_t76_geometry_check.png?v=80" alt="Four-panel geometry check of the T76 builds rendered with neutral placeholder scans: plumb cantilever posts, outward-facing corrugated sheet normals, crisp rib tessellation and the clean L-roof valley" />
         <figcaption><strong>shack_t76_geometry_check.png</strong><span>Top left → bottom right: cantilever (plumb posts on base plates), full-corrugated, L-shaped valley, five-variant lineup. Rendered with neutral stand-in scans because the 4K Megascans live on Drive, not in the repo; the geometry, rib tessellation and normal orientation are the shipped ones. Re-run <code>SHACK_T76_MODE=all python shack_variants_t76.py</code> with the 4K sets mounted to refresh the hero renders.</span></figcaption>
       </figure>
     </section>
@@ -306,8 +307,76 @@
             <li>Uses the existing 4K Quixel metal sets with per-build color tuning.</li>
           </ul>
         </div>
+        <div class="card">
+          <h3>L-Shape Rebuilt (r7)</h3>
+          <ul>
+            <li>Added the missing raised floor: joists, rim joists and a plank deck across both wings, so the doorways no longer open onto bare sand.</li>
+            <li>Added the roof framing the sheets had been floating on: ridge beams, rafter pairs at 0.72 m, eave plates and timber steps at all three doors.</li>
+          </ul>
+        </div>
       </div>
-      <p style="margin:14px 0 0;color:var(--muted);font-size:12px;">Standalone scene: <code>shack_variants_t76.blend</code> · 5 architectural variants · 366 scene objects · 172,025 mesh vertices · summary in <code>stats_t76.json</code>.</p>
+      <p style="margin:14px 0 0;color:var(--muted);font-size:12px;">Standalone scene: <code>shack_variants_t76.blend</code> · 5 architectural variants · 370 scene objects · 175,017 mesh vertices · summary in <code>stats_t76.json</code>.</p>
+    </section>
+  </div>
+
+  <!-- TAB 0b: NEW SETS — PLASTIC-WRAPPED AND CONTAINER SHACK HOUSES -->
+  <div id="t76-new" class="tab-pane">
+    <section>
+      <h2>Two New Building Sets <span>Sheeting-wrapped dwellings · shipping-container shacks · same Scrap Basin material system</span></h2>
+      <figure onclick="openLB(this)">
+        <img src="shack_t76_new_sets.png?v=80" alt="A polythene-and-tarp wrapped shack next to a shipping-container shack house with a timber lean-to, porch landing and rooftop deck" />
+        <figcaption><strong>shack_t76_new_sets.png</strong><span>Left: <code>ContainerShack_T76</code> — slate-blue painted 20 ft ISO body with rust bleed and salvage plates, cut for a steel door and a barred window, plus a timber lean-to, porch landing, rooftop deck and steel roof stair. Right: <code>PlasticWrap_T76</code> — bare timber frame skinned in patchwork polythene, skirt sheets hanging past the deck edge, laundry on a line, blue tarp over the ridge and a sheeted lean-to.</span></figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Individual Builds <span>Click any image to zoom</span></h2>
+      <div class="grid-2">
+        <figure onclick="openLB(this)">
+          <img src="shack_t76_plastic_wrap.png?v=80" alt="Polythene-wrapped shack with visible timber frame, sagging sheet folds, hanging plastic flap at the doorway and a blue tarp over the roof" />
+          <figcaption><strong>shack_t76_plastic_wrap.png</strong><span>PlasticWrap · patchwork translucent sheeting over exposed studs and girts, nailed battens, lashings, torn doorway flap, skirt sheets, laundry line and a sheeted lean-to annex on the shaded end</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t76_container_shack.png?v=80" alt="Shipping-container shack house with green steel annex door, timber porch landing and steps, steel awning over the container door and a rooftop guardrail" />
+          <figcaption><strong>shack_t76_container_shack.png</strong><span>ContainerShack · slate-blue ISO body with painted corrugation, rust bleed down the ribs and bolted salvage plates; timber lean-to, annex doorway with porch and steps, awning over the cut side door, rooftop deck and lashed tarp</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>Construction Notes <span>What each new set is made of</span></h2>
+      <table>
+        <thead>
+          <tr><th>Study</th><th>Structure</th><th>Envelope</th><th>Access</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>PlasticWrap_T76</code></td><td>4.6 × 3.6 m single-cell timber frame: skids, posts, girts, ridge beam and five rafter pairs</td><td>2.5–3 mm polythene sheets with a slack two-axis drape, nailed battens and lashings, skirt sheets left hanging past the deck, blue tarp over the ridge and an ochre sackcloth patch; gable ends trimmed to the roof pitch</td><td>Torn doorway with a hanging flap, plank floor deck, timber entry step, laundry line with five pegged cloths, sheeted lean-to on the -X end</td></tr>
+          <tr><td><code>ContainerShack_T76</code></td><td>20 ft ISO container body (corner castings, box-rib skin, cam-lock cargo doors) plus a 2.4 m timber lean-to</td><td>Slate-blue painted steel with deep box-rib corrugation, corten rust bleed in the rib valleys and bolted galvanised patches; corrugated shed roof over the lean-to with a blue tarped corner; ochre tarp over the roof vent</td><td>Cargo doors, cut side door with steel awning and steps, annex door onto a porch landing, rooftop deck with guardrail and steel stair</td></tr>
+        </tbody>
+      </table>
+      <p style="margin:14px 0 0;color:var(--muted);font-size:12px;">Standalone scenes: <code>shack_t76_plastic_wrap.png</code> and <code>shack_t76_container_shack.png</code> from <code>SHACK_T76_MODE=plastic|containershack|newsets</code> · summary in <code>stats_t76_new_sets.json</code>.</p>
+    </section>
+
+    <section>
+      <h2>Proper Scanned Containers <span>Drive models with boolean door and window cuts</span></h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Importer</h3>
+          <ul>
+            <li><code>container_model.py</code> loads a Megascans container GLB/FBX, joins it, applies transforms and fits it to a true 20 ft envelope (6.06 × 2.44 × 2.59 m).</li>
+            <li>Door and window openings are real boolean cuts: a cutter solid is subtracted with the exact solver, then steel jambs, a ribbed leaf or a barred window are fitted into the hole.</li>
+            <li>The scan keeps its own baked finish when the model ships textured; otherwise the vibrant T76 palette material is substituted.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Drive assets</h3>
+          <ul>
+            <li><code>industrial_construction_container_shipping_metal_red_01_xi4deiysc_high.glb</code> (29.8 MB)</li>
+            <li><code>industrial_construction_container_shipping_metal_blue_01_ujchdgxmw_high.glb</code> (20.5 MB)</li>
+            <li>Run <code>T76_CONTAINER_GLB=&lt;path&gt; SHACK_T76_MODE=containerasset python shack_variants_t76.py</code> with the model downloaded beside the scene.</li>
+          </ul>
+        </div>
+      </div>
     </section>
   </div>
 

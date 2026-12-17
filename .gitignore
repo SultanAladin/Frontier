@@ -29,6 +29,9 @@ _ClaudeScratch/
 Thumbs.db
 *.swp
 
+# Blender autosave backups.
+*.blend1
+
 # Python tooling intermediates.
 __pycache__/
 *.pyc
