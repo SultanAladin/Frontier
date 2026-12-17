@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Frontier // Level 01 — Scrap Basin AAA Lookdev</title>
+<style>
+  :root {
+    --bg: #11100e;
+    --panel: #191714;
+    --border: #2f2a24;
+    --amber: #f5a631;
+    --teal: #37a0a2;
+    --rust: #c6532c;
+    --ink: #f3ece0;
+    --muted: #a69c8e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.55 "Inter", system-ui, -apple-system, sans-serif;
+  }
+  header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #141210;
+  }
+  header .kicker {
+    font: 700 11px/1 ui-monospace, monospace;
+    letter-spacing: 2px;
+    color: var(--amber);
+    margin-bottom: 4px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: 0.6px;
+  }
+  header .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .badge {
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    font: 600 11px/1 ui-monospace, monospace;
+    color: var(--muted);
+    border-radius: 3px;
+  }
+  .badge strong { color: var(--amber); }
+  main {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 24px 28px 48px;
+    display: grid;
+    gap: 24px;
+  }
+  section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 18px 20px;
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.8px;
+    color: var(--amber);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  h2 span { color: var(--muted); font: 500 11px ui-monospace, monospace; letter-spacing: 0.5px; }
+  .compare {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 14px;
+  }
+  figure {
+    margin: 0;
+    background: #0d0c0a;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    padding: 8px 12px;
+    font: 500 11px/1.4 ui-monospace, monospace;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  figcaption strong { color: var(--ink); }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font: 12.5px/1.45 ui-monospace, monospace;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  th { color: var(--amber); font-weight: 700; }
+  td.num { text-align: right; color: var(--ink); }
+  ul {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+    color: #d6ccc0;
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font: 700 10px/1.3 ui-monospace, monospace;
+    background: #2b2419;
+    color: var(--amber);
+    margin-right: 6px;
+  }
+  .pill.teal { background: #142a2b; color: var(--teal); }
+  .pill.rust { background: #2d1812; color: #e67d56; }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tabs button {
+    background: #12100d;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 14px;
+    font: 700 11px ui-monospace, monospace;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+  .tabs button.active, .tabs button:hover {
+    border-color: var(--amber);
+    color: #14110c;
+    background: var(--amber);
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="kicker">/// FRONTIER &nbsp;/&nbsp; LEVEL 01 &nbsp;/&nbsp; PROCEDURAL WORLD LOOKDEV</div>
+    <h1>SCRAP BASIN — AAA Preset Houses &amp; Scene Render</h1>
+  </div>
+  <div class="badges">
+    <div class="badge">ENGINE: <strong>Blender 5.0.1 Cycles (AgX)</strong></div>
+    <div class="badge">SCENE: <strong>2,247 objects · 91,779 verts · 89,338 faces</strong></div>
+    <div class="badge">PRESETS: <strong>4 Hero Archetypes (.blend)</strong></div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>Hero Render vs Target Concept <span>1600×680 Cycles CPU · 40 spp · AgX Medium High Contrast</span></h2>
+    <div class="tabs">
+      <button class="active" data-mode="split">SIDE-BY-SIDE</button>
+      <button data-mode="hero">HERO RENDER ONLY</button>
+      <button data-mode="concept">TARGET CONCEPT (basin.jpg)</button>
+    </div>
+    <div class="compare" id="heroCompare">
+      <figure id="figHero">
+        <img src="scrap_basin_hero.png?v=1" alt="Scrap Basin Blender Cycles hero render" />
+        <figcaption><strong>Blender 5.0.1 Cycles Lookdev</strong><span>Modular Presets + Magnet Crane + Drone + Buggy</span></figcaption>
+      </figure>
+      <figure id="figConcept">
+        <img src="concept_basin.jpg?v=1" alt="Scrap Basin concept target basin.jpg" />
+        <figcaption><strong>Target Concept (basin.jpg)</strong><span>egoistm1inbox/Frontier prototype reference</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>4 Modular Hero House Presets <span>Saved in scrap_basin_presets.blend · Zero primitive placeholder walls</span></h2>
+    <div class="compare">
+      <figure>
+        <img src="preset_houses_sheet.png?v=1" alt="Four Scrap Basin preset houses lineup" />
+        <figcaption><strong>Lineup Sheet (1600×820)</strong><span>StiltCompound · SalvageShop · ContainerLoft · PumpTower</span></figcaption>
+      </figure>
+      <figure>
+        <img src="scrap_basin_house_closeup.png?v=1" alt="StiltCompound close-up detail shot" />
+        <figcaption><strong>Preset 01 Close-Up (1200×800)</strong><span>Ribbed corrugated cladding, patina, X-braces, windows, tarp poles</span></figcaption>
+      </figure>
+    </div>
+    <table style="margin-top:14px">
+      <thead>
+        <tr>
+          <th>Preset Archetype</th>
+          <th>Architectural Role</th>
+          <th class="num">Objects</th>
+          <th class="num">Verts</th>
+          <th class="num">Faces</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="pill">01</span>StiltCompound</td>
+          <td>3-storey cross-braced stilt tower, wrap deck, ladder, sagging orange tarp, AC units, water drum, dish, antenna</td>
+          <td class="num">348</td><td class="num">11,909</td><td class="num">11,844</td>
+        </tr>
+        <tr>
+          <td><span class="pill teal">02</span>SalvageShop</td>
+          <td>Brick-plinth workshop/market, awning counter, bar stools, oil drums, tyre stack, <code>PARTS/BAR/FUEL</code> sign, loft shed</td>
+          <td class="num">189</td><td class="num">7,813</td><td class="num">7,589</td>
+        </tr>
+        <tr>
+          <td><span class="pill rust">03</span>ContainerLoft</td>
+          <td>Ribbed 20ft ISO shipping container (<code>F-04</code>, locking bars, corner castings) crowned with cantilevered timber loft</td>
+          <td class="num">153</td><td class="num">5,425</td><td class="num">5,361</td>
+        </tr>
+        <tr>
+          <td><span class="pill">04</span>PumpTower</td>
+          <td>Battered 4-leg steel lattice derrick, hazard landing deck, central flanged feed pipe, banded cylindrical <code>WATER</code> tank</td>
+          <td class="num">79</td><td class="num">1,972</td><td class="num">1,681</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Aerial District Layout &amp; Procedural Zoning <span>1440×810 · Seed-driven assembly blueprint</span></h2>
+    <figure>
+      <img src="scrap_basin_overview.png?v=1" alt="Aerial 3/4 overview of Scrap Basin" />
+      <figcaption><strong>Aerial 3/4 Overview</strong><span>Left: Boneyard Car/Container Wall · Center: Stilt Village + Catwalks · Right: Magnet Crane Pad &amp; FUEL Shop</span></figcaption>
+    </figure>
+  </section>
+
+  <div class="grid-2">
+    <section>
+      <h2>AAA Conversion Roadmap</h2>
+      <ul>
+        <li><strong>1. Modular Kitbash Pieces:</strong> Export each preset as separate instanced sub-parts (foundation stilts, wall bay, roof sheet, door, window, tarp, AC, dish, tank) with LOD0/LOD1/LOD2 + baked AO/curvature masks.</li>
+        <li><strong>2. Procedural Placement Rules (C++20):</strong> Replace <code>main.js</code> random loops with deterministic seed-driven district grammar — road spline clearance, slope-adaptive stilt foundations, elevation-linked catwalks, sag-checked power cables anchored to real pole insulators.</li>
+        <li><strong>3. Real Hero Vehicles &amp; Mesas:</strong> Replace proxy derelict cars and flat canyon cones with Gaea/World Machine eroded mesa heightfields, splat-layered scree/sand terrain, sculpted crushed car wrecks, and the Frontier rally buggy rig.</li>
+        <li><strong>4. PBR Texture &amp; Decal Stack:</strong> 2K/4K tiled corrugated steel, rusted steel, timber, brick, gravel, and packed desert sand + world-space dust accumulation shader (<code>N.y</code> up-vector) + height-blended tire ruts.</li>
+        <li><strong>5. Atmosphere, Lighting &amp; Dust:</strong> Golden-hour physical sky + volumetric desert dust haze (height fog + sun shafts), GPU TyrePlume dust kick-up behind vehicles, warm interior practical lights + bounce GI (SurfelGi / GDF AO).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Assets Helpful in Google Drive</h2>
+      <ul>
+        <li><strong>Terrain &amp; Canyon Rock:</strong> Seamless 2K/4K desert sand ripples, packed dirt road w/ gravel, stratified red-ochre sandstone cliff PBR sets (Albedo, Normal, ORM) + any Gaea/World Machine canyon heightmap.</li>
+        <li><strong>Architectural Metals:</strong> High-res rusted corrugated galvanized sheet, chipped painted steel, riveted heavy crane steel, weathered shipping container PBR maps (with wear/edge masks).</li>
+        <li><strong>Organics &amp; Wood:</strong> Sun-bleached weathered timber planks, kiln brick &amp; crumbling mortar, cracked concrete slabs, desert sagebrush/scrub alpha cards (Atlas + Normal).</li>
+        <li><strong>Hero Meshes (optional):</strong> Detailed Baja rally buggy (<code>.glb/.fbx</code>), crushed/derelict sedan wreck pack, industrial oil drums/tyres/crates, real forged chain link &amp; electromagnet hardware.</li>
+        <li><strong>Skies &amp; Decals:</strong> Golden-hour arid desert HDRI sky (4K/8K equirectangular) + grunge/oil-stain/painted stencil decal sheets (<code>BAR</code>, <code>PARTS</code>, <code>FUEL</code>, hazard chevrons).</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<script>
+  const btns = document.querySelectorAll('.tabs button');
+  const hero = document.getElementById('figHero');
+  const concept = document.getElementById('figConcept');
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const m = btn.dataset.mode;
+      hero.classList.toggle('hidden', m === 'concept');
+      concept.classList.toggle('hidden', m === 'hero');
+    });
+  });
+</script>
+</body>
+</html>
