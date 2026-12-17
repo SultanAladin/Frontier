@@ -1,0 +1,93 @@
+{
+  "gatehouse": {
+    "faces": 29270,
+    "height": 648,
+    "lights": 9,
+    "materials": 70,
+    "mode": "gatehouse",
+    "objects": 484,
+    "render": "shack_b2_gatehouse.png",
+    "samples": 44,
+    "seconds": 58.9,
+    "verts": 31081,
+    "width": 1152
+  },
+  "lineup": {
+    "faces": 74113,
+    "height": 560,
+    "lights": 20,
+    "materials": 70,
+    "mode": "lineup",
+    "objects": 1787,
+    "render": "shack_b2_lineup.png",
+    "samples": 36,
+    "seconds": 45.5,
+    "verts": 82042,
+    "width": 1500
+  },
+  "market": {
+    "faces": 14970,
+    "height": 648,
+    "lights": 5,
+    "materials": 70,
+    "mode": "market",
+    "objects": 173,
+    "render": "shack_b2_market.png",
+    "samples": 44,
+    "seconds": 47.7,
+    "verts": 16796,
+    "width": 1152
+  },
+  "stilt": {
+    "faces": 14710,
+    "height": 648,
+    "lights": 3,
+    "materials": 70,
+    "mode": "stilt",
+    "objects": 231,
+    "render": "shack_b2_stilt.png",
+    "samples": 44,
+    "seconds": 55.5,
+    "verts": 15823,
+    "width": 1152
+  },
+  "tower": {
+    "faces": 23150,
+    "height": 648,
+    "lights": 2,
+    "materials": 70,
+    "mode": "tower",
+    "objects": 430,
+    "render": "shack_b2_tower.png",
+    "samples": 44,
+    "seconds": 50.6,
+    "verts": 24582,
+    "width": 1152
+  },
+  "workshop": {
+    "faces": 16135,
+    "height": 648,
+    "lights": 6,
+    "materials": 70,
+    "mode": "workshop",
+    "objects": 222,
+    "render": "shack_b2_workshop.png",
+    "samples": 44,
+    "seconds": 53.1,
+    "verts": 17546,
+    "width": 1152
+  },
+  "yard": {
+    "faces": 16378,
+    "height": 648,
+    "lights": 5,
+    "materials": 70,
+    "mode": "yard",
+    "objects": 252,
+    "render": "shack_b2_yard.png",
+    "samples": 44,
+    "seconds": 59.3,
+    "verts": 17619,
+    "width": 1152
+  }
+}

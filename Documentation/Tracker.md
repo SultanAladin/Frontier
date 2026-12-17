@@ -434,3 +434,13 @@ The new appearance files use Allman braces, flat namespace indentation, and desc
     unattended full-library pass (risk of silently regressing 100+ shipped pattern designs without
     per-pattern visual verification).
 
+
+#### Scrap Basin second shack batch (2026-12-17)
+
+- Six procedural enclosures rebuilt from the four reference plates: gatehouse, neon tower, stilt shack, tarp yard,
+  stair workshop, market row. Scripts and plates live in `Experimental/ScrapBasin/` (`README.md` holds the batch table).
+- Texel forge, material ledger, kit primitives, enclosure builders, camera/light rig and CLI are separate modules, so the
+  batch regenerates from source with no image dependencies.
+- Evidence: `renders/shack_b2_contact.png`, `renders/shack_b2_lineup.png`,
+  `renders/shack_b2_before_after.png` (previous branch batch beside this one).
+- Still open: yard and market density, tower base stair silhouette, dusk/neon plates, Windows GPU capture.
