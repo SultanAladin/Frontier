@@ -9,7 +9,7 @@ Incorporates the user's 10 attached reference images:
   - ContainerStack_T76      (b2ecea7a): 3-tier staggered vibrant containers (teal / crimson /
                             burnt tangerine) w/ diagonal steel fire-escape stairs & catwalks.
   - CantileverTwoStorey_T76 (6a67d455 Fallout 4 style): Ground shop bay + cantilevered upper
-                            box on thick timber knee braces, side stair onto safety-yellow
+                            box on full-height vertical timber supports, side stair onto safety-yellow
                             tubular-rail landing deck leading into upper steel door.
   - LShapeCleanValley_T76   (7d00679f / 5ea16da5 + clean-cut L-roof fix): Low sleeper base,
                             vibrant green/ochre/red-oxide corrugated patchwork, true 45 deg
@@ -38,6 +38,7 @@ if HERE not in sys.path:
 
 import shack_t74 as t74  # noqa: E402
 import shack_variants_t75 as t75  # noqa: E402
+import quixel_materials as quixel  # noqa: E402
 from quixel_materials import QUIXEL_ROOT, QUIXEL_SETS, _load_image, get_simple_pbr  # noqa: E402
 
 # ------------------------------------------------------------------------------
@@ -70,6 +71,15 @@ VIBRANT_ROOF_POOL = [
 ]
 
 _T76_MATS: dict[str, bpy.types.Material] = {}
+
+
+def _reset_t76_scene_caches() -> None:
+    """Drop Blender datablock caches before _setup_scene resets the scene."""
+    _T76_MATS.clear()
+    t74._T74_MATS.clear()
+    t75._AXIS_TIMBER_CACHE.clear()
+    quixel._MAT_CACHE.clear()
+    quixel._IMAGE_CACHE.clear()
 
 
 def get_mat(key: str) -> bpy.types.Material:
@@ -308,8 +318,18 @@ def _warped_sheet_v(name: str, coll, parent, width: float, height: float, mat_ke
         if len(bm.verts) == 0:
             bm.free()
             return None
-        return t75._finish_local(name, bm, get_mat(mat_key), parent, smooth=(profile == "sinusoid"))
-    return t75._finish_local(name, bm, get_mat(mat_key), parent, smooth=(profile == "sinusoid"), loc=loc, rot=rot)
+        finish_loc, finish_rot = (0, 0, 0), (0, 0, 0)
+    else:
+        finish_loc, finish_rot = loc, rot
+
+    # The front skin sits at +Y, but the grid winding above points its normal at -Y.
+    # Reverse the sheet faces once so the exterior normals face outward (also
+    # corrects roof sheets after rotation and keeps the bisected cut faces consistent).
+    if bm.faces:
+        bmesh.ops.reverse_faces(bm, faces=list(bm.faces))
+        bm.normal_update()
+    return t75._finish_local(name, bm, get_mat(mat_key), parent, smooth=(profile == "sinusoid"),
+                             loc=finish_loc, rot=finish_rot)
 
 
 def _steel_stair_run(name: str, coll, parent, p_bot: Vector, p_top: Vector, width: float = 0.88,
@@ -658,15 +678,17 @@ def build_cantilever_two_storey(name: str = "CantileverTwoStorey_T76", loc=(0, 0
     # Ground shop bay (X: -2.4..+2.4, Y: -1.7..+1.5)
     bm_b = bmesh.new()
     t74._box(bm_b, (4.96, 3.36, 0.16), (0.0, -0.10, 0.08), bevel=0.01)
-    # 4 heavy angled timber knee braces holding cantilevered upper front overhang!
+    # Four plumb timber supports drop from the cantilevered upper front edge to grade.
+    # Keep them vertical (rather than diagonal knee braces) and let them meet the upper floor.
+    support_top = z0 + h1 + 0.06
     for kx in (-2.25, -0.75, 0.75, 2.25):
-        t74._beam_between(bm_b, Vector((kx, 1.48, z0 + 1.55)), Vector((kx, 2.52, z0 + h1 - 0.06)), 0.16, 0.16)
+        t74._box(bm_b, (0.18, 0.18, support_top), (kx, 2.52, support_top * 0.5), bevel=0.010)
     # Side landing support posts (X: +2.4..+3.85, Y: -1.2..+1.65)
     for px in (3.78,):
         for py in (-1.10, 1.55):
             t74._box(bm_b, (0.14, 0.14, z0 + h1), (px, py, (z0 + h1) * 0.5), bevel=0.006)
     t74._box(bm_b, (1.58, 2.86, 0.12), (3.12, 0.22, z0 + h1 - 0.04))
-    t75._finish_local(f"{name}_FrameBraces", bm_b, t75.get_axis_timber_mat("weathered", "v"), root)
+    t75._finish_local(f"{name}_FrameSupports", bm_b, t75.get_axis_timber_mat("weathered", "v"), root)
 
     # Lower bay walls (mix of cobalt, burnt orange, dark timber, flush steel door, mesh window!)
     def _vwall(wname, width, height, origin, yaw, openings, pool):
@@ -879,6 +901,7 @@ def main() -> None:
     mode = os.environ.get("SHACK_T76_MODE", "all").lower()
 
     if mode in ("lineup", "all"):
+        _reset_t76_scene_caches()
         t74._setup_scene(samples=36, res_x=1680, res_y=860, sun_elev_deg=20.0, sun_rot_deg=128.0, exposure=-1.24)
         t75._tune_galv_roughness()
         t74._add_hardpan_ground(seed=201)
@@ -898,6 +921,7 @@ def main() -> None:
         print(f"SAVED shack_variants_t76.blend objects={len(objs)} verts={verts} faces={faces}")
 
     if mode in ("containers", "all"):
+        _reset_t76_scene_caches()
         t74._setup_scene(samples=40, res_x=1280, res_y=820, sun_elev_deg=19.5, sun_rot_deg=126.0, exposure=-1.24)
         t75._tune_galv_roughness()
         t74._add_hardpan_ground(seed=202)
@@ -907,6 +931,7 @@ def main() -> None:
         _render("shack_t76_containers.png")
 
     if mode in ("corrugated", "all"):
+        _reset_t76_scene_caches()
         t74._setup_scene(samples=40, res_x=1280, res_y=820, sun_elev_deg=19.0, sun_rot_deg=124.0, exposure=-1.24)
         t75._tune_galv_roughness()
         t74._add_hardpan_ground(seed=203)
@@ -915,6 +940,7 @@ def main() -> None:
         _render("shack_t76_full_corrugated.png")
 
     if mode in ("cantilever", "all"):
+        _reset_t76_scene_caches()
         t74._setup_scene(samples=40, res_x=1280, res_y=820, sun_elev_deg=19.5, sun_rot_deg=126.0, exposure=-1.24)
         t75._tune_galv_roughness()
         t74._add_hardpan_ground(seed=204)
@@ -923,6 +949,7 @@ def main() -> None:
         _render("shack_t76_cantilever.png")
 
     if mode in ("lvalley", "all"):
+        _reset_t76_scene_caches()
         t74._setup_scene(samples=40, res_x=1280, res_y=800, sun_elev_deg=28.0, sun_rot_deg=134.0, exposure=-1.22)
         t75._tune_galv_roughness()
         t74._add_hardpan_ground(seed=205)

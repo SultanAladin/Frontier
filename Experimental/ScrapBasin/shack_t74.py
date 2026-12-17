@@ -529,6 +529,12 @@ def _warped_corrugated_sheet(name: str, coll: bpy.types.Collection, parent: bpy.
         bm.faces.new((bgrid[iv][0], fgrid[iv][0], fgrid[iv + 1][0], bgrid[iv + 1][0]))
         bm.faces.new((fgrid[iv][nu], bgrid[iv][nu], bgrid[iv + 1][nu], fgrid[iv + 1][nu]))
 
+    # The outer skin is built at +Y, while the legacy grid winding points at -Y.
+    # Invert only the sheet shell here so later nail-head meshes keep their own normals.
+    if bm.faces:
+        bmesh.ops.reverse_faces(bm, faces=list(bm.faces))
+        bm.normal_update()
+
     # Subtle rusted roofing nail heads along 2 fastener lines
     if width > 0.45 and height > 0.45:
         for frac_v in (0.14, 0.86):
