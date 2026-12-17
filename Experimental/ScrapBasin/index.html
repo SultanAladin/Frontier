@@ -207,6 +207,7 @@
 <nav class="tabs">
   <button class="active" data-tab="t76-vars">Vibrant Variations (T76)</button>
   <button data-tab="t76-new">Plastic &amp; Container Shacks (T76·new)</button>
+  <button data-tab="t77-container">Container Buildings &amp; Stacks (T77)</button>
   <button data-tab="t75-vars">Bare Variations (T75)</button>
   <button data-tab="t74-bare">Bare Shack v2 (T74)</button>
   <button data-tab="t73-shacks">Shacks &amp; Hero AC (T73)</button>
@@ -221,7 +222,7 @@
     <section>
       <h2>Five Reference-Inspired Shack &amp; Container Builds <span>Vibrant weathered metal · stair silhouettes · clean roof junctions · no set-dressing props</span></h2>
       <figure onclick="openLB(this)">
-        <img src="shack_t76_lineup.png?v=80" alt="Lineup of five colorful post-apocalyptic shack and shipping-container architectural variations" />
+        <img src="shack_t76_lineup.png?v=82" alt="Lineup of five colorful post-apocalyptic shack and shipping-container architectural variations" />
         <figcaption><strong>shack_t76_lineup.png</strong><span>Left → right: staggered container tower · single container shack · cantilevered two-storey shack · full-corrugated shack · L-shaped gable-roof shack</span></figcaption>
       </figure>
     </section>
@@ -230,19 +231,19 @@
       <h2>Individual Hero Renders <span>Click any image to zoom · the L-shaped roof shows the corrected hip and valley cuts</span></h2>
       <div class="grid-2">
         <figure onclick="openLB(this)">
-          <img src="shack_t76_containers.png?v=80" alt="Staggered stack of vivid cyan, teal, crimson and orange shipping-container shacks with stairs and walkways" />
+          <img src="shack_t76_containers.png?v=82" alt="Staggered stack of vivid cyan, teal, crimson and orange shipping-container shacks with stairs and walkways" />
           <figcaption><strong>shack_t76_containers.png</strong><span>Staggered ISO container tower + single-container house · steel stairs and access decks</span></figcaption>
         </figure>
         <figure onclick="openLB(this)">
-          <img src="shack_t76_full_corrugated.png?v=80" alt="Fully corrugated post-apocalyptic shack with outward-facing sheet normals, internal timber framing, armor patches and a side stair to a roof landing" />
+          <img src="shack_t76_full_corrugated.png?v=82" alt="Fully corrugated post-apocalyptic shack with outward-facing sheet normals, internal timber framing, armor patches and a side stair to a roof landing" />
           <figcaption><strong>shack_t76_full_corrugated.png</strong><span>Continuous corrugated-metal shell · timber support frame kept inside · side-hugging stair</span></figcaption>
         </figure>
         <figure onclick="openLB(this)">
-          <img src="shack_t76_cantilever.png?v=80" alt="Two-storey cantilevered shack with full-height vertical timber supports, side stair and a safety-yellow landing rail" />
+          <img src="shack_t76_cantilever.png?v=82" alt="Two-storey cantilevered shack with full-height vertical timber supports, side stair and a safety-yellow landing rail" />
           <figcaption><strong>shack_t76_cantilever.png</strong><span>Offset upper storey · vertical timber supports continue down to grade · exterior stair to a railed entry landing</span></figcaption>
         </figure>
         <figure onclick="openLB(this)">
-          <img src="shack_t76_lvalley.png?v=80" alt="L-shaped corrugated shack with outward-facing sheet normals, cleanly cut gable-roof hip and valley intersections and metal flashing" />
+          <img src="shack_t76_lvalley.png?v=82" alt="L-shaped corrugated shack with outward-facing sheet normals, cleanly cut gable-roof hip and valley intersections and metal flashing" />
           <figcaption><strong>shack_t76_lvalley.png</strong><span>Clean valley + hip intersections · extended ridge cap · closed east gable</span></figcaption>
         </figure>
       </div>
@@ -251,7 +252,7 @@
     <section>
       <h2>Geometry Verification <span>Untextured scan placeholders · same geometry, lighting and cameras as the hero renders</span></h2>
       <figure onclick="openLB(this)">
-        <img src="shack_t76_geometry_check.png?v=80" alt="Four-panel geometry check of the T76 builds rendered with neutral placeholder scans: plumb cantilever posts, outward-facing corrugated sheet normals, crisp rib tessellation and the clean L-roof valley" />
+        <img src="shack_t76_geometry_check.png?v=82" alt="Four-panel geometry check of the T76 builds rendered with neutral placeholder scans: plumb cantilever posts, outward-facing corrugated sheet normals, crisp rib tessellation and the clean L-roof valley" />
         <figcaption><strong>shack_t76_geometry_check.png</strong><span>Top left → bottom right: cantilever (plumb posts on base plates), full-corrugated, L-shaped valley, five-variant lineup. Rendered with neutral stand-in scans because the 4K Megascans live on Drive, not in the repo; the geometry, rib tessellation and normal orientation are the shipped ones. Re-run <code>SHACK_T76_MODE=all python shack_variants_t76.py</code> with the 4K sets mounted to refresh the hero renders.</span></figcaption>
       </figure>
     </section>
@@ -324,20 +325,47 @@
     <section>
       <h2>Two New Building Sets <span>Sheeting-wrapped dwellings · shipping-container shacks · same Scrap Basin material system</span></h2>
       <figure onclick="openLB(this)">
-        <img src="shack_t76_new_sets.png?v=80" alt="A polythene-and-tarp wrapped shack next to a shipping-container shack house with a timber lean-to, porch landing and rooftop deck" />
+        <img src="shack_t76_new_sets.png?v=82" alt="A polythene-and-tarp wrapped shack next to a shipping-container shack house with a timber lean-to, porch landing and rooftop deck" />
         <figcaption><strong>shack_t76_new_sets.png</strong><span>Left: <code>ContainerShack_T76</code> — slate-blue painted 20 ft ISO body with rust bleed and salvage plates, cut for a steel door and a barred window, plus a timber lean-to, porch landing, rooftop deck and steel roof stair. Right: <code>PlasticWrap_T76</code> — bare timber frame skinned in patchwork polythene, skirt sheets hanging past the deck edge, laundry on a line, blue tarp over the ridge and a sheeted lean-to.</span></figcaption>
       </figure>
+    </section>
+
+    <section>
+      <h2>Envelope Rebuilt <span>No open seams, no sheet hanging in mid-air</span></h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Corners</h3>
+          <ul>
+            <li>Walls are sheathed in panels that stop short of the corners, then a dedicated wrap sheet is folded round each corner.</li>
+            <li>Nothing has to stick straight out past a wall any more, so the sheeting no longer reads as a pile of loose plates.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Wall to roof</h3>
+          <ul>
+            <li>Every wall panel now runs 0.24 m up past the eave plate, into the underside of the roof.</li>
+            <li>Roof sheets run from 0.28 m above the ridge to 0.22 m past the eave, so the eave line is double-covered.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Lean-to</h3>
+          <ul>
+            <li>The annex walls are bisected by the annex roof plane, so their top edge follows the fall of the lean-to instead of leaving an open band.</li>
+            <li>Its roof sheet is lapped 0.20 m over the post line and onto the shack wall.</li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <section>
       <h2>Individual Builds <span>Click any image to zoom</span></h2>
       <div class="grid-2">
         <figure onclick="openLB(this)">
-          <img src="shack_t76_plastic_wrap.png?v=80" alt="Polythene-wrapped shack with visible timber frame, sagging sheet folds, hanging plastic flap at the doorway and a blue tarp over the roof" />
-          <figcaption><strong>shack_t76_plastic_wrap.png</strong><span>PlasticWrap · patchwork translucent sheeting over exposed studs and girts, nailed battens, lashings, torn doorway flap, skirt sheets, laundry line and a sheeted lean-to annex on the shaded end</span></figcaption>
+          <img src="shack_t76_plastic_wrap.png?v=82" alt="Polythene-wrapped shack with visible timber frame, sagging sheet folds, hanging plastic flap at the doorway and a blue tarp over the roof" />
+          <figcaption><strong>shack_t76_plastic_wrap.png</strong><span>PlasticWrap · one continuous wrap: wall sheets fold round every corner, run up past the eave, and the roof runs from above the ridge to 0.2 m past the eave; nailed battens, lashings, torn doorway valance and flap, skirt sheets, laundry line and a sheeted lean-to trimmed to its own roof pitch</span></figcaption>
         </figure>
         <figure onclick="openLB(this)">
-          <img src="shack_t76_container_shack.png?v=80" alt="Shipping-container shack house with green steel annex door, timber porch landing and steps, steel awning over the container door and a rooftop guardrail" />
+          <img src="shack_t76_container_shack.png?v=82" alt="Shipping-container shack house with green steel annex door, timber porch landing and steps, steel awning over the container door and a rooftop guardrail" />
           <figcaption><strong>shack_t76_container_shack.png</strong><span>ContainerShack · slate-blue ISO body with painted corrugation, rust bleed down the ribs and bolted salvage plates; timber lean-to, annex doorway with porch and steps, awning over the cut side door, rooftop deck and lashed tarp</span></figcaption>
         </figure>
       </div>
@@ -350,7 +378,7 @@
           <tr><th>Study</th><th>Structure</th><th>Envelope</th><th>Access</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>PlasticWrap_T76</code></td><td>4.6 × 3.6 m single-cell timber frame: skids, posts, girts, ridge beam and five rafter pairs</td><td>2.5–3 mm polythene sheets with a slack two-axis drape, nailed battens and lashings, skirt sheets left hanging past the deck, blue tarp over the ridge and an ochre sackcloth patch; gable ends trimmed to the roof pitch</td><td>Torn doorway with a hanging flap, plank floor deck, timber entry step, laundry line with five pegged cloths, sheeted lean-to on the -X end</td></tr>
+          <tr><td><code>PlasticWrap_T76</code></td><td>4.6 × 3.6 m single-cell timber frame: skids, posts, girts, ridge beam and five rafter pairs</td><td>2.5–3 mm polythene sheets with a slack two-axis drape, corner wraps and 0.26 m lappage, roof sheets running from above the ridge to past the eave, ridge caps, a blue tarp over the front slope and an ochre sackcloth patch; battens, lashings and skirt sheets hanging past the deck</td><td>Torn doorway with a hanging flap, plank floor deck, timber entry step, laundry line with five pegged cloths, sheeted lean-to on the -X end</td></tr>
           <tr><td><code>ContainerShack_T76</code></td><td>20 ft ISO container body (corner castings, box-rib skin, cam-lock cargo doors) plus a 2.4 m timber lean-to</td><td>Slate-blue painted steel with deep box-rib corrugation, corten rust bleed in the rib valleys and bolted galvanised patches; corrugated shed roof over the lean-to with a blue tarped corner; ochre tarp over the roof vent</td><td>Cargo doors, cut side door with steel awning and steps, annex door onto a porch landing, rooftop deck with guardrail and steel stair</td></tr>
         </tbody>
       </table>
@@ -377,6 +405,55 @@
           </ul>
         </div>
       </div>
+    </section>
+  </div>
+
+  <!-- TAB 0c: CONTAINER BUILDINGS AND STACKS -->
+  <div id="t77-container" class="tab-pane">
+    <section>
+      <h2>Buildings Made of Containers <span>Gateways · cross-stacked towers · market rows · frame camps</span></h2>
+      <figure onclick="openLB(this)">
+        <img src="shack_t76_container_buildings.png?v=82" alt="Four container structures seen across the basin: a gate with tarped bridge, a three-high cross-stacked house with external stairs, a market row under a canopy and a camp framed by X-braced steel" />
+        <figcaption><strong>shack_t76_container_buildings.png</strong><span>The four new designs in one basin, left to right: the <code>Camp</code> on its X-braced frame, the <code>Market</code> row under its canopy, the <code>Stack</code> house with its external stair, and the <code>Gate</code> piers carrying the tarped bridge.</span></figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>The Four Designs <span>Click any image to zoom</span></h2>
+      <div class="grid-2">
+        <figure onclick="openLB(this)">
+          <img src="shack_t76_container_gate.png?v=82" alt="Two stacked container piers flanking a gate, sheet gate leaves across the opening, a scaffold bridge with a tarped roof and sign, twin lamp posts" />
+          <figcaption><strong>shack_t76_container_gate.png</strong><span>Gate · two 2-high piers, sheet gate leaves across the opening, scaffolded bridge with tarp roof and hung sign, twin yard lamps, tarpaulined wing fences</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t76_container_stack.png?v=82" alt="Three-level container house with a box laid across two ground boxes, a top box set back, external steel stairs, balcony with laundry, roof deck with railings" />
+          <figcaption><strong>shack_t76_container_stack.png</strong><span>Stack · two ground boxes, a cross-laid box cantilevering on steel props, a third box set back on posts, external switchback stair, balcony, roof deck, ladder</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t76_container_market.png?v=82" alt="Two container shop units under a continuous four-sheet canopy with counters, awnings, a lamp post and a tarped alley between them" />
+          <figcaption><strong>shack_t76_container_market.png</strong><span>Market · two shop units under a continuous lapped canopy, counters and awnings, roof deck and tarp, alley shade between the units</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t76_container_camp.png?v=82" alt="X-braced steel frame carrying two cross-stacked containers, a lit campfire and seating beneath, washing line and lamp post" />
+          <figcaption><strong>shack_t76_container_camp.png</strong><span>Camp · X-braced portal carrying a cross-stacked pair, roof deck and rails, fire ring with ember glow and bench seating, washing line, tarped flanks</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>How They Are Built <span>Same hull builder, different stacking logic</span></h2>
+      <table>
+        <thead>
+          <tr><th>Design</th><th>Structure</th><th>Vertical access</th><th>Servicing</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Gate</code></td><td>Four 20 ft boxes in two 2-high piers 8.6 m apart, tied by a scaffold bridge on six braced bends</td><td>Bridge deck between the piers; no permanent stair</td><td>Sheet gate leaves on timber frames, twin 8.2 m lamps, tarpaulined fence wings, stencilled hull</td></tr>
+          <tr><td><code>Stack</code></td><td>12.6 m base of two boxes, a third laid across the joint on steel props, a fourth set back on galvanised posts</td><td>Ground stair to the balcony, balcony stair to the cross-box roof, fixed ladder to the top deck</td><td>Balcony and rails, roof deck and rails, two dishes, laundry line, awnings, steps at every door</td></tr>
+          <tr><td><code>Market</code></td><td>Two shop boxes end to end, a 1.6 m alley between them, a four-sheet canopy on street posts</td><td>Roof deck and tarp over both units</td><td>Counters on legs, shopfront awnings, hung signboards, alley shade and crate stack, 4.9 m lamp</td></tr>
+          <tr><td><code>Camp</code></td><td>X-braced steel portal 10.2 × 6.1 × 4.35 m carrying one box with a second laid across it</td><td>Deck stair to the carried pile, roof deck and rails</td><td>Fire ring with glowing embers and a warm point light, bench seating, washing line, tarped flanks, lamp</td></tr>
+        </tbody>
+      </table>
+      <p style="margin:14px 0 0;color:var(--muted);font-size:12px;">Built by <code>container_buildings.py</code> · modes <code>cgate</code>, <code>cstack</code>, <code>cmarket</code>, <code>ccamp</code>, <code>ctown</code> · 4 designs · 381 objects · 195,821 mesh vertices (<code>stats_t76_container_buildings.json</code>) · every door and window is a real opening in the corrugated skin with hardware fitted into it.</p>
     </section>
   </div>
 

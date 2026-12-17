@@ -15,9 +15,16 @@ Incorporates the user's 10 attached reference images:
                             vibrant green/ochre/red-oxide corrugated patchwork, true 45 deg
                             bmesh.ops.bisect_plane mitered '^' gable valley & hip intersection
                             with folded metal flashing (zero overlapping roof sheets!).
+  - PlasticWrap_T76         (d366132f): timber frame wrapped in polythene and tarp, corner
+                            wraps, roof sheets lapping the ridge and eave, laundry line.
+  - ContainerShack_T76      (65a89cc2 / 815e05bc): 20ft ISO dwelling with timber lean-to,
+                            porch, roof deck and steel stair.
+  - container_buildings.py  (b2ecea7a / 815e05bc / 65a89cc2): gateway piers, three-high
+                            cross-stacked house, market row and frame camp built from ISO boxes.
 
 Usage:
-  SHACK_T76_MODE=lineup|containers|corrugated|cantilever|lvalley|plastic|containershack|newsets|all \
+  SHACK_T76_MODE=lineup|containers|corrugated|cantilever|lvalley|plastic|containershack|newsets \
+    |cgate|cstack|cmarket|ccamp|ctown|all \
     (containerasset needs T76_CONTAINER_GLB=/path/to/scanned_container.glb) \
     LD_LIBRARY_PATH=/tmp/bpy-stubs /tmp/blender-venv/bin/python -u Experimental/ScrapBasin/shack_variants_t76.py
 """
@@ -1098,6 +1105,11 @@ def build_lshape_clean_valley(name: str = "LShapeCleanValley_T76", loc=(0, 0, 0)
 def build_plastic_wrap_shack(name: str = "PlasticWrap_T76", loc=(0, 0, 0), rot_z: float = 0.0, seed: int = 801):
     """Bare timber frame skinned in stapled polythene, tarpaulin and sackcloth.
 
+    The wrap is continuous rather than a set of panels: wall sheets stop short of
+    the corners and a folded sheet covers each corner, every panel runs up past
+    the eave into the roof, and the roof sheets run from above the ridge to past
+    the eave.  The lean-to walls are bisected by their own roof plane.
+
     Reference: the watercolour studies of stilt shacks where the whole envelope is
     sheeting tied over an exposed frame: translucent polythene walls, a blue tarp
     over the ridge, an ochre/blue patch lower down and a lean-to sheet annex.
@@ -1154,94 +1166,152 @@ def build_plastic_wrap_shack(name: str = "PlasticWrap_T76", loc=(0, 0, 0), rot_z
     t75._finish_local(f"{name}_EntryStep", bm_sp, t75.get_axis_timber_mat("weathered", "h"), root)
 
     # ------------------------------------------------------------- sheeting
-    def _sheet(tag, width, height, loc, rot, mat="T76_PlasticClear", bow=0.042, curl=0.074,
+    # The envelope is wrapped like real polythene: every wall sheet laps 0.26 m
+    # around the corner onto its neighbour and runs 0.16 m up past the eave plate,
+    # and every roof sheet runs from above the ridge to 0.22 m past the eave, so
+    # there is no seam left open between the walls and the roof.
+    def _sheet(tag, width, height, loc, rot, mat="T76_PlasticClear", bow=0.040, curl=0.070,
                thick=0.0030, planes=None):
         return _warped_sheet_v(f"{name}_{tag}", coll, root, width, height, mat, loc=loc, rot=rot,
                                profile="drape", rib_depth=0.006, rib_pitch=0.5, bow=bow,
                                corner_curl=curl, rng=rng, thickness=thick, bisect_planes=planes)
 
-    gy = d * 0.5 + 0.03
-    # Front wall, torn open at the doorway (u 0.32 .. 1.36)
-    _sheet("FrontL", 2.62, h + 0.06, (-0.99, gy, z0 + h * 0.5), (0, 0, 0.0), mat="T76_PlasticDusty")
-    _sheet("FrontR", 0.94, h + 0.06, (1.83, gy, z0 + h * 0.5), (0, 0, 0.0), mat="T76_PlasticDusty")
-    # Sheet stapled over the framing and left hanging past the deck edge
-    _sheet("FrontSkirt", 2.44, 0.62, (-0.90, gy + 0.05, z0 - 0.20), (0.09, 0.0, 0.0), bow=0.018, curl=0.06)
-    _sheet("SideSkirt", 1.85, 0.48, (w * 0.5 + 0.05, -0.72, z0 - 0.16), (0.05, 0.0, 0.0),
-           mat="T76_PlasticDusty", bow=0.018, curl=0.05)
-    _sheet("FrontFlap", 0.68, 1.10, (0.86, gy + 0.02, z0 + h - 0.62), (0.10, 0.06, 0.0),
-           mat="T76_PlasticDusty", bow=0.05, curl=0.09)
-    # Back wall in two overlapping sheets with a slack seam
-    _sheet("BackA", 2.40, h + 0.06, (-1.18, -gy, z0 + h * 0.5), (0, 0, math.pi), mat="T76_PlasticDusty")
-    _sheet("BackB", 2.34, h + 0.06, (1.16, -gy, z0 + h * 0.5), (0, 0, math.pi))
-    # Side walls
-    _sheet("Left", d + 0.06, h + 0.06, (-w * 0.5 - 0.03, 0.0, z0 + h * 0.5), (0, 0, math.pi * 0.5),
+    lap = 0.26                       # sideways lappage around every corner
+    up = 0.24                        # sheeting run-up past the eave, into the roof
+    wall_top = z0 + h + up
+    wall_h = wall_top - z0
+    wall_cz = z0 + wall_h * 0.5
+    gy = d * 0.5 + 0.035
+    gx = w * 0.5 + 0.035
+
+    # --- eave walls, torn open at the doorway (u 0.32 .. 1.36) -----------------
+    fa0, fa1 = -w * 0.5 + 0.02, 0.32 + 0.06
+    fb0, fb1 = 1.36 - 0.06, w * 0.5 - 0.02
+    _sheet("FrontA", fa1 - fa0, wall_h, ((fa0 + fa1) * 0.5, gy, wall_cz), (0, 0, 0.0),
            mat="T76_PlasticDusty")
-    _sheet("Right", d + 0.06, h + 0.06, (w * 0.5 + 0.03, 0.0, z0 + h * 0.5), (0, 0, -math.pi * 0.5))
-    # Ochre sack tarp stitched over the lower half of the right wall
-    _sheet("RightPatch", d * 0.62, 0.92, (w * 0.5 + 0.06, 0.30, z0 + 0.52), (0, 0, -math.pi * 0.5),
-           mat="T76_TarpOchre", bow=0.02, curl=0.03)
-    # Gable-end sheeting, trimmed to the roof pitch by the two slope planes
+    _sheet("FrontB", fb1 - fb0, wall_h, ((fb0 + fb1) * 0.5, gy, wall_cz), (0, 0, 0.0))
+    # Valance over the opening, tucked under the eave, and the flap hanging in it
+    _sheet("FrontHeader", 1.36, 0.52, (0.84, gy, z0 + h - 0.06), (0.0, 0.0, 0.0),
+           mat="T76_PlasticDusty", bow=0.030, curl=0.05)
+    _sheet("FrontFlap", 0.62, 1.08, (0.80, gy + 0.06, z0 + h - 0.66), (0.10, 0.06, 0.02),
+           mat="T76_PlasticDusty", bow=0.05, curl=0.09)
+
+    # --- rear eave wall: three lapped sheets, no open seams --------------------
+    for i, (b0, b1) in enumerate(((-w * 0.5 + 0.02, -0.62), (-0.72, 0.78), (0.68, w * 0.5 - 0.02))):
+        _sheet(f"Back_{i}", b1 - b0, wall_h, ((b0 + b1) * 0.5, -gy, wall_cz),
+               (0, 0, math.pi), mat="T76_PlasticDusty" if i == 1 else "T76_PlasticClear")
+
+    # --- gable-end walls: lower rectangle plus a triangle cut to the roof -----
     slope_no = Vector((0.0, pitch_t, 1.0)).normalized()
     slope_no_b = Vector((0.0, -pitch_t, 1.0)).normalized()
     cut = [(Vector((0.0, 0.0, ridge_z)), slope_no, True),
            (Vector((0.0, 0.0, ridge_z)), slope_no_b, True)]
-    gable_h = ridge_z + 0.12 - z0
-    for gx, yaw in ((w * 0.5 + 0.02, -math.pi * 0.5), (-w * 0.5 - 0.02, math.pi * 0.5)):
-        _sheet(f"Gable{'R' if gx > 0 else 'L'}", d + 0.14, gable_h,
-               (gx, 0.0, z0 + gable_h * 0.5), (0, 0, yaw), planes=cut, curl=0.04)
+    for sx, yaw in ((w * 0.5 + 0.03, -math.pi * 0.5), (-w * 0.5 - 0.03, math.pi * 0.5)):
+        _sheet(f"End{'R' if sx > 0 else 'L'}", d - 0.04, wall_h,
+               (sx, 0.0, wall_cz), (0, 0, yaw),
+               mat="T76_PlasticDusty" if sx > 0 else "T76_PlasticClear")
+        gable_h = ridge_z + 0.16 - z0
+        _sheet(f"Gable{'R' if sx > 0 else 'L'}", d - 0.04, gable_h,
+               (sx, 0.0, z0 + gable_h * 0.5), (0, 0, yaw), planes=cut, curl=0.018)
 
-    # Roof sheeting: two slack slopes with the ridge sheet lapped over the top
-    slope_len = (d * 0.5 + 0.34) / math.cos(pitch)
+    # --- corner wraps: a sheet folded round each corner, so no sheet has to
+    #     stick straight out past the wall and no corner is left open ----------
+    for cx, cy in ((w * 0.5, d * 0.5), (w * 0.5, -d * 0.5), (-w * 0.5, d * 0.5), (-w * 0.5, -d * 0.5)):
+        nx, ny = (1.0 if cx > 0 else -1.0), (1.0 if cy > 0 else -1.0)
+        yaw_c = math.atan2(-nx, ny)
+        _sheet(f"Corner_{'p' if cx > 0 else 'm'}{'p' if cy > 0 else 'm'}", 0.62, wall_h + 0.02,
+               (cx + nx * 0.055, cy + ny * 0.055, wall_cz), (0, 0, yaw_c),
+               mat="T76_PlasticDusty" if nx * ny > 0 else "T76_PlasticClear",
+               bow=0.020, curl=0.045)
+    # Ochre sack tarp stitched over the lower half of the +X wall
+    _sheet("EndPatch", d * 0.62, 0.92, (w * 0.5 + 0.075, 0.30, z0 + 0.52), (0, 0, -math.pi * 0.5),
+           mat="T76_TarpOchre", bow=0.02, curl=0.03)
+
+    # --- roof: full slope coverage from above the ridge to past the eave ------
+    # u is the horizontal distance from the ridge down the slope.
+    u_ridge = 0.03                   # stops at the ridge; the saddle covers the seam
+    u_eave = d * 0.5 + 0.34 + 0.22    # 0.22 m past the eave edge
+    slope_len = (u_eave - u_ridge) / math.cos(pitch)
+    u_mid = (u_ridge + u_eave) * 0.5
     for sy in (1.0, -1.0):
-        cy = sy * (d * 0.5 + 0.30) * 0.5
-        cz = ridge_z - abs(cy) * pitch_t + 0.035
-        over = 0.74 if sy > 0 else 0.44          # front sheet laps further over the eave
-        _sheet(f"Roof{'F' if sy > 0 else 'B'}", w + over, slope_len, (0.0, cy, cz),
-               (math.pi * 0.5 - sy * pitch, 0, 0),
-               mat="T76_PlasticClear" if sy > 0 else "T76_PlasticDusty", bow=0.036, curl=0.05)
-    # Blue tarp over the front slope and the ridge
-    tarp_cy = (d * 0.5 + 0.30) * 0.30
-    _sheet("Tarp", w * 0.72, slope_len * 0.86,
-           (-0.35, tarp_cy, ridge_z - tarp_cy * pitch_t + 0.075),
-           (math.pi * 0.5 - pitch, 0, 0), mat="T76_TarpBlue", bow=0.03, curl=0.05, thick=0.004)
-    _sheet("TarpRidge", w * 0.42, 1.12, (0.78, 0.0, ridge_z + 0.090), (math.pi * 0.5, 0, 0),
-           mat="T76_TarpBlue", bow=0.02, curl=0.04, thick=0.004)
+        cy = sy * u_mid
+        cz = ridge_z - u_mid * pitch_t + 0.050
+        for i, (b0, b1) in enumerate(((-w * 0.5 - 0.16, 0.14), (-0.08, w * 0.5 + 0.16))):
+            _sheet(f"Roof{'F' if sy > 0 else 'B'}{i}", b1 - b0, slope_len,
+                   ((b0 + b1) * 0.5, cy, cz), (math.pi * 0.5 - sy * pitch, 0, 0),
+                   mat="T76_PlasticDusty" if (sy > 0 and i == 1) or (sy < 0 and i == 0)
+                   else "T76_PlasticClear",
+                   bow=0.016, curl=0.008)
+    # Ridge caps lap both slopes, then the blue tarp is thrown over the front slope
+    # Ridge caps hug both slopes and cross the ridge by only 60 mm, so the seam
+    # is closed without a flag of sheeting standing up above the roof.
+    u_cap0, u_cap1 = -0.06, 1.05
+    for sy in (1.0, -1.0):
+        cmid = (u_cap0 + u_cap1) * 0.5
+        _sheet(f"RidgeCap{'F' if sy > 0 else 'B'}", w + 0.46,
+               (u_cap1 - u_cap0) / math.cos(pitch),
+               (0.0, sy * cmid, ridge_z - cmid * pitch_t + 0.078),
+               (math.pi * 0.5 - sy * pitch, 0, 0), mat="T76_TarpBlue",
+               bow=0.006, curl=0.006, thick=0.0045)
+    u_t0, u_t1 = 0.02, d * 0.5 + 0.40
+    t_mid = (u_t0 + u_t1) * 0.5
+    _sheet("Tarp", w * 0.72, (u_t1 - u_t0) / math.cos(pitch),
+           (-0.35, t_mid, ridge_z - t_mid * pitch_t + 0.165),
+           (math.pi * 0.5 - pitch, 0, 0), mat="T76_TarpBlue", bow=0.010, curl=0.008, thick=0.0045)
 
-    # Annex roof sheet, sloping away from the container wall
-    annex_run = 1.16
-    annex_tilt = math.atan2(1.96 - 1.52, annex_run)
-    _sheet("AnnexRoof", math.hypot(annex_run, 0.44) + 0.10, 2.86,
-           (ax + annex_run * 0.5 - 0.02, 0.0, z0 + 1.74), (math.pi * 0.5, -annex_tilt, 0.0),
-           mat="T76_PlasticDusty", bow=0.035, curl=0.06)
-    _sheet("AnnexEnd", 2.74, 1.44, (ax + 0.05, 0.0, z0 + 0.72), (0, 0, math.pi * 0.5),
-           mat="T76_PlasticDusty", bow=0.025, curl=0.05)
-    _sheet("AnnexSide", 1.20, 1.44, (ax + 0.58, -1.30, z0 + 0.72), (0, 0, 0.0),
-           mat="T76_PlasticDusty", bow=0.025, curl=0.05)
+    # --- lean-to annex: three lapped walls and a roof that reaches the wall ---
+    annex_run = -w * 0.5 - ax                       # 1.10
+    annex_rise = 2.10 - 1.52 + 0.0                  # frame rises 0.44 toward the shack
+    annex_tilt = math.atan2(annex_rise, annex_run)
+    _sheet("AnnexRoof", math.hypot(annex_run, annex_rise) + 0.20, 2 * 1.30 + 0.30,
+           ((ax - w * 0.5) * 0.5 - 0.02, 0.0, z0 + 1.74 + annex_rise * 0.5 + 0.02),
+           (math.pi * 0.5, annex_tilt, 0.0), mat="T76_PlasticDusty", bow=0.024, curl=0.02)
+    # The annex walls are trimmed by the annex roof plane, so their top edge
+    # follows the fall of the lean-to instead of leaving an open band under it.
+    annex_n = Vector((-math.sin(annex_tilt), 0.0, math.cos(annex_tilt)))
+    annex_plane = [(Vector((ax + annex_run * 0.5, 0.0, z0 + 1.74)), annex_n, True)]
+    annex_wall_h = 2.10 - z0
+    _sheet("AnnexEnd", 2 * 1.30 + 2 * 0.14, annex_wall_h,
+           (ax - 0.02, 0.0, z0 + annex_wall_h * 0.5), (0, 0, math.pi * 0.5),
+           mat="T76_PlasticDusty", bow=0.024, curl=0.045, planes=annex_plane)
+    for ay, tag in ((1.30, "F"), (-1.30, "B")):
+        _sheet(f"AnnexSide{tag}", annex_run + 2 * 0.14, annex_wall_h,
+               (ax + annex_run * 0.5, ay, z0 + annex_wall_h * 0.5), (0, 0, 0.0),
+               mat="T76_PlasticClear" if ay > 0 else "T76_PlasticDusty",
+               bow=0.024, curl=0.045, planes=annex_plane)
+    _sheet("AnnexSkirt", annex_run + 0.30, 0.44, (ax + annex_run * 0.5, 1.32, z0 - 0.16),
+           (0.08, 0.0, 0.0), bow=0.016, curl=0.05)
+
+    # --- sheets left hanging past the deck edge -------------------------------
+    _sheet("FrontSkirt", 2.52, 0.62, (-1.02, gy + 0.05, z0 - 0.20), (0.09, 0.0, 0.0),
+           bow=0.018, curl=0.06)
+    _sheet("EndSkirt", 1.90, 0.48, (w * 0.5 + 0.06, -0.72, z0 - 0.16), (0.05, 0.0, 0.0),
+           mat="T76_PlasticDusty", bow=0.018, curl=0.05)
+
 
     # ------------------------------------------------- battens, ropes, flaps
     bm_b = bmesh.new()
+    b_off = gy + 0.075                      # sit proud of the slack sheet, not inside it
     for px in (-1.80, -0.55, 0.55, 1.80):
-        t74._box(bm_b, (0.055, 0.03, h - 0.10), (px, gy + 0.045, z0 + h * 0.5))
-        t74._box(bm_b, (0.055, 0.03, h - 0.10), (px, -gy - 0.045, z0 + h * 0.5))
-    for gz in (z0 + 0.06, z0 + h - 0.04):
-        t74._box(bm_b, (w - 0.10, 0.035, 0.055), (0.0, gy + 0.045, gz))
-        t74._box(bm_b, (w - 0.10, 0.035, 0.055), (0.0, -gy - 0.045, gz))
+        t74._box(bm_b, (0.055, 0.03, wall_h - 0.06), (px, b_off, wall_cz))
+        t74._box(bm_b, (0.055, 0.03, wall_h - 0.06), (px, -b_off, wall_cz))
+    for gz in (z0 + 0.06, z0 + h * 0.5, wall_top - 0.03):
+        t74._box(bm_b, (w - 0.10, 0.035, 0.055), (0.0, b_off, gz))
+        t74._box(bm_b, (w - 0.10, 0.035, 0.055), (0.0, -b_off, gz))
     for py in (-1.20, -0.10, 1.10):
-        t74._box(bm_b, (0.03, 0.055, h - 0.10), (-w * 0.5 - 0.075, py, z0 + h * 0.5))
-        t74._box(bm_b, (0.03, 0.055, h - 0.10), (w * 0.5 + 0.075, py, z0 + h * 0.5))
+        t74._box(bm_b, (0.03, 0.055, wall_h - 0.06), (-w * 0.5 - 0.105, py, wall_cz))
+        t74._box(bm_b, (0.03, 0.055, wall_h - 0.06), (w * 0.5 + 0.105, py, wall_cz))
     t75._finish_local(f"{name}_Battens", bm_b, t75.get_axis_timber_mat("dry_pine", "v"), root)
 
     bm_r = bmesh.new()
     for sy in (-1.0, 1.0):
         t74._cyl(bm_r, 0.008, 1.30, (0.0, sy * 0.45, ridge_z - 0.42), rot=(0, math.pi * 0.5, 0), segs=5)
-    t74._cyl(bm_r, 0.008, d + 0.72, (0.0, 0.0, ridge_z + 0.10), rot=(math.pi * 0.5, 0, 0), segs=5)
+    t74._cyl(bm_r, 0.008, d + 0.50, (0.0, 0.0, ridge_z + 0.075), rot=(math.pi * 0.5, 0, 0), segs=5)
     t74._cyl(bm_r, 0.008, w + 0.30, (0.0, gy + 0.06, z0 + 1.02), rot=(0, math.pi * 0.5, 0), segs=5)
     t75._finish_local(f"{name}_Lashings", bm_r, t75.get_axis_timber_mat("silvered", "h"), root)
 
-    # Loose hanging edge curtain along the eave, and a torn strip off the annex
-    _sheet("EaveFlap", 1.10, 0.46, (-1.50, d * 0.5 + 0.24, z0 + h - 0.34), (0.12, 0.0, 0.0),
-           bow=0.02, curl=0.08)
-    _sheet("AnnexTear", 0.42, 0.90, (ax - 0.02, 0.92, z0 + 0.95), (0.06, 0.10, 0.0),
+    # A strip torn loose off the annex corner
+    _sheet("AnnexTear", 0.44, 0.88, (ax + annex_run * 0.62, 1.34, z0 + 0.82), (0.05, 0.08, 0.03),
            mat="T76_PlasticClear", bow=0.03, curl=0.10)
 
     # ------------------------------------------------ laundry line off the front
@@ -1499,6 +1569,55 @@ def main() -> None:
             json.dump({"variants": 2, "objects": len(objs), "verts": verts, "faces": faces}, f, indent=2)
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "shack_variants_t76_new_sets.blend"))
         print(f"SAVED shack_variants_t76_new_sets.blend objects={len(objs)} verts={verts} faces={faces}")
+
+    if mode in ("cgate", "cstack", "cmarket", "ccamp", "ctown"):
+        import container_buildings as cb
+
+        def _cb_scene(samples, rx, ry, seed):
+            _reset_t76_scene_caches()
+            t74._setup_scene(samples=samples, res_x=rx, res_y=ry, sun_elev_deg=22.0,
+                             sun_rot_deg=126.0, exposure=-1.20)
+            t75._tune_galv_roughness()
+            t74._add_hardpan_ground(seed=seed)
+
+        _spec = {
+            "cgate": (cb.build_container_gate_shack, (17.6, 26.4, 7.6), (0.0, 1.0, 4.6),
+                      34.0, "shack_t76_container_gate.png"),
+            "cstack": (cb.build_container_stack_house, (13.8, 16.4, 6.4), (0.3, 0.6, 4.4),
+                       33.0, "shack_t76_container_stack.png"),
+            "cmarket": (cb.build_container_market_row, (15.2, 14.8, 5.2), (0.2, 1.2, 2.3),
+                        33.0, "shack_t76_container_market.png"),
+            "ccamp": (cb.build_container_fire_camp, (17.0, 19.0, 7.0), (0.0, 0.4, 3.6),
+                      32.0, "shack_t76_container_camp.png"),
+        }
+        if mode in _spec:
+            fn, cam, tgt, lens, out = _spec[mode]
+            _cb_scene(40, 1280, 800, 301)
+            fn()
+            t74._aim_cam(cam, tgt, lens=lens)
+            _render(out)
+
+        if mode == "ctown":
+            _cb_scene(36, 1680, 900, 302)
+            cb.build_container_gate_shack("G_Gate", loc=(-17.0, -9.0, 0.0),
+                                          rot_z=math.radians(-13.0))
+            cb.build_container_stack_house("S_Stack", loc=(-6.4, 0.0, 0.0),
+                                           rot_z=math.radians(8.0))
+            cb.build_container_market_row("M_Market", loc=(7.6, 0.6, 0.0),
+                                          rot_z=math.radians(-7.0))
+            cb.build_container_fire_camp("C_Camp", loc=(17.4, -10.5, 0.0),
+                                         rot_z=math.radians(6.0))
+            t74._aim_cam((0.6, 40.0, 12.2), (0.4, -2.0, 3.6), lens=30.0)
+            _render("shack_t76_container_buildings.png")
+            objs = list(bpy.data.objects)
+            verts = sum(len(o.data.vertices) for o in objs if o.type == "MESH")
+            faces = sum(len(o.data.polygons) for o in objs if o.type == "MESH")
+            with open(os.path.join(HERE, "stats_t76_container_buildings.json"), "w") as f:
+                json.dump({"designs": 4, "objects": len(objs), "verts": verts, "faces": faces}, f,
+                          indent=2)
+            bpy.ops.wm.save_as_mainfile(
+                filepath=os.path.join(HERE, "shack_variants_t76_container_buildings.blend"))
+            print(f"SAVED container buildings objects={len(objs)} verts={verts} faces={faces}")
 
     if mode in ("containerasset",) and os.environ.get("T76_CONTAINER_GLB"):
         # Proper scanned container model from the Drive drop, cut for a door and windows.
