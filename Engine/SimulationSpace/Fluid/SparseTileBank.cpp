@@ -77,7 +77,7 @@ std::array<float, 3> FluidCellFromWorld(
     };
 }
 
-bool IsOpenFluidFace(
+bool OpenFluidFaceCondition(
     const FluidVolumeUniformBlock& uniforms,
     const std::array<int32_t, 3>& neighbourCell) noexcept
 {
@@ -131,7 +131,7 @@ void EncodeFluidColliderUniforms(
     }
 }
 
-bool IsSolidAtFluidWorld(
+bool SolidAtFluidWorldCondition(
     const FluidVolumeUniformBlock& uniforms,
     const std::array<float, 3>& worldPos) noexcept
 {
@@ -160,11 +160,11 @@ bool IsSolidAtFluidWorld(
     return false;
 }
 
-bool IsSolidAtFluidCell(
+bool SolidAtFluidCellCondition(
     const FluidVolumeUniformBlock& uniforms,
     const std::array<int32_t, 3>& cell) noexcept
 {
-    return IsSolidAtFluidWorld(uniforms, WorldFromFluidCell(uniforms, {
+    return SolidAtFluidWorldCondition(uniforms, WorldFromFluidCell(uniforms, {
         static_cast<float>(cell[0]) + 0.5f,
         static_cast<float>(cell[1]) + 0.5f,
         static_cast<float>(cell[2]) + 0.5f
@@ -294,7 +294,7 @@ std::array<int32_t, 3> SparseTileBank::TileOfWorldCell(const std::array<int32_t,
     };
 }
 
-bool SparseTileBank::IsTileInLookup(const std::array<int32_t, 3>& tile) const noexcept
+bool SparseTileBank::TileInLookupCondition(const std::array<int32_t, 3>& tile) const noexcept
 {
     return tile[0] >= LookupOrigin[0] && tile[0] < LookupOrigin[0] + kLookupExtentX
         && tile[1] >= LookupOrigin[1] && tile[1] < LookupOrigin[1] + kLookupExtentY
@@ -303,7 +303,7 @@ bool SparseTileBank::IsTileInLookup(const std::array<int32_t, 3>& tile) const no
 
 int32_t SparseTileBank::FindSlotOfTile(const std::array<int32_t, 3>& tile) const noexcept
 {
-    if (!SparseMode || !IsTileInLookup(tile) || LookupTexels.size() != kLookupTexelCount) return -1;
+    if (!SparseMode || !TileInLookupCondition(tile) || LookupTexels.size() != kLookupTexelCount) return -1;
     if (!TablesDirty)
     {
         const int32_t rx = tile[0] - LookupOrigin[0];
@@ -321,7 +321,7 @@ int32_t SparseTileBank::FindSlotOfTile(const std::array<int32_t, 3>& tile) const
     return -1;
 }
 
-bool SparseTileBank::IsCellInside(const std::array<int32_t, 3>& cell) const noexcept
+bool SparseTileBank::CellInsideCondition(const std::array<int32_t, 3>& cell) const noexcept
 {
     if (!SparseMode)
     {
@@ -418,7 +418,7 @@ int32_t SparseTileBank::AllocateTile(
     const float requestedMean)
 {
     // Reference: FluidSolver.js L220-L246
-    if (!SparseMode || tile[1] < 0 || !IsTileInLookup(tile)) return -1;
+    if (!SparseMode || tile[1] < 0 || !TileInLookupCondition(tile)) return -1;
 
     const int32_t existing = FindSlotOfTile(tile);
     if (existing >= 0)
@@ -528,7 +528,7 @@ void SparseTileBank::ScheduleTiles(
             LookupOrigin = { focus[0] - 32, std::max(0, focus[1] - 4), focus[2] - 32 };
             for (size_t s = 0u; s < Entries.size(); ++s)
             {
-                if (Entries[s].has_value() && !IsTileInLookup(Entries[s]->TileCoord))
+                if (Entries[s].has_value() && !TileInLookupCondition(Entries[s]->TileCoord))
                 {
                     FreeTile(static_cast<int32_t>(s));
                 }
@@ -618,7 +618,7 @@ void SparseTileBank::RebuildGpuTables()
     {
         if (!Entries[s].has_value()) continue;
         const auto& tc = Entries[s]->TileCoord;
-        if (!IsTileInLookup(tc)) continue;
+        if (!TileInLookupCondition(tc)) continue;
         const int32_t rx = tc[0] - LookupOrigin[0];
         const int32_t ry = tc[1] - LookupOrigin[1];
         const int32_t rz = tc[2] - LookupOrigin[2];

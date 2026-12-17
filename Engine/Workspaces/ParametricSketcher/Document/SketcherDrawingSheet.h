@@ -49,7 +49,7 @@ struct SketcherDrawingSheet
 //------------------------------------------------------------------------------------------------------------------------
 
 // The drawing sheet of the document's shown solid bodies.
-[[nodiscard]] SketcherDrawingSheet ComposeSketcherDrawingSheet(const SketcherDocument& Document, const SketcherDrawingSheetSettings& Settings);
+[[nodiscard]] SketcherDrawingSheet AssembleSketcherDrawingSheet(const SketcherDocument& Document, const SketcherDrawingSheetSettings& Settings);
 
 // Settings fingerprint (cache key and script readout).
 [[nodiscard]] std::string SketcherDrawingSheetKey(const SketcherDrawingSheetSettings& Settings);

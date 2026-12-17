@@ -1608,7 +1608,7 @@ int main(int ArgumentCount, char** ArgumentVector)
                     return { HeroPosWorld.X + Lx * Cl - Ly * Sl, HeroPosWorld.Y + Lx * Sl + Ly * Cl, HeroPosWorld.Z + Lz };
                 };
                 Scene.AreaLights.resize(1u);
-                Scene.AreaLights[0u] = AutoSpace::MakeAimedAreaQuadLight(
+                Scene.AreaLights[0u] = AutoSpace::ConstructAimedAreaQuadLight(
                     XfL(0.28f, 0.14f, 1.54f),
                     XfL(0.65f, 0.14f, 1.02f),
                     0.55f,

@@ -827,7 +827,7 @@ namespace
                     Summary.CentroidFallbacks += 1;
                 }
                 const Vector2 Chart = Unscale(Candidate);
-                Tiling.CommitCavity(Candidate, Cavity, Container);
+                Tiling.ApplyCavity(Candidate, Cavity, Container);
                 AddPoint(Candidate, Chart, -1, EvaluateSurface(Surface, Chart).Position);
                 Summary.Insertions += 1;
                 if (--Budget < 0) return "triangle limit reached";

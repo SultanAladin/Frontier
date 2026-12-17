@@ -139,7 +139,7 @@ constexpr int    BisectionSteps = 80;                                           
 //                                                    PUBLIC FUNCTIONS
 //------------------------------------------------------------------------------------------------------------------------
 
-SketchSectionOutcome ComposeSketchSection(const SketchModel& Sketch, const OrthonormalBasis& Plane)
+SketchSectionOutcome AssembleSketchSection(const SketchModel& Sketch, const OrthonormalBasis& Plane)
 {
     SketchSectionOutcome Outcome;
     // ① the drawn curves as segments

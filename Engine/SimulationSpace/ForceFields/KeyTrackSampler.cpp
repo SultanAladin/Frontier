@@ -161,7 +161,7 @@ template <typename ChannelGetter>
 //                                                  COLOUR & CLASSIFICATION
 //------------------------------------------------------------------------------------------------------------------------
 
-bool IsHexColourString(const std::string_view text) noexcept
+bool HexColourStringCondition(const std::string_view text) noexcept
 {
     if (text.size() != 7u || text[0] != '#')
     {
@@ -189,7 +189,7 @@ KeyValueCategory ClassifyKeyValue(const KeyValueVariant& amount) noexcept
     }
     if (const auto* s = std::get_if<std::string>(&amount))
     {
-        if (IsHexColourString(*s))
+        if (HexColourStringCondition(*s))
         {
             return KeyValueCategory::ColourHex;
         }
@@ -199,7 +199,7 @@ KeyValueCategory ClassifyKeyValue(const KeyValueVariant& amount) noexcept
 
 std::array<double, 3> HexColourToLinearRgb(const std::string_view hex) noexcept
 {
-    if (!IsHexColourString(hex))
+    if (!HexColourStringCondition(hex))
     {
         return { 0.0, 0.0, 0.0 };
     }

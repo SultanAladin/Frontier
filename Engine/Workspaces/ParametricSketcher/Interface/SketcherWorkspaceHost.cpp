@@ -230,7 +230,7 @@ void SketcherWorkspaceHost::EndFrame(double DeltaSeconds, bool DrawFloatingOverl
     if (!RasterReady)
     {
         const uint32_t Height = static_cast<uint32_t>(std::max(1.0f, Rect[3]));
-        const auto Panes = Sketcher::ComposeSketcherRasterPanes(State, Width, Height);
+        const auto Panes = Sketcher::AssembleSketcherRasterPanes(State, Width, Height);
         State.Style.Gizmo = Panes.empty() ? GizmoGeometry{} : Panes.front().Style.Gizmo;
     }
     Sketcher::ConcludeSketcherFrame(State);
@@ -413,11 +413,11 @@ void SketcherWorkspaceHost::RenderViewportTarget()
         const Clock::time_point StateStart = Clock::now();
         const auto States = Sketcher::DisplayedSketcherStates(State);
         Rasterizer.AssignStates(States.Faces, States.Edges);
-        Rasterizer.AssignColourChannels(Sketcher::ComposeSketcherColourChannelBlocks(Sketcher::DisplayedSketcherAppearance(State)));
+        Rasterizer.AssignColourChannels(Sketcher::AssembleSketcherColourChannelBlocks(Sketcher::DisplayedSketcherAppearance(State)));
         State.Profile.StateUploadMs = ElapsedMs(StateStart);
         State.Style.EdgeStroke = State.Options.EdgeStroke;
 
-        const auto Panes = Sketcher::ComposeSketcherRasterPanes(State, Rasterizer.Width(), Rasterizer.Height());
+        const auto Panes = Sketcher::AssembleSketcherRasterPanes(State, Rasterizer.Width(), Rasterizer.Height());
         State.Style.Gizmo = Panes.empty() ? GizmoGeometry{} : Panes.front().Style.Gizmo;
 
         int ProbeX = -1;

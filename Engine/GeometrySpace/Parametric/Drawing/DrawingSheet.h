@@ -191,6 +191,6 @@ struct DrawingSheet
 //    cutting-plane line is traced in the view where the plane is edge-on; ④ border, title block (ISO 7200 layout,
 //    180 mm wide) and the projection symbol. Refused for no bodies, a non-positive unit or scale, or views that do
 //    not fit the paper at the requested scale (or at 1:1000).
-[[nodiscard]] DrawingSheet ComposeDrawingSheet(const ModelPartition& Partition, const std::vector<BodyToken>& Bodies, const DrawingSheetRequest& Request);
+[[nodiscard]] DrawingSheet AssembleDrawingSheet(const ModelPartition& Partition, const std::vector<BodyToken>& Bodies, const DrawingSheetRequest& Request);
 
 } // namespace Frontier::GeometrySpace::Parametric

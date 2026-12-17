@@ -129,8 +129,8 @@ bool ValidateInstanceDocumentSpawning()
         Codecs::InstanceDecoder::DecodeFromBytes(EncodedBytes, DecodedDoc, Diagnostic),
         "Decode .Instance document must succeed");
 
-    const World::InstanceToken SpawnedToken = Bridge.SpawnInstanceFromDocument(WorldRegister, DecodedDoc);
-    Passed &= ExpectCondition(SpawnedToken.QueryValid(), "SpawnInstanceFromDocument must return valid InstanceToken");
+    const World::InstanceToken SpawnedToken = Bridge.InstantiateInstanceFromDocument(WorldRegister, DecodedDoc);
+    Passed &= ExpectCondition(SpawnedToken.QueryValid(), "InstantiateInstanceFromDocument must return valid InstanceToken");
 
     const OutlinerSlotToken RowSlot = Bridge.QueryOutlinerSlot(SpawnedToken);
     const OutlinerRecordEntry* Row  = Outliner.FindEntry(RowSlot);
@@ -242,18 +242,18 @@ bool ValidateDiskDropBidirectionalSyncShippingCook()
     Bridge.BindOutliner(WorldRegister, Outliner);
 
     // 1. Spawn from disk at raycasted drop coordinates
-    const World::InstanceToken DroppedToken = Bridge.SpawnInstanceFromFile(
+    const World::InstanceToken DroppedToken = Bridge.InstantiateInstanceFromFile(
         WorldRegister,
         SourcePath,
         { 7.5f, -3.25f, 1.10f },
         {},
         &Diagnostic);
-    Passed &= ExpectCondition(DroppedToken.QueryValid(), "SpawnInstanceFromFile must return valid InstanceToken");
+    Passed &= ExpectCondition(DroppedToken.QueryValid(), "InstantiateInstanceFromFile must return valid InstanceToken");
 
     const OutlinerSlotToken RowSlot = Bridge.QueryOutlinerSlot(DroppedToken);
     Passed &= ExpectCondition(
         Outliner.QueryPrimarySelection() == RowSlot,
-        "SpawnInstanceFromFile must select the newly created Outliner row");
+        "InstantiateInstanceFromFile must select the newly created Outliner row");
 
     // Flush initial transform RequireRebuild
     (void)World::ExecuteTransformLoop(WorldRegister);

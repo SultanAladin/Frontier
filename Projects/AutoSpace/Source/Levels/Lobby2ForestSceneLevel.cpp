@@ -162,27 +162,27 @@ void BuildLobby2ForestStageLevel(IStudioLobbySceneBuilderContext& Ctx, const Lob
             ConvertHtmlPositionToWorldZUp(0.0f, 4.18f, -0.45f),
             Palette.Resolve(StudioMaterialCode::DarkMetal), LightFolder, false);
         const Axis3D SbLightPos = ConvertHtmlPositionToWorldZUp(0.0f, 4.18f, -0.45f);
-        const auto SbQuad = MakeAimedAreaQuadLight(SbLightPos, HeroAimZUp, 6.4f, 3.8f, { 1.10f, 1.15f, 1.22f });
+        const auto SbQuad = ConstructAimedAreaQuadLight(SbLightPos, HeroAimZUp, 6.4f, 3.8f, { 1.10f, 1.15f, 1.22f });
         Scene.AreaLights.push_back(SbQuad);
         (void)Ctx.AppendLuminaireEntity("Overhead Softbox Area Light", "Rect Area Light · 6.4 x 3.8 m diffuser", "light:area", SbLightPos, { 2u, 1.10f, 1.15f, 1.22f, 22.0f, 125.0f, true }, SbParent, ComputeAreaQuadEulerDegrees(SbQuad));
 
         const Axis3D KeyPos = ConvertHtmlPositionToWorldZUp(-4.75f, 2.70f, 1.45f);
-        const auto KeyLamp = MakeAimedPhotometricSpotLight(KeyPos, HeroAimZUp, { 19.0f, 14.0f, 8.5f }, 24.0f, 2u);
+        const auto KeyLamp = ConstructAimedPhotometricSpotLight(KeyPos, HeroAimZUp, { 19.0f, 14.0f, 8.5f }, 24.0f, 2u);
         Scene.PhotometricRadiators.push_back(KeyLamp);
         (void)Ctx.AppendLuminaireEntity("Key Sun Fresnel IES Light", "IES Photometric · 3450 K warm woodland sunbeam", "light:ies", KeyPos, { 3u, 19.0f, 14.0f, 8.5f, 24.0f, 54.0f, true }, LightFolder, ComputePhotometricEulerDegrees(KeyLamp));
 
         const Axis3D UmbPos = ConvertHtmlPositionToWorldZUp(4.85f, 2.35f, 2.15f);
-        const auto UmbQuad = MakeAimedAreaQuadLight(UmbPos, HeroAimZUp, 1.55f, 1.55f, { 1.40f, 1.55f, 1.65f });
+        const auto UmbQuad = ConstructAimedAreaQuadLight(UmbPos, HeroAimZUp, 1.55f, 1.55f, { 1.40f, 1.55f, 1.65f });
         Scene.AreaLights.push_back(UmbQuad);
         (void)Ctx.AppendLuminaireEntity("Umbrella Bounce Area Light", "Rect Area Light · ambient stage fill", "light:area", UmbPos, { 2u, 1.40f, 1.55f, 1.65f, 18.0f, 135.0f, true }, LightFolder, ComputeAreaQuadEulerDegrees(UmbQuad));
 
         const Axis3D RimPos = ConvertHtmlPositionToWorldZUp(-4.95f, 2.75f, -2.55f);
-        const auto RimQuad = MakeAimedAreaQuadLight(RimPos, HeroAimZUp, 1.05f, 0.62f, { 2.20f, 2.50f, 3.00f });
+        const auto RimQuad = ConstructAimedAreaQuadLight(RimPos, HeroAimZUp, 1.05f, 0.62f, { 2.20f, 2.50f, 3.00f });
         Scene.AreaLights.push_back(RimQuad);
         (void)Ctx.AppendLuminaireEntity("Rim LED Area Light", "Rect Area Light · canopy edge rim", "light:area", RimPos, { 2u, 2.20f, 2.50f, 3.00f, 18.0f, 110.0f, true }, LightFolder, ComputeAreaQuadEulerDegrees(RimQuad));
 
         const Axis3D AccPos = ConvertHtmlPositionToWorldZUp(5.05f, 2.65f, -2.25f);
-        const auto AccLamp = MakeAimedPhotometricSpotLight(AccPos, HeroAimZUp, { 16.0f, 11.2f, 6.8f }, 22.0f, 2u);
+        const auto AccLamp = ConstructAimedPhotometricSpotLight(AccPos, HeroAimZUp, { 16.0f, 11.2f, 6.8f }, 22.0f, 2u);
         Scene.PhotometricRadiators.push_back(AccLamp);
         (void)Ctx.AppendLuminaireEntity("Accent Strobe IES Light", "IES Photometric · 3250 K warm sun-rim backlight", "light:ies", AccPos, { 3u, 16.0f, 11.2f, 6.8f, 22.0f, 52.0f, true }, LightFolder, ComputePhotometricEulerDegrees(AccLamp));
     }

@@ -54,7 +54,7 @@ struct StudioCameraPresetView
 
 [[nodiscard]] uint64_t HashStableId64(std::string_view Text) noexcept;
 
-[[nodiscard]] Frontier::GeometricRaster::PolygonalAreaQuadLight MakeAimedAreaQuadLight(
+[[nodiscard]] Frontier::GeometricRaster::PolygonalAreaQuadLight ConstructAimedAreaQuadLight(
     Frontier::Mathematics::Axis3D            CenterWorld,
     Frontier::Mathematics::Axis3D            AimTargetWorld,
     float                                    WidthMeters,
@@ -64,7 +64,7 @@ struct StudioCameraPresetView
     Frontier::GeometricRaster::LightMobility Mobility        = Frontier::GeometricRaster::LightMobility::Static,
     uint32_t                                 LightRigGroupId = 0u) noexcept;
 
-[[nodiscard]] Frontier::GeometricRaster::PhotometricPointRadiator MakeAimedPhotometricSpotLight(
+[[nodiscard]] Frontier::GeometricRaster::PhotometricPointRadiator ConstructAimedPhotometricSpotLight(
     Frontier::Mathematics::Axis3D            PosWorld,
     Frontier::Mathematics::Axis3D            TargetWorld,
     Frontier::Mathematics::LinearRGB         PeakRgb,

@@ -98,7 +98,7 @@ struct LayerTrackPathParts
 //                                                  COLOUR & CLASSIFICATION
 //------------------------------------------------------------------------------------------------------------------------
 
-[[nodiscard]] bool IsHexColourString(std::string_view text) noexcept;
+[[nodiscard]] bool HexColourStringCondition(std::string_view text) noexcept;
 [[nodiscard]] KeyValueCategory ClassifyKeyValue(const KeyValueVariant& amount) noexcept;
 [[nodiscard]] std::array<double, 3> HexColourToLinearRgb(std::string_view hex) noexcept;
 [[nodiscard]] std::string LinearRgbToHexColour(const std::array<double, 3>& linearRgb);

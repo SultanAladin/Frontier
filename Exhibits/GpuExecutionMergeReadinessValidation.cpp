@@ -298,7 +298,7 @@ int main()
     // 8. U06 End-to-End Runtime Chain: DeformableWorldRegistry + WorldSimulationSession + Route Summary
     // ---------------------------------------------------------------------------------------------------------
     DeformableWorldRegistry worldReg {};
-    const uint32_t worldClothId = worldReg.SpawnPreset(DeformablePresetKind::WovenCloth, { 0.0f, 1.0f, 0.0f }, "Banner");
+    const uint32_t worldClothId = worldReg.InstantiatePreset(DeformablePresetKind::WovenCloth, { 0.0f, 1.0f, 0.0f }, "Banner");
     const auto* clothInst = worldReg.Find(worldClothId);
     Check(clothInst != nullptr && clothInst->GpuExecutor != nullptr && clothInst->GpuExecutor->Ready(),
           "U06: DeformableWorldRegistry pre-initializes per-instance DeformableVulkanExecutor on spawn");

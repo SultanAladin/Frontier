@@ -593,7 +593,7 @@ bool ClipPolyhedronKeepHalfSpace(
                 if (Face.Interior || !ExactNormals) return FlatN;
                 return AnalyticalSurfaceNormal(Shape, DimA, DimB, DimC, P, FlatN);
             };
-            auto EmitTri = [&](Mathematics::Axis3D A, Mathematics::Axis3D B, Mathematics::Axis3D C)
+            auto RecordTriangleIndices = [&](Mathematics::Axis3D A, Mathematics::Axis3D B, Mathematics::Axis3D C)
             {
                 const float Area2 = Mathematics::EvaluateLength(Mathematics::EvaluateCross(B - A, C - A));
                 if (Area2 < 1.0e-8f) return;
@@ -617,14 +617,14 @@ bool ClipPolyhedronKeepHalfSpace(
                 Cent = Cent * (1.0f / static_cast<float>(Pts.size()));
                 for (size_t K = 0u; K < Pts.size(); ++K)
                 {
-                    EmitTri(Cent, Pts[K], Pts[(K + 1u) % Pts.size()]);
+                    RecordTriangleIndices(Cent, Pts[K], Pts[(K + 1u) % Pts.size()]);
                 }
             }
             else
             {
                 for (size_t K = 1u; K + 1u < Pts.size(); ++K)
                 {
-                    EmitTri(Pts[0], Pts[K], Pts[K + 1u]);
+                    RecordTriangleIndices(Pts[0], Pts[K], Pts[K + 1u]);
                 }
             }
         }

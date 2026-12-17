@@ -506,7 +506,7 @@ std::vector<double> EnumerateStandardScales()
     return { 100.0, 50.0, 20.0, 10.0, 5.0, 2.0, 1.0, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001 };
 }
 
-DrawingSheet ComposeDrawingSheet(const ModelPartition& Partition, const std::vector<BodyToken>& Bodies, const DrawingSheetRequest& Request)
+DrawingSheet AssembleDrawingSheet(const ModelPartition& Partition, const std::vector<BodyToken>& Bodies, const DrawingSheetRequest& Request)
 {
     const auto   Start = std::chrono::steady_clock::now();
     DrawingSheet Sheet;

@@ -205,7 +205,7 @@ private:
     };
 
     [[nodiscard]] float   SurfaceRadius(const WeldedStem& stem, float s, float theta) const noexcept;
-    [[nodiscard]] int32_t EmitVertex(const Vec3f& p, const WeldedStem& stem, float s, float theta, const Vec3f& dir, bool isJunc);
+    [[nodiscard]] int32_t RecordVertexSample(const Vec3f& p, const WeldedStem& stem, float s, float theta, const Vec3f& dir, bool isJunc);
     [[nodiscard]] Vec3f   PosAt(int32_t vIdx) const noexcept;
     void                  MarkJunction(int32_t vIdx) noexcept;
     void                  DropStem(WeldedStem& stem, const char* reason);

@@ -1453,12 +1453,12 @@ void EditorLifecycle::PopulateWorldSceneSession(uint32_t RenderWidthPx, uint32_t
     Panes->Viewport.ConfigureInteractionCallback(
         [this](uint32_t PaneIdx, Rectangle2D PaneBounds, const PaneInputReading& Input)
         {
-            ProcessShowcaseViewportInteraction(PaneIdx, PaneBounds, Input);
+            EvaluateShowcaseViewportInteraction(PaneIdx, PaneBounds, Input);
         });
     Panes->Viewport.AssignNavigationCallback(
         [this](ViewportNavigationDirective Directive)
         {
-            ProcessShowcaseNavigationDirective(Directive);
+            RouteShowcaseNavigationDirective(Directive);
         });
     Panes->Viewport.ConfigureConstructCanvasDropCallback(
         [this](int32_t TemplateIndex, int32_t /*PresetIndex*/, Point2D CanvasLogicalPos)
@@ -1641,7 +1641,7 @@ void EditorLifecycle::PopulateWorldSceneSession(uint32_t RenderWidthPx, uint32_t
             }
             const Rectangle2D DropBounds = ContentBrowserDrawer.QueryPanel().MapPhysicalToLogicalBounds(
                 ActivePanes->Viewport.QueryLastCanvasPhysicalBounds());
-            HandleContentDropOnViewport(
+            RouteContentDropOnViewport(
                 Entry,
                 { DropBounds.X + DropBounds.Width * 0.5f, DropBounds.Y + DropBounds.Height * 0.62f },
                 DropBounds);
@@ -1767,7 +1767,7 @@ void EditorLifecycle::FrameShowcaseCameraSelection() noexcept
     PendingInteractionWorldRefresh = true;
 }
 
-void EditorLifecycle::ProcessShowcaseNavigationDirective(ViewportNavigationDirective Directive)
+void EditorLifecycle::RouteShowcaseNavigationDirective(ViewportNavigationDirective Directive)
 {
     if (ShowcaseBundle == nullptr)
     {
@@ -2095,7 +2095,7 @@ OutlinerSlotToken EditorLifecycle::PickViewportEntryAtScreenUv(
     return PickedSlot;
 }
 
-void EditorLifecycle::ProcessShowcaseViewportInteraction(
+void EditorLifecycle::EvaluateShowcaseViewportInteraction(
     uint32_t                PaneIndex,
     Rectangle2D             PaneBounds,
     const PaneInputReading& Input)
@@ -2689,7 +2689,7 @@ void EditorLifecycle::ProcessShowcaseViewportInteraction(
     }
 }
 
-OutlinerSlotToken EditorLifecycle::SpawnComponentClassPlacement(
+OutlinerSlotToken EditorLifecycle::InstantiateComponentClassPlacement(
     std::string_view             ClassTitle,
     Mathematics::Axis3D          WorldPosition,
     OutlinerSlotToken            ExplicitEnclosure,
@@ -2778,7 +2778,7 @@ OutlinerSlotToken EditorLifecycle::SpawnComponentClassPlacement(
 
     const ComponentClass::ComponentClassToken ClassTok { ClassIndex + 1u, 1u };
     const ComponentClass::WorldPlacementToken PlacementTok =
-        WorldPlacements.SpawnPlacement(ClassTok, TitleBuf, PlacementXform);
+        WorldPlacements.InstantiatePlacement(ClassTok, TitleBuf, PlacementXform);
 
     OutlinerSlotToken TargetEnclosure = ShowcaseBundle->ShowcaseFolderToken;
     if (ExplicitEnclosure.Valid())
@@ -3063,7 +3063,7 @@ void EditorLifecycle::SynchronizeShowcaseRendererAfterEdit(bool RebuildGeometry)
     RefreshShowcaseViewportRaster();
 }
 
-void EditorLifecycle::HandleContentDropOnViewport(
+void EditorLifecycle::RouteContentDropOnViewport(
     const ContentRepositoryEntry& Entry,
     Point2D                       DropLogicalPos,
     Rectangle2D                   ViewportDropBounds)
@@ -3085,7 +3085,7 @@ void EditorLifecycle::HandleContentDropOnViewport(
     {
         const Mathematics::Axis3D DropPos = GeometricRaster::RaycastShowcasePlacementAtUv(*ShowcaseBundle, U, V, 0.36f);
         std::string Diagnostic{};
-        if (InstanceEditorBridge.SpawnInstanceFromFile(
+        if (InstanceEditorBridge.InstantiateInstanceFromFile(
                 WorldRegister,
                 Entry.DiskPath,
                 { DropPos.X, DropPos.Y, DropPos.Z },
@@ -3101,7 +3101,7 @@ void EditorLifecycle::HandleContentDropOnViewport(
     if (Entry.ContainerFormat == ".ComponentSpace" || Entry.DiskPath.extension() == ".ComponentSpace")
     {
         const Mathematics::Axis3D DropPos = GeometricRaster::RaycastShowcasePlacementAtUv(*ShowcaseBundle, U, V, 0.36f);
-        (void)SpawnComponentClassPlacement(Entry.DisplayTitle, DropPos, {}, Entry.DiskPath);
+        (void)InstantiateComponentClassPlacement(Entry.DisplayTitle, DropPos, {}, Entry.DiskPath);
         return;
     }
 
@@ -3150,7 +3150,7 @@ void EditorLifecycle::HandleContentDropOnViewport(
     }
 }
 
-void EditorLifecycle::HandleContentDropOnOutliner(
+void EditorLifecycle::RouteContentDropOnOutliner(
     const ContentRepositoryEntry& Entry,
     Point2D                       DropLogicalPos,
     Rectangle2D                   OutlinerDropBounds)
@@ -3180,7 +3180,7 @@ void EditorLifecycle::HandleContentDropOnOutliner(
         const Mathematics::Axis3D DropPos = GeometricRaster::RaycastShowcasePlacementAtUv(*ShowcaseBundle, 0.50f, 0.62f, 0.36f);
         const World::InstanceToken EnclosingToken = InstanceEditorBridge.QueryInstanceToken(HitSlot);
         std::string Diagnostic{};
-        if (InstanceEditorBridge.SpawnInstanceFromFile(
+        if (InstanceEditorBridge.InstantiateInstanceFromFile(
                 WorldRegister,
                 Entry.DiskPath,
                 { DropPos.X, DropPos.Y, DropPos.Z },
@@ -3196,7 +3196,7 @@ void EditorLifecycle::HandleContentDropOnOutliner(
     if (Entry.ContainerFormat == ".ComponentSpace" || Entry.DiskPath.extension() == ".ComponentSpace")
     {
         const Mathematics::Axis3D DropPos = GeometricRaster::RaycastShowcasePlacementAtUv(*ShowcaseBundle, 0.50f, 0.62f, 0.36f);
-        (void)SpawnComponentClassPlacement(Entry.DisplayTitle, DropPos, HitSlot, Entry.DiskPath);
+        (void)InstantiateComponentClassPlacement(Entry.DisplayTitle, DropPos, HitSlot, Entry.DiskPath);
         return;
     }
 
@@ -3403,7 +3403,7 @@ void EditorLifecycle::SynchronizeContentBrowserColourTargets()
         ContentCategory::All,
         [this, ViewportDropBounds](const ContentRepositoryEntry& Entry, Point2D DropLogicalPos)
         {
-            HandleContentDropOnViewport(Entry, DropLogicalPos, ViewportDropBounds);
+            RouteContentDropOnViewport(Entry, DropLogicalPos, ViewportDropBounds);
         },
     });
     BrowserPanel.RegisterContentDropZone(ContentDropZoneRegistration{
@@ -3413,7 +3413,7 @@ void EditorLifecycle::SynchronizeContentBrowserColourTargets()
         ContentCategory::All,
         [this, OutlinerDropBounds](const ContentRepositoryEntry& Entry, Point2D DropLogicalPos)
         {
-            HandleContentDropOnOutliner(Entry, DropLogicalPos, OutlinerDropBounds);
+            RouteContentDropOnOutliner(Entry, DropLogicalPos, OutlinerDropBounds);
         },
     });
 }

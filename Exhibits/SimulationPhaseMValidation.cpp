@@ -155,7 +155,7 @@ int main()
     for (uint32_t i = 0u; i < 64u; ++i)
     {
         const float x = static_cast<float>(i) * 1.5f; // 0m .. 94.5m
-        const uint32_t slot = fleet.SpawnInstance(i & 1u, { x, 0.35f, 0.0f }, 1.0f, 1.25f, 60.0f);
+        const uint32_t slot = fleet.InstantiateInstance(i & 1u, { x, 0.35f, 0.0f }, 1.0f, 1.25f, 60.0f);
         if (slot != i) break;
     }
     const Deformable::VertexAtlasFleetStepSummary fleetStep = fleet.StepFleet(1.0f / 30.0f, { 0.0f, 1.0f, 0.0f });
@@ -187,7 +187,7 @@ int main()
 
     // Mount 4 wheel instances onto session's built-in AtlasFleet and verify automatic step during Tick
     const uint32_t sessClip = sess.AccessAtlasFleet().RegisterClipFromFile("EngineContent/Simulation/Deformables/SportTireFem.VertexAtlas", &clipErr);
-    Check(sessClip == 0u && sess.AccessAtlasFleet().SpawnInstance(sessClip, { 1.0f, 0.35f, 0.0f }) == 0u,
+    Check(sessClip == 0u && sess.AccessAtlasFleet().InstantiateInstance(sessClip, { 1.0f, 0.35f, 0.0f }) == 0u,
           "M03: WorldSimulationSession mounts .VertexAtlas fleet clip & instance");
 
     PhysicsDomainPool shardPool {};

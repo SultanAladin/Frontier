@@ -49,7 +49,7 @@ struct SequenceWireLink
     bool     ExecutionWire  = true;
 };
 
-void EmitCubicBezierWire(
+void AppendCubicBezierWire(
     PixelSpace& Surface,
     Point2D     P0,
     Point2D     P3,
@@ -364,13 +364,13 @@ ComponentClass::ComponentInstanceToken ExecutionSequencePane::ConstructWithInput
         {
             const Point2D P0 = ToScreen(A->X + A->ExecOutLocal.X, A->Y + A->ExecOutLocal.Y);
             const Point2D P3 = ToScreen(B->X + B->ExecInLocal.X,  B->Y + B->ExecInLocal.Y);
-            EmitCubicBezierWire(Surface, P0, P3, ColorRgba { 232u, 232u, 235u, 225u }, 1.8f * Z);
+            AppendCubicBezierWire(Surface, P0, P3, ColorRgba { 232u, 232u, 235u, 225u }, 1.8f * Z);
         }
         else
         {
             const Point2D P0 = ToScreen(A->X + A->ChipOutLocal.X,  A->Y + A->ChipOutLocal.Y);
             const Point2D P3 = ToScreen(B->X + B->SocketInLocal.X, B->Y + B->SocketInLocal.Y);
-            EmitCubicBezierWire(Surface, P0, P3, ColorRgba { 88u, 160u, 255u, 220u }, 1.6f * Z);
+            AppendCubicBezierWire(Surface, P0, P3, ColorRgba { 88u, 160u, 255u, 220u }, 1.6f * Z);
         }
     }
 

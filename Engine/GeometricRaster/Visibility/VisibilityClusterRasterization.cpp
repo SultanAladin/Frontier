@@ -122,7 +122,7 @@ void RasterizeProjectedTriangle(
     uint32_t                     WidthPx,
     uint32_t                     HeightPx,
     bool                         CullBackface,
-    PixelAcceptFn&&              AcceptPixel)
+    PixelAcceptFn&&              ApprovePixel)
 {
     if (V0.BehindNear || V1.BehindNear || V2.BehindNear)
     {
@@ -187,7 +187,7 @@ void RasterizeProjectedTriangle(
                     Bary0 * V0.ReversedDepth + Bary1 * V1.ReversedDepth + Bary2 * V2.ReversedDepth,
                     0.0f,
                     1.0f);
-                AcceptPixel(static_cast<uint32_t>(PX), static_cast<uint32_t>(PY), PixelRevZ);
+                ApprovePixel(static_cast<uint32_t>(PX), static_cast<uint32_t>(PY), PixelRevZ);
             }
         }
     }

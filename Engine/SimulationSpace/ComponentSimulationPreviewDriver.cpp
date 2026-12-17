@@ -41,7 +41,7 @@ bool ComponentSimulationPreviewDriver::StartPreview(
 
     ComponentClass::ComponentWorldPlacementRegister placementReg {};
     const ComponentClass::ComponentClassToken classTok { 1u, 1u };
-    (void)placementReg.SpawnPlacement(
+    (void)placementReg.InstantiatePlacement(
         classTok,
         definition.Title.empty() ? "PreviewRig" : definition.Title,
         { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f } });

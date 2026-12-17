@@ -61,7 +61,7 @@ uint32_t CountOutlinerTag(const OutlinerPanel& Outliner, std::string_view Tag)
     return Count;
 }
 
-bool HasOutlinerTitle(const OutlinerPanel& Outliner, std::string_view Title)
+bool OutlinerTitleCondition(const OutlinerPanel& Outliner, std::string_view Title)
 {
     for (const OutlinerRecordEntry& Entry : Outliner.QueryEntries())
     {
@@ -135,8 +135,8 @@ void ValidateGate1_AutoSpaceZeroPhantoms()
     Check(CountOutlinerTag(Outliner, "env:stars") == 0u,      "Gate 1: AutoSpace Outliner has ZERO phantom Stars entries");
     Check(CountOutlinerTag(Outliner, "env:clouds") == 0u,     "Gate 1: AutoSpace Outliner has ZERO phantom Volumetric Clouds entries");
     Check(CountOutlinerTag(Outliner, "env:local-cloud") == 0u,"Gate 1: AutoSpace Outliner has ZERO phantom Local Cloud entries");
-    Check(!HasOutlinerTitle(Outliner, "Showcase"),            "Gate 1: AutoSpace Outliner has ZERO empty Showcase folder");
-    Check(HasOutlinerTitle(Outliner, "Editor Camera"),        "Gate 1: AutoSpace Outliner keeps permanent Editor Camera");
+    Check(!OutlinerTitleCondition(Outliner, "Showcase"),            "Gate 1: AutoSpace Outliner has ZERO empty Showcase folder");
+    Check(OutlinerTitleCondition(Outliner, "Editor Camera"),        "Gate 1: AutoSpace Outliner keeps permanent Editor Camera");
 
     Check(WorldRegister.AccessAtmosphereRegister().QueryActiveCount() == 1u, "Gate 1: WorldRegister has exactly 1 AtmosphereInstance");
     Check(WorldRegister.AccessSolarRegister().QueryActiveCount() == 1u,      "Gate 1: WorldRegister has exactly 1 SolarInstance");

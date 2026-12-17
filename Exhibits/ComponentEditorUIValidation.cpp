@@ -208,13 +208,13 @@ int main()
         }
 
         const OutlinerSlotToken PlacedRoot =
-            WorldEditor.SpawnComponentClassPlacement("ControlVehicle", { 0.40f, -0.50f, -0.64f });
+            WorldEditor.InstantiateComponentClassPlacement("ControlVehicle", { 0.40f, -0.50f, -0.64f });
         auto* ActivePanes = WorldEditor.AccessWorkspaces().AccessActivePanes();
         const bool PlacementOk =
             PlacedRoot.Valid() &&
             ActivePanes != nullptr &&
             WorldEditor.QueryWorldPlacements().QueryLivePlacementCount() == 1u;
-        if (!Require(PlacementOk, "SpawnComponentClassPlacement creates WorldPlacement + nested Outliner rows"))
+        if (!Require(PlacementOk, "InstantiateComponentClassPlacement creates WorldPlacement + nested Outliner rows"))
         {
             WorldEditor.Finalize();
             Vulkan.TeardownInterchange();

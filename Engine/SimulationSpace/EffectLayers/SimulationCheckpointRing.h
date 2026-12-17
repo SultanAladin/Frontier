@@ -93,7 +93,7 @@ public:
         const Frontier::SimulationSpace::Fluid::FluidCpuSimulationState& sim,
         const FluidTracerDebrisBufferSet* tracersDebris = nullptr) const noexcept;
 
-    [[nodiscard]] bool IsCaptureDue(double simulationTimeSeconds, double deltaTimeSeconds) const noexcept;
+    [[nodiscard]] bool CaptureDueCondition(double simulationTimeSeconds, double deltaTimeSeconds) const noexcept;
 
     /// Captures exact GPU/CPU state of the fluid simulation (and optional tracers/debris) into the ring.
     const SimulationCheckpointRecord& Capture(

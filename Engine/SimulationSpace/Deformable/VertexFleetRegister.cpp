@@ -41,7 +41,7 @@ uint32_t VertexFleetRegister::RegisterClip(GeometrySpace::Deformation::VertexMot
     return slot;
 }
 
-uint32_t VertexFleetRegister::SpawnInstance(
+uint32_t VertexFleetRegister::InstantiateInstance(
     uint32_t clipSlot,
     const std::array<float, 3>& worldPosMeters,
     float uniformScale,

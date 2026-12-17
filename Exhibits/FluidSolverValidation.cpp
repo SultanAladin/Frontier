@@ -283,7 +283,7 @@ int main()
         FL::StepFluidTracersCpu(volU, campSim.Velocity, kBufW, kBufH, kDt, static_cast<float>(campSim.SimulationTime), 4.0f, tdBuffers);
         FL::StepFluidDebrisCpu(volU, campSim.Velocity, debrisSources, debrisCfg, kBufW, kBufH, kDt, static_cast<float>(campSim.SimulationTime), tdBuffers);
 
-        if (checkpointRing.IsCaptureDue(campSim.SimulationTime, kDt))
+        if (checkpointRing.CaptureDueCondition(campSim.SimulationTime, kDt))
         {
             checkpointRing.Capture(campSim, kDt, &tdBuffers);
             if (!savedHalfSecond && std::fabs(campSim.SimulationTime - 0.5) < 0.03)

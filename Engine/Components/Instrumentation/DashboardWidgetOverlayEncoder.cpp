@@ -1096,7 +1096,7 @@ void DashboardWidgetOverlayEncoder::Initialize() noexcept
     LastSurfaceHeightPx_ = DefaultHeightPx;
 }
 
-void DashboardWidgetOverlayEncoder::SpawnPopup(
+void DashboardWidgetOverlayEncoder::TriggerAlertOverlay(
     DashboardPopupKind Kind,
     std::string_view   CustomHeadline,
     std::string_view   CustomSubline,
@@ -1200,14 +1200,14 @@ void DashboardWidgetOverlayEncoder::AdvancePopupLifecycle(
     const bool LowFuelNow = (Reading.FuelFraction01 <= 0.16f);
     if (LowFuelNow && !PrevLowFuelLatched_)
     {
-        SpawnPopup(DashboardPopupKind::FuelLowWarning, {}, {}, Lifetime);
+        TriggerAlertOverlay(DashboardPopupKind::FuelLowWarning, {}, {}, Lifetime);
     }
     PrevLowFuelLatched_ = LowFuelNow;
 
     const bool HazardNow = Reading.AugmentedHud.OncomingLaneThreatActive || Reading.AugmentedHud.AnimalCrossingActive;
     if (HazardNow && !PrevHazardLatched_)
     {
-        SpawnPopup(
+        TriggerAlertOverlay(
             DashboardPopupKind::HazardProximityAlert,
             Reading.AugmentedHud.OncomingLaneThreatActive ? "Oncoming Lane Threat" : "Animal Crossing Ahead",
             Reading.AugmentedHud.OncomingLaneThreatActive ? "Opposing vehicle detected - keep right" : "Bio-LiDAR thermal target on roadway",
@@ -1218,7 +1218,7 @@ void DashboardWidgetOverlayEncoder::AdvancePopupLifecycle(
     const bool SlipNow = Reading.EscIntervening;
     if (SlipNow && !PrevSlipLatched_)
     {
-        SpawnPopup(DashboardPopupKind::TirePressureWarning, "Traction Intervention", "ESC vectoring stabilizing rear axle", Lifetime);
+        TriggerAlertOverlay(DashboardPopupKind::TirePressureWarning, "Traction Intervention", "ESC vectoring stabilizing rear axle", Lifetime);
     }
     PrevSlipLatched_ = SlipNow;
 }

@@ -12,7 +12,7 @@
 namespace Frontier::ComponentClass
 {
 
-WorldPlacementToken ComponentWorldPlacementRegister::SpawnPlacement(
+WorldPlacementToken ComponentWorldPlacementRegister::InstantiatePlacement(
     ComponentClassToken ClassToken,
     std::string_view    InstanceTitle,
     ComponentTransform  WorldTransform)

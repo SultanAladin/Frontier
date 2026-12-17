@@ -63,7 +63,7 @@ struct SparseTileRelocationResult
     const std::array<float, 3>& worldPos) noexcept;
 
 /// Matches BoundaryChunk::OpenFace (FluidShaders.js L519-L526).
-[[nodiscard]] bool IsOpenFluidFace(
+[[nodiscard]] bool OpenFluidFaceCondition(
     const FluidVolumeUniformBlock& uniforms,
     const std::array<int32_t, 3>& neighbourCell) noexcept;
 
@@ -74,12 +74,12 @@ void EncodeFluidColliderUniforms(
     const FluidColliderBox*              SolidBox = nullptr) noexcept;
 
 /// Matches ColliderChunk::SolidAtWorld (FluidShaders.js L499-L506).
-[[nodiscard]] bool IsSolidAtFluidWorld(
+[[nodiscard]] bool SolidAtFluidWorldCondition(
     const FluidVolumeUniformBlock& uniforms,
     const std::array<float, 3>& worldPos) noexcept;
 
 /// Matches ColliderChunk::SolidAtCell (FluidShaders.js L508-L511).
-[[nodiscard]] bool IsSolidAtFluidCell(
+[[nodiscard]] bool SolidAtFluidCellCondition(
     const FluidVolumeUniformBlock& uniforms,
     const std::array<int32_t, 3>& cell) noexcept;
 
@@ -136,13 +136,13 @@ public:
     [[nodiscard]] std::array<int32_t, 3> TileOfWorldCell(const std::array<int32_t, 3>& worldCell) const noexcept;
 
     /// Returns true if tile lies within the 64x16x64 lookup window (FluidSolver.js L214-L218).
-    [[nodiscard]] bool IsTileInLookup(const std::array<int32_t, 3>& tile) const noexcept;
+    [[nodiscard]] bool TileInLookupCondition(const std::array<int32_t, 3>& tile) const noexcept;
 
     /// Returns slot index [0..SlotCount-1] for tile, or -1 if non-resident (SparseVolumeChunk::SlotOfTile).
     [[nodiscard]] int32_t FindSlotOfTile(const std::array<int32_t, 3>& tile) const noexcept;
 
     /// Returns true if bounding-box-relative `cell` lies inside a resident tile (or Fixed grid bounds).
-    [[nodiscard]] bool IsCellInside(const std::array<int32_t, 3>& cell) const noexcept;
+    [[nodiscard]] bool CellInsideCondition(const std::array<int32_t, 3>& cell) const noexcept;
 
     /// Computes 2D atlas texel coordinate for bounding-box-relative `cell`, or {-1,-1} if non-resident.
     [[nodiscard]] std::array<int32_t, 2> AtlasPixelFromCell(const std::array<int32_t, 3>& cell) const noexcept;

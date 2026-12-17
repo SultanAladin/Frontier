@@ -70,7 +70,7 @@ public:
     [[nodiscard]] uint32_t RegisterClip(GeometrySpace::Deformation::VertexMotionAtlas clip);
 
     /// Spawns a world instance referencing `clipSlot` (0 heap allocations; returns instanceSlot or UINT32_MAX if full).
-    [[nodiscard]] uint32_t SpawnInstance(
+    [[nodiscard]] uint32_t InstantiateInstance(
         uint32_t clipSlot,
         const std::array<float, 3>& worldPosMeters,
         float uniformScale = 1.0f,

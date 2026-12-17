@@ -91,7 +91,7 @@ public:
 private:
     void EnsureAssetsLoaded() noexcept;
     void RefreshDynamicViewportIfNeeded(const HmiInteractiveConfiguration& Configuration, const ProceduralTypefaceSheet& Typeface) noexcept;
-    void HandleOsCommand(uint32_t CommandId, int32_t Arg0, float LocalNormX = 0.5f, float LocalNormY = 0.5f, bool IsDrag = false) noexcept;
+    void RouteOsCommand(uint32_t CommandId, int32_t Arg0, float LocalNormX = 0.5f, float LocalNormY = 0.5f, bool IsDrag = false) noexcept;
 
     uint32_t                          ActiveDragCmd_       = 0u;
     int32_t                           ActiveDragArg0_      = 0;

@@ -378,7 +378,7 @@ int main()
         Session.RenderOptions2D.SeamOverlayEnabled = false;
         Session.RenderOptions3D.SeamOverlayEnabled = false;
         Session.SeamBrushActive = false;
-        Interactor.ProcessViewportInput(KeyReading, 100u);
+        Interactor.EvaluateViewportInput(KeyReading, 100u);
         if (!VerifyInvariant(Session.SeamBrushActive && Session.RenderOptions2D.SeamOverlayEnabled, "[K] activates SeamBrush & SeamOverlayEnabled in 2D"))
         {
             return 1;

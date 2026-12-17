@@ -339,9 +339,9 @@ int main()
         Raster.UploadMatcaps(RetopoMatcaps.Pictures);
         Raster.UploadScene(RetopoScene);
         Raster.AssignStates(
-            ComposeSketcherMatcapLayers(RetopoScene, Retopo.Appearance, RetopoMatcaps),
+            AssembleSketcherMatcapLayers(RetopoScene, Retopo.Appearance, RetopoMatcaps),
             std::vector<uint32_t>(RetopoScene.Edges.size(), 0u));
-        Raster.AssignColourChannels(ComposeSketcherColourChannelBlocks(Retopo.Appearance));
+        Raster.AssignColourChannels(AssembleSketcherColourChannelBlocks(Retopo.Appearance));
         SketcherViewportStyle RetopoStyle {};
         RetopoStyle.GridEnabled = true;
         VkCommandBuffer RetopoCmd = Device.BeginSingleTimeCommands();

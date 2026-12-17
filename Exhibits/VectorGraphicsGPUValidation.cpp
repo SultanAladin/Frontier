@@ -317,7 +317,7 @@ int main()
         PaneInputReading ZoomIn {};
         ZoomIn.PrimaryPointer = { ScreenCx + 40.0f, ScreenCy - 30.0f, false, false, false, true };
         ZoomIn.WheelDeltaY    = 2.0f;
-        Interactor.ProcessViewportInput(ViewportInteractionReading{ CanvasBox, {}, ZoomIn });
+        Interactor.EvaluateViewportInput(ViewportInteractionReading{ CanvasBox, {}, ZoomIn });
         if (!VerifyCheck(EditSession.ZoomFraction > 1.05f, "Mouse wheel zooms vector canvas inward"))
         {
             std::filesystem::remove_all(ScratchDir);
@@ -335,7 +335,7 @@ int main()
         {
             PaneInputReading R {};
             R.PrimaryPointer = { ScreenCx + OffX, ScreenCy + OffY, HeldDown, Pressed, !HeldDown && !Pressed, true };
-            Interactor.ProcessViewportInput(ViewportInteractionReading{ CanvasBox, {}, R });
+            Interactor.EvaluateViewportInput(ViewportInteractionReading{ CanvasBox, {}, R });
         };
         ClickCanvas(-40.0f, -40.0f, true, true);
         ClickCanvas(-40.0f, -40.0f, false, false);

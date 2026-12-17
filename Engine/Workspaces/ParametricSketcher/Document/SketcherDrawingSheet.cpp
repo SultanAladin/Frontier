@@ -1,7 +1,7 @@
 /*====================================================================================================================================
                                                        SOLIDARCDRAWINGSHEET.CPP
 ====================================================================================================================================*/
-// 🧩 Drawing sheet (Alt+D): shown solid bodies → kernel ComposeDrawingSheet (metres → millimetres) → SVG / DXF R12
+// 🧩 Drawing sheet (Alt+D): shown solid bodies → kernel AssembleDrawingSheet (metres → millimetres) → SVG / DXF R12
 
 //------------------------------------------------------------------------------------------------------------------------
 //                                                    INCLUDES
@@ -92,7 +92,7 @@ GeometrySpace::Parametric::OrthonormalBasis SketcherSheetSectionFrame(const Geom
     return GeometrySpace::Parametric::ConstructFrame(Plane.Origin, Plane.ZAxis * -1.0, Plane.XAxis);
 }
 
-SketcherDrawingSheet ComposeSketcherDrawingSheet(const SketcherDocument& Document, const SketcherDrawingSheetSettings& Settings)
+SketcherDrawingSheet AssembleSketcherDrawingSheet(const SketcherDocument& Document, const SketcherDrawingSheetSettings& Settings)
 {
     const auto Start = std::chrono::steady_clock::now();
     SketcherDrawingSheet Out;
@@ -136,7 +136,7 @@ SketcherDrawingSheet ComposeSketcherDrawingSheet(const SketcherDocument& Documen
         }
         Request.Section = SketcherSheetSectionFrame(Plane.Plane);
     }
-    Out.Sheet   = GeometrySpace::Parametric::ComposeDrawingSheet(*Document.Partition, Bodies, Request);
+    Out.Sheet   = GeometrySpace::Parametric::AssembleDrawingSheet(*Document.Partition, Bodies, Request);
     Out.Refusal = Out.Sheet.Refusal;
     return Finish();
 }

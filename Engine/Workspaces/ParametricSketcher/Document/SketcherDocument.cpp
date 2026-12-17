@@ -1697,7 +1697,7 @@ SketcherCommandOutcome ReplaceSketcherTree(SketcherDocument& Document, FeatureNe
     });
 }
 
-std::string ComposeSketcherSketch(const SketcherDrawingRequest& Request, SketchModel& Sketch)
+std::string AssembleSketcherSketch(const SketcherDrawingRequest& Request, SketchModel& Sketch)
 {
     Sketch = {};
     const std::vector<Vector2>& Points = Request.Points;
@@ -1831,7 +1831,7 @@ SketcherCommandOutcome DrawSketcherSketch(SketcherDocument& Document, const Sket
     {
         if (Request.GridPlane < 0 || Request.GridPlane > 2) return "construction plane must be XY, XZ or YZ";
         SketchModel Sketch;
-        if (std::string Refusal = ComposeSketcherSketch(Request, Sketch); !Refusal.empty()) return Refusal;
+        if (std::string Refusal = AssembleSketcherSketch(Request, Sketch); !Refusal.empty()) return Refusal;
         FeatureStep Step;
         Step.Kind   = FeatureStepCategory::Sketch;
         Step.Label  = "Sketch#" + std::to_string(NextStepOrdinal(Document.Tree));
@@ -2117,7 +2117,7 @@ SketcherCommandOutcome LoftSketcherCurves(SketcherDocument& Document, const std:
             if(Step!=Document.Tree.Steps.end())
             {
                 auto Plane=Step->Plane;Plane.Origin=Plane.Origin+Plane.ZAxis*EvaluateFeatureValue(Document.Tree,Step->Elevation);
-                const auto Section=ComposeSketchSection(Model->second,Plane);
+                const auto Section=AssembleSketchSection(Model->second,Plane);
                 if(Section.Curve) NormalSections.push_back(*Section.Curve);
             }
         }
@@ -3185,7 +3185,7 @@ SketcherCommandOutcome LinkSketcherSurfaceOffset(SketcherDocument& D,const std::
         if(auto C=D.Regeneration.Curves.find(Guide);C!=D.Regeneration.Curves.end())GuideCurve=C->second.Curve;
         else if(auto C=D.Regeneration.Sketches.find(Guide);C!=D.Regeneration.Sketches.end()) {
             auto Plane=G->Plane;Plane.Origin=Plane.Origin+Plane.ZAxis*EvaluateFeatureValue(D.Tree,G->Elevation);
-            auto Section=ComposeSketchSection(C->second,Plane);if(Section.Curve)GuideCurve=*Section.Curve;
+            auto Section=AssembleSketchSection(C->second,Plane);if(Section.Curve)GuideCurve=*Section.Curve;
         }
         if(!GuideCurve.Definition)return "Guide must be a single curve";
         T->CurveOffsetOrigin=EvaluateNurbsCurve(*GuideCurve.Definition,.5).Position;
@@ -4324,7 +4324,7 @@ SketcherCommandOutcome FillSketcherRegion(SketcherDocument& Document, const Sket
         Step.Kind          = FeatureStepCategory::Sketch;
         Step.Label         = "Sketch#" + std::to_string(NextStepOrdinal(Document.Tree));
         Step.Plane         = Preview.Plane;
-        Step.Sketch        = ComposeRegionSketch(Preview.Region);
+        Step.Sketch        = AssembleRegionSketch(Preview.Region);
         Step.FillCondition = true;
         if (Step.Sketch.Curves.empty()) return "Fill: the region has no boundary";
         Document.Captions[Step.Label] = Caption;

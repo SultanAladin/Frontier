@@ -51,7 +51,7 @@ public:
 
     void AttachSession(UVWorkspaceSession* TargetSession) noexcept;
 
-    void ProcessViewportInput(const ViewportInteractionReading& Reading, uint64_t HistoryTickSequence = 0u);
+    void EvaluateViewportInput(const ViewportInteractionReading& Reading, uint64_t HistoryTickSequence = 0u);
 
     void ActivateBoxMarquee(bool Active) noexcept;
     void ActivateCircleBrush(bool Active) noexcept;
@@ -83,9 +83,9 @@ public:
     [[nodiscard]] float                QueryBrushRadiusPixels() const noexcept { return BrushRadiusPixels; }
 
 private:
-    void ProcessKeyboardShortcuts(const ViewportInteractionReading& Reading, bool InsidePlanar, bool InsideSpatial);
-    void ProcessModalTransformStep(const ViewportInteractionReading& Reading, bool InsidePlanar);
-    void ProcessGizmoSurfaceInteraction(const ViewportInteractionReading& Reading, bool InsidePlanar, bool InsideSpatial);
+    void DispatchKeyboardShortcuts(const ViewportInteractionReading& Reading, bool InsidePlanar, bool InsideSpatial);
+    void StepModalTransform(const ViewportInteractionReading& Reading, bool InsidePlanar);
+    void EvaluateGizmoSurfaceInteraction(const ViewportInteractionReading& Reading, bool InsidePlanar, bool InsideSpatial);
     void ApplySurfaceHitSelection(
         const GeometricRaster::ViewportPickHit& Hit,
         const PaneInputReading&                 Input,

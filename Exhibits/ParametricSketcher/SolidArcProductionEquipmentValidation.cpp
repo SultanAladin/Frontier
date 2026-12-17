@@ -98,10 +98,10 @@ bool RenderDocumentViewToBuffer(
     Raster.Resize(WidthPx, HeightPx);
     Raster.UploadScene(Scene);
 
-    const std::vector<uint32_t> FaceLayers = ComposeSketcherMatcapLayers(Scene, Document.Appearance, Matcaps);
+    const std::vector<uint32_t> FaceLayers = AssembleSketcherMatcapLayers(Scene, Document.Appearance, Matcaps);
     const std::vector<uint32_t> EdgeStates(Scene.Edges.size(), 0u);
     Raster.AssignStates(FaceLayers, EdgeStates);
-    Raster.AssignColourChannels(ComposeSketcherColourChannelBlocks(Document.Appearance));
+    Raster.AssignColourChannels(AssembleSketcherColourChannelBlocks(Document.Appearance));
 
     SketcherViewportStyle Style {};
     Style.GridEnabled     = true;

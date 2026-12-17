@@ -227,7 +227,7 @@ Vector3 EvaluateRationalSegment(const RationalSegment& Segment, double 𝑡)
     return Points[0] * (1.0 / Weights[0]);
 }
 
-BernsteinPolynomial ComposeImplicitEquation(const SurfaceGeometry& Surface, const RationalSegment& Segment)
+BernsteinPolynomial AssembleImplicitEquation(const SurfaceGeometry& Surface, const RationalSegment& Segment)
 {
     // ⚠️ The rolling-ball and NURBS carriers have no polynomial implicit form; IntersectCurveSurface scans their distance instead.
     if (ProceduralSurfaceCondition(Surface)) return BernsteinPolynomial{ { 1.0 } };

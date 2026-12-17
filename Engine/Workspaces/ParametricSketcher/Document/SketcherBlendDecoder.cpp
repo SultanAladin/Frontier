@@ -2088,7 +2088,7 @@ bool ExtractRawPolySurface(const BlendDocument& Doc, uint64_t SurfaceBlockAddr, 
 //                                                    TRIANGULATION & NORMALS
 //------------------------------------------------------------------------------------------------------------------------
 
-void EmitWorldSurfaceGeometry(
+void GenerateWorldSurfaceGeometry(
     const PolySurface&                     Surf,
     const Mat4d&                           WorldMatrix,
     uint32_t                               PartIndex,
@@ -2233,7 +2233,7 @@ void EmitWorldSurfaceGeometry(
         OutCorners.push_back(C);
     };
 
-    auto EmitTri = [&](uint32_t FaceIdx, uint32_t I0, uint32_t I1, uint32_t I2)
+    auto RecordTriangleIndices = [&](uint32_t FaceIdx, uint32_t I0, uint32_t I1, uint32_t I2)
     {
         if (FlipWinding) std::swap(I1, I2);
         EmitCorner(FaceIdx, I0);
@@ -2246,7 +2246,7 @@ void EmitWorldSurfaceGeometry(
         const auto& V = Surf.Faces[F].Verts;
         if (V.size() == 3u)
         {
-            EmitTri(F, V[0], V[1], V[2]);
+            RecordTriangleIndices(F, V[0], V[1], V[2]);
         }
         else if (V.size() == 4u)
         {
@@ -2255,20 +2255,20 @@ void EmitWorldSurfaceGeometry(
             const Vec3d D13 = WorldVerts[V[3]] - WorldVerts[V[1]];
             if (Dot3(D02, D02) <= Dot3(D13, D13))
             {
-                EmitTri(F, V[0], V[1], V[2]);
-                EmitTri(F, V[0], V[2], V[3]);
+                RecordTriangleIndices(F, V[0], V[1], V[2]);
+                RecordTriangleIndices(F, V[0], V[2], V[3]);
             }
             else
             {
-                EmitTri(F, V[0], V[1], V[3]);
-                EmitTri(F, V[1], V[2], V[3]);
+                RecordTriangleIndices(F, V[0], V[1], V[3]);
+                RecordTriangleIndices(F, V[1], V[2], V[3]);
             }
         }
         else if (V.size() > 4u)
         {
             for (size_t I = 1u; I + 1u < V.size(); ++I)
             {
-                EmitTri(F, V[0], V[I], V[I + 1u]);
+                RecordTriangleIndices(F, V[0], V[I], V[I + 1u]);
             }
         }
     }
@@ -2826,7 +2826,7 @@ SketcherBlendImportReport DecodeSketcherBlendFile(
             SketcherReferenceSurface TargetSurf;
             auto TargetGeo = std::make_shared<SketcherReferenceGeometry>();
             std::array<double, 3> TMin{}, TMax{};
-            EmitWorldSurfaceGeometry(Poly, Obj.WorldMatrix, 0u, SmoothRadians, TargetGeo->Corners, TargetGeo->CreaseSegments, TMin, TMax);
+            GenerateWorldSurfaceGeometry(Poly, Obj.WorldMatrix, 0u, SmoothRadians, TargetGeo->Corners, TargetGeo->CreaseSegments, TMin, TMax);
             TargetGeo->Bvh = BuildReferenceSurfaceBvh(TargetGeo->Corners);
             TargetSurf.Geometry = std::move(TargetGeo);
             TargetSurf.MinBound = TMin;
@@ -2840,7 +2840,7 @@ SketcherBlendImportReport DecodeSketcherBlendFile(
         const uint32_t FirstCorner  = static_cast<uint32_t>(Geometry->Corners.size());
         const uint32_t FirstSegment = static_cast<uint32_t>(Geometry->CreaseSegments.size());
         std::array<double, 3> PMin{}, PMax{};
-        EmitWorldSurfaceGeometry(Poly, Obj.WorldMatrix, PartIdx, SmoothRadians, Geometry->Corners, Geometry->CreaseSegments, PMin, PMax);
+        GenerateWorldSurfaceGeometry(Poly, Obj.WorldMatrix, PartIdx, SmoothRadians, Geometry->Corners, Geometry->CreaseSegments, PMin, PMax);
 
         const uint32_t CornerCount  = static_cast<uint32_t>(Geometry->Corners.size()) - FirstCorner;
         const uint32_t SegmentCount = static_cast<uint32_t>(Geometry->CreaseSegments.size()) - FirstSegment;

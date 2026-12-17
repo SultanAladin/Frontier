@@ -44,7 +44,7 @@ bool CheckCondition(bool Condition, const char* Label)
     return false;
 }
 
-RigidBodyToken SpawnFlatTrack(PhysicsExtension& Physics, float HalfLengthX = 1200.0f, float HalfWidthZ = 400.0f)
+RigidBodyToken ConstructFlatTrack(PhysicsExtension& Physics, float HalfLengthX = 1200.0f, float HalfWidthZ = 400.0f)
 {
     RigidBodyDescriptor Ground {};
     Ground.Shape.ShapeCategory          = CollisionShapeCategory::Box;
@@ -55,7 +55,7 @@ RigidBodyToken SpawnFlatTrack(PhysicsExtension& Physics, float HalfLengthX = 120
     return Physics.IssueRigidBody(Ground);
 }
 
-RigidBodyToken SpawnTiltedRamp(PhysicsExtension& Physics, float PitchAngleRad)
+RigidBodyToken ConstructTiltedRamp(PhysicsExtension& Physics, float PitchAngleRad)
 {
     // Rotate flat ground box around +Z axis so +X runs uphill (+Y rises with +X)
     const float HalfA = 0.5f * PitchAngleRad;
@@ -93,7 +93,7 @@ bool ValidateControlVehicleFullSuite(const ControlVehicleBuildResult& Built)
         {
             return false;
         }
-        (void)SpawnFlatTrack(Physics);
+        (void)ConstructFlatTrack(Physics);
 
         VehicleRigSpecification Spec = VehiclePhysicsRig::ConstructSpecificationFromControlVehicle(ControlVehicleDef);
         VehiclePhysicsRig Rig {};
@@ -320,7 +320,7 @@ bool ValidateControlVehicleFullSuite(const ControlVehicleBuildResult& Built)
             Params.FixedStepHz = 120.0f;
             PhysicsExtension Physics(Params);
             if (!Physics.Initialize()) return false;
-            (void)SpawnFlatTrack(Physics);
+            (void)ConstructFlatTrack(Physics);
 
             VehicleRigSpecification Spec = VehiclePhysicsRig::ConstructSpecificationFromControlVehicle(ControlVehicleDef);
             Spec.ForcedInduction = Ind;
@@ -390,7 +390,7 @@ bool ValidateControlVehicleFullSuite(const ControlVehicleBuildResult& Built)
         Params.FixedStepHz = 120.0f;
         PhysicsExtension Physics(Params);
         if (!Physics.Initialize()) return false;
-        (void)SpawnFlatTrack(Physics);
+        (void)ConstructFlatTrack(Physics);
 
         VehicleRigSpecification Spec = VehiclePhysicsRig::ConstructSpecificationFromControlVehicle(ControlVehicleDef);
         Spec.FuelDelivery.TankCapacityLiters      = 10.0f;
@@ -455,7 +455,7 @@ bool ValidateControlVehicleFullSuite(const ControlVehicleBuildResult& Built)
         Params.FixedStepHz = 120.0f;
         PhysicsExtension Physics(Params);
         if (!Physics.Initialize()) return false;
-        (void)SpawnFlatTrack(Physics);
+        (void)ConstructFlatTrack(Physics);
 
         // Place an asymmetric left-side curb bump (0.055 m tall) at X = 8 m, Z = -1.05 m
         RigidBodyDescriptor Curb {};
@@ -537,7 +537,7 @@ bool ValidateControlVehicleFullSuite(const ControlVehicleBuildResult& Built)
         Params.FixedStepHz = 120.0f;
         PhysicsExtension Physics(Params);
         if (!Physics.Initialize()) return false;
-        (void)SpawnFlatTrack(Physics);
+        (void)ConstructFlatTrack(Physics);
 
         VehicleRigSpecification Spec = VehiclePhysicsRig::ConstructSpecificationFromControlVehicle(ControlVehicleDef);
         VehiclePhysicsRig Rig {};
@@ -594,7 +594,7 @@ bool ValidateControlVehicleFullSuite(const ControlVehicleBuildResult& Built)
 
         constexpr float SlopeDeg = 10.0f;
         const float SlopeRad     = SlopeDeg * static_cast<float>(Constants::DegToRad);
-        (void)SpawnTiltedRamp(Physics, SlopeRad);
+        (void)ConstructTiltedRamp(Physics, SlopeRad);
 
         VehicleRigSpecification Spec = VehiclePhysicsRig::ConstructSpecificationFromControlVehicle(ControlVehicleDef);
         const float HalfA = 0.5f * SlopeRad;
@@ -639,7 +639,7 @@ bool ValidateControlVehicleFullSuite(const ControlVehicleBuildResult& Built)
         Params.FixedStepHz = 120.0f;
         PhysicsExtension Physics(Params);
         if (!Physics.Initialize()) return false;
-        (void)SpawnFlatTrack(Physics);
+        (void)ConstructFlatTrack(Physics);
 
         VehicleRigSpecification Spec = VehiclePhysicsRig::ConstructSpecificationFromControlVehicle(ControlVehicleDef);
         VehiclePhysicsRig Rig {};
@@ -860,7 +860,7 @@ bool ValidateControlVehicleFullSuite(const ControlVehicleBuildResult& Built)
             Params.FixedStepHz = 120.0f;
             PhysicsExtension Physics(Params);
             if (!Physics.Initialize()) return Out;
-            (void)SpawnFlatTrack(Physics);
+            (void)ConstructFlatTrack(Physics);
 
             // Sharp 5.5 cm track curb strip spanning X = [14.0, 22.0] m, Y = [0.0, 0.055] m
             RigidBodyDescriptor CurbDesc {};
@@ -962,7 +962,7 @@ bool ValidateControlVehicleFullSuite(const ControlVehicleBuildResult& Built)
         Params.FixedStepHz = 120.0f;
         PhysicsExtension Physics(Params);
         if (!Physics.Initialize()) return false;
-        (void)SpawnFlatTrack(Physics);
+        (void)ConstructFlatTrack(Physics);
 
         // Static checkpoint trigger gate across track at X = [10, 14] m (sensor: zero collision impulse!)
         RigidBodyDescriptor GateDesc {};

@@ -156,8 +156,8 @@ int main()
         {
             return 1;
         }
-        const SketcherDrawingSheet Sheet = ComposeSketcherDrawingSheet(Doc, Doc.DrawingSheet);
-        if (!VerifyCheck(Sheet.Refusal.empty() && Sheet.Bodies == 1, "ComposeSketcherDrawingSheet succeeds for bracket"))
+        const SketcherDrawingSheet Sheet = AssembleSketcherDrawingSheet(Doc, Doc.DrawingSheet);
+        if (!VerifyCheck(Sheet.Refusal.empty() && Sheet.Bodies == 1, "AssembleSketcherDrawingSheet succeeds for bracket"))
         {
             return 1;
         }
@@ -426,8 +426,8 @@ int main()
         };
 
         SketcherDocument CarDoc = CreateSketcherDocument("BoxCarProfile");
-        const auto UpperTrace = MakeSketcherControlTrace(UpperTracePts, SketcherDrawingCategory::Line, SketchSplineForm{}, false);
-        const auto LowerTrace = MakeSketcherControlTrace(LowerTracePts, SketcherDrawingCategory::Line, SketchSplineForm{}, false);
+        const auto UpperTrace = ConstructSketcherControlTrace(UpperTracePts, SketcherDrawingCategory::Line, SketchSplineForm{}, false);
+        const auto LowerTrace = ConstructSketcherControlTrace(LowerTracePts, SketcherDrawingCategory::Line, SketchSplineForm{}, false);
         const auto OutA = DrawSketcherProjectedCurve(CarDoc, UpperTrace.Curve, false, true, 0.001, true);
         const auto OutB = DrawSketcherProjectedCurve(CarDoc, LowerTrace.Curve, false, true, 0.001, true);
         const SketcherScene CarScene = BuildSketcherScene(CarDoc);
@@ -496,8 +496,8 @@ int main()
         for (Vector3& Pt : CurvedUpper) Pt.X = 0.08 * (Pt.Z + 0.8) * (1.1 - Pt.Z);
         for (Vector3& Pt : CurvedLower) Pt.X = 0.08 * (Pt.Z + 0.8) * (1.1 - Pt.Z);
         SketcherDocument CurvedCarDoc = CreateSketcherDocument("CurvedCarLoop");
-        const auto CurvedA = MakeSketcherControlTrace(CurvedUpper, SketcherDrawingCategory::Line, SketchSplineForm{}, false);
-        const auto CurvedB = MakeSketcherControlTrace(CurvedLower, SketcherDrawingCategory::Line, SketchSplineForm{}, false);
+        const auto CurvedA = ConstructSketcherControlTrace(CurvedUpper, SketcherDrawingCategory::Line, SketchSplineForm{}, false);
+        const auto CurvedB = ConstructSketcherControlTrace(CurvedLower, SketcherDrawingCategory::Line, SketchSplineForm{}, false);
         (void)DrawSketcherProjectedCurve(CurvedCarDoc, CurvedA.Curve, false, true, 0.001, true);
         const auto CurvedOutB = DrawSketcherProjectedCurve(CurvedCarDoc, CurvedB.Curve, false, true, 0.001, true);
         const SketcherScene CurvedScene = BuildSketcherScene(CurvedCarDoc);

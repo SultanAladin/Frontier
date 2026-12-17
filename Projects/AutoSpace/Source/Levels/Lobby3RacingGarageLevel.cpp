@@ -155,22 +155,22 @@ void BuildLobby3RacingGarageLevel(IStudioLobbySceneBuilderContext& Ctx, const Lo
     if (Policy.EnableStudioLightingRigs)
     {
         const Axis3D OverheadPos = ConvertHtmlPositionToWorldZUp(0.0f, 6.05f, 0.35f);
-        const auto OverheadQuad = MakeAimedAreaQuadLight(OverheadPos, ConvertHtmlPositionToWorldZUp(0.0f, 0.0f, 0.35f), 12.0f, 8.0f, { 1.15f, 1.20f, 1.28f });
+        const auto OverheadQuad = ConstructAimedAreaQuadLight(OverheadPos, ConvertHtmlPositionToWorldZUp(0.0f, 0.0f, 0.35f), 12.0f, 8.0f, { 1.15f, 1.20f, 1.28f });
         Scene.AreaLights.push_back(OverheadQuad);
         (void)Ctx.AppendLuminaireEntity("Garage Ceiling Linear LEDs", "Rect Area Light · 5850 K industrial ceiling bank", "light:area", OverheadPos, { 2u, 1.15f, 1.20f, 1.28f, 26.0f, 125.0f, true }, LightFolder, ComputeAreaQuadEulerDegrees(OverheadQuad));
 
         const Axis3D SunPos = ConvertHtmlPositionToWorldZUp(-9.4f, 8.2f, -13.5f);
-        const auto SunLamp = MakeAimedPhotometricSpotLight(SunPos, HeroAimZUp, { 26.0f, 21.0f, 14.0f }, 36.0f, 2u);
+        const auto SunLamp = ConstructAimedPhotometricSpotLight(SunPos, HeroAimZUp, { 26.0f, 21.0f, 14.0f }, 36.0f, 2u);
         Scene.PhotometricRadiators.push_back(SunLamp);
         (void)Ctx.AppendLuminaireEntity("Afternoon Stadium Sunlight", "IES Photometric · golden sunlight through open pit archway", "light:ies", SunPos, { 3u, 26.0f, 21.0f, 14.0f, 36.0f, 72.0f, true }, LightFolder, ComputePhotometricEulerDegrees(SunLamp));
 
         const Axis3D PortalPos = ConvertHtmlPositionToWorldZUp(-4.2f, 3.1f, -6.3f);
-        const auto PortalQuad = MakeAimedAreaQuadLight(PortalPos, HeroAimZUp, 7.5f, 3.6f, { 1.30f, 1.38f, 1.54f });
+        const auto PortalQuad = ConstructAimedAreaQuadLight(PortalPos, HeroAimZUp, 7.5f, 3.6f, { 1.30f, 1.38f, 1.54f });
         Scene.AreaLights.push_back(PortalQuad);
         (void)Ctx.AppendLuminaireEntity("Open Pit Archway Sky Fill", "Rect Area Light · outdoor track daylight spill", "light:area", PortalPos, { 2u, 1.30f, 1.38f, 1.54f, 24.0f, 110.0f, true }, LightFolder, ComputeAreaQuadEulerDegrees(PortalQuad));
 
         const Axis3D BayPos = ConvertHtmlPositionToWorldZUp(5.2f, 5.4f, 1.4f);
-        const auto BayLamp = MakeAimedPhotometricSpotLight(BayPos, HeroAimZUp, { 18.0f, 13.0f, 8.2f }, 22.0f, 2u);
+        const auto BayLamp = ConstructAimedPhotometricSpotLight(BayPos, HeroAimZUp, { 18.0f, 13.0f, 8.2f }, 22.0f, 2u);
         Scene.PhotometricRadiators.push_back(BayLamp);
         (void)Ctx.AppendLuminaireEntity("Mechanic Bay Overhead Lamp", "IES Photometric · warm 3400 K worklamp", "light:ies", BayPos, { 3u, 18.0f, 13.0f, 8.2f, 22.0f, 64.0f, true }, LightFolder, ComputePhotometricEulerDegrees(BayLamp));
     }

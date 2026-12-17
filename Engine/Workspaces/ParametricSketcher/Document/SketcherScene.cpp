@@ -481,7 +481,7 @@ std::optional<SketcherPick> PickSketcherScene(const SketcherScene& Scene, const 
     return Edge ? Edge : Face;
 }
 
-SketcherSectionClip ComposeSketcherSectionClip(const SketcherScene& Scene, const SketcherDocument& Document, std::array<double, 4> Plane)
+SketcherSectionClip AssembleSketcherSectionClip(const SketcherScene& Scene, const SketcherDocument& Document, std::array<double, 4> Plane)
 {
     SketcherSectionClip Clip;
     Clip.Plane = Plane;
@@ -496,7 +496,7 @@ SketcherSectionClip ComposeSketcherSectionClip(const SketcherScene& Scene, const
     return Clip;
 }
 
-SketcherSceneStates ComposeSketcherStates(const SketcherScene& Scene, const SketcherSelection& Selection, uint32_t HoverIdentity)
+SketcherSceneStates AssembleSketcherModes(const SketcherScene& Scene, const SketcherSelection& Selection, uint32_t HoverIdentity)
 {
     SketcherSceneStates States;
     States.Faces.assign(Scene.Faces.size(), 0u);
@@ -563,7 +563,7 @@ SketcherSelectionCategory SketcherIdentityKind(uint32_t Identity) noexcept
     return (Identity & IdentityEdgeBit) ? SketcherSelectionCategory::Edge : SketcherSelectionCategory::Face;
 }
 
-std::vector<uint32_t> ComposeSketcherMatcapLayers(const SketcherScene& Scene, const SketcherAppearance& Appearance, const SketcherMatcapLibrary& Library)
+std::vector<uint32_t> AssembleSketcherMatcapLayers(const SketcherScene& Scene, const SketcherAppearance& Appearance, const SketcherMatcapLibrary& Library)
 {
     std::vector<uint32_t> Layers(Scene.Faces.size(), 0u);
     const uint32_t CutterDefault = SketcherMatcapLayer(Library, "Copper");
@@ -584,7 +584,7 @@ std::vector<uint32_t> ComposeSketcherMatcapLayers(const SketcherScene& Scene, co
     return Layers;
 }
 
-std::vector<SketcherColourChannelBlock> ComposeSketcherColourChannelBlocks(const SketcherAppearance& Appearance)
+std::vector<SketcherColourChannelBlock> AssembleSketcherColourChannelBlocks(const SketcherAppearance& Appearance)
 {
     std::vector<SketcherColourChannelBlock> Blocks;
     Blocks.push_back(SketcherColourChannelBlock {});

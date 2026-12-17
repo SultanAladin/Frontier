@@ -263,7 +263,7 @@ struct CadPreviewGeometry
 
 [[nodiscard]] const SketcherPicture& SharedStudioMatcap()
 {
-    static const SketcherPicture Matcap = ComposeSketcherStudioMatcap(SketcherMatcapExtent);
+    static const SketcherPicture Matcap = AssembleSketcherWorkspaceMatcap(SketcherMatcapExtent);
     return Matcap;
 }
 

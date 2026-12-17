@@ -455,7 +455,7 @@ Rectangle2D UVViewportInteractor::QueryMarqueeOverlayRect() const noexcept
     return { MinX, MinY, std::max(1.0f, MaxX - MinX), std::max(1.0f, MaxY - MinY) };
 }
 
-void UVViewportInteractor::ProcessViewportInput(const ViewportInteractionReading& Interaction, uint64_t HistoryTickSequence)
+void UVViewportInteractor::EvaluateViewportInput(const ViewportInteractionReading& Interaction, uint64_t HistoryTickSequence)
 {
     if (Session == nullptr)
     {
@@ -627,7 +627,7 @@ void UVViewportInteractor::ProcessViewportInput(const ViewportInteractionReading
     //--------------------------------------------------------------------------------------------------------------------
     if (ModalMode != ModalUVTransformMode::Inactive)
     {
-        ProcessModalTransformStep(Interaction, InsidePlanar);
+        StepModalTransform(Interaction, InsidePlanar);
         return;
     }
 
@@ -648,16 +648,16 @@ void UVViewportInteractor::ProcessViewportInput(const ViewportInteractionReading
     //--------------------------------------------------------------------------------------------------------------------
     if (InsidePlanar || InsideSpatial)
     {
-        ProcessKeyboardShortcuts(Interaction, InsidePlanar, InsideSpatial);
+        DispatchKeyboardShortcuts(Interaction, InsidePlanar, InsideSpatial);
     }
 
     //--------------------------------------------------------------------------------------------------------------------
     // 4. GPU Hover, Click, Marquee/Brush & TransformGizmo Drag
     //--------------------------------------------------------------------------------------------------------------------
-    ProcessGizmoSurfaceInteraction(Interaction, InsidePlanar, InsideSpatial);
+    EvaluateGizmoSurfaceInteraction(Interaction, InsidePlanar, InsideSpatial);
 }
 
-void UVViewportInteractor::ProcessKeyboardShortcuts(
+void UVViewportInteractor::DispatchKeyboardShortcuts(
     const ViewportInteractionReading& Interaction,
     bool                            InsidePlanar,
     bool                            InsideSpatial)
@@ -828,7 +828,7 @@ void UVViewportInteractor::ProcessKeyboardShortcuts(
     }
 }
 
-void UVViewportInteractor::ProcessModalTransformStep(
+void UVViewportInteractor::StepModalTransform(
     const ViewportInteractionReading& Interaction,
     bool                            InsidePlanar)
 {
@@ -975,7 +975,7 @@ void UVViewportInteractor::ProcessModalTransformStep(
     }
 }
 
-void UVViewportInteractor::ProcessGizmoSurfaceInteraction(
+void UVViewportInteractor::EvaluateGizmoSurfaceInteraction(
     const ViewportInteractionReading& Interaction,
     bool                            InsidePlanar,
     bool                            InsideSpatial)

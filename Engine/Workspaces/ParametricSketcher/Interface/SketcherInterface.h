@@ -1223,7 +1223,7 @@ void RefreshSketcherMatcaps(SketcherWorkspaceStatus& State);
 [[nodiscard]] int  SketcherViewportPaneCount(SketcherViewportLayout Layout) noexcept;
 void               ConfigureSketcherStartupViews(SketcherWorkspaceStatus& State);
 void               SetSketcherViewportLayout(SketcherWorkspaceStatus& State, SketcherViewportLayout Layout);
-[[nodiscard]] std::vector<SketcherRasterPane> ComposeSketcherRasterPanes(const SketcherWorkspaceStatus& State, uint32_t TargetWidth, uint32_t TargetHeight);
+[[nodiscard]] std::vector<SketcherRasterPane> AssembleSketcherRasterPanes(const SketcherWorkspaceStatus& State, uint32_t TargetWidth, uint32_t TargetHeight);
 
 // Rebuilds the scene after a document change and marks the document dirty (autosave pending).
 void RefreshSketcherScene(SketcherWorkspaceStatus& State, bool DirtyCondition);

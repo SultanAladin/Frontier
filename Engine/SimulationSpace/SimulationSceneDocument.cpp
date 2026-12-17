@@ -433,7 +433,7 @@ bool SimulationSceneCodec::MountIntoCoordinator(
     for (const auto& sb : doc.SoftBodies)
     {
         std::string err;
-        const uint32_t id = coordinator.AccessDeformables().AccessWorldRegistry().SpawnFromSoftBodyFile(
+        const uint32_t id = coordinator.AccessDeformables().AccessWorldRegistry().InstantiateFromSoftBodyFile(
             sb.SoftBodyPath, sb.WorldOrigin, sb.Label, &err);
         if (id == 0u)
         {

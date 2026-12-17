@@ -353,7 +353,7 @@ inline Axis3D RotateVectorAroundAxisDegrees(Axis3D Vector, Axis3D UnitAxis, floa
 /// Composes exact physical wheel 3x3 orientation R_wheel = R_chassis * Rz(-SteerRad) * Rx(SignedCamberRad) * Ry(SpinRad)
 /// in RightHandedZUp (+X forward, +Y left axle, +Z up) so spin occurs strictly around the wheel's local Y-axle BEFORE
 /// camber tilt and steering yaw — eliminating camber-into-toe precession wobble across full 360° wheel revolutions.
-inline Axis3D ComposeArticulatedWheelEulerZyxDegrees(
+inline Axis3D AssembleArticulatedWheelEulerZyxDegrees(
     Axis3D ChassisEulerDegreesZUp,
     float  SteerAngleRad,
     float  SignedCamberRad,

@@ -282,7 +282,7 @@ void ThoughtLog::RecordSample(const char* Name, uint64_t DurationNs)
     RecordScopeSample(ResolveNameId(Name), DurationNs);
 }
 
-bool ThoughtLog::IsRunning() noexcept
+bool ThoughtLog::RunningCondition() noexcept
 {
     return AccessState().Running.load(std::memory_order_relaxed);
 }

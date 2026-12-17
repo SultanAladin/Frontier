@@ -55,7 +55,7 @@ uint32_t BotanicalWorldPartition::RegisterPlant(const BotanicalPlantInstance& in
     return idx;
 }
 
-void BotanicalWorldPartition::SpawnFallingLeaf(const FallingLeafParticle& leaf)
+void BotanicalWorldPartition::InstantiateFallingLeaf(const FallingLeafParticle& leaf)
 {
     // Enforce hard Active particle budget cap (<= 8,192): recycle oldest active leaf if saturated!
     uint32_t activeCount = 0u;
@@ -343,7 +343,7 @@ void BotanicalWorldPartition::Step(
                     : std::array<float, 3>{ 0.22f, 0.36f, 0.09f };
                 lf.HalfSpanMeters = (p.GrowthForm == BotanicalGrowthForm::Tree) ? 0.085f : 0.14f;
                 lf.FlutterPhase = ang;
-                SpawnFallingLeaf(lf);
+                InstantiateFallingLeaf(lf);
             }
         }
     }

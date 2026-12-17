@@ -173,7 +173,7 @@ public:
     [[nodiscard]] uint32_t QueryActiveLuminaireCount() const noexcept { return UploadedLumCount; }
     [[nodiscard]] uint32_t QueryActivePodCount() const noexcept { return UploadedPodCount; }
     [[nodiscard]] bool     QueryStaticClipmapActive() const noexcept { return StaticClipmapActive; }
-    [[nodiscard]] bool     WasPass2bFrozenLastFrame() const noexcept { return LastFrameRadiosityFrozen; }
+    [[nodiscard]] bool     PreviousRadiosityFrozenCondition() const noexcept { return LastFrameRadiosityFrozen; }
     [[nodiscard]] bool     QueryHasPendingSettleFrames() const noexcept { return (LightBurstFramesRemaining > 0u) || (ShadowSettleFramesRemaining > 0u); }
     [[nodiscard]] uint32_t QueryBakedLodCacheHits() const noexcept { return BakedLodCacheHits; }
     [[nodiscard]] uint32_t QueryBakedLodCacheMisses() const noexcept { return BakedLodCacheMisses; }

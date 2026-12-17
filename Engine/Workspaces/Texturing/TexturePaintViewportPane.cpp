@@ -696,7 +696,7 @@ void TexturePaintViewportPane::Render(
             const Rectangle2D ClearBtnR { LastSpatialCanvasRect.Right() - 74.0f,  LastSpatialCanvasRect.Y + 12.0f, 62.0f,  24.0f };
             if (ConstructHeaderActionCapsule(Surface, CommitBtnR, ControlIcon::CircleCheck, "Commit Curve", false, true, Theme, Cursor, !PopupOpen && Pressed))
             {
-                (void)Session->CommitActiveCurve3DStroke();
+                (void)Session->FinalizeActiveCurve3DStroke();
                 ConsumedCurveHudClick = true;
             }
             if (ConstructHeaderActionCapsule(Surface, ClearBtnR, ControlIcon::CloseCross, "Clear", false, false, Theme, Cursor, !PopupOpen && Pressed))
@@ -2281,7 +2281,7 @@ void TexturePaintViewportPane::Render(
             const float HalfBtnW = (CInnerW - 8.0f) * 0.5f;
             if (ConstructHeaderActionCapsule(Surface, { CPadX, ContentY, HalfBtnW, 28.0f }, ControlIcon::CircleCheck, "Commit Curve", false, !Session->ActiveCurvePoints3D.empty(), Theme, Cursor, Pressed))
             {
-                (void)Session->CommitActiveCurve3DStroke();
+                (void)Session->FinalizeActiveCurve3DStroke();
             }
             if (ConstructHeaderActionCapsule(Surface, { CPadX + HalfBtnW + 8.0f, ContentY, HalfBtnW, 28.0f }, ControlIcon::CloseCross, "Clear Knots", false, false, Theme, Cursor, Pressed))
             {

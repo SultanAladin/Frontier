@@ -250,9 +250,9 @@ int main()
 
     // Spawn 2 world .SoftBody instances alongside the 4-wheel coupled sport vehicle
     std::string spawnErr;
-    const uint32_t fernId  = ext.AccessWorldRegistry().SpawnFromSoftBodyFile(
+    const uint32_t fernId  = ext.AccessWorldRegistry().InstantiateFromSoftBodyFile(
         "EngineContent/Simulation/Deformables/BotanicalFerns.SoftBody", { 4.0f, 0.0f, -2.5f }, "TracksideFerns", &spawnErr);
-    const uint32_t clothId = ext.AccessWorldRegistry().SpawnFromSoftBodyFile(
+    const uint32_t clothId = ext.AccessWorldRegistry().InstantiateFromSoftBodyFile(
         "EngineContent/Simulation/Deformables/WovenCloth.SoftBody", { -5.0f, 0.0f, -2.0f }, "TracksideBanner", &spawnErr);
     Check(fernId != 0u && clothId != 0u, "D19: World registry spawns trackside .SoftBody instances inside DeformableExtension");
 

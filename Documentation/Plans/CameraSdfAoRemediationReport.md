@@ -5,7 +5,7 @@ Baseline: rebuilt from `c1bbbfd` (the commit named safest). Later commits `6936e
 
 ## 1. Why you could not use the gizmo (root cause)
 
-Two camera models ran at the same time in `EditorLifecycle::ProcessShowcaseViewportInteraction`:
+Two camera models ran at the same time in `EditorLifecycle::EvaluateShowcaseViewportInteraction`:
 
 1. **RMB model (correct Unreal model):** RMB mouse-look + WASD/QE fly.
 2. **LMB model (the bug):** LMB drag performed "yaw + horizontal walk", and `FlyKeysPossible`

@@ -193,16 +193,16 @@ struct SketcherDeviationPlot
 [[nodiscard]] int MeasureSketcherProfileMaterial(const SketcherDocument& Document, const std::string& SketchLabel, const std::string& Target);
 
 // Section clip of a scene: the plane and the faces of the document's sheet bodies.
-[[nodiscard]] SketcherSectionClip ComposeSketcherSectionClip(const SketcherScene& Scene, const SketcherDocument& Document, std::array<double, 4> Plane);
+[[nodiscard]] SketcherSectionClip AssembleSketcherSectionClip(const SketcherScene& Scene, const SketcherDocument& Document, std::array<double, 4> Plane);
 
 // Selection names → state words; the last name of the most recently picked kind is the active operand.
-[[nodiscard]] SketcherSceneStates ComposeSketcherStates(const SketcherScene& Scene, const SketcherSelection& Selection, uint32_t HoverIdentity);
+[[nodiscard]] SketcherSceneStates AssembleSketcherModes(const SketcherScene& Scene, const SketcherSelection& Selection, uint32_t HoverIdentity);
 // 📝 Matcap layer of every scene face (its own assignment, else the body matcap; unknown names → 0 = Studio), already
 //    shifted into bits 8 … 15 so the caller ORs it into the face state words.
-[[nodiscard]] std::vector<uint32_t> ComposeSketcherMatcapLayers(const SketcherScene& Scene, const SketcherAppearance& Appearance,
+[[nodiscard]] std::vector<uint32_t> AssembleSketcherMatcapLayers(const SketcherScene& Scene, const SketcherAppearance& Appearance,
                                                                 const SketcherMatcapLibrary& Library);
 // 📝 GPU colour-channel storage blocks: lane 0 is the neutral unassigned slot; lanes 1 … n mirror Appearance.ColourChannels.
-[[nodiscard]] std::vector<SketcherColourChannelBlock> ComposeSketcherColourChannelBlocks(const SketcherAppearance& Appearance);
+[[nodiscard]] std::vector<SketcherColourChannelBlock> AssembleSketcherColourChannelBlocks(const SketcherAppearance& Appearance);
 // Face assignments whose persistent name the current scene no longer has (kept in the document, reported in the Inspector).
 [[nodiscard]] size_t CountDanglingMatcaps(const SketcherScene& Scene, const SketcherAppearance& Appearance);
 

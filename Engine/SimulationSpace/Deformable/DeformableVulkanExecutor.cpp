@@ -23,7 +23,7 @@ namespace
 {
 
 #if FRONTIER_DEFORMABLE_HAS_VULKAN
-void EmitComputeSsboBarrier(VkCommandBuffer cmd) noexcept
+void RecordComputeSsboBarrier(VkCommandBuffer cmd) noexcept
 {
     VkMemoryBarrier barrier {};
     barrier.sType         = VK_STRUCTURE_TYPE_MEMORY_BARRIER;
@@ -709,7 +709,7 @@ void DeformableVulkanExecutor::DispatchGpuAsync(
 
         if (step.RequiresMemoryBarrier)
         {
-            EmitComputeSsboBarrier(cmd);
+            RecordComputeSsboBarrier(cmd);
         }
     }
 

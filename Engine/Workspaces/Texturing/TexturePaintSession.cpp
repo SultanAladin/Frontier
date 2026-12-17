@@ -1387,7 +1387,7 @@ void TexturePaintSession::RemoveGradientPointFromSelectedLayer() noexcept
     ++ContentRevision;
 }
 
-bool TexturePaintSession::CommitActiveCurve3DStroke() noexcept
+bool TexturePaintSession::FinalizeActiveCurve3DStroke() noexcept
 {
     if (ActiveCurvePoints3D.size() < 2u)
     {

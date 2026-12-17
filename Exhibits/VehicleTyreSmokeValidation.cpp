@@ -49,7 +49,7 @@ void Check(bool condition, const char* label)
     }
 }
 
-Frontier::SimulationSpace::PhysicsSpace::WheelCornerReading MakeCorner(
+Frontier::SimulationSpace::PhysicsSpace::WheelCornerReading ConstructCorner(
     float posX, float posY, float posZ,
     float treadTempK, float flashTempK, float carcassTempK, float gasTempK,
     float pressurePsi, float smokeRate, float fireFuel, float fireIntensity,
@@ -133,14 +133,14 @@ void VerifyChassisObstructionCpu()
                 Interior[Component] += ChassisBox->Axes[Axis][Component] * ChassisBox->HalfExtentMeters[Axis] * Direction * 0.9f;
                 Exterior[Component] += ChassisBox->Axes[Axis][Component] * ChassisBox->HalfExtentMeters[Axis] * Direction * 1.1f;
             }
-            AxisQueriesCorrect = AxisQueriesCorrect && IsSolidAtFluidWorld(PackedBox, Interior) && !IsSolidAtFluidWorld(PackedBox, Exterior);
+            AxisQueriesCorrect = AxisQueriesCorrect && SolidAtFluidWorldCondition(PackedBox, Interior) && !SolidAtFluidWorldCondition(PackedBox, Exterior);
         }
     }
     Check(AxisQueriesCorrect, "All six OBB faces respect the chassis pitch, roll and yaw in Y-up coordinates");
     const auto PreviousCentre = ChassisBox->CentreMeters;
     Coupling.StepFromVehicleCorners(ChassisPosition + Axis3D{ 20.0f, 0.0f, 0.0f }, Rotation, {}, ColdCorners, 1.0f / 60.0f);
     const auto MovedBox = Coordinates.BuildVolumeUniforms(FluidBoundaryOrdinal::InfiniteFloor, {}, Coupling.InspectChassisBox());
-    Check(IsSolidAtFluidWorld(MovedBox, Coupling.InspectChassisBox()->CentreMeters) && !IsSolidAtFluidWorld(MovedBox, PreviousCentre),
+    Check(SolidAtFluidWorldCondition(MovedBox, Coupling.InspectChassisBox()->CentreMeters) && !SolidAtFluidWorldCondition(MovedBox, PreviousCentre),
           "Translation moves the obstruction without leaving a solid trail");
 
     FluidColliderBox TransportBox = *Coupling.InspectChassisBox();
@@ -174,7 +174,7 @@ void VerifyChassisObstructionCpu()
             for (uint32_t X = 0u; X < Simulation.State.Width; ++X)
             {
                 const auto Index = Simulation.State.LinearIndex(X, Y, Z);
-                if (IsSolidAtFluidCell(Volume, { static_cast<int32_t>(X), static_cast<int32_t>(Y), static_cast<int32_t>(Z) }))
+                if (SolidAtFluidCellCondition(Volume, { static_cast<int32_t>(X), static_cast<int32_t>(Y), static_cast<int32_t>(Z) }))
                 {
                     ++SolidCells;
                     SolidFieldsZero = SolidFieldsZero && Simulation.State.Cells[Index] == std::array<float, 4>{} &&
@@ -232,8 +232,8 @@ void VerifyChassisObstructionCpu()
 
     const std::array<FluidColliderSphere, 1> Spheres { FluidColliderSphere{ { 0.0f, 1.0f, 0.0f }, 0.5f } };
     const auto SphereVolume = Coordinates.BuildVolumeUniforms(Settings.Boundary, Spheres);
-    Check(SphereVolume.LookupOriginCount[3] == 1 && IsSolidAtFluidWorld(SphereVolume, Spheres[0].CentreMeters) &&
-          !IsSolidAtFluidWorld(SphereVolume, { 0.6f, 1.0f, 0.0f }), "Existing sphere-only fluid presets retain their encoding");
+    Check(SphereVolume.LookupOriginCount[3] == 1 && SolidAtFluidWorldCondition(SphereVolume, Spheres[0].CentreMeters) &&
+          !SolidAtFluidWorldCondition(SphereVolume, { 0.6f, 1.0f, 0.0f }), "Existing sphere-only fluid presets retain their encoding");
     Configuration.EnableChassisColliders = false;
     Check(Coupling.Initialize(Configuration), "Optional chassis obstruction validation reinitialized");
     Coupling.StepFromVehicleCorners({}, Rotation, {}, ColdCorners, 1.0f / 60.0f);
@@ -617,7 +617,7 @@ void VerifyNativeFluidOcclusion(const std::filesystem::path& ShaderDirectory)
                 for (uint32_t X = 0u; X < ObstructedFeed.GridCells[0]; ++X)
                 {
                     const size_t Word = ((static_cast<size_t>(Z) * ObstructedFeed.GridCells[1] + Y) * ObstructedFeed.GridCells[0] + X) * 4u;
-                    if (IsSolidAtFluidCell(Volume, { static_cast<int32_t>(X), static_cast<int32_t>(Y), static_cast<int32_t>(Z) }))
+                    if (SolidAtFluidCellCondition(Volume, { static_cast<int32_t>(X), static_cast<int32_t>(Y), static_cast<int32_t>(Z) }))
                     {
                         ++SolidCells;
                         for (size_t Channel = 0u; Channel < 4u; ++Channel)
@@ -1175,10 +1175,10 @@ int main(int ArgumentCount, char** Arguments)
 
         // 3A. Cold idle driving: MUST skip 100% of fluid dispatches (0.00 ms!) and add 0 GI lights
         std::array<WheelCornerReading, 4u> coldCorners {
-            MakeCorner( 1.3f,  0.8f, 0.0f, 305.0f, 308.0f, 302.0f, 300.0f, 35.2f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4000.0f, 0.0f, 20.0f, false),
-            MakeCorner( 1.3f, -0.8f, 0.0f, 305.0f, 308.0f, 302.0f, 300.0f, 35.2f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4000.0f, 0.0f, 20.0f, false),
-            MakeCorner(-1.3f,  0.8f, 0.0f, 305.0f, 308.0f, 302.0f, 300.0f, 35.2f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4000.0f, 0.0f, 20.0f, false),
-            MakeCorner(-1.3f, -0.8f, 0.0f, 305.0f, 308.0f, 302.0f, 300.0f, 35.2f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4000.0f, 0.0f, 20.0f, false)
+            ConstructCorner( 1.3f,  0.8f, 0.0f, 305.0f, 308.0f, 302.0f, 300.0f, 35.2f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4000.0f, 0.0f, 20.0f, false),
+            ConstructCorner( 1.3f, -0.8f, 0.0f, 305.0f, 308.0f, 302.0f, 300.0f, 35.2f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4000.0f, 0.0f, 20.0f, false),
+            ConstructCorner(-1.3f,  0.8f, 0.0f, 305.0f, 308.0f, 302.0f, 300.0f, 35.2f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4000.0f, 0.0f, 20.0f, false),
+            ConstructCorner(-1.3f, -0.8f, 0.0f, 305.0f, 308.0f, 302.0f, 300.0f, 35.2f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 4000.0f, 0.0f, 20.0f, false)
         };
         const RigidOrientationQuaternion identQ { 0.0f, 0.0f, 0.0f, 1.0f };
 
@@ -1206,10 +1206,10 @@ int main(int ArgumentCount, char** Arguments)
         // 3B. Rear-tyre burnout + drift turn + tyre fire ignition
         const float startX = 30.0f;
         std::array<WheelCornerReading, 4u> burnCorners {
-            MakeCorner(startX + 1.3f,  0.8f, 0.0f, 360.0f, 375.0f, 340.0f, 330.0f, 38.2f, 0.0f,  0.0f,  0.0f,  0.0f,  0.0f, 3800.0f,  400.0f, 18.0f, false),
-            MakeCorner(startX + 1.3f, -0.8f, 0.0f, 360.0f, 375.0f, 340.0f, 330.0f, 38.2f, 0.0f,  0.0f,  0.0f,  0.0f,  0.0f, 3800.0f,  400.0f, 18.0f, false),
-            MakeCorner(startX - 1.3f,  0.8f, 0.0f, 625.0f, 650.0f, 540.0f, 470.0f, 51.4f, 1.35f, 1.25f, 0.82f, 14.0f, 6.5f, 4400.0f, 3400.0f, 88.0f, false),
-            MakeCorner(startX - 1.3f, -0.8f, 0.0f, 635.0f, 660.0f, 550.0f, 480.0f, 52.1f, 1.45f, 1.35f, 0.88f, 14.0f, 6.5f, 4400.0f, 3400.0f, 92.0f, false)
+            ConstructCorner(startX + 1.3f,  0.8f, 0.0f, 360.0f, 375.0f, 340.0f, 330.0f, 38.2f, 0.0f,  0.0f,  0.0f,  0.0f,  0.0f, 3800.0f,  400.0f, 18.0f, false),
+            ConstructCorner(startX + 1.3f, -0.8f, 0.0f, 360.0f, 375.0f, 340.0f, 330.0f, 38.2f, 0.0f,  0.0f,  0.0f,  0.0f,  0.0f, 3800.0f,  400.0f, 18.0f, false),
+            ConstructCorner(startX - 1.3f,  0.8f, 0.0f, 625.0f, 650.0f, 540.0f, 470.0f, 51.4f, 1.35f, 1.25f, 0.82f, 14.0f, 6.5f, 4400.0f, 3400.0f, 88.0f, false),
+            ConstructCorner(startX - 1.3f, -0.8f, 0.0f, 635.0f, 660.0f, 550.0f, 480.0f, 52.1f, 1.45f, 1.35f, 0.88f, 14.0f, 6.5f, 4400.0f, 3400.0f, 92.0f, false)
         };
 
         // Step 12 frames (0.2s) while turning & drifting across multiple world cells

@@ -89,7 +89,7 @@ static_assert(sizeof(SimulationPostOverlayUniformBlock) == 1088u, "SimulationPos
 //------------------------------------------------------------------------------------------------------------------------
 
 /// Matches VolumeRenderer.js::hasActivePostOverlay (L72-L82).
-[[nodiscard]] bool HasActiveSimulationPostOverlay(
+[[nodiscard]] bool ActiveSimulationPostOverlayCondition(
     const FluidShimmerInput& shimmer,
     std::span<const ParticleOverlayEffectInput> particleEffects) noexcept;
 

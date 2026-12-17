@@ -102,7 +102,7 @@ void UVViewportHost::AttachSession(UVWorkspaceSession* TargetSession) noexcept
     ProjectionPane.AssignInteractionCallback(
         [this](const ViewportInteractionReading& Reading)
         {
-            Interactor.ProcessViewportInput(Reading, ActiveHistoryTickSeq);
+            Interactor.EvaluateViewportInput(Reading, ActiveHistoryTickSeq);
         });
 
     ProjectionPane.AssignSplitModeCallback(

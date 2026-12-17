@@ -22,11 +22,11 @@ struct SketcherControlTrace
     std::vector<GeometrySpace::Parametric::Vector3> Samples; // Display tessellation only, never saved as controls
     std::string Refusal;
 };
-[[nodiscard]] SketcherControlTrace MakeSketcherControlTrace(const std::vector<GeometrySpace::Parametric::Vector3>& Controls,
+[[nodiscard]] SketcherControlTrace ConstructSketcherControlTrace(const std::vector<GeometrySpace::Parametric::Vector3>& Controls,
     SketcherDrawingCategory Kind, GeometrySpace::Parametric::SketchSplineForm Form, bool Closed);
 
 // Conforms a Line or Curve stroke onto Document.ReferenceSurfaces via BVH closest-point projection while keeping exact
-// clicked endpoints (falls back to MakeSketcherControlTrace when no reference surface lies beneath the stroke).
+// clicked endpoints (falls back to ConstructSketcherControlTrace when no reference surface lies beneath the stroke).
 [[nodiscard]] SketcherControlTrace ConstructReferenceConformingTrace(const SketcherDocument& Document,
     const std::vector<GeometrySpace::Parametric::Vector3>& Controls, SketcherDrawingCategory Kind,
     GeometrySpace::Parametric::SketchSplineForm Form, bool Closed);

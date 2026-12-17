@@ -1424,7 +1424,7 @@ RegenerationOutcome RegenerateFeatureTree(ModelPartition& Partition, FeatureNetw
                 NurbsCurve Guide;
                 if (auto It=Outcome.Curves.find(Step.CurveOffsetGuide);It!=Outcome.Curves.end()) Guide=It->second.Curve;
                 else if (auto It=Sketches.find(Step.CurveOffsetGuide);It!=Sketches.end() && It->second.UsableCondition) {
-                    const auto Section=ComposeSketchSection(It->second.Model,It->second.Plane);
+                    const auto Section=AssembleSketchSection(It->second.Model,It->second.Plane);
                     if (Section.Curve) Guide=*Section.Curve;
                 }
                 const auto Body=std::find_if(Bodies.begin(),Bodies.end(),[&](const auto& B){return B.Key==Step.CurveOffsetBody;});
@@ -1466,7 +1466,7 @@ RegenerationOutcome RegenerateFeatureTree(ModelPartition& Partition, FeatureNetw
                 if (const auto Found = Outcome.Curves.find(Section); Found != Outcome.Curves.end()) { Sections.push_back(Found->second.Curve); continue; }
                 const auto Drawn = Sketches.find(Section);
                 if (Drawn == Sketches.end() || !Drawn->second.UsableCondition) { Refuse("Loft: section " + Section + " is unavailable"); break; }
-                const SketchSectionOutcome Composed = ComposeSketchSection(Drawn->second.Model, Drawn->second.Plane);
+                const SketchSectionOutcome Composed = AssembleSketchSection(Drawn->second.Model, Drawn->second.Plane);
                 if (!Composed.Curve) { Refuse("Loft: section " + Section + ": " + Composed.Refusal); break; }
                 Sections.push_back(*Composed.Curve);
             }
@@ -2254,7 +2254,7 @@ RegenerationOutcome RegenerateFeatureTree(ModelPartition& Partition, FeatureNetw
                 }
                 if (const auto Drawn = Sketches.find(Name); Drawn != Sketches.end() && Drawn->second.UsableCondition)
                 {
-                    const SketchSectionOutcome Composed = ComposeSketchSection(Drawn->second.Model, Drawn->second.Plane);
+                    const SketchSectionOutcome Composed = AssembleSketchSection(Drawn->second.Model, Drawn->second.Plane);
                     if (!Composed.Curve) { OutProblem = Composed.Refusal; return false; }
                     OutCurve  = *Composed.Curve;
                     OutClosed = Composed.ClosedCondition;

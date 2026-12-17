@@ -393,7 +393,7 @@ constexpr double DielectricLightGain = 60.0;                                    
         }
         else
         {
-            Picture = ComposeSketcherStudioMatcap();
+            Picture = AssembleSketcherWorkspaceMatcap();
             Picture.Path = "builtin:baked-fallback:" + std::string(Look.Name);
             Picture.Refusal = "baked matcap atlas was not found";
         }
@@ -420,7 +420,7 @@ const std::vector<SketcherMatcapDescription>& SketcherBuiltInMatcaps()
     return Library;
 }
 
-SketcherPicture ComposeSketcherMatcap(const std::string& Name, uint32_t Extent)
+SketcherPicture AssembleSketcherMatcap(const std::string& Name, uint32_t Extent)
 {
     SketcherPicture Picture;
     Picture.Path = "builtin:" + Name;
@@ -465,7 +465,7 @@ SketcherPicture ComposeSketcherMatcap(const std::string& Name, uint32_t Extent)
     return Picture;
 }
 
-SketcherPicture ComposeSketcherStudioMatcap(uint32_t Extent)
+SketcherPicture AssembleSketcherWorkspaceMatcap(uint32_t Extent)
 {
     SketcherPicture Picture;
     Picture.Path   = std::string("builtin:") + SketcherStudioMatcap;
@@ -584,7 +584,7 @@ SketcherMatcapLibrary AssembleSketcherMatcaps(const SketcherAppearance& Appearan
     static const std::vector<SketcherPicture> Analytic = []
     {
         std::vector<SketcherPicture> Composed;
-        for (const Recipe& Look : Recipes) Composed.push_back(ComposeSketcherMatcap(Look.Name));
+        for (const Recipe& Look : Recipes) Composed.push_back(AssembleSketcherMatcap(Look.Name));
         return Composed;
     }();
     for (size_t Index = 0; Index < Recipes.size(); ++Index)

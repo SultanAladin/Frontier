@@ -114,7 +114,7 @@ bool DeformableWorldRegistry::AttachVulkanInterchange(
 }
 #endif
 
-uint32_t DeformableWorldRegistry::SpawnPreset(
+uint32_t DeformableWorldRegistry::InstantiatePreset(
     DeformablePresetKind kind,
     const std::array<float, 3>& worldOriginMeters,
     std::string instanceName)
@@ -133,7 +133,7 @@ uint32_t DeformableWorldRegistry::SpawnPreset(
     return Instances_.back().InstanceId;
 }
 
-uint32_t DeformableWorldRegistry::SpawnFromSoftBodyFile(
+uint32_t DeformableWorldRegistry::InstantiateFromSoftBodyFile(
     const std::filesystem::path& softBodyPath,
     const std::array<float, 3>& worldOriginMeters,
     std::string instanceName,

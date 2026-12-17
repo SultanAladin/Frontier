@@ -43,7 +43,7 @@ public:
     static void RecordSample(const char* Name, uint64_t DurationNs);
 
     // True between Initialize() (or first sample) and Shutdown()
-    [[nodiscard]] static bool IsRunning() noexcept;
+    [[nodiscard]] static bool RunningCondition() noexcept;
 
     // Writes the aggregated report for everything recorded so far (Shutdown calls this with the default path)
     static void FlushReport(const std::filesystem::path& TargetFile);

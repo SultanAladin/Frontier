@@ -121,7 +121,7 @@ void BuildLobby1CycloramaLevel(IStudioLobbySceneBuilderContext& Ctx, const Lobby
                 Palette.Resolve(StudioMaterialCode::DarkMetal), LightingFolder, false);
 
             const Axis3D LightPos = ConvertHtmlPositionToWorldZUp(0.0f, 3.98f, -0.25f);
-            const auto OverheadQuad = MakeAimedAreaQuadLight(
+            const auto OverheadQuad = ConstructAimedAreaQuadLight(
                 LightPos, ConvertHtmlPositionToWorldZUp(0.0f, 0.4f, -0.25f), 7.2f, 4.0f, { 0.95f, 1.00f, 1.08f }, false);
             Scene.AreaLights.push_back(OverheadQuad);
             (void)Ctx.AppendLuminaireEntity(
@@ -154,7 +154,7 @@ void BuildLobby1CycloramaLevel(IStudioLobbySceneBuilderContext& Ctx, const Lobby
             const Axis3D FixPos  = ConvertHtmlPositionToWorldZUp(KeyTripodHtml.X, MountH, KeyTripodHtml.Z);
             const Axis3D AimDir  = NormalizeAxis(HeroAimZUp - FixPos, { 0.0f, 0.0f, -1.0f });
             const Axis3D LampPos = FixPos + AimDir * 0.42f;
-            const auto KeyLamp   = MakeAimedPhotometricSpotLight(LampPos, HeroAimZUp, { 16.5f, 15.2f, 13.4f }, 22.0f, 2u);
+            const auto KeyLamp   = ConstructAimedPhotometricSpotLight(LampPos, HeroAimZUp, { 16.5f, 15.2f, 13.4f }, 22.0f, 2u);
             Scene.PhotometricRadiators.push_back(KeyLamp);
             (void)Ctx.AppendLuminaireEntity(
                 "Key Fresnel IES Light", "IES Photometric · 5400 K Fresnel lobe aimed at Hero Coupe", "light:ies",
@@ -186,7 +186,7 @@ void BuildLobby1CycloramaLevel(IStudioLobbySceneBuilderContext& Ctx, const Lobby
             const Axis3D FixPos  = ConvertHtmlPositionToWorldZUp(UmbTripodHtml.X, MountH, UmbTripodHtml.Z);
             const Axis3D AimDir  = NormalizeAxis(HeroAimZUp - FixPos, { 0.0f, 0.0f, -1.0f });
             const Axis3D LampPos = FixPos + AimDir * 0.72f;
-            const auto UmbQuad   = MakeAimedAreaQuadLight(LampPos, HeroAimZUp, 1.45f, 1.45f, { 1.45f, 1.55f, 1.72f }, false);
+            const auto UmbQuad   = ConstructAimedAreaQuadLight(LampPos, HeroAimZUp, 1.45f, 1.45f, { 1.45f, 1.55f, 1.72f }, false);
             Scene.AreaLights.push_back(UmbQuad);
             (void)Ctx.AppendLuminaireEntity(
                 "Umbrella Bounce Area Light", "Rect Area Light · soft 5800 K silver parabolic bounce fill", "light:area",
@@ -218,7 +218,7 @@ void BuildLobby1CycloramaLevel(IStudioLobbySceneBuilderContext& Ctx, const Lobby
             const Axis3D FixPos  = ConvertHtmlPositionToWorldZUp(RimTripodHtml.X, MountH, RimTripodHtml.Z);
             const Axis3D AimDir  = NormalizeAxis(HeroAimZUp - FixPos, { 0.0f, 0.0f, -1.0f });
             const Axis3D LampPos = FixPos + AimDir * 0.44f;
-            const auto RimQuad   = MakeAimedAreaQuadLight(LampPos, HeroAimZUp, 1.10f, 0.68f, { 2.50f, 2.85f, 3.45f }, false);
+            const auto RimQuad   = ConstructAimedAreaQuadLight(LampPos, HeroAimZUp, 1.10f, 0.68f, { 2.50f, 2.85f, 3.45f }, false);
             Scene.AreaLights.push_back(RimQuad);
             (void)Ctx.AppendLuminaireEntity(
                 "Rim LED Area Light", "Rect Area Light · cool 6300 K contour rim separation", "light:area",
@@ -250,7 +250,7 @@ void BuildLobby1CycloramaLevel(IStudioLobbySceneBuilderContext& Ctx, const Lobby
             const Axis3D FixPos  = ConvertHtmlPositionToWorldZUp(AccTripodHtml.X, MountH, AccTripodHtml.Z);
             const Axis3D AimDir  = NormalizeAxis(HeroAimZUp - FixPos, { 0.0f, 0.0f, -1.0f });
             const Axis3D LampPos = FixPos + AimDir * 0.58f;
-            const auto AccLamp   = MakeAimedPhotometricSpotLight(LampPos, HeroAimZUp, { 12.5f, 13.0f, 14.5f }, 22.0f, 2u);
+            const auto AccLamp   = ConstructAimedPhotometricSpotLight(LampPos, HeroAimZUp, { 12.5f, 13.0f, 14.5f }, 22.0f, 2u);
             Scene.PhotometricRadiators.push_back(AccLamp);
             (void)Ctx.AppendLuminaireEntity(
                 "Accent Strobe IES Light", "IES Photometric · focused 5600 K cyclorama rim strobe", "light:ies",

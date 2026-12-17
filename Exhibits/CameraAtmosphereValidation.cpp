@@ -158,7 +158,7 @@ struct ValidationScorecard
     return (Count > 0u) ? (Sum / static_cast<double>(Count)) : 0.0;
 }
 
-void ComposeSideBySideStrip(
+void AssembleSideBySideStrip(
     const std::vector<std::vector<uint8_t>>& Panels,
     uint32_t                                 PanelW,
     uint32_t                                 PanelH,
@@ -603,7 +603,7 @@ int main()
 
         std::vector<uint8_t> Strip {};
         uint32_t StripW = 0u, StripH = 0u;
-        ComposeSideBySideStrip(Panels, W, H, Strip, StripW, StripH);
+        AssembleSideBySideStrip(Panels, W, H, Strip, StripW, StripH);
         Score.Verify(WriteRgba8Png(OutDir / "05_exposure_comparison.png", StripW, StripH, Strip),
                      "Saved 05_exposure_comparison.png (-2 EV | 0 EV | +2 EV)");
 
@@ -678,7 +678,7 @@ int main()
 
         std::vector<uint8_t> BlurStrip {};
         uint32_t BlurStripW = 0u, BlurStripH = 0u;
-        ComposeSideBySideStrip({ PanSharpRgba, CamVelBlurRgba, DirBlurRgba }, W, H, BlurStrip, BlurStripW, BlurStripH);
+        AssembleSideBySideStrip({ PanSharpRgba, CamVelBlurRgba, DirBlurRgba }, W, H, BlurStrip, BlurStripW, BlurStripH);
         Score.Verify(WriteRgba8Png(OutDir / "06_motion_blur.png", BlurStripW, BlurStripH, BlurStrip),
                      "Saved 06_motion_blur.png (Sharp | CameraVelocity | DirectionalShutter)");
     }

@@ -1007,7 +1007,7 @@ void DrawTelemetryOverlay(
 //                                           PHYSICS HELPERS & BENCHMARK TYPES
 //------------------------------------------------------------------------------------------------------------------------
 
-RigidBodyToken SpawnFlatTrack(PhysicsExtension& Physics, float HalfLengthX = 1200.0f, float HalfWidthZ = 400.0f)
+RigidBodyToken ConstructFlatTrack(PhysicsExtension& Physics, float HalfLengthX = 1200.0f, float HalfWidthZ = 400.0f)
 {
     RigidBodyDescriptor Ground {};
     Ground.Shape.ShapeCategory     = CollisionShapeCategory::Box;
@@ -1018,7 +1018,7 @@ RigidBodyToken SpawnFlatTrack(PhysicsExtension& Physics, float HalfLengthX = 120
     return Physics.IssueRigidBody(Ground);
 }
 
-RigidBodyToken SpawnTiltedRamp(PhysicsExtension& Physics, float PitchAngleRad)
+RigidBodyToken ConstructTiltedRamp(PhysicsExtension& Physics, float PitchAngleRad)
 {
     const float HalfA = 0.5f * PitchAngleRad;
     RigidBodyDescriptor Ramp {};
@@ -1172,7 +1172,7 @@ int main(int Argc, char** Argv)
         Params.FixedStepHz = 120.0f;
         PhysicsExtension Physics(Params);
         (void)Physics.Initialize();
-        (void)SpawnFlatTrack(Physics);
+        (void)ConstructFlatTrack(Physics);
 
         VehicleRigSpecification Spec = VehiclePhysicsRig::ConstructSpecificationFromControlVehicle(Built.ClassDefinition);
         Spec.WheelContactMode          = WheelContactQueryMode::HeroThreeLaneFanArc;
@@ -1287,7 +1287,7 @@ int main(int Argc, char** Argv)
         Params.FixedStepHz = 120.0f;
         PhysicsExtension Physics(Params);
         (void)Physics.Initialize();
-        (void)SpawnFlatTrack(Physics);
+        (void)ConstructFlatTrack(Physics);
 
         VehicleRigSpecification Spec = VehiclePhysicsRig::ConstructSpecificationFromControlVehicle(Built.ClassDefinition);
         Spec.WheelContactMode          = WheelContactQueryMode::HeroThreeLaneFanArc;
@@ -1397,7 +1397,7 @@ int main(int Argc, char** Argv)
 
         constexpr float SlopeDeg = 10.0f;
         const float SlopeRad = SlopeDeg * static_cast<float>(Constants::DegToRad);
-        (void)SpawnTiltedRamp(Physics, SlopeRad);
+        (void)ConstructTiltedRamp(Physics, SlopeRad);
 
         VehicleRigSpecification Spec = VehiclePhysicsRig::ConstructSpecificationFromControlVehicle(Built.ClassDefinition);
         Spec.WheelContactMode          = WheelContactQueryMode::HeroThreeLaneFanArc;
@@ -1407,7 +1407,7 @@ int main(int Argc, char** Argv)
         // Using negative pitch ramp (-10 deg): +X goes DOWNHILL! Car accelerates forward downhill, brakes hard, holds rock-steady!
         Physics.Finalize();
         (void)Physics.Initialize();
-        (void)SpawnTiltedRamp(Physics, -SlopeRad);
+        (void)ConstructTiltedRamp(Physics, -SlopeRad);
 
         const float HalfA = 0.5f * (-SlopeRad);
         const RigidOrientationQuaternion DownhillQuat { 0.0f, 0.0f, std::sin(HalfA), std::cos(HalfA) };
@@ -1527,7 +1527,7 @@ int main(int Argc, char** Argv)
         Params.FixedStepHz = 120.0f;
         PhysicsExtension Physics(Params);
         if (!Physics.Initialize()) return Out;
-        (void)SpawnFlatTrack(Physics);
+        (void)ConstructFlatTrack(Physics);
 
         // Obstacle A: Full-width 5.5 cm sharp track curb at X = [11.0, 15.0] m
         RigidBodyDescriptor CurbA {};

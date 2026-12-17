@@ -126,7 +126,7 @@ struct ImageDiffMetrics
     return static_cast<double>(Nb) / static_cast<double>(Pix);
 }
 
-[[nodiscard]] PerspectiveCameraBasis MakeCameraLookAt(
+[[nodiscard]] PerspectiveCameraBasis ConstructCameraLookAt(
     Axis3D   Origin,
     Axis3D   Target,
     float    VerticalFovDegrees,
@@ -212,9 +212,9 @@ int main()
     constexpr uint32_t ParityH = 300u;
 
     // Hero studio camera overlooking the coupes, tripods, and cyclorama
-    const PerspectiveCameraBasis LobbyCamA = MakeCameraLookAt({ -4.8f, -6.2f, 2.35f }, { 0.4f, 0.2f, 0.95f }, 46.0f, ParityW, ParityH);
+    const PerspectiveCameraBasis LobbyCamA = ConstructCameraLookAt({ -4.8f, -6.2f, 2.35f }, { 0.4f, 0.2f, 0.95f }, 46.0f, ParityW, ParityH);
     // Second angle (rotated ~90 deg around bay) to test Phase-2 disocclusion rescue after sudden camera jump
-    const PerspectiveCameraBasis LobbyCamB = MakeCameraLookAt({  5.2f, -4.6f, 2.10f }, { -0.2f, 0.5f, 0.90f }, 46.0f, ParityW, ParityH);
+    const PerspectiveCameraBasis LobbyCamB = ConstructCameraLookAt({  5.2f, -4.6f, 2.10f }, { -0.2f, 0.5f, 0.90f }, 46.0f, ParityW, ParityH);
 
     Renderer.SetForceLegacyFlatVisBuffer(false);
     Renderer.SetInstancedClusterHiZEnabled(true);
@@ -419,7 +419,7 @@ int main()
     Tally.Verify(FleetPoolStats.TotalInstancedLevel0Triangles >= 10000000ull, "400-car fleet exceeds 10,000,000 Level-0 scene triangles");
     Tally.Verify(StaticVramMb < 4.5,                                        "10M-tri static cluster VRAM stays under 4.5 MB (>200x compression)");
 
-    const PerspectiveCameraBasis FleetCam = MakeCameraLookAt({ -2.5f, -5.2f, 4.4f }, { 0.0f, 24.0f, 0.8f }, 48.0f, ParityW, ParityH);
+    const PerspectiveCameraBasis FleetCam = ConstructCameraLookAt({ -2.5f, -5.2f, 4.4f }, { 0.0f, 24.0f, 0.8f }, 48.0f, ParityW, ParityH);
 
     WorldRenderConfiguration FleetMatCapCfg = BaseCfg;
     FleetMatCapCfg.Engine           = WorldRenderEngine::MatCap;

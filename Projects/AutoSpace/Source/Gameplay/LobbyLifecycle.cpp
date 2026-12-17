@@ -1182,7 +1182,7 @@ void LobbyLifecycle::SyncHeroWheelTransforms(
         // wheel spins around its own axle FIRST before camber/steering/chassis 3D orientation (zero wobble!).
         const float CamberSign      = ((C & 1u) == 0u) ? -1.0f : 1.0f;
         const float SignedCamberRad = CamberSign * CamberRad;
-        const Axis3D WheelEulerDeg  = Frontier::Mathematics::ComposeArticulatedWheelEulerZyxDegrees(
+        const Axis3D WheelEulerDeg  = Frontier::Mathematics::AssembleArticulatedWheelEulerZyxDegrees(
             ChassisEulerDeg,
             SteerRad,
             SignedCamberRad,
@@ -1309,7 +1309,7 @@ void LobbyLifecycle::SyncHeroPortalStraddlingProjection() noexcept
                     LocalHub.Z += HeroWheelLastSuspDeltaZ[C];
                     const Axis3D CloneHubWorld = Overlap.ClonePositionWorld +
                         Frontier::Mathematics::RotateVectorByEulerZyxDegrees(LocalHub, CloneChassisEuler);
-                    const Axis3D CloneWheelEuler = Frontier::Mathematics::ComposeArticulatedWheelEulerZyxDegrees(
+                    const Axis3D CloneWheelEuler = Frontier::Mathematics::AssembleArticulatedWheelEulerZyxDegrees(
                         CloneChassisEuler,
                         HeroWheelLastSteerRad[C],
                         HeroWheelLastCamberRad[C],

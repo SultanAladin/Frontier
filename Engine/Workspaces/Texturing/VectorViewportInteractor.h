@@ -79,7 +79,7 @@ public:
     void AssignSvgPasteRequestCallback(std::function<bool(std::string_view, float, float)> Callback);
 
     void SynchronizeGizmoAnchor() noexcept;
-    void ProcessViewportInput(const ViewportInteractionReading& Reading);
+    void EvaluateViewportInput(const ViewportInteractionReading& Reading);
     void ResetActiveTools() noexcept;
 
     [[nodiscard]] bool QueryDragCaptureActive() const noexcept

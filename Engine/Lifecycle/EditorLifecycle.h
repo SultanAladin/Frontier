@@ -157,7 +157,7 @@ public:
     void               RefreshShowcaseViewportRaster();
     void               FrameShowcaseCameraSelection() noexcept;
 
-    [[nodiscard]] OutlinerSlotToken SpawnComponentClassPlacement(
+    [[nodiscard]] OutlinerSlotToken InstantiateComponentClassPlacement(
         std::string_view             ClassTitle,
         Mathematics::Axis3D          WorldPosition,
         OutlinerSlotToken            ExplicitEnclosure = {},
@@ -258,12 +258,12 @@ private:
         OutlinerSlotToken    SelectedSlot,
         uint32_t             SelectedClusterInstanceIndex,
         const char*          ReasonTag);
-    void ProcessShowcaseViewportInteraction(uint32_t PaneIndex, Rectangle2D PaneBounds, const PaneInputReading& Input);
-    void ProcessShowcaseNavigationDirective(ViewportNavigationDirective Directive);
+    void EvaluateShowcaseViewportInteraction(uint32_t PaneIndex, Rectangle2D PaneBounds, const PaneInputReading& Input);
+    void RouteShowcaseNavigationDirective(ViewportNavigationDirective Directive);
     void SynchronizeContentBrowserColourTargets();
     void SynchronizeShowcaseRendererAfterEdit(bool RebuildGeometry = false);
-    void HandleContentDropOnViewport(const ContentRepositoryEntry& Entry, Point2D DropLogicalPos, Rectangle2D ViewportDropBounds);
-    void HandleContentDropOnOutliner(const ContentRepositoryEntry& Entry, Point2D DropLogicalPos, Rectangle2D OutlinerDropBounds);
+    void RouteContentDropOnViewport(const ContentRepositoryEntry& Entry, Point2D DropLogicalPos, Rectangle2D ViewportDropBounds);
+    void RouteContentDropOnOutliner(const ContentRepositoryEntry& Entry, Point2D DropLogicalPos, Rectangle2D OutlinerDropBounds);
     [[nodiscard]] std::filesystem::path ResolveActiveLevelScreenshotPath() const;
     [[nodiscard]] GeometricRaster::WorldRenderConfiguration BuildViewportWorldRenderConfiguration(
         const WorkspaceSessionPanes& Panes) const noexcept;

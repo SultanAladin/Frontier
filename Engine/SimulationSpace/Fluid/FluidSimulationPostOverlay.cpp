@@ -73,7 +73,7 @@ namespace
 
 } // namespace
 
-bool HasActiveSimulationPostOverlay(
+bool ActiveSimulationPostOverlayCondition(
     const FluidShimmerInput& shimmer,
     const std::span<const ParticleOverlayEffectInput> particleEffects) noexcept
 {

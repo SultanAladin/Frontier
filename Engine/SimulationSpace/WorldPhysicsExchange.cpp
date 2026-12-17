@@ -1355,7 +1355,7 @@ void WorldPhysicsExchange::PublishReadingOnOwnerThread() noexcept
                         ChassisZUp + RotateVectorByEulerZyxDegrees(LocalWheel, ChassisEuler);
 
                     const float CamberSign = ((C & 1u) == 0u) ? -1.0f : 1.0f;
-                    Out.HeroVehicle.WheelEulerDegreesZUp[C] = Mathematics::ComposeArticulatedWheelEulerZyxDegrees(
+                    Out.HeroVehicle.WheelEulerDegreesZUp[C] = Mathematics::AssembleArticulatedWheelEulerZyxDegrees(
                         ChassisEuler,
                         Corner.SteerAngleRad,
                         CamberSign * Corner.DynamicCamberRad,

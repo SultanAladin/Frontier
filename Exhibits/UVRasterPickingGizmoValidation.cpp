@@ -183,7 +183,7 @@ int main()
         CameraInput,
     };
     const float BeforeWheelZoom = CameraSession.AccessViewportProjection().InspectSpatialCamera().DistanceMeters;
-    CameraInteractor.ProcessViewportInput(CameraReading);
+    CameraInteractor.EvaluateViewportInput(CameraReading);
     if (!VerifyCondition(CameraSession.AccessViewportProjection().InspectSpatialCamera().DistanceMeters < BeforeWheelZoom, "Viewport wheel input reaches the 3D camera dolly"))
     {
         return 1;

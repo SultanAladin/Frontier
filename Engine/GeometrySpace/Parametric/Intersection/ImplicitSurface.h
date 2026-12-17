@@ -59,7 +59,7 @@ struct RationalSegment
 
 // 📝 F(X(𝑡))·W(𝑡)^d as one Bernstein polynomial, F the surface's implicit equation of degree d (plane 1, quadrics 2,
 //    torus 4): its roots in [0, 1] are exactly the segment's intersections with the (complete, untrimmed) surface.
-[[nodiscard]] BernsteinPolynomial ComposeImplicitEquation(const SurfaceGeometry& Surface, const RationalSegment& Segment);
+[[nodiscard]] BernsteinPolynomial AssembleImplicitEquation(const SurfaceGeometry& Surface, const RationalSegment& Segment);
 
 // Representative magnitude of the composed polynomial's coefficients (for a scale-free "identically zero" test).
 [[nodiscard]] double ImplicitMagnitude(const SurfaceGeometry& Surface, const RationalSegment& Segment);

@@ -290,7 +290,7 @@ const ForceModelDescriptor* FindForceModelByTomlId(const std::string_view tomlId
     return nullptr;
 }
 
-bool IsForceModelGasVelocitySaturated(const ForceModelOrdinal code) noexcept
+bool ForceModelGasVelocitySaturatedCondition(const ForceModelOrdinal code) noexcept
 {
     const ForceModelDescriptor* descriptor = FindForceModelByOrdinal(code);
     return descriptor != nullptr ? descriptor->GasVelocitySaturated : false;

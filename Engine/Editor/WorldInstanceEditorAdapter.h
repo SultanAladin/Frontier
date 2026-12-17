@@ -63,13 +63,13 @@ public:
         const GeometricRaster::WorldSceneSpecification&  Scene);
 
     // Spawns a live Editor category instance from a decoded .Instance document (auto-registers in Outliner)
-    [[nodiscard]] World::InstanceToken SpawnInstanceFromDocument(
+    [[nodiscard]] World::InstanceToken InstantiateInstanceFromDocument(
         World::WorldInstanceRegister&        TargetRegister,
         const Codecs::InstanceDocumentModel& DocumentModel,
         World::InstanceToken                 EnclosingToken = {});
 
     // Decodes an .Instance or .InstanceSpace file on disk and spawns it at WorldPosition (selecting its Outliner row)
-    [[nodiscard]] World::InstanceToken SpawnInstanceFromFile(
+    [[nodiscard]] World::InstanceToken InstantiateInstanceFromFile(
         World::WorldInstanceRegister& TargetRegister,
         const std::filesystem::path&  SourcePath,
         const std::array<float, 3>&   WorldPosition,

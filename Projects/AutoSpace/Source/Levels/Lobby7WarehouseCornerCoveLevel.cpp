@@ -147,14 +147,14 @@ void BuildLobby7WarehouseCornerCoveLevel(IStudioLobbySceneBuilderContext& Ctx, c
             Palette.Resolve(StudioMaterialCode::BlackFlag), LightFolder, false);
 
         const Axis3D SbDownPos = ConvertHtmlPositionToWorldZUp(SbHtml.X, SbHtml.Y - 0.02f, SbHtml.Z);
-        const auto SbDownQuad = MakeAimedAreaQuadLight(
+        const auto SbDownQuad = ConstructAimedAreaQuadLight(
             SbDownPos, ConvertHtmlPositionToWorldZUp(0.25f, 0.0f, -0.40f), 7.5f, 3.9f, ScaleRgb(StudioDay5550, 6.65f));
         Scene.AreaLights.push_back(SbDownQuad);
         (void)Ctx.AppendLuminaireEntity("Overhead Softbox Key (5550K)", "Rect Area Light · 7.6x4.0m silk", "light:area",
             SbDownPos, { 2u, 6.65f, 6.65f, 6.65f, 20.0f, 125.0f, true }, SbTok, ComputeAreaQuadEulerDegrees(SbDownQuad));
 
         const Axis3D CoveWashPos = ConvertHtmlPositionToWorldZUp(SbHtml.X - 0.8f, SbHtml.Y + 0.22f, SbHtml.Z - 0.4f);
-        const auto CoveWashQuad = MakeAimedAreaQuadLight(
+        const auto CoveWashQuad = ConstructAimedAreaQuadLight(
             CoveWashPos, ConvertHtmlPositionToWorldZUp(SbHtml.X - 3.4f, SbHtml.Y + 1.85f, SbHtml.Z - 3.3f), 6.8f, 1.5f, ScaleRgb(StudioDay5550, 2.85f));
         Scene.AreaLights.push_back(CoveWashQuad);
         (void)Ctx.AppendLuminaireEntity("L-Corner Infinity Cove Halo Wash (5550K)", "Rect Area Light · corner cove wash", "light:area",
@@ -173,7 +173,7 @@ void BuildLobby7WarehouseCornerCoveLevel(IStudioLobbySceneBuilderContext& Ctx, c
                 ConvertHtmlBakeRotationToWorldEulerDegrees({ 1.0f, Yaw, 0.0f, 0.0f }));
             const Axis3D LampPos = StudioKitPropPosWorld(Pos, Yaw, { 0.58f, 1.54f, 0.0f });
             const Axis3D LampTgt = StudioKitPropPosWorld(Pos, Yaw, { 5.40f, 0.72f, 0.0f });
-            const auto   IesLamp = MakeAimedPhotometricSpotLight(LampPos, LampTgt, ScaleRgb(CoolRim6000, 48.0f), 18.0f, 2u);
+            const auto   IesLamp = ConstructAimedPhotometricSpotLight(LampPos, LampTgt, ScaleRgb(CoolRim6000, 48.0f), 18.0f, 2u);
             Scene.PhotometricRadiators.push_back(IesLamp);
             (void)Ctx.AppendLuminaireEntity("Stage-Left Fresnel Haunch Rim (6000K)", "IES Photometric · 6000K rim", "light:ies",
                 LampPos, { 3u, 48.0f, 50.0f, 54.0f, 18.0f, 32.0f, true }, Tok, ComputePhotometricEulerDegrees(IesLamp));
@@ -192,7 +192,7 @@ void BuildLobby7WarehouseCornerCoveLevel(IStudioLobbySceneBuilderContext& Ctx, c
                 ConvertHtmlBakeRotationToWorldEulerDegrees({ 1.0f, Yaw, 0.0f, 0.0f }));
             const Axis3D LampPos = StudioKitPropPosWorld(Pos, Yaw, { 0.90f, 1.54f, 0.0f });
             const Axis3D LampTgt = StudioKitPropPosWorld(Pos, Yaw, { 6.80f, 0.72f, 0.0f });
-            const auto   Quad    = MakeAimedAreaQuadLight(LampPos, LampTgt, 1.05f, 1.05f, ScaleRgb(StudioDay5550, 3.4f));
+            const auto   Quad    = ConstructAimedAreaQuadLight(LampPos, LampTgt, 1.05f, 1.05f, ScaleRgb(StudioDay5550, 3.4f));
             Scene.AreaLights.push_back(Quad);
             (void)Ctx.AppendLuminaireEntity("Stage-Right Parabolic Wrap Fill (5550K)", "Rect Area Light · wrap fill", "light:area",
                 LampPos, { 2u, 3.4f, 3.4f, 3.4f, 18.0f, 115.0f, true }, Tok, ComputeAreaQuadEulerDegrees(Quad));
@@ -211,7 +211,7 @@ void BuildLobby7WarehouseCornerCoveLevel(IStudioLobbySceneBuilderContext& Ctx, c
                 ConvertHtmlBakeRotationToWorldEulerDegrees({ 1.0f, Yaw, 0.0f, 0.0f }));
             const Axis3D LampPos = StudioKitPropPosWorld(Pos, Yaw, { 0.74f, 1.52f, 0.0f });
             const Axis3D LampTgt = StudioKitPropPosWorld(Pos, Yaw, { 8.05f, 0.72f, 0.0f });
-            const auto   Quad    = MakeAimedAreaQuadLight(LampPos, LampTgt, 0.36f, 1.35f, ScaleRgb(StudioDay5550, 4.2f));
+            const auto   Quad    = ConstructAimedAreaQuadLight(LampPos, LampTgt, 0.36f, 1.35f, ScaleRgb(StudioDay5550, 4.2f));
             Scene.AreaLights.push_back(Quad);
             (void)Ctx.AppendLuminaireEntity("Foreground Strip Softbox Beltline Kick", "Rect Area Light · strip kick", "light:area",
                 LampPos, { 2u, 4.2f, 4.2f, 4.2f, 16.0f, 110.0f, true }, Tok, ComputeAreaQuadEulerDegrees(Quad));
@@ -220,7 +220,7 @@ void BuildLobby7WarehouseCornerCoveLevel(IStudioLobbySceneBuilderContext& Ctx, c
         // Galvanized HVAC specular glint
         {
             const Axis3D RafterPos = ConvertHtmlPositionToWorldZUp(2.0f, 6.38f, 4.4f);
-            const auto   RafterQuad = MakeAimedAreaQuadLight(
+            const auto   RafterQuad = ConstructAimedAreaQuadLight(
                 RafterPos, ConvertHtmlPositionToWorldZUp(1.4f, 4.9f, -1.4f), 8.5f, 3.2f, ScaleRgb(WarehouseSkylight, 0.26f));
             Scene.AreaLights.push_back(RafterQuad);
             (void)Ctx.AppendLuminaireEntity("Warehouse Galvanized HVAC Specular Glint", "Rect Area Light · subtle ceiling duct glint", "light:area",

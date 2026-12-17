@@ -34,7 +34,7 @@ namespace Frontier::SimulationSpace::ForceFields
 [[nodiscard]] const ForceModelDescriptor* FindForceModelByTomlId(std::string_view tomlId) noexcept;
 
 /// Returns whether a force model uses continuous-force velocity saturation in FluidForcesCompute (FluidShaders.js L709).
-[[nodiscard]] bool IsForceModelGasVelocitySaturated(ForceModelOrdinal code) noexcept;
+[[nodiscard]] bool ForceModelGasVelocitySaturatedCondition(ForceModelOrdinal code) noexcept;
 
 /// Returns exact reference TOML/JS falloff token ("SmoothStep".."Cosine") for codes 0..6.
 [[nodiscard]] std::string_view QueryFalloffTomlToken(ForceFalloffOrdinal falloff) noexcept;

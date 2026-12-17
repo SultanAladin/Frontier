@@ -55,7 +55,7 @@ public:
 
     void Initialize() noexcept;
 
-    void SpawnPopup(
+    void TriggerAlertOverlay(
         DashboardPopupKind Kind,
         std::string_view   CustomHeadline = {},
         std::string_view   CustomSubline  = {},

@@ -143,14 +143,14 @@ void BuildLobby5EditorialBtsLevel(IStudioLobbySceneBuilderContext& Ctx, const Lo
             Palette.Resolve(StudioMaterialCode::BlackFlag), LightFolder, false);
 
         const Axis3D SilkDownPos = ConvertHtmlPositionToWorldZUp(SilkHtml.X, SilkHtml.Y - 0.02f, SilkHtml.Z);
-        const auto SilkDownQuad = MakeAimedAreaQuadLight(
+        const auto SilkDownQuad = ConstructAimedAreaQuadLight(
             SilkDownPos, ConvertHtmlPositionToWorldZUp(0.0f, 0.0f, -0.25f), 8.6f, 4.1f, ScaleRgb(SilkNeutral, 6.55f));
         Scene.AreaLights.push_back(SilkDownQuad);
         (void)Ctx.AppendLuminaireEntity("Overhead Silk Key (5650K)", "Rect Area Light · 8.8x4.2m silk", "light:area",
             SilkDownPos, { 2u, 6.55f, 6.55f, 6.55f, 20.0f, 125.0f, true }, SilkTok, ComputeAreaQuadEulerDegrees(SilkDownQuad));
 
         const Axis3D CoveWashPos = ConvertHtmlPositionToWorldZUp(SilkHtml.X, SilkHtml.Y + 0.20f, SilkHtml.Z + 1.5f);
-        const auto CoveWashQuad = MakeAimedAreaQuadLight(
+        const auto CoveWashQuad = ConstructAimedAreaQuadLight(
             CoveWashPos, ConvertHtmlPositionToWorldZUp(0.0f, 2.0f, -5.5f), 7.4f, 1.5f, ScaleRgb(SilkNeutral, 2.75f));
         Scene.AreaLights.push_back(CoveWashQuad);
         (void)Ctx.AppendLuminaireEntity("Cyclorama Wall Gradient Wash (5650K)", "Rect Area Light · wall wash", "light:area",
@@ -171,7 +171,7 @@ void BuildLobby5EditorialBtsLevel(IStudioLobbySceneBuilderContext& Ctx, const Lo
                 Palette.Resolve(StudioMaterialCode::DarkMetal), LightFolder, true,
                 ConvertHtmlBakeRotationToWorldEulerDegrees({ 1.0f, YawDeg, 0.0f, 0.0f }));
             const Axis3D LampPos = StudioKitPropPosWorld(LedHtml, YawDeg, { 0.54f, 1.54f, 0.0f });
-            const auto   RimQuad = MakeAimedAreaQuadLight(LampPos, HeroAimZUp, 0.68f, 0.62f, ScaleRgb(CoolRim, 9.5f));
+            const auto   RimQuad = ConstructAimedAreaQuadLight(LampPos, HeroAimZUp, 0.68f, 0.62f, ScaleRgb(CoolRim, 9.5f));
             Scene.AreaLights.push_back(RimQuad);
             (void)Ctx.AppendLuminaireEntity("Left LED Rear-Quarter Rim (6100K)", "Rect Area Light · 6100K rim", "light:area",
                 LampPos, { 2u, 9.5f, 9.8f, 10.6f, 15.0f, 95.0f, true }, LedTok, ComputeAreaQuadEulerDegrees(RimQuad));
@@ -189,7 +189,7 @@ void BuildLobby5EditorialBtsLevel(IStudioLobbySceneBuilderContext& Ctx, const Lo
                 Palette.Resolve(StudioMaterialCode::DarkMetal), LightFolder, true,
                 ConvertHtmlBakeRotationToWorldEulerDegrees({ 1.0f, YawDeg, 0.0f, 0.0f }));
             const Axis3D LampPos = StudioKitPropPosWorld(FrHtml, YawDeg, { 0.58f * 0.9f, 1.54f * 0.9f, 0.0f });
-            const auto   IesLamp = MakeAimedPhotometricSpotLight(LampPos, HeroAimZUp, ScaleRgb(KeyWarm, 58.0f), 15.0f, 2u);
+            const auto   IesLamp = ConstructAimedPhotometricSpotLight(LampPos, HeroAimZUp, ScaleRgb(KeyWarm, 58.0f), 15.0f, 2u);
             Scene.PhotometricRadiators.push_back(IesLamp);
             (void)Ctx.AppendLuminaireEntity("Right Fresnel Nose Accent (5450K)", "IES Photometric · 5450K nose accent", "light:ies",
                 LampPos, { 3u, 58.0f, 54.0f, 49.0f, 15.0f, 34.0f, true }, FrTok, ComputePhotometricEulerDegrees(IesLamp));
@@ -207,7 +207,7 @@ void BuildLobby5EditorialBtsLevel(IStudioLobbySceneBuilderContext& Ctx, const Lo
                 Palette.Resolve(StudioMaterialCode::DarkMetal), LightFolder, true,
                 ConvertHtmlBakeRotationToWorldEulerDegrees({ 1.0f, YawDeg, 0.0f, 0.0f }));
             const Axis3D LampPos = StudioKitPropPosWorld(PbHtml, YawDeg, { 0.90f, 1.54f, 0.0f });
-            const auto   FillQuad = MakeAimedAreaQuadLight(LampPos, HeroAimZUp, 0.96f, 0.96f, ScaleRgb(SilkNeutral, 4.2f));
+            const auto   FillQuad = ConstructAimedAreaQuadLight(LampPos, HeroAimZUp, 0.96f, 0.96f, ScaleRgb(SilkNeutral, 4.2f));
             Scene.AreaLights.push_back(FillQuad);
             (void)Ctx.AppendLuminaireEntity("Right Parabolic Strobe Fill", "Rect Area Light · parabolic fill", "light:area",
                 LampPos, { 2u, 4.2f, 4.2f, 4.2f, 14.0f, 110.0f, true }, PbTok, ComputeAreaQuadEulerDegrees(FillQuad));
@@ -291,7 +291,7 @@ void BuildLobby5EditorialBtsLevel(IStudioLobbySceneBuilderContext& Ctx, const Lo
             ConvertHtmlBakeRotationToWorldEulerDegrees({ 1.0f, DeskYaw, 0.0f, 0.0f }));
         const Axis3D LaptopPos = StudioKitPropPosWorld(DeskPos, DeskYaw, { 0.05f, 0.90f, -0.06f });
         const Axis3D LaptopTgt = StudioKitPropPosWorld(DeskPos, DeskYaw, { -1.15f, 0.84f, -0.06f });
-        const auto   LaptopQuad = MakeAimedAreaQuadLight(LaptopPos, LaptopTgt, 0.34f, 0.22f, { 1.6f, 2.8f, 4.8f });
+        const auto   LaptopQuad = ConstructAimedAreaQuadLight(LaptopPos, LaptopTgt, 0.34f, 0.22f, { 1.6f, 2.8f, 4.8f });
         Scene.AreaLights.push_back(LaptopQuad);
         (void)Ctx.AppendLuminaireEntity("Capture Laptop Screen Glow", "Practical LCD fill", "light:area",
             LaptopPos, { 2u, 1.6f, 2.8f, 4.8f, 3.2f, 95.0f, true }, DeskTok, ComputeAreaQuadEulerDegrees(LaptopQuad));

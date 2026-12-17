@@ -86,13 +86,13 @@ public:
 #endif
 
     /// Spawns a new deformable instance from one of the 9 built-in DeformablePresetKind presets at `worldOriginMeters`.
-    [[nodiscard]] uint32_t SpawnPreset(
+    [[nodiscard]] uint32_t InstantiatePreset(
         DeformablePresetKind kind,
         const std::array<float, 3>& worldOriginMeters = { 0.0f, 0.0f, 0.0f },
         std::string instanceName = {});
 
     /// Spawns a new deformable instance directly from a `.SoftBody` preset file on disk.
-    [[nodiscard]] uint32_t SpawnFromSoftBodyFile(
+    [[nodiscard]] uint32_t InstantiateFromSoftBodyFile(
         const std::filesystem::path& softBodyPath,
         const std::array<float, 3>& worldOriginMeters = { 0.0f, 0.0f, 0.0f },
         std::string instanceName = {},

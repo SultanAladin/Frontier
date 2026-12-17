@@ -245,7 +245,7 @@ float WeldedMesher::SurfaceRadius(const WeldedStem& stem, const float s, const f
     return stem.ProfileFactor ? (base * stem.ProfileFactor(s, theta)) : base;
 }
 
-int32_t WeldedMesher::EmitVertex(const Vec3f& p, const WeldedStem& stem, const float s, const float theta, const Vec3f& dir, const bool isJunc)
+int32_t WeldedMesher::RecordVertexSample(const Vec3f& p, const WeldedStem& stem, const float s, const float theta, const Vec3f& dir, const bool isJunc)
 {
     const WeldedVertexStyle st = stem.StyleAt ? stem.StyleAt(s, theta, p, dir, isJunc) : WeldedVertexStyle{};
     return static_cast<int32_t>(Mesh_.AddVertex(p, st, isJunc));
@@ -402,7 +402,7 @@ void WeldedMesher::MeshStem(WeldedStem& stem, const BaseInfo& base, const uint32
             {
                 p = AddScaled(p, Normalize(out), first.Radius * 0.10f);
             }
-            mid[static_cast<std::size_t>(k)] = EmitVertex(p, stem, sStart * 0.5f, (Frontier::Constants::TauFloat * static_cast<float>(k)) / static_cast<float>(M), first.Dir, true);
+            mid[static_cast<std::size_t>(k)] = RecordVertexSample(p, stem, sStart * 0.5f, (Frontier::Constants::TauFloat * static_cast<float>(k)) / static_cast<float>(M), first.Dir, true);
         }
         BridgeLoops(base.Loop, mid, true);
         BridgeLoops(mid, first.Idx, true);
@@ -480,7 +480,7 @@ WeldedMesher::Ring WeldedMesher::BuildRing(
             const float lam = -Dot(off, *tiltNormal) / an;
             off = AddScaled(off, smp.Dir, lam);
         }
-        idx[static_cast<std::size_t>(j)] = EmitVertex(Add(smp.Pos, off), stem, s, th, smp.Dir, false);
+        idx[static_cast<std::size_t>(j)] = RecordVertexSample(Add(smp.Pos, off), stem, s, th, smp.Dir, false);
     }
     return { idx, s, smp.Pos, smp.Dir, r };
 }
@@ -541,7 +541,7 @@ void WeldedMesher::BuildCollar(const WeldedStem& stem, const std::vector<int32_t
                 a[2] * w0 + c[2] * w1 + b[2] * w2
             };
             const Vec3f p = Lerp(chord, bez, fillet);
-            mid[static_cast<std::size_t>(i)] = EmitVertex(p, stem, first.S * k, (Frontier::Constants::TauFloat * static_cast<float>(i)) / static_cast<float>(M), first.Dir, true);
+            mid[static_cast<std::size_t>(i)] = RecordVertexSample(p, stem, first.S * k, (Frontier::Constants::TauFloat * static_cast<float>(i)) / static_cast<float>(M), first.Dir, true);
         }
         BridgeLoops(prev, mid, true);
         prev = std::move(mid);
@@ -959,7 +959,7 @@ void WeldedMesher::MeshFork(WeldedStem& stem, const Ring& endRing, const uint32_
     hc = std::clamp(hc / static_cast<float>(kCount), 0.5f * endRing.Radius, 4.0f * endRing.Radius);
     const Vec3f H = AddScaled(F, meanDir, hc);
     const int32_t m = std::max<int32_t>(0, (aMin + 1) / 2 - 1);
-    const int32_t hub = EmitVertex(H, stem, stem.Length, 0.0f, meanDir, true);
+    const int32_t hub = RecordVertexSample(H, stem, stem.Length, 0.0f, meanDir, true);
 
     std::vector<std::vector<int32_t>> half(static_cast<std::size_t>(kCount));
     for (int32_t i = 0; i < kCount; ++i)
@@ -971,7 +971,7 @@ void WeldedMesher::MeshFork(WeldedStem& stem, const Ring& endRing, const uint32_
             const float u = static_cast<float>(q + 1) / static_cast<float>(m + 1);
             Vec3f p = AddScaled(Lerp(S, H, u), outward, std::sin(Frontier::Constants::PiFloat * u) * endRing.Radius * 0.12f);
             half[static_cast<std::size_t>(i)].push_back(
-                EmitVertex(p, stem, stem.Length, (static_cast<float>(splits[static_cast<std::size_t>(i)]) / static_cast<float>(nCols)) * Frontier::Constants::TauFloat, meanDir, true));
+                RecordVertexSample(p, stem, stem.Length, (static_cast<float>(splits[static_cast<std::size_t>(i)]) / static_cast<float>(nCols)) * Frontier::Constants::TauFloat, meanDir, true));
         }
     }
     for (const int32_t v : endRing.Idx) MarkJunction(v);

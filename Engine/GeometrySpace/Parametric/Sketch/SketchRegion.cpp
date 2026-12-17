@@ -378,7 +378,7 @@ SketchRegion LocateSketchRegion(const std::vector<ProfileSegment>& Segments, Vec
     return Region;
 }
 
-SketchModel ComposeRegionSketch(const SketchRegion& Region)
+SketchModel AssembleRegionSketch(const SketchRegion& Region)
 {
     SketchModel Sketch;
     double Scale = 1.0;

@@ -89,7 +89,7 @@ private:
     uint32_t State_ = 1u;
 };
 
-void EmitTriSmooth(
+void AppendTriSmooth(
     BotanicalPlantBuildResult& out,
     const V3& v0, const V3& v1, const V3& v2,
     const V3& n0, const V3& n1, const V3& n2,
@@ -114,26 +114,26 @@ void EmitTriSmooth(
     else                                      ++out.FruitTriCount;
 }
 
-void EmitTri(
+void RecordTriangleIndices(
     BotanicalPlantBuildResult& out,
     const V3& v0, const V3& v1, const V3& v2,
     const V3& col, float windFlex, float phase, BotanicalPartTag part)
 {
     const V3 fn = Norm3(Frontier::Mathematics::EvaluateCross3(Sub3(v1, v0), Sub3(v2, v0)));
-    EmitTriSmooth(out, v0, v1, v2, fn, fn, fn, col, windFlex, phase, part);
+    AppendTriSmooth(out, v0, v1, v2, fn, fn, fn, col, windFlex, phase, part);
 }
 
-void EmitQuad(
+void RecordQuadIndices(
     BotanicalPlantBuildResult& out,
     const V3& a, const V3& b, const V3& c, const V3& d,
     const V3& col, float windFlex, float phase, BotanicalPartTag part)
 {
-    EmitTri(out, a, b, c, col, windFlex, phase, part);
-    EmitTri(out, a, c, d, col, windFlex, phase, part);
+    RecordTriangleIndices(out, a, b, c, col, windFlex, phase, part);
+    RecordTriangleIndices(out, a, c, d, col, windFlex, phase, part);
 }
 
 /// Converts a WeldedQuadMesh into smooth area-weighted shaded triangles + emits watertight SDF capsules along stems!
-void EmitWeldedQuadMeshToPlant(
+void AppendWeldedPolygonsToPlant(
     BotanicalPlantBuildResult& out,
     const WeldedQuadMesh&      wm)
 {
@@ -177,8 +177,8 @@ void EmitWeldedQuadMeshToPlant(
         };
         const float flex  = 0.25f * (wm.WindFlex[q[0]] + wm.WindFlex[q[1]] + wm.WindFlex[q[2]] + wm.WindFlex[q[3]]);
         const float phase = wm.Phase[q[0]];
-        EmitTriSmooth(out, p0, p1, p2, smoothNormals[q[0]], smoothNormals[q[1]], smoothNormals[q[2]], cAvg, flex, phase, BotanicalPartTag::Wood);
-        EmitTriSmooth(out, p0, p2, p3, smoothNormals[q[0]], smoothNormals[q[2]], smoothNormals[q[3]], cAvg, flex, phase, BotanicalPartTag::Wood);
+        AppendTriSmooth(out, p0, p1, p2, smoothNormals[q[0]], smoothNormals[q[1]], smoothNormals[q[2]], cAvg, flex, phase, BotanicalPartTag::Wood);
+        AppendTriSmooth(out, p0, p2, p3, smoothNormals[q[0]], smoothNormals[q[2]], smoothNormals[q[3]], cAvg, flex, phase, BotanicalPartTag::Wood);
     }
     for (const auto& t : wm.Tris)
     {
@@ -188,13 +188,13 @@ void EmitWeldedQuadMeshToPlant(
             (wm.Colors[t[0]][2] + wm.Colors[t[1]][2] + wm.Colors[t[2]][2]) / 3.0f
         };
         const float flex = (wm.WindFlex[t[0]] + wm.WindFlex[t[1]] + wm.WindFlex[t[2]]) / 3.0f;
-        EmitTriSmooth(out, wm.Positions[t[0]], wm.Positions[t[1]], wm.Positions[t[2]],
+        AppendTriSmooth(out, wm.Positions[t[0]], wm.Positions[t[1]], wm.Positions[t[2]],
                       smoothNormals[t[0]], smoothNormals[t[1]], smoothNormals[t[2]], cAvg, flex, wm.Phase[t[0]], BotanicalPartTag::Wood);
     }
 }
 
 /// Emits watertight ball-jointed BotanicalWoodCapsules directly from the final welded stem skeleton!
-void EmitWoodCapsulesFromWeldedHierarchy(
+void AppendWoodCapsulesFromContainment(
     BotanicalPlantBuildResult& out,
     const WeldedStem&          stem,
     const WeldedMeshConfig&    cfg,
@@ -220,11 +220,11 @@ void EmitWoodCapsulesFromWeldedHierarchy(
             out.SdfVolume.WoodCapsules.push_back(cap);
         }
     }
-    for (const auto& c : stem.Children) if (c) EmitWoodCapsulesFromWeldedHierarchy(out, *c, cfg, heightEst);
-    for (const auto& f : stem.Forks)    if (f) EmitWoodCapsulesFromWeldedHierarchy(out, *f, cfg, heightEst);
+    for (const auto& c : stem.Children) if (c) AppendWoodCapsulesFromContainment(out, *c, cfg, heightEst);
+    for (const auto& f : stem.Forks)    if (f) AppendWoodCapsulesFromContainment(out, *f, cfg, heightEst);
 }
 
-void EmitOvoid(
+void AppendOvoid(
     BotanicalPlantBuildResult& out,
     const V3& center, float rx, float ry, float rz,
     const V3& col, float windFlex, float phase, BotanicalPartTag part)
@@ -243,7 +243,7 @@ void EmitOvoid(
                          center[1] + ry * std::cos(phi) * std::sin(th),
                          center[2] + rz * std::sin(phi) };
             };
-            EmitQuad(out, pt(p0, t0), pt(p0, t1), pt(p1, t1), pt(p1, t0), col, windFlex, phase, part);
+            RecordQuadIndices(out, pt(p0, t0), pt(p0, t1), pt(p1, t1), pt(p1, t0), col, windFlex, phase, part);
         }
     }
 }
@@ -272,7 +272,7 @@ struct CurveFrame3
 }
 
 /// Grooved adaxial U-sulcus stipe/rachis tube (exact port of FernMesher.meshGroovedRachis!)
-void EmitGroovedRachis(
+void AppendGroovedRachis(
     BotanicalPlantBuildResult&      out,
     const std::vector<CurveFrame3>& frames,
     float                           rStart,
@@ -312,9 +312,9 @@ void EmitGroovedRachis(
         for (uint32_t j = 0u; j < sides; ++j)
         {
             const uint32_t j1 = (j + 1u) % sides;
-            EmitTriSmooth(out, rings[i][j], rings[i][j1], rings[i + 1u][j1],
+            AppendTriSmooth(out, rings[i][j], rings[i][j1], rings[i + 1u][j1],
                           norms[i][j], norms[i][j1], norms[i + 1u][j1], col, fl, phase, BotanicalPartTag::Wood);
-            EmitTriSmooth(out, rings[i][j], rings[i + 1u][j1], rings[i + 1u][j],
+            AppendTriSmooth(out, rings[i][j], rings[i + 1u][j1], rings[i + 1u][j],
                           norms[i][j], norms[i + 1u][j1], norms[i + 1u][j], col, fl, phase, BotanicalPartTag::Wood);
         }
     }
@@ -396,10 +396,10 @@ void ConstructSculptedBladeField(
         const auto& r1 = rows[static_cast<std::size_t>(i + 1)];
         const auto& n0 = nRows[static_cast<std::size_t>(i)];
         const auto& n1 = nRows[static_cast<std::size_t>(i + 1)];
-        EmitTriSmooth(out, r0[0], r0[1], r1[1], n0[0], n0[1], n1[1], c, windFlex, phase, BotanicalPartTag::Leaf);
-        EmitTriSmooth(out, r0[0], r1[1], r1[0], n0[0], n1[1], n1[0], c, windFlex, phase, BotanicalPartTag::Leaf);
-        EmitTriSmooth(out, r0[1], r0[2], r1[2], n0[1], n0[2], n1[2], c, windFlex, phase, BotanicalPartTag::Leaf);
-        EmitTriSmooth(out, r0[1], r1[2], r1[1], n0[1], n1[2], n1[1], c, windFlex, phase, BotanicalPartTag::Leaf);
+        AppendTriSmooth(out, r0[0], r0[1], r1[1], n0[0], n0[1], n1[1], c, windFlex, phase, BotanicalPartTag::Leaf);
+        AppendTriSmooth(out, r0[0], r1[1], r1[0], n0[0], n1[1], n1[0], c, windFlex, phase, BotanicalPartTag::Leaf);
+        AppendTriSmooth(out, r0[1], r0[2], r1[2], n0[1], n0[2], n1[2], c, windFlex, phase, BotanicalPartTag::Leaf);
+        AppendTriSmooth(out, r0[1], r1[2], r1[1], n0[1], n1[2], n1[1], c, windFlex, phase, BotanicalPartTag::Leaf);
     }
 
     BotanicalLeafSdfInstance lf {};
@@ -435,7 +435,7 @@ void BuildFernGeometry(const BotanicalSpeciesDefinition& sp, uint32_t seed, uint
     const bool bipinnate = (sp.Architecture == "bipinnate_lacy");
 
     // 1. Fibrous Rhizome Crown + Papery Ramenta Scales
-    EmitOvoid(out, { 0.0f, 0.0f, fp.CaudexHeightMeters * 0.45f },
+    AppendOvoid(out, { 0.0f, 0.0f, fp.CaudexHeightMeters * 0.45f },
         fp.CrownRadiusMeters * 1.15f, fp.CrownRadiusMeters * 1.15f, fp.CaudexHeightMeters * 1.15f,
         colStipe, 0.0f, 0.0f, BotanicalPartTag::Wood);
 
@@ -458,7 +458,7 @@ void BuildFernGeometry(const BotanicalSpeciesDefinition& sp, uint32_t seed, uint
             dir = Norm3(RotateAxis(dir, rgt, -curlRate));
             cur = AddScaled3(cur, dir, segL * (1.0f - 0.48f * t));
         }
-        EmitGroovedRachis(out, frs, fp.StipeRadiusMeters * 1.15f, fp.StipeRadiusMeters * 0.22f, 6u,
+        AppendGroovedRachis(out, frs, fp.StipeRadiusMeters * 1.15f, fp.StipeRadiusMeters * 0.22f, 6u,
             colStipe, colYoung, static_cast<float>(c) * 0.23f, 0.0f, 0.45f, false);
     }
 
@@ -510,7 +510,7 @@ void BuildFernGeometry(const BotanicalSpeciesDefinition& sp, uint32_t seed, uint
 
         const float stipeR = fp.StipeRadiusMeters * (0.82f + 0.28f * age01);
         const V3 frondCol  = Mix3(colYoung, colBase, std::clamp(age01 * 0.78f, 0.0f, 1.0f));
-        EmitGroovedRachis(out, frs, stipeR, stipeR * 0.16f, 6u, colStipe, frondCol, phase, 0.0f, 1.0f, true);
+        AppendGroovedRachis(out, frs, stipeR, stipeR * 0.16f, 6u, colStipe, frondCol, phase, 0.0f, 1.0f, true);
 
         // Chaffy papery ramenta scales on lower stipe
         for (int sc = 0; sc < 6; ++sc)
@@ -523,7 +523,7 @@ void BuildFernGeometry(const BotanicalSpeciesDefinition& sp, uint32_t seed, uint
             const V3 scWid = Norm3(Frontier::Mathematics::EvaluateCross3(sf.Dir, rad));
             const float sL = stipeR * 3.4f * (1.0f - ts);
             const V3 p0 = AddScaled3(sf.Pos, rad, stipeR * 0.9f);
-            EmitTri(out, AddScaled3(p0, scWid, -sL * 0.18f), AddScaled3(p0, scWid, +sL * 0.18f), AddScaled3(p0, scDir, sL),
+            RecordTriangleIndices(out, AddScaled3(p0, scWid, -sL * 0.18f), AddScaled3(p0, scWid, +sL * 0.18f), AddScaled3(p0, scDir, sL),
                     colScale, ts * 0.3f, phase, BotanicalPartTag::Wood);
         }
 
@@ -806,8 +806,8 @@ void BuildPalmGeometry(const BotanicalSpeciesDefinition& sp, uint32_t seed, uint
     WeldedMesher mesher(weldedTrunk, { trunk }, trunkCfg);
     out.WoodBuildStats     = mesher.Build();
     out.WoodManifoldReport = ValidateWeldedManifold(weldedTrunk);
-    EmitWeldedQuadMeshToPlant(out, weldedTrunk);
-    EmitWoodCapsulesFromWeldedHierarchy(out, *trunk, trunkCfg, totalEstH);
+    AppendWeldedPolygonsToPlant(out, weldedTrunk);
+    AppendWoodCapsulesFromContainment(out, *trunk, trunkCfg, totalEstH);
 
     // 4. Spiral Crown of Clasping Boots, Arching Pinnate Fronds, V-Ranked Leaflets & 3D Fruits!
     const auto endSmp = SampleWeldedStem(*trunk, trunk->Length);
@@ -846,7 +846,7 @@ void BuildPalmGeometry(const BotanicalSpeciesDefinition& sp, uint32_t seed, uint
             }
         }
         const V3 frondCol = Mix3(colLeafYoung, colLeafBase, std::clamp(0.24f + 0.76f * age01, 0.0f, 1.0f));
-        EmitGroovedRachis(out, frs, std::max(0.022f, crownR * 0.24f), 0.005f, 5u, colBark, frondCol, phase, 0.45f, 0.55f, true);
+        AppendGroovedRachis(out, frs, std::max(0.022f, crownR * 0.24f), 0.005f, 5u, colBark, frondCol, phase, 0.45f, 0.55f, true);
 
         for (uint32_t pi = 0u; pi < nPairs; ++pi)
         {
@@ -885,7 +885,7 @@ void BuildPalmGeometry(const BotanicalSpeciesDefinition& sp, uint32_t seed, uint
                 const float zOff = -0.10f - (isCoconut ? 0.16f : 0.52f) * rng.Next01();
                 const V3 fPos = Add3(base, { std::cos(th) * rOff, std::sin(th) * rOff, zOff });
                 const float fr = isCoconut ? 0.105f : 0.038f;
-                EmitOvoid(out, fPos, fr, fr, fr * 1.32f, colFruit, 0.48f, static_cast<float>(b) * 0.2f, BotanicalPartTag::Fruit);
+                AppendOvoid(out, fPos, fr, fr, fr * 1.32f, colFruit, 0.48f, static_cast<float>(b) * 0.2f, BotanicalPartTag::Fruit);
             }
         }
     }
@@ -1525,8 +1525,8 @@ void BuildTreeGeometry(const BotanicalSpeciesDefinition& sp, uint32_t seed, uint
     WeldedMesher mesher(weldedWood, { trunk }, meshCfg);
     out.WoodBuildStats     = mesher.Build();
     out.WoodManifoldReport = ValidateWeldedManifold(weldedWood);
-    EmitWeldedQuadMeshToPlant(out, weldedWood);
-    EmitWoodCapsulesFromWeldedHierarchy(out, *trunk, meshCfg, treeHeightEst);
+    AppendWeldedPolygonsToPlant(out, weldedWood);
+    AppendWoodCapsulesFromContainment(out, *trunk, meshCfg, treeHeightEst);
 
     // 4. Emit sculpted 3D cupped & lobed oak leaves directly onto post-relocation twigs!
     auto isDroppedChain = [](const WeldedStem* st) -> bool

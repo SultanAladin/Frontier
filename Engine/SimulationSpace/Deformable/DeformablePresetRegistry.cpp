@@ -29,7 +29,7 @@ namespace
     return s - std::floor(s);
 }
 
-DeformableSimulationConfiguration MakeConfig(
+DeformableSimulationConfiguration ConstructRenderConfiguration(
     uint32_t substeps,
     float gravY,
     float wind,
@@ -66,31 +66,31 @@ DeformableSimulationConfiguration MakeConfig(
 
 const std::array<DeformablePresetDescriptor, 9u> kPresets = {{
     { DeformablePresetKind::SportTireFem,       "fem_tyre",   "SportTireFem",       "3D FEM Soft-Body Tire", "Neo-Hookean",
-      MakeConfig(6u, -9.8f, 0.0f, 0.0f, 1600.0f, 0.55f, 0.985f, 0.0f, 30.0f, 1.35f, 3.0f, 2.4f, 0.44f, false),
+      ConstructRenderConfiguration(6u, -9.8f, 0.0f, 0.0f, 1600.0f, 0.55f, 0.985f, 0.0f, 30.0f, 1.35f, 3.0f, 2.4f, 0.44f, false),
       -1.78f, { 1.55f, -1.62f, 0.0f }, 0.42f },
     { DeformablePresetKind::SportTirePneumatic, "tyre",       "SportTirePneumatic", "Pneumatic Tire XPBD",   "Pneumatic",
-      MakeConfig(6u, -9.8f, 0.0f, 0.0f, 1600.0f, 0.55f, 0.985f, 0.0f, 32.0f, 1.15f, 3.5f, 2.4f, 0.44f, false),
+      ConstructRenderConfiguration(6u, -9.8f, 0.0f, 0.0f, 1600.0f, 0.55f, 0.985f, 0.0f, 32.0f, 1.15f, 3.5f, 2.4f, 0.44f, false),
       -1.78f, { 1.55f, -1.62f, 0.0f }, 0.42f },
     { DeformablePresetKind::BotanicalFerns,     "botanical",  "BotanicalFerns",     "Botanical Ferns",       "Botanical",
-      MakeConfig(5u, -6.2f, 2.6f, 1.4f, 2000.0f, 0.65f, 0.990f, 0.0f),
+      ConstructRenderConfiguration(5u, -6.2f, 2.6f, 1.4f, 2000.0f, 0.65f, 0.990f, 0.0f),
       -1.78f, { 0.85f, -0.35f, 0.55f }, 0.46f },
     { DeformablePresetKind::OrbSpiderweb,       "spiderweb",  "OrbSpiderweb",       "Orb Spiderweb",         "Silk & Dew",
-      MakeConfig(5u, -4.5f, 2.0f, 1.2f, 1500.0f, 0.20f, 0.992f, 1.9f),
+      ConstructRenderConfiguration(5u, -4.5f, 2.0f, 1.2f, 1500.0f, 0.20f, 0.992f, 1.9f),
       -1.78f, { 0.0f, 0.15f, 0.95f }, 0.42f },
     { DeformablePresetKind::CablesChains,       "cables",     "CablesChains",       "Cables & Chains",       "Heavy Rigid",
-      MakeConfig(6u, -11.0f, 1.4f, 0.8f, 2800.0f, 0.30f, 0.993f, 0.0f),
+      ConstructRenderConfiguration(6u, -11.0f, 1.4f, 0.8f, 2800.0f, 0.30f, 0.993f, 0.0f),
       -1.78f, { 0.0f, -0.25f, 0.65f }, 0.46f },
     { DeformablePresetKind::HangingVines,       "vines",      "HangingVines",       "Hanging Vines",         "Foliage",
-      MakeConfig(5u, -8.5f, 3.2f, 1.6f, 1600.0f, 0.35f, 0.992f, 2.6f),
+      ConstructRenderConfiguration(5u, -8.5f, 3.2f, 1.6f, 1600.0f, 0.35f, 0.992f, 2.6f),
       -1.78f, { 0.35f, -0.25f, 0.55f }, 0.48f },
     { DeformablePresetKind::MarshReeds,         "reeds",      "MarshReeds",         "Marsh Reeds",           "Grass & Stems",
-      MakeConfig(5u, -7.2f, 3.8f, 1.9f, 2200.0f, 0.72f, 0.990f, 0.0f),
+      ConstructRenderConfiguration(5u, -7.2f, 3.8f, 1.9f, 2200.0f, 0.72f, 0.990f, 0.0f),
       -1.78f, { 0.55f, -0.45f, 0.50f }, 0.46f },
     { DeformablePresetKind::UnderwaterKelp,     "kelp",       "UnderwaterKelp",     "Underwater Kelp",       "Buoyant",
-      MakeConfig(5u, 4.4f, 2.6f, 1.7f, 1600.0f, 0.25f, 0.985f, 0.0f, 30.0f, 1.35f, 0.0f, 2.4f, 0.44f, true),
+      ConstructRenderConfiguration(5u, 4.4f, 2.6f, 1.7f, 1600.0f, 0.25f, 0.985f, 0.0f, 30.0f, 1.35f, 0.0f, 2.4f, 0.44f, true),
       -1.78f, { 0.45f, -0.20f, 0.45f }, 0.48f },
     { DeformablePresetKind::WovenCloth,         "cloth",      "WovenCloth",         "Woven Cloth",           "Tearable",
-      MakeConfig(6u, -9.2f, 3.6f, 1.6f, 1800.0f, 0.40f, 0.992f, 2.65f),
+      ConstructRenderConfiguration(6u, -9.2f, 3.6f, 1.6f, 1800.0f, 0.40f, 0.992f, 2.65f),
       -1.78f, { 0.0f, 0.25f, 0.85f }, 0.45f }
 }};
 

@@ -97,13 +97,13 @@ struct JointPlacement
                                                  const std::optional<JointRange>& SlideRange = {});
 
 // The motion part alone (in the fixed connector's frame): translation and rotation per kind.
-[[nodiscard]] AffineMapping ComposeJointMotion(JointCategory Kind, const JointMotion& Values) noexcept;
+[[nodiscard]] AffineMapping AssembleJointMotion(JointCategory Kind, const JointMotion& Values) noexcept;
 
 [[nodiscard]] int         JointFreedom(JointCategory Kind) noexcept;
 [[nodiscard]] const char* JointKindLabel(JointCategory Kind) noexcept;
 
 // ---- rigid-map algebra (AffineMapping is x ↦ M·x + Shift)
-[[nodiscard]] AffineMapping ComposeAffineMaps(const AffineMapping& Outer, const AffineMapping& Inner) noexcept;    // Outer ∘ Inner
+[[nodiscard]] AffineMapping AssembleAffineTransforms(const AffineMapping& Outer, const AffineMapping& Inner) noexcept;    // Outer ∘ Inner
 [[nodiscard]] AffineMapping InvertRigidMap(const AffineMapping& Map) noexcept;                                 // M orthogonal
 [[nodiscard]] AffineMapping FrameToWorldMap(const OrthonormalBasis& Frame) noexcept;                       // local → world
 [[nodiscard]] Vector3   MapPosition(const AffineMapping& Map, Vector3 Position) noexcept;

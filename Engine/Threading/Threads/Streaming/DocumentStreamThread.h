@@ -99,8 +99,8 @@ public:
 
 private:
     void ExecuteBackgroundLoop();
-    void ProcessFlashStorageBatch(std::vector<StreamSliceRequest>& Batch);
-    void ProcessRotationalElevatorSweep(std::vector<StreamSliceRequest>& Batch);
+    void ExecuteFlashStorageBatch(std::vector<StreamSliceRequest>& Batch);
+    void EvaluateRotationalElevatorSweep(std::vector<StreamSliceRequest>& Batch);
 
     mutable std::mutex               QueueMutex          {};                                         // [-]     - Guards PendingRequests
     std::condition_variable          WakeSignal          {};                                         // [-]     - Signals thread on new slice

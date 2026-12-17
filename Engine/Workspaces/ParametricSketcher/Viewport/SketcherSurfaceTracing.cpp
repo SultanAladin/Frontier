@@ -342,7 +342,7 @@ SketcherSnap SnapSketcherTrace(SketcherSnapRepository& Catalogue, const Sketcher
     return Snap;
 }
 
-SketcherControlTrace MakeSketcherControlTrace(const std::vector<Vector3>& Controls,
+SketcherControlTrace ConstructSketcherControlTrace(const std::vector<Vector3>& Controls,
     SketcherDrawingCategory Kind, SketchSplineForm Form, bool Closed)
 {
     SketcherControlTrace Result;
@@ -368,7 +368,7 @@ SketcherControlTrace MakeSketcherControlTrace(const std::vector<Vector3>& Contro
         Request.Plane.ZAxis = Normalize(N); Request.Plane.YAxis = Cross(Request.Plane.ZAxis, Request.Plane.XAxis);
         for (auto P : Controls) { const auto D = P - Request.Plane.Origin; Request.Points.push_back({Dot(D,Request.Plane.XAxis),Dot(D,Request.Plane.YAxis)}); }
         SketchModel Model;
-        Result.Refusal = ComposeSketcherSketch(Request, Model);
+        Result.Refusal = AssembleSketcherSketch(Request, Model);
         if (!Result.Refusal.empty()) return Result;
         for (auto P : SampleSketchCurve(Model, Model.Curves.front()))
             Result.Samples.push_back(Request.Plane.Origin + Request.Plane.XAxis * P.X + Request.Plane.YAxis * P.Y);
@@ -429,7 +429,7 @@ SketcherControlTrace MakeSketcherControlTrace(const std::vector<Vector3>& Contro
 SketcherControlTrace ConstructReferenceConformingTrace(const SketcherDocument& Document,
     const std::vector<Vector3>& Controls, SketcherDrawingCategory Kind, SketchSplineForm Form, bool Closed)
 {
-    SketcherControlTrace Fallback = MakeSketcherControlTrace(Controls, Kind, Form, Closed);
+    SketcherControlTrace Fallback = ConstructSketcherControlTrace(Controls, Kind, Form, Closed);
     if (!Fallback.Refusal.empty() || Fallback.Arc || Document.ReferenceSurfaces.empty() || !Fallback.Curve.Definition)
     {
         return Fallback;
@@ -620,7 +620,7 @@ SketcherSurfaceTrace ProjectSketcherTrace(SketcherSnapRepository& Catalogue, con
             Request.Points.push_back({ Dot(Delta, Plane.XAxis), Dot(Delta, Plane.YAxis) });
         }
         SketchModel Sketch;
-        Result.Refusal = ComposeSketcherSketch(Request, Sketch);
+        Result.Refusal = AssembleSketcherSketch(Request, Sketch);
         if (!Result.Refusal.empty()) return Result;
         const ProfileSegment Arc = ResolveSketchCurveSegment(Sketch, 0, 1.0e-10, Result.Refusal);
         if (!Result.Refusal.empty()) return Result;

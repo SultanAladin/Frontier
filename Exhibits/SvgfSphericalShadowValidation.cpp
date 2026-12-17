@@ -298,7 +298,7 @@ int main()
     ShiftedCam.CameraOrigin.Z += 0.08f;
 
     uint32_t FrameTick = 0u;
-    auto MakeConfig = [](WorldRenderEngine Engine, SurfelGiQualityTier Tier) -> WorldRenderConfiguration
+    auto ConstructRenderConfiguration = [](WorldRenderEngine Engine, SurfelGiQualityTier Tier) -> WorldRenderConfiguration
     {
         WorldRenderConfiguration Cfg {};
         Cfg.Engine           = Engine;
@@ -314,7 +314,7 @@ int main()
     // Part C: Engine 3 (HighEnd CWBVH8 GI + HalfResHighEndGiEntry + 5-Step Temporal SVGF)
     //--------------------------------------------------------------------------------------------------------------------
     std::vector<uint8_t> HighEndF0, HighEndF6, HighEndF7, HighEndMoved, HighEndMovedCold, ResetScratch;
-    const WorldRenderConfiguration HighEndCfg = MakeConfig(WorldRenderEngine::RealTimeGiHighEnd, SurfelGiQualityTier::HighFullDynamic);
+    const WorldRenderConfiguration HighEndCfg = ConstructRenderConfiguration(WorldRenderEngine::RealTimeGiHighEnd, SurfelGiQualityTier::HighFullDynamic);
 
     bool HighEndOk = RenderSeq.RenderWorldViewportWithEngine(HighEndCfg, FrameTick++, StudioCam, Scene, HighEndF0);
     std::vector<uint8_t> ScratchBuf;
@@ -336,7 +336,7 @@ int main()
 
     // Camera-pan disocclusion check: render ShiftedCam with live history, then invalidate via MatCap & render cold reference.
     const bool MovedOk = RenderSeq.RenderWorldViewportWithEngine(HighEndCfg, FrameTick++, ShiftedCam, Scene, HighEndMoved);
-    const bool ResetOk = RenderSeq.RenderWorldViewportWithEngine(MakeConfig(WorldRenderEngine::MatCap, SurfelGiQualityTier::MidDynamicHiZ), FrameTick++, ShiftedCam, Scene, ResetScratch);
+    const bool ResetOk = RenderSeq.RenderWorldViewportWithEngine(ConstructRenderConfiguration(WorldRenderEngine::MatCap, SurfelGiQualityTier::MidDynamicHiZ), FrameTick++, ShiftedCam, Scene, ResetScratch);
     const bool ColdOk  = RenderSeq.RenderWorldViewportWithEngine(HighEndCfg, FrameTick++, ShiftedCam, Scene, HighEndMovedCold);
     const double DisocclusionRmse = ComputeRgbRmse(HighEndMoved, HighEndMovedCold, PanelW, PanelH);
     std::printf("[SvgfShadow8] Camera-pan disocclusion rejection RMSE(LiveHistory vs ColdReset) = %.5f\n", DisocclusionRmse);
@@ -347,8 +347,8 @@ int main()
     // Part D: Engine 2 (Surfel GI, Mid vs High Tier + 5-Step Temporal SVGF)
     //--------------------------------------------------------------------------------------------------------------------
     std::vector<uint8_t> SurfelMidF3, SurfelHighF3;
-    const WorldRenderConfiguration SurfelMidCfg  = MakeConfig(WorldRenderEngine::SurfelGi, SurfelGiQualityTier::MidDynamicHiZ);
-    const WorldRenderConfiguration SurfelHighCfg = MakeConfig(WorldRenderEngine::SurfelGi, SurfelGiQualityTier::HighFullDynamic);
+    const WorldRenderConfiguration SurfelMidCfg  = ConstructRenderConfiguration(WorldRenderEngine::SurfelGi, SurfelGiQualityTier::MidDynamicHiZ);
+    const WorldRenderConfiguration SurfelHighCfg = ConstructRenderConfiguration(WorldRenderEngine::SurfelGi, SurfelGiQualityTier::HighFullDynamic);
 
     bool SurfelMidOk = true;
     for (uint32_t F = 0u; F < 4u && SurfelMidOk; ++F)
@@ -356,7 +356,7 @@ int main()
         SurfelMidOk = RenderSeq.RenderWorldViewportWithEngine(SurfelMidCfg, FrameTick++, StudioCam, Scene, SurfelMidF3);
     }
     // Reset temporal history via MatCap before rendering High tier comparison so comparison is unbiased.
-    (void)RenderSeq.RenderWorldViewportWithEngine(MakeConfig(WorldRenderEngine::MatCap, SurfelGiQualityTier::MidDynamicHiZ), FrameTick++, StudioCam, Scene, ResetScratch);
+    (void)RenderSeq.RenderWorldViewportWithEngine(ConstructRenderConfiguration(WorldRenderEngine::MatCap, SurfelGiQualityTier::MidDynamicHiZ), FrameTick++, StudioCam, Scene, ResetScratch);
     bool SurfelHighOk = true;
     for (uint32_t F = 0u; F < 4u && SurfelHighOk; ++F)
     {
@@ -375,7 +375,7 @@ int main()
     //--------------------------------------------------------------------------------------------------------------------
     std::vector<uint8_t> OpenPbrRgba;
     const bool OpenPbrOk = RenderSeq.RenderWorldViewportWithEngine(
-        MakeConfig(WorldRenderEngine::OpenPbrDirect, SurfelGiQualityTier::MidDynamicHiZ), FrameTick++, StudioCam, Scene, OpenPbrRgba);
+        ConstructRenderConfiguration(WorldRenderEngine::OpenPbrDirect, SurfelGiQualityTier::MidDynamicHiZ), FrameTick++, StudioCam, Scene, OpenPbrRgba);
     Tally.Verify(OpenPbrOk, "Rendered Engine 1 OpenPBR Direct (spherical-cap emissive + unified area-quad shadows)");
     PrintMemoryFootprint("AfterAllEngines");
 

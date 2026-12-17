@@ -14,7 +14,7 @@
 | `SketcherDocument.h` | Sketcher document: feature tree, atomic commands with undo / redo, selection by persistent name, regeneration |
 | `SketcherDocumentCodec.cpp` | Sketcher document files (.sketcher): parameters, steps, sketches, references, captions (toml++) |
 | `SketcherDocumentCodec.h` | Sketcher document files (.sketcher): parameters, steps, sketches, references, captions |
-| `SketcherDrawingSheet.cpp` | Drawing sheet (Alt+D): shown solid bodies → kernel ComposeDrawingSheet (metres → millimetres) → SVG / DXF R12 |
+| `SketcherDrawingSheet.cpp` | Drawing sheet (Alt+D): shown solid bodies → kernel AssembleDrawingSheet (metres → millimetres) → SVG / DXF R12 |
 | `SketcherDrawingSheet.h` | Drawing sheet (Alt+D): the shown solid bodies of the document as an ISO drawing — the kernel's Drawing/DrawingSheet |
 | `SketcherExchange.cpp` | Document ↔ STEP / STL: kernel WriteStep / WriteStl (metres → millimetres) out, ReadStep + canonical WriteStep in |
 | `SketcherExchange.h` | STEP / STL exchange for the document (priority 4 X4): bodies out as STEP AP214 or binary STL in millimetres, STEP |

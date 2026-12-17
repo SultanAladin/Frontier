@@ -670,7 +670,7 @@ public:
     {
         return AttachedGpuRasterizer;
     }
-    bool CommitActiveCurve3DStroke() noexcept;
+    bool FinalizeActiveCurve3DStroke() noexcept;
     void ClearActiveCurve3DStroke() noexcept { ActiveCurvePoints3D.clear(); }
 
     TexturePaintSession() noexcept;

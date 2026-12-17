@@ -71,11 +71,11 @@ int main()
     ComponentWorldPlacementRegister placements {};
     const ComponentClassToken rigClassTok { 1u, 1u };
 
-    const auto p0 = placements.SpawnPlacement(
+    const auto p0 = placements.InstantiatePlacement(
         rigClassTok, "RigAlpha",
         { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f } });
 
-    const auto p1 = placements.SpawnPlacement(
+    const auto p1 = placements.InstantiatePlacement(
         rigClassTok, "RigBeta",
         { { 5.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f } });
 

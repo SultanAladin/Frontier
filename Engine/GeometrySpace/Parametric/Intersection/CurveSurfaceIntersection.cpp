@@ -243,7 +243,7 @@ CurveSurfaceOutcome IntersectCurveSurface(const CurveGeometry& Curve, double Low
     for (const RationalSegment& Segment : ScanCondition ? std::vector<RationalSegment>{} : ConvertToRationalSegments(Curve, Low, High))
     {
         // ---- ① Composed implicit equation; an identically vanishing one means the segment lies in the surface.
-        const BernsteinPolynomial Equation  = ComposeImplicitEquation(Surface, Segment);
+        const BernsteinPolynomial Equation  = AssembleImplicitEquation(Surface, Segment);
         const double              Magnitude = ImplicitMagnitude(Surface, Segment);           // [len^d] - L^d
         double Largest = 0.0;                                                                // [len^d] - max |cᵢ|
         for (double Coefficient : Equation.Coefficients) Largest = std::max(Largest, std::fabs(Coefficient));

@@ -102,7 +102,7 @@ Vector3 MapPosition(const AffineMapping& Map, Vector3 Position) noexcept
     return MapDirection(Map, Position) + Map.Shift;
 }
 
-AffineMapping ComposeAffineMaps(const AffineMapping& Outer, const AffineMapping& Inner) noexcept
+AffineMapping AssembleAffineTransforms(const AffineMapping& Outer, const AffineMapping& Inner) noexcept
 {
     AffineMapping Map;
     Map.ColumnX = MapDirection(Outer, Inner.ColumnX);
@@ -225,7 +225,7 @@ JointConnector ResolveJointConnector(const ModelPartition& Partition, ReferenceC
 //                                                    PLACEMENT
 //------------------------------------------------------------------------------------------------------------------------
 
-AffineMapping ComposeJointMotion(JointCategory Kind, const JointMotion& Values) noexcept
+AffineMapping AssembleJointMotion(JointCategory Kind, const JointMotion& Values) noexcept
 {
     Vector3 Translation = { 0.0, 0.0, Values.Offset };
     switch (Kind)
@@ -240,7 +240,7 @@ AffineMapping ComposeJointMotion(JointCategory Kind, const JointMotion& Values) 
     if (Kind == JointCategory::Ball)
     {
         // Yaw about 𝑧, then pitch about the turned 𝑦, then roll about the twice-turned 𝑥 (intrinsic 𝑧𝑦𝑥).
-        Rotation = ComposeAffineMaps(Rotation, ComposeAffineMaps(AxisRotation({ 0.0, 1.0, 0.0 }, Values.Pitch), AxisRotation({ 1.0, 0.0, 0.0 }, Values.Roll)));
+        Rotation = AssembleAffineTransforms(Rotation, AssembleAffineTransforms(AxisRotation({ 0.0, 1.0, 0.0 }, Values.Pitch), AxisRotation({ 1.0, 0.0, 0.0 }, Values.Roll)));
     }
     Rotation.Shift = Translation;
     return Rotation;
@@ -268,8 +268,8 @@ JointPlacement SolveJointPlacement(const OrthonormalBasis& Moving, const Orthono
         Flip.ColumnY = { 0.0, -1.0, 0.0 };
         Flip.ColumnZ = { 0.0, 0.0, -1.0 };
     }
-    const AffineMapping Local = ComposeAffineMaps(ComposeJointMotion(Kind, Values), Flip);
-    Placement.Map    = ComposeAffineMaps(ComposeAffineMaps(FrameToWorldMap(Fixed), Local), InvertRigidMap(FrameToWorldMap(Moving)));
+    const AffineMapping Local = AssembleAffineTransforms(AssembleJointMotion(Kind, Values), Flip);
+    Placement.Map    = AssembleAffineTransforms(AssembleAffineTransforms(FrameToWorldMap(Fixed), Local), InvertRigidMap(FrameToWorldMap(Moving)));
     Placement.Target = MapFrame(Placement.Map, Moving);
     return Placement;
 }

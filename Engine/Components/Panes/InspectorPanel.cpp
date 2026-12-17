@@ -1272,7 +1272,7 @@ float InspectorPanel::RenderStandardEntryInspector(
             { "Scale",    "\xC3\x97",   { &Entry.ScaleX,    &Entry.ScaleY,    &Entry.ScaleZ    }, { 1.0f, 1.0f, 1.0f }, 0.001f,     1000.0f,   0.01f },
         };
 
-        auto CommitActiveCell = [&]()
+        auto FinalizeActiveCell = [&]()
         {
             if (ActiveTransformCell >= 0 && ActiveTransformCell < 9)
             {
@@ -1298,11 +1298,11 @@ float InspectorPanel::RenderStandardEntryInspector(
 
         if (Entry.Locked && ActiveTransformCell >= 0)
         {
-            CommitActiveCell();
+            FinalizeActiveCell();
         }
         if (ActiveTransformCell >= 0 && TransformCellEditor.Finalized)
         {
-            CommitActiveCell();
+            FinalizeActiveCell();
         }
         else if (ActiveTransformCell >= 0 && TransformCellEditor.Cancelled)
         {
@@ -1430,7 +1430,7 @@ float InspectorPanel::RenderStandardEntryInspector(
                             TransformDragMoved = true;
                             if (ActiveTransformCell >= 0)
                             {
-                                CommitActiveCell();
+                                FinalizeActiveCell();
                             }
                         }
                         if (TransformDragMoved && !Entry.Locked)
@@ -1453,7 +1453,7 @@ float InspectorPanel::RenderStandardEntryInspector(
                         {
                             if (ActiveTransformCell >= 0 && ActiveTransformCell != CellIndex)
                             {
-                                CommitActiveCell();
+                                FinalizeActiveCell();
                             }
                             char InitBuf[32]{};
                             FormatCompactValue(*Rows[RIdx].Axes[Axis], InitBuf, sizeof(InitBuf));
@@ -1498,7 +1498,7 @@ float InspectorPanel::RenderStandardEntryInspector(
 
         if (ActiveTransformCell >= 0 && Input.PrimaryPointer.Pressed && !ClickedAnyCell)
         {
-            CommitActiveCell();
+            FinalizeActiveCell();
         }
 
         // .transform-resets: [↺ Position] [↺ Rotation] [↺ Scale]
@@ -1537,7 +1537,7 @@ float InspectorPanel::RenderStandardEntryInspector(
             {
                 if (ActiveTransformCell >= 0)
                 {
-                    CommitActiveCell();
+                    FinalizeActiveCell();
                 }
                 *Rows[RIdx].Axes[0] = Rows[RIdx].Defaults[0];
                 *Rows[RIdx].Axes[1] = Rows[RIdx].Defaults[1];

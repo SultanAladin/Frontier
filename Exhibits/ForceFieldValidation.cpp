@@ -94,8 +94,8 @@ void ValidateForceModelRegistry()
         const auto parsed = ParseFalloffTomlToken(token);
         CheckCondition(parsed.has_value() && *parsed == falloff, "Falloff token round-trips");
     }
-    CheckCondition(!IsForceModelGasVelocitySaturated(ForceModelOrdinal::DragBaffle), "DragBaffle is unsaturated in GasForce");
-    CheckCondition(IsForceModelGasVelocitySaturated(ForceModelOrdinal::DirectionalWind), "DirectionalWind is saturated in GasForce");
+    CheckCondition(!ForceModelGasVelocitySaturatedCondition(ForceModelOrdinal::DragBaffle), "DragBaffle is unsaturated in GasForce");
+    CheckCondition(ForceModelGasVelocitySaturatedCondition(ForceModelOrdinal::DirectionalWind), "DirectionalWind is saturated in GasForce");
 }
 
 void ValidateKeyTrackEnvelopes()

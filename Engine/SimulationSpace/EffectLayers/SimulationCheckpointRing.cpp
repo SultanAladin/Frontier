@@ -72,7 +72,7 @@ uint32_t SimulationCheckpointRing::ComputeCapacity(
     return static_cast<uint32_t>(std::clamp<uint64_t>(fits, 1ull, static_cast<uint64_t>(kMaximumCheckpoints)));
 }
 
-bool SimulationCheckpointRing::IsCaptureDue(
+bool SimulationCheckpointRing::CaptureDueCondition(
     const double simulationTimeSeconds,
     const double deltaTimeSeconds) const noexcept
 {

@@ -159,11 +159,11 @@ int main()
         world.SetCullingPolicy(policy);
 
         std::string err;
-        const uint32_t nearId = world.SpawnFromSoftBodyFile(
+        const uint32_t nearId = world.InstantiateFromSoftBodyFile(
             "EngineContent/Simulation/Deformables/SportTireFem.SoftBody", { 0.0f, 0.0f, 0.0f }, "NearTire", &err);
-        const uint32_t midId = world.SpawnFromSoftBodyFile(
+        const uint32_t midId = world.InstantiateFromSoftBodyFile(
             "EngineContent/Simulation/Deformables/BotanicalFerns.SoftBody", { 40.0f, 0.0f, 0.0f }, "MidFerns", &err);
-        const uint32_t farId = world.SpawnFromSoftBodyFile(
+        const uint32_t farId = world.InstantiateFromSoftBodyFile(
             "EngineContent/Simulation/Deformables/WovenCloth.SoftBody", { 140.0f, 0.0f, 0.0f }, "FarCloth", &err);
 
         Check(nearId != 0u && midId != 0u && farId != 0u,

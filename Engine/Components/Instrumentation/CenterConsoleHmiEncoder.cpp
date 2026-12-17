@@ -655,7 +655,7 @@ void CenterConsoleHmiEncoder::EncodeSurface(
     }
 }
 
-void CenterConsoleHmiEncoder::HandleOsCommand(uint32_t CommandId, int32_t Arg0, float LocalNormX, float LocalNormY, bool IsDrag) noexcept
+void CenterConsoleHmiEncoder::RouteOsCommand(uint32_t CommandId, int32_t Arg0, float LocalNormX, float LocalNormY, bool IsDrag) noexcept
 {
     using Mode = FrontierOs::ShellLayerMode;
     using App  = FrontierOs::AppId;
@@ -1271,7 +1271,7 @@ bool CenterConsoleHmiEncoder::DispatchFrontierOsTap(float NormalizedU, float Nor
     const FrontierOsHitResult Hit = ResolveFrontierOsHit(NormalizedU, NormalizedV);
     if (Hit.CommandId != 0u)
     {
-        HandleOsCommand(Hit.CommandId, Hit.Arg0, Hit.LocalNormX, Hit.LocalNormY, false);
+        RouteOsCommand(Hit.CommandId, Hit.Arg0, Hit.LocalNormX, Hit.LocalNormY, false);
         return true;
     }
     return false;
@@ -1290,7 +1290,7 @@ bool CenterConsoleHmiEncoder::ApplyFrontierOsPointer(float NormalizedU, float No
         {
             ActiveDragCmd_  = Hit.CommandId;
             ActiveDragArg0_ = Hit.Arg0;
-            HandleOsCommand(Hit.CommandId, Hit.Arg0, Hit.LocalNormX, Hit.LocalNormY, false);
+            RouteOsCommand(Hit.CommandId, Hit.Arg0, Hit.LocalNormX, Hit.LocalNormY, false);
             return true;
         }
         return false;
@@ -1306,7 +1306,7 @@ bool CenterConsoleHmiEncoder::ApplyFrontierOsPointer(float NormalizedU, float No
                 const float H  = std::max(1.0f, It->Y1 - It->Y0);
                 const float Nx = std::clamp((Px - It->X0) / W, 0.0f, 1.0f);
                 const float Ny = std::clamp((Py - It->Y0) / H, 0.0f, 1.0f);
-                HandleOsCommand(ActiveDragCmd_, ActiveDragArg0_, Nx, Ny, true);
+                RouteOsCommand(ActiveDragCmd_, ActiveDragArg0_, Nx, Ny, true);
                 return true;
             }
         }

@@ -487,7 +487,7 @@ int main(int Argc, char** Argv)
         bool SqOk = true;
         for (const auto& Pts : SqLines)
         {
-            const auto T = MakeSketcherControlTrace(Pts, SketcherDrawingCategory::Line, SketchSplineForm::Nurbs, false);
+            const auto T = ConstructSketcherControlTrace(Pts, SketcherDrawingCategory::Line, SketchSplineForm::Nurbs, false);
             SqOk = SqOk && DrawSketcherProjectedCurve(SquareDoc, T.Curve, false, true, 0.001, true).AcceptedCondition;
         }
         int SqCurves = 0, SqNets = 0;
@@ -510,7 +510,7 @@ int main(int Argc, char** Argv)
         bool TriOk = true;
         for (const auto& Pts : TriLines)
         {
-            const auto T = MakeSketcherControlTrace(Pts, SketcherDrawingCategory::Line, SketchSplineForm::Nurbs, false);
+            const auto T = ConstructSketcherControlTrace(Pts, SketcherDrawingCategory::Line, SketchSplineForm::Nurbs, false);
             TriOk = TriOk && DrawSketcherProjectedCurve(SubdivDoc, T.Curve, false, true, 0.001, true).AcceptedCondition;
         }
         int TriNets = 0, TriFaces = 0;

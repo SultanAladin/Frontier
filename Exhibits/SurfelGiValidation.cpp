@@ -328,11 +328,11 @@ int main()
     const ViewportTimingBreakdown FreezeTiming = Renderer.QueryLastTimingBreakdown();
     std::printf("[SurfelGiValidation] Frozen Pass2b=%.4f ms (WasFrozen=%s) | TotalGpu=%.2f ms (P1=%.2f P2a=%.2f P2b=%.2f P3=%.2f P4=%.2f P56=%.2f)\n",
                 FreezeTiming.SurfelGiRadiosityMs,
-                (SurfelPass && SurfelPass->WasPass2bFrozenLastFrame()) ? "YES" : "NO",
+                (SurfelPass && SurfelPass->PreviousRadiosityFrozenCondition()) ? "YES" : "NO",
                 FreezeTiming.GpuTotalPassMs,
                 FreezeTiming.SurfelGiVisGBufferMs, FreezeTiming.SurfelGiLodTransferMs, FreezeTiming.SurfelGiRadiosityMs,
                 FreezeTiming.SurfelGiDirectShadowMs, FreezeTiming.SurfelGiPenumbraFilterMs, FreezeTiming.SurfelGiSpecularResolveMs);
-    Tally.Verify(FreezeOk && SurfelPass && SurfelPass->WasPass2bFrozenLastFrame() && FreezeTiming.SurfelGiRadiosityMs == 0.0f,
+    Tally.Verify(FreezeOk && SurfelPass && SurfelPass->PreviousRadiosityFrozenCondition() && FreezeTiming.SurfelGiRadiosityMs == 0.0f,
                  "SurfelFreezeRadiosity skips Pass 2b completely (0.000 ms)");
 
     // 6. Dynamic Rigid-Body Yaw Motion (hero car rotates +25 deg Z-up)

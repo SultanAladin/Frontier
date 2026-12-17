@@ -55,10 +55,10 @@ int main()
     classDefs.push_back(std::move(chainClass));
 
     ComponentWorldPlacementRegister worldPlacements {};
-    (void)worldPlacements.SpawnPlacement(
+    (void)worldPlacements.InstantiatePlacement(
         ComponentClassToken { 1u, 1u }, "TracksideRig_01",
         { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f } });
-    (void)worldPlacements.SpawnPlacement(
+    (void)worldPlacements.InstantiatePlacement(
         ComponentClassToken { 2u, 1u }, "HangingChain_01",
         { { -3.0f, 0.0f, 1.2f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f } });
 

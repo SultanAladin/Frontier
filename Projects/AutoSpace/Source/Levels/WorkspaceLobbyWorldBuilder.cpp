@@ -50,7 +50,7 @@ uint64_t HashStableId64(std::string_view Text) noexcept
     return H;
 }
 
-PolygonalAreaQuadLight MakeAimedAreaQuadLight(
+PolygonalAreaQuadLight ConstructAimedAreaQuadLight(
     Axis3D        CenterWorld,
     Axis3D        AimTargetWorld,
     float         WidthMeters,
@@ -82,7 +82,7 @@ PolygonalAreaQuadLight MakeAimedAreaQuadLight(
     return Quad;
 }
 
-PhotometricPointRadiator MakeAimedPhotometricSpotLight(
+PhotometricPointRadiator ConstructAimedPhotometricSpotLight(
     Axis3D        PosWorld,
     Axis3D        TargetWorld,
     LinearRGB     PeakRgb,

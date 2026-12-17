@@ -405,9 +405,9 @@ int main()
 
     // 4. Spawn trackside Deformables (.SoftBody files) + sync 4-wheel car from PhysicsSpace::VehicleReading
     std::string err;
-    const uint32_t bannerId = coord.AccessDeformables().AccessWorldRegistry().SpawnFromSoftBodyFile(
+    const uint32_t bannerId = coord.AccessDeformables().AccessWorldRegistry().InstantiateFromSoftBodyFile(
         "EngineContent/Simulation/Deformables/WovenCloth.SoftBody", { 0.30f, 1.78f, -2.05f }, "TrackBanner", &err);
-    const uint32_t fernsId  = coord.AccessDeformables().AccessWorldRegistry().SpawnFromSoftBodyFile(
+    const uint32_t fernsId  = coord.AccessDeformables().AccessWorldRegistry().InstantiateFromSoftBodyFile(
         "EngineContent/Simulation/Deformables/BotanicalFerns.SoftBody", { 2.35f, 1.78f, -1.35f }, "TrackFerns", &err);
     Check(bannerId != 0u && fernsId != 0u,
           "D22: Multi-instance trackside .SoftBody assets spawned into SimulationExtension");

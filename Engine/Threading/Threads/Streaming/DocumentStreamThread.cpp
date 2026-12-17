@@ -288,11 +288,11 @@ void DocumentStreamThread::FlushPendingSynchronously()
 
         if (ActiveTier.load(std::memory_order_acquire) == StorageHardwareTier::RotationalSequentialIo)
         {
-            ProcessRotationalElevatorSweep(Drained);
+            EvaluateRotationalElevatorSweep(Drained);
         }
         else
         {
-            ProcessFlashStorageBatch(Drained);
+            ExecuteFlashStorageBatch(Drained);
         }
 
         {
@@ -357,11 +357,11 @@ void DocumentStreamThread::ExecuteBackgroundLoop()
 
         if (ActiveTier.load(std::memory_order_acquire) == StorageHardwareTier::RotationalSequentialIo)
         {
-            ProcessRotationalElevatorSweep(WorkBatch);
+            EvaluateRotationalElevatorSweep(WorkBatch);
         }
         else
         {
-            ProcessFlashStorageBatch(WorkBatch);
+            ExecuteFlashStorageBatch(WorkBatch);
         }
 
         {
@@ -378,7 +378,7 @@ void DocumentStreamThread::ExecuteBackgroundLoop()
     FlushPendingSynchronously();
 }
 
-void DocumentStreamThread::ProcessFlashStorageBatch(std::vector<StreamSliceRequest>& Batch)
+void DocumentStreamThread::ExecuteFlashStorageBatch(std::vector<StreamSliceRequest>& Batch)
 {
     // 💡 SSD/NVMe path: order strictly by user viewport priority and read exact slices without read-ahead waste
     std::stable_sort(Batch.begin(), Batch.end(), [](const StreamSliceRequest& Left, const StreamSliceRequest& Right) {
@@ -425,7 +425,7 @@ void DocumentStreamThread::ProcessFlashStorageBatch(std::vector<StreamSliceReque
     }
 }
 
-void DocumentStreamThread::ProcessRotationalElevatorSweep(std::vector<StreamSliceRequest>& Batch)
+void DocumentStreamThread::EvaluateRotationalElevatorSweep(std::vector<StreamSliceRequest>& Batch)
 {
     // 💡 HDD path: C-SCAN monotonic (SourcePath, ByteOffset) elevator sort + 2 MiB contiguous sequential coalescing
     std::stable_sort(Batch.begin(), Batch.end(), [](const StreamSliceRequest& Left, const StreamSliceRequest& Right) {

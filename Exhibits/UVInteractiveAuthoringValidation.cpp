@@ -287,7 +287,7 @@ int main()
     OrbitIn.MiddleDown       = true;
     OrbitIn.PointerDeltaX    = 42.0f;
     OrbitIn.PointerDeltaY    = -18.0f;
-    Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, OrbitIn });
+    Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, OrbitIn });
     if (!VerifyCheck(
             std::abs(Session.InspectViewportProjection().InspectSpatialCamera().YawRadians - YawBefore) > 1.0e-4f,
             "3D Spatial Camera Orbit"))
@@ -301,7 +301,7 @@ int main()
     StartModalIn.PrimaryPointer.X = 320.0f;
     StartModalIn.PrimaryPointer.Y = 320.0f;
     StartModalIn.TypedUtf8        = "g";
-    Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, StartModalIn });
+    Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, StartModalIn });
     if (!VerifyCheck(Interactor.QueryModalTransformMode() == ModalUVTransformMode::GrabTranslate, "Entered Modal Grab [G]"))
     {
         return 1;
@@ -312,7 +312,7 @@ int main()
     TypeConfirmIn.PrimaryPointer.Y = 300.0f;
     TypeConfirmIn.TypedUtf8        = "0.12";
     TypeConfirmIn.EnterPressed     = true;
-    Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, TypeConfirmIn });
+    Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, TypeConfirmIn });
     if (!VerifyCheck(
             Interactor.QueryModalTransformMode() == ModalUVTransformMode::Inactive &&
                 Session.RevisionStampCounter == RevBeforeModal + 1ull,
@@ -329,19 +329,19 @@ int main()
     StartBoundedModal.PrimaryPointer.X = 320.0f;
     StartBoundedModal.PrimaryPointer.Y = 320.0f;
     StartBoundedModal.TypedUtf8 = "g";
-    Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, StartBoundedModal });
+    Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, StartBoundedModal });
     PaneInputReading HugeNumeric {};
     HugeNumeric.PrimaryPointer.X = 320.0f;
     HugeNumeric.PrimaryPointer.Y = 320.0f;
     HugeNumeric.TypedUtf8 = "999999999999999999999999999999999999999999";
-    Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, HugeNumeric });
+    Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, HugeNumeric });
     const bool AllUVsFinite = std::all_of(Session.Asset.Network.Edges.begin(), Session.Asset.Network.Edges.end(), [](const GeometrySpace::DirectedEdge& Edge)
     {
         return std::isfinite(Edge.ParameterUV.U) && std::isfinite(Edge.ParameterUV.V);
     });
     PaneInputReading CancelBoundedModal {};
     CancelBoundedModal.EscapePressed = true;
-    Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, CancelBoundedModal });
+    Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, CancelBoundedModal });
     if (!VerifyCheck(AllUVsFinite && Interactor.QueryModalTransformMode() == ModalUVTransformMode::Inactive,
             "oversized modal numeric input stays finite and cancels cleanly"))
     {
@@ -355,7 +355,7 @@ int main()
         BlankClick.PrimaryPointer.Y       = SpatialBounds.Y + 8.0f;
         BlankClick.PrimaryPointer.Down    = true;
         BlankClick.PrimaryPointer.Pressed = true;
-        Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, BlankClick });
+        Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, BlankClick });
         if (!VerifyCheck(
                 !Session.SpatialSelectionActive && Session.SelectionMask.CountSelectedFaces() == 0u,
                 "Clicking blank viewport space deselects all faces, layers, and gizmos"))
@@ -409,7 +409,7 @@ int main()
             KeyIn.PrimaryPointer.X = PlanarBounds.X + 24.0f;
             KeyIn.PrimaryPointer.Y = PlanarBounds.Y + 24.0f;
             KeyIn.TypedUtf8        = KeyText;
-            Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, KeyIn });
+            Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, KeyIn });
             if (!VerifyCheck(Session.SelectionMode == ExpectedMode, "Shortcuts 1-5 switch UVSelectionMode"))
             {
                 return 1;
@@ -442,7 +442,7 @@ int main()
             Key1.PrimaryPointer.X = PlanarBounds.X + 24.0f;
             Key1.PrimaryPointer.Y = PlanarBounds.Y + 24.0f;
             Key1.TypedUtf8        = "1";
-            Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, Key1 });
+            Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, Key1 });
         }
         Session.SelectionMask.ClearAll();
         Session.SelectionMask.AssignVertexSelected(0u, true);
@@ -505,7 +505,7 @@ int main()
             Key2.PrimaryPointer.X = PlanarBounds.X + 24.0f;
             Key2.PrimaryPointer.Y = PlanarBounds.Y + 24.0f;
             Key2.TypedUtf8        = "2";
-            Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, Key2 });
+            Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, Key2 });
         }
         Session.SelectAllInActiveMode();
         if (!VerifyCheck(
@@ -554,7 +554,7 @@ int main()
             AltEdgeClick.PrimaryPointer.Y        = SurfaceClickPt.Y;
             AltEdgeClick.PrimaryPointer.Down     = true;
             AltEdgeClick.PrimaryPointer.Pressed  = true;
-            Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, AltEdgeClick });
+            Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, AltEdgeClick });
             if (!VerifyCheck(
                     Session.SelectionMask.CountSelectedEdges() >= 2u &&
                     Session.SelectionMask.CountSelectedFaces() == 0u,
@@ -571,7 +571,7 @@ int main()
             PlainEdgeClick.PrimaryPointer.Y        = SurfaceClickPt.Y;
             PlainEdgeClick.PrimaryPointer.Down     = true;
             PlainEdgeClick.PrimaryPointer.Pressed  = true;
-            Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, PlainEdgeClick });
+            Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, PlainEdgeClick });
             if (!VerifyCheck(
                     Session.SelectionMask.CountSelectedEdges() >= 1u &&
                     Session.SelectionMask.CountSelectedFaces() == 0u,
@@ -586,7 +586,7 @@ int main()
             PlainVertClick.PrimaryPointer.Y        = SurfaceClickPt.Y;
             PlainVertClick.PrimaryPointer.Down     = true;
             PlainVertClick.PrimaryPointer.Pressed  = true;
-            Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, PlainVertClick });
+            Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, PlainVertClick });
             const uint32_t FirstVertSel = Session.SelectionMask.CountSelectedVertices();
             if (!VerifyCheck(
                     FirstVertSel == 1u && Session.SelectionMask.CountSelectedFaces() == 0u,
@@ -613,7 +613,7 @@ int main()
             CtrlVertClick.PrimaryPointer.Y        = SecondSurfacePt.Y;
             CtrlVertClick.PrimaryPointer.Down     = true;
             CtrlVertClick.PrimaryPointer.Pressed  = true;
-            Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, CtrlVertClick });
+            Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, CtrlVertClick });
             if (!VerifyCheck(
                     Session.SelectionMask.CountSelectedVertices() >= 1u &&
                     Session.SelectionMask.CountSelectedFaces() == 0u,
@@ -629,14 +629,14 @@ int main()
             BoxStart.PrimaryPointer.Y       = SpatialBounds.Y + 20.0f;
             BoxStart.PrimaryPointer.Down    = true;
             BoxStart.PrimaryPointer.Pressed = true;
-            Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, BoxStart });
+            Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, BoxStart });
 
             PaneInputReading BoxRelease {};
             BoxRelease.PrimaryPointer.X        = SpatialBounds.Right() - 20.0f;
             BoxRelease.PrimaryPointer.Y        = SpatialBounds.Bottom() - 20.0f;
             BoxRelease.PrimaryPointer.Down     = false;
             BoxRelease.PrimaryPointer.Released = true;
-            Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, BoxRelease });
+            Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, BoxRelease });
             Interactor.ActivateBoxMarquee(false);
             if (!VerifyCheck(
                     Session.SelectionMask.CountSelectedVertices() >= 4u &&
@@ -654,7 +654,7 @@ int main()
             RmbPress.SecondaryDown    = true;
             RmbPress.PrimaryPointer.X = SurfaceClickPt.X;
             RmbPress.PrimaryPointer.Y = SurfaceClickPt.Y;
-            Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, RmbPress });
+            Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, RmbPress });
             Point2D SheetAnchor {};
             bool    SheetPlanar = true;
             if (!VerifyCheck(
@@ -672,13 +672,13 @@ int main()
             MmbStart.MiddleDown       = true;
             MmbStart.PrimaryPointer.X = SpatialBounds.X + SpatialBounds.Width * 0.5f;
             MmbStart.PrimaryPointer.Y = SpatialBounds.Y + SpatialBounds.Height * 0.5f;
-            Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, MmbStart });
+            Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, MmbStart });
 
             PaneInputReading MmbDragOut {};
             MmbDragOut.MiddleDown       = true;
             MmbDragOut.PrimaryPointer.X = PlanarBounds.X + 10.0f; // dragged across into opposite pane!
             MmbDragOut.PrimaryPointer.Y = PlanarBounds.Y + 10.0f;
-            Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, MmbDragOut });
+            Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, MmbDragOut });
             if (!VerifyCheck(Interactor.QueryDragCaptureActive(), "MMB orbit drag latches QueryDragCaptureActive across pane boundary"))
             {
                 return 1;
@@ -713,7 +713,7 @@ int main()
             MmbRelease.MiddleDown       = false;
             MmbRelease.PrimaryPointer.X = PlanarBounds.X + 10.0f;
             MmbRelease.PrimaryPointer.Y = PlanarBounds.Y + 10.0f;
-            Interactor.ProcessViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, MmbRelease });
+            Interactor.EvaluateViewportInput(ViewportInteractionReading{ PlanarBounds, SpatialBounds, MmbRelease });
             if (!VerifyCheck(!Interactor.QueryDragCaptureActive(), "MMB release clears QueryDragCaptureActive"))
             {
                 return 1;

@@ -325,7 +325,7 @@ std::string VectorViewportInteractor::QueryModalStatusSummary() const
 //                                                 PRIMARY TICK DISPATCH
 //------------------------------------------------------------------------------------------------------------------------
 
-void VectorViewportInteractor::ProcessViewportInput(const ViewportInteractionReading& Reading)
+void VectorViewportInteractor::EvaluateViewportInput(const ViewportInteractionReading& Reading)
 {
     if (Session == nullptr)
     {

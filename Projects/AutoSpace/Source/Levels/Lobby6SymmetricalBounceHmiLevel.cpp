@@ -145,14 +145,14 @@ void BuildLobby6SymmetricalBounceHmiLevel(IStudioLobbySceneBuilderContext& Ctx, 
             Palette.Resolve(StudioMaterialCode::BlackFlag), LightFolder, false);
 
         const Axis3D SilkDownPos = ConvertHtmlPositionToWorldZUp(SilkHtml.X, SilkHtml.Y - 0.02f, SilkHtml.Z);
-        const auto SilkDownQuad = MakeAimedAreaQuadLight(
+        const auto SilkDownQuad = ConstructAimedAreaQuadLight(
             SilkDownPos, ConvertHtmlPositionToWorldZUp(0.0f, 0.0f, -0.35f), 10.0f, 4.8f, ScaleRgb(Daylight5600, 6.25f));
         Scene.AreaLights.push_back(SilkDownQuad);
         (void)Ctx.AppendLuminaireEntity("Full-Span Space Silk Key (10.2x4.9m)", "Rect Area Light · overhead space silk", "light:area",
             SilkDownPos, { 2u, 6.25f, 6.25f, 6.25f, 21.0f, 125.0f, true }, SilkTok, ComputeAreaQuadEulerDegrees(SilkDownQuad));
 
         const Axis3D CeilUpPos = ConvertHtmlPositionToWorldZUp(SilkHtml.X, SilkHtml.Y + 0.22f, SilkHtml.Z);
-        const auto CeilUpQuad = MakeAimedAreaQuadLight(
+        const auto CeilUpQuad = ConstructAimedAreaQuadLight(
             CeilUpPos, ConvertHtmlPositionToWorldZUp(0.0f, 6.25f, -0.35f), 9.2f, 4.4f, ScaleRgb(Daylight5600, 2.35f));
         Scene.AreaLights.push_back(CeilUpQuad);
         (void)Ctx.AppendLuminaireEntity("Upper White Ceiling Soft Bounce", "Rect Area Light · upward white bounce", "light:area",
@@ -173,7 +173,7 @@ void BuildLobby6SymmetricalBounceHmiLevel(IStudioLobbySceneBuilderContext& Ctx, 
                 ConvertHtmlBakeRotationToWorldEulerDegrees({ 1.0f, Yaw, 0.0f, 0.0f }));
             const Axis3D QuadPos = StudioKitPropPosWorld(Pos, Yaw, { 0.22f, 0.56f, 0.0f });
             const Axis3D QuadTgt = StudioKitPropPosWorld(Pos, Yaw, { 4.20f, 0.68f, 0.0f });
-            const auto   Quad    = MakeAimedAreaQuadLight(QuadPos, QuadTgt, 2.05f, 1.20f, ScaleRgb(Bounce5500, 3.85f));
+            const auto   Quad    = ConstructAimedAreaQuadLight(QuadPos, QuadTgt, 2.05f, 1.20f, ScaleRgb(Bounce5500, 3.85f));
             Scene.AreaLights.push_back(Quad);
             (void)Ctx.AppendLuminaireEntity(
                 (Side < 0.0f) ? "Left 33° Bounce Beltline Fill" : "Right 33° Bounce Beltline Fill",
@@ -202,7 +202,7 @@ void BuildLobby6SymmetricalBounceHmiLevel(IStudioLobbySceneBuilderContext& Ctx, 
                 ConvertHtmlBakeRotationToWorldEulerDegrees({ 1.0f, Yaw, 0.0f, 0.0f }));
             const Axis3D QuadPos = StudioKitPropPosWorld(Pos, Yaw, { 0.26f, 0.66f, 0.0f });
             const Axis3D QuadTgt = StudioKitPropPosWorld(Pos, Yaw, { 3.40f, 2.85f, 0.0f });
-            const auto   Quad    = MakeAimedAreaQuadLight(QuadPos, QuadTgt, 0.55f, 0.55f, ScaleRgb(Daylight5600, 3.60f));
+            const auto   Quad    = ConstructAimedAreaQuadLight(QuadPos, QuadTgt, 0.55f, 0.55f, ScaleRgb(Daylight5600, 3.60f));
             Scene.AreaLights.push_back(Quad);
             (void)Ctx.AppendLuminaireEntity(F.Title, "Rect Area Light · side cove wash", "light:area",
                 QuadPos, { 2u, 3.60f, 3.60f, 3.60f, 13.0f, 105.0f, true }, FloodTok, ComputeAreaQuadEulerDegrees(Quad));
@@ -236,7 +236,7 @@ void BuildLobby6SymmetricalBounceHmiLevel(IStudioLobbySceneBuilderContext& Ctx, 
                 ConvertHtmlBakeRotationToWorldEulerDegrees({ 1.0f, Yaw, 0.0f, 0.0f }));
             const Axis3D LampPos = StudioKitPropPosWorld(Pos, Yaw, { 0.36f, 2.04f, 0.0f });
             const Axis3D LampTgt = StudioKitPropPosWorld(Pos, Yaw, { 4.80f, 1.98f, 0.0f });
-            const auto   IesLamp = MakeAimedPhotometricSpotLight(LampPos, LampTgt, ScaleRgb(Daylight5600, 115.0f), 18.0f, 2u);
+            const auto   IesLamp = ConstructAimedPhotometricSpotLight(LampPos, LampTgt, ScaleRgb(Daylight5600, 115.0f), 18.0f, 2u);
             Scene.PhotometricRadiators.push_back(IesLamp);
             (void)Ctx.AppendLuminaireEntity(
                 (Side < 0.0f) ? "Left Blue Arri HMI Back-Cyclorama Halo" : "Right Blue Arri HMI Back-Cyclorama Halo",
@@ -321,7 +321,7 @@ void BuildLobby6SymmetricalBounceHmiLevel(IStudioLobbySceneBuilderContext& Ctx, 
             ConvertHtmlBakeRotationToWorldEulerDegrees({ 1.0f, VvYaw, 0.0f, 0.0f }));
         const Axis3D LcdPos = StudioKitPropPosWorld(VvPos, VvYaw, { -0.42f, 1.42f, 0.0f });
         const Axis3D LcdTgt = StudioKitPropPosWorld(VvPos, VvYaw, { -1.55f, 1.32f, 0.0f });
-        const auto   LcdQuad = MakeAimedAreaQuadLight(LcdPos, LcdTgt, 0.50f, 0.30f, { 1.8f, 3.1f, 5.2f });
+        const auto   LcdQuad = ConstructAimedAreaQuadLight(LcdPos, LcdTgt, 0.50f, 0.30f, { 1.8f, 3.1f, 5.2f });
         Scene.AreaLights.push_back(LcdQuad);
         (void)Ctx.AppendLuminaireEntity("Forecourt Video Village 24-Inch LCD Glow", "Practical monitor glow", "light:area",
             LcdPos, { 2u, 1.8f, 3.1f, 5.2f, 3.8f, 95.0f, true }, VvTok, ComputeAreaQuadEulerDegrees(LcdQuad));

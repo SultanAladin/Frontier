@@ -980,8 +980,8 @@ int main()
         WCfg.WidgetLayout         = DashboardWidgetLayout::CircularComplications;
         WCfg.PopupLifetimeSeconds = 3.5f;
 
-        WidgetOverlay.SpawnPopup(DashboardPopupKind::FuelLowWarning, "Fuel Reserve Low", "6.2L Left  -  32 km Range  -  Oasis 168 m", 2.0f);
-        WidgetOverlay.SpawnPopup(DashboardPopupKind::CrewChatMessage, "Convoy Crew Chat", "Lead Car: Sector 2 clear, apex line open", 3.8f);
+        WidgetOverlay.TriggerAlertOverlay(DashboardPopupKind::FuelLowWarning, "Fuel Reserve Low", "6.2L Left  -  32 km Range  -  Oasis 168 m", 2.0f);
+        WidgetOverlay.TriggerAlertOverlay(DashboardPopupKind::CrewChatMessage, "Convoy Crew Chat", "Lead Car: Sector 2 clear, apex line open", 3.8f);
 
         // Advance 0.6s into animation so spring pop-in has settled and countdown arcs are visibly draining
         for (int Step = 0; Step < 6; ++Step)
@@ -1026,8 +1026,8 @@ int main()
         InstrumentPrimitiveBuffer BentoBuf {};
         BentoBuf.ConfigureSurface(1280u, 720u);
         WCfg.WidgetLayout = DashboardWidgetLayout::BentoTelemetryCards;
-        WidgetOverlay.SpawnPopup(DashboardPopupKind::HazardProximityAlert, "Forward Hazard Alert", "Closing on 75 m vehicle - check braking", 3.5f);
-        WidgetOverlay.SpawnPopup(DashboardPopupKind::EmergencySosReady, "SOS Telematics Armed", "5G eSIM emergency beacon locked", 4.5f);
+        WidgetOverlay.TriggerAlertOverlay(DashboardPopupKind::HazardProximityAlert, "Forward Hazard Alert", "Closing on 75 m vehicle - check braking", 3.5f);
+        WidgetOverlay.TriggerAlertOverlay(DashboardPopupKind::EmergencySosReady, "SOS Telematics Armed", "5G eSIM emergency beacon locked", 4.5f);
         for (int Step = 0; Step < 5; ++Step)
         {
             WidgetOverlay.EncodeSurface(BentoBuf, Typeface, WRead, WCfg);

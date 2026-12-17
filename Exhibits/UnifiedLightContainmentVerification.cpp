@@ -353,7 +353,7 @@ struct ProofCamera
     float                TanHalfFov;
 };
 
-ProofCamera MakeCameraLookAt(const std::array<float, 3>& Pos, const std::array<float, 3>& Target, float FovDeg = 44.0f) noexcept
+ProofCamera ConstructCameraLookAt(const std::array<float, 3>& Pos, const std::array<float, 3>& Target, float FovDeg = 44.0f) noexcept
 {
     const auto Fwd   = Normalize3({ Target[0] - Pos[0], Target[1] - Pos[1], Target[2] - Pos[2] }, { 0.0f, 0.0f, 1.0f });
     const auto UpRef = (std::fabs(Fwd[1]) > 0.985f) ? std::array<float, 3>{ 0.0f, 0.0f, -1.0f } : std::array<float, 3>{ 0.0f, 1.0f, 0.0f };
@@ -974,8 +974,8 @@ int main()
     const auto Bench = Sys.EvaluateAllFiveModeMetrics(1280u, 720u, 11.5f, Opts, ShadowCb);
 
     RenderContext Ctx { RawLights, NaiveLights, &Sys, Opts };
-    const ProofCamera MainCam = MakeCameraLookAt({ 6.8f, 11.2f, 13.8f }, { 0.0f, 0.5f, 0.6f }, 44.0f);
-    const ProofCamera HeadlightCam = MakeCameraLookAt({ 2.4f, 4.2f, 7.6f }, { 0.0f, 0.4f, 0.2f }, 42.0f);
+    const ProofCamera MainCam = ConstructCameraLookAt({ 6.8f, 11.2f, 13.8f }, { 0.0f, 0.5f, 0.6f }, 44.0f);
+    const ProofCamera HeadlightCam = ConstructCameraLookAt({ 2.4f, 4.2f, 7.6f }, { 0.0f, 0.4f, 0.2f }, 42.0f);
 
     const auto FmtMetrics = [&](std::size_t Idx) -> std::string {
         char Buf[128]{};

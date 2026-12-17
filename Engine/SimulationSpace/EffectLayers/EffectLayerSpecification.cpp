@@ -790,7 +790,7 @@ LayerParameterValue DecodeParameterValueFromToml(const ParameterSpecification& p
             }
             return parameter.DefaultVal;
         case ParameterTypeOrdinal::ColourLinear:
-            if (rawValue.IsString() && ForceFields::IsHexColourString(rawValue.AsString()))
+            if (rawValue.IsString() && ForceFields::HexColourStringCondition(rawValue.AsString()))
             {
                 return Frontier::Serialization::LowercaseAscii(rawValue.AsString());
             }
@@ -874,7 +874,7 @@ LayerParameterValue CoerceParameterValue(const ParameterSpecification& parameter
         case ParameterTypeOrdinal::Bool:
             return std::holds_alternative<bool>(value) ? value : parameter.DefaultVal;
         case ParameterTypeOrdinal::ColourLinear:
-            if (const auto* s = std::get_if<std::string>(&value); s != nullptr && ForceFields::IsHexColourString(*s))
+            if (const auto* s = std::get_if<std::string>(&value); s != nullptr && ForceFields::HexColourStringCondition(*s))
             {
                 return Frontier::Serialization::LowercaseAscii(*s);
             }

@@ -232,7 +232,7 @@ void PatternStampToolHeaderPane::AttachVulkanRasterizer(GeometricRaster::VectorC
             {
                 return;
             }
-            Interactor.ProcessViewportInput(Reading);
+            Interactor.EvaluateViewportInput(Reading);
         });
 
     ProjectionPane.AssignRasterBufferSource(

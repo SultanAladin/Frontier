@@ -1945,7 +1945,7 @@ void FinishDrawingSession(SketcherWorkspaceStatus& State, bool ClosedCondition)
         const bool ConformToReference = Drawing.SurfaceCondition && State.SurfaceConformEnabled && !State.Document.ReferenceSurfaces.empty();
         const auto Trace = ConformToReference
             ? ConstructReferenceConformingTrace(State.Document, Controls, Drawing.Kind, Drawing.Form, ClosedCondition)
-            : MakeSketcherControlTrace(Controls, Drawing.Kind, Drawing.Form, ClosedCondition);
+            : ConstructSketcherControlTrace(Controls, Drawing.Kind, Drawing.Form, ClosedCondition);
         if (!Trace.Refusal.empty()) { Drawing.Refusal = Legible(Trace.Refusal); Announce(State, Drawing.Refusal); return; }
         const std::string Stem = DrawingCaptionStem(Drawing.SurfaceCondition);
         const SketcherCommandOutcome Outcome = Trace.Arc ? DrawSketcherSketch(State.Document, *Trace.Arc) : DrawSketcherProjectedCurve(State.Document, Trace.Curve, ClosedCondition, State.DrawingAutoSplit, State.DrawingIntersectionTolerance, State.DrawingAutoSurface, Stem);
@@ -1981,7 +1981,7 @@ void FinishDrawingSession(SketcherWorkspaceStatus& State, bool ClosedCondition)
                 }
                 if (Distance(Controls.front(), Controls.back()) > 1.0e-12) Controls.push_back(Controls.front());
             }
-            const auto Trace = MakeSketcherControlTrace(Controls, Drawing.Kind, Drawing.Form, ClosedCondition);
+            const auto Trace = ConstructSketcherControlTrace(Controls, Drawing.Kind, Drawing.Form, ClosedCondition);
             if (!Trace.Refusal.empty())
             {
                 Drawing.Refusal = Legible(Trace.Refusal);
@@ -2009,7 +2009,7 @@ void FinishDrawingSession(SketcherWorkspaceStatus& State, bool ClosedCondition)
         Request.Points.pop_back();
     if (KnifeCondition) Request.FillCondition = true;                                        // A knife cutter is solid
     SketchModel Probe;
-    const std::string Refusal = ComposeSketcherSketch(Request, Probe);
+    const std::string Refusal = AssembleSketcherSketch(Request, Probe);
     if (!Refusal.empty())
     {
         Drawing.Refusal = Legible(Refusal);
@@ -2426,7 +2426,7 @@ bool ApplyDrawingShiftConstraint(SketcherWorkspaceStatus& State, Vector2& Point)
 //        Prism            centre, vertex (± sides), height       Tube     centre, outer radius, bore radius, height
 
 // The solid the clicks (and, with PointerCondition, the pointer) describe so far. Refusal text while incomplete.
-std::string ComposeSolidRequest(const SketcherDrawingSession& Drawing, bool PointerCondition, SketcherConstructRequest& Request)
+std::string AssembleSolidRequest(const SketcherDrawingSession& Drawing, bool PointerCondition, SketcherConstructRequest& Request)
 {
     std::vector<Vector2> Points = Drawing.Points;
     const size_t Needed = SolidPlaneClicks(Drawing.Solid);
@@ -2523,7 +2523,7 @@ void FinishSolidSession(SketcherWorkspaceStatus& State)
 {
     SketcherDrawingSession& Drawing = State.Drawing;
     SketcherConstructRequest Request;
-    if (const std::string Refusal = ComposeSolidRequest(Drawing, false, Request); !Refusal.empty())
+    if (const std::string Refusal = AssembleSolidRequest(Drawing, false, Request); !Refusal.empty())
     {
         Drawing.Refusal = Legible(Refusal);
         Announce(State, Drawing.Refusal);
@@ -2570,7 +2570,7 @@ void OpenSolidExactForm(SketcherWorkspaceStatus& State)
 {
     SketcherDrawingSession& Drawing = State.Drawing;
     SketcherConstructRequest Request;
-    (void)ComposeSolidRequest(Drawing, true, Request);
+    (void)AssembleSolidRequest(Drawing, true, Request);
     SketcherConstructRequest& Form = State.ConstructForm;
     const SketcherConstructRequest Defaults;
     Form             = Request;
@@ -2929,7 +2929,7 @@ void DrawSketchDimensions(const SketcherWorkspaceStatus& State, const OrbitCamer
         SketcherDrawingRequest Request;
         Request.Kind = SketcherDrawingCategory::Arc;
         Request.Points = { First, Second, Points[2] };
-        if (!ComposeSketcherSketch(Request, Sketch).empty() || Sketch.Points.empty()) return;
+        if (!AssembleSketcherSketch(Request, Sketch).empty() || Sketch.Points.empty()) return;
         const Vector2 Centre = Sketch.Points[0].Position;
         DrawDimensionLine(State, Frame, Canvas, World(Centre), World(Points[2]), DimensionText("R", Distance(Centre, Points[2])), ImVec2(0.0f, -14.0f));
         return;
@@ -2970,7 +2970,7 @@ void DrawSolidPreview(SketcherWorkspaceStatus& State, ImDrawList* Canvas, const 
     const SketcherDrawingSession& Drawing = State.Drawing;
     const OrthonormalBasis        Plane   = DrawingPlane(Drawing);
     SketcherConstructRequest Request;
-    const std::string Refusal = ComposeSolidRequest(Drawing, true, Request);
+    const std::string Refusal = AssembleSolidRequest(Drawing, true, Request);
     const bool Lifted = Drawing.Points.size() >= SolidPlaneClicks(Drawing.Solid);
     // Request coordinates are world ones on the floor; on a body face they are face-frame ones, carried into the world.
     const auto World = [&](Vector3 Point) { return Request.PlaneCondition ? PlacePlanePoint(Request.Plane, { Point.X, Point.Y }) + Request.Plane.ZAxis * Point.Z : Point; };
@@ -4280,7 +4280,7 @@ void ConcludeConstraint(SketcherWorkspaceStatus& State, const SketcherCommandOut
     Conclude(State, Outcome);
 }
 
-void CommitConstraint(SketcherWorkspaceStatus& State, SketchConstraint Constraint)
+void ApplyConstraint(SketcherWorkspaceStatus& State, SketchConstraint Constraint)
 {
     SketcherConstraintSession& Session = State.Constrain;
     const SketcherCommandOutcome Outcome = ConstrainSketcherSketch(State.Document, Session.Sketch, Constraint, Session.Picks);
@@ -4323,7 +4323,7 @@ void ApplyConstraintVerb(SketcherWorkspaceStatus& State, SketchConstraintVerb Ve
                                 Verb == SketchConstraintVerb::Angle ? Compose("%.4g°", Proposal.Constraint.Value * 180.0 / std::numbers::pi).c_str() : FormatLength(Proposal.Constraint.Value).c_str()));
         return;
     }
-    CommitConstraint(State, Proposal.Constraint);
+    ApplyConstraint(State, Proposal.Constraint);
 }
 
 // Shift+D: the picks become a reference (driven) dimension at once; it reads, it never drives.
@@ -4340,7 +4340,7 @@ void ApplyConstraintReference(SketcherWorkspaceStatus& State)
     }
     Session.Refusal.clear();
     Session.PendingCondition = false;
-    CommitConstraint(State, Proposal.Constraint);
+    ApplyConstraint(State, Proposal.Constraint);
 }
 
 // E: the picked dimension between driving and reference.
@@ -4360,13 +4360,13 @@ void UnlinkPickedGeometry(SketcherWorkspaceStatus& State)
     if (Outcome.AcceptedCondition) Session.Picks.clear();
 }
 
-void CommitPendingConstraint(SketcherWorkspaceStatus& State)
+void ApplyPendingConstraint(SketcherWorkspaceStatus& State)
 {
     SketcherConstraintSession& Session = State.Constrain;
     SketchConstraint Constraint = Session.Proposed;
     double Typed = 0.0;
     if (ParseTypedAmount(Session.Typed, Typed)) Constraint.Value = Constraint.Kind == SketchConstraintCategory::Angle ? Typed * std::numbers::pi / 180.0 : Typed;
-    CommitConstraint(State, Constraint);
+    ApplyConstraint(State, Constraint);
 }
 
 void RemovePickedConstraint(SketcherWorkspaceStatus& State)
@@ -4477,7 +4477,7 @@ void DriveConstraintSession(SketcherWorkspaceStatus& State, const OrbitCameraBas
     // Right-click: a pending constraint (its value typed or not) is committed like Enter; otherwise the session ends.
     if (RightClick)
     {
-        if (Session.PendingCondition) CommitPendingConstraint(State);
+        if (Session.PendingCondition) ApplyPendingConstraint(State);
         else CloseConstraintSession(State);
     }
 }
@@ -4653,7 +4653,7 @@ void RouteConstraintKeys(SketcherWorkspaceStatus& State, PressedKey&& Pressed, b
     if (Typing) CollectTypedAmount(Session.Typed);
     if (Pressed(ImGuiKey_Enter) || Pressed(ImGuiKey_KeypadEnter))
     {
-        if (Session.PendingCondition) CommitPendingConstraint(State);
+        if (Session.PendingCondition) ApplyPendingConstraint(State);
         else if (Session.PickedConstraint >= 0 && !Session.Typed.empty()) EditPickedDimension(State);
         return;
     }
@@ -6733,7 +6733,7 @@ void CancelGizmoDrag(SketcherWorkspaceStatus& State, const std::string& Message)
     return Compose("%d %.12g %.12g %.12g %.12g %.12g", int(Gizmo.Grab), Gizmo.Shift.X, Gizmo.Shift.Y, Gizmo.Shift.Z, Gizmo.Angle, Gizmo.Factor);
 }
 
-void CommitGizmoDrag(SketcherWorkspaceStatus& State)
+void FinalizeGizmoDrag(SketcherWorkspaceStatus& State)
 {
     SketcherGizmoSession& Gizmo = State.Gizmo;
     if (GizmoIdentityCondition(Gizmo)) { CancelGizmoDrag(State, "Gizmo: nothing changed"); return; }
@@ -6969,7 +6969,7 @@ bool DriveGizmo(SketcherWorkspaceStatus& State, const OrbitCameraBasis& Frame, I
                 PickAtPointer(State, Local, Intent);
             }
             else if (!Gizmo.Refusal.empty()) CancelGizmoDrag(State, "Refused: " + Gizmo.Refusal);
-            else CommitGizmoDrag(State);
+            else FinalizeGizmoDrag(State);
         }
         else
         {
@@ -8016,7 +8016,7 @@ void BoundKnifeSolidLift(SketcherWorkspaceStatus& State)
 [[nodiscard]] std::string ComposeKnifeSolid(const SketcherWorkspaceStatus& State, bool PointerCondition, SketcherConstructRequest& Request, std::string& Target)
 {
     const SketcherDrawingSession& Drawing = State.Drawing;
-    if (const std::string Refusal = ComposeSolidRequest(Drawing, PointerCondition, Request); !Refusal.empty()) return Refusal;
+    if (const std::string Refusal = AssembleSolidRequest(Drawing, PointerCondition, Request); !Refusal.empty()) return Refusal;
     Target = KnifeSolidTarget(State);
     if (Drawing.StartFace.empty() || State.Knife.Combination == FeatureCombination::Separate) return {};
     const double Margin = KnifeLift(State.Scene, Target);                                     // [len] - Past the face
@@ -10503,7 +10503,7 @@ void DrawDrawingPreview(SketcherWorkspaceStatus& State, ImDrawList* Canvas, cons
         if (ReprojectTrace && Changed)
         {
             Drawing.TraceFrame = Frame; Drawing.TraceControls = Controls; Drawing.TraceForm = Drawing.Form; Drawing.TraceRevision = State.Document.Revision;
-            const auto Trace = MakeSketcherControlTrace(Controls, Drawing.Kind, Drawing.Form, PreviewClosed);
+            const auto Trace = ConstructSketcherControlTrace(Controls, Drawing.Kind, Drawing.Form, PreviewClosed);
             Drawing.TracePreview = Trace.Refusal.empty() ? Trace.Samples : std::vector<Vector3>{};
             Drawing.Refusal = Controls.size() >= 2 ? Legible(Trace.Refusal) : std::string{};
         }
@@ -10556,7 +10556,7 @@ void DrawDrawingPreview(SketcherWorkspaceStatus& State, ImDrawList* Canvas, cons
     const bool ClosingPreview = DrawingClicks(Drawing.Kind) == 0 && !Drawing.SegmentCondition && DrawingPointerLive(Drawing)
                              && Drawing.Points.size() >= 3 && Distance(Drawing.Pointer, Drawing.Points.front()) <= 1.0e-6;
     SketchModel Sketch;
-    const std::string Refusal = ComposeSketcherSketch(ComposeDrawingRequest(Drawing, !ClosingPreview, ClosingPreview), Sketch);
+    const std::string Refusal = AssembleSketcherSketch(ComposeDrawingRequest(Drawing, !ClosingPreview, ClosingPreview), Sketch);
     if (Refusal.empty())
     {
         for (const SketchCurve& Curve : Sketch.Curves)
@@ -12350,7 +12350,7 @@ void ComputeDimensionDragPlacement(const SketcherWorkspaceStatus& State, const O
     }
 }
 
-void CommitInteractiveDimension(SketcherWorkspaceStatus& State)
+void FinalizeInteractiveDimension(SketcherWorkspaceStatus& State)
 {
     SketcherDimensionSession& Tool = State.DimensionTool;
     SketcherDimension Spec;
@@ -12389,7 +12389,7 @@ void DriveDimensionSession(SketcherWorkspaceStatus& State, const OrbitCameraBasi
     {
         if (Tool.Stage == 2)
         {
-            CommitInteractiveDimension(State);
+            FinalizeInteractiveDimension(State);
             return;
         }
         if (Tool.Stage > 0)
@@ -12441,7 +12441,7 @@ void DriveDimensionSession(SketcherWorkspaceStatus& State, const OrbitCameraBasi
                 Tool.Stage2HoldCondition = false;
                 if (TravelSq > 36.0f)
                 {
-                    CommitInteractiveDimension(State);
+                    FinalizeInteractiveDimension(State);
                     return;
                 }
             }
@@ -12476,7 +12476,7 @@ void DriveDimensionSession(SketcherWorkspaceStatus& State, const OrbitCameraBasi
             }
         }
 
-        if (LeftClick) CommitInteractiveDimension(State);
+        if (LeftClick) FinalizeInteractiveDimension(State);
         return;
     }
 
@@ -13832,7 +13832,7 @@ void RefreshSection(SketcherWorkspaceStatus& State)
     }
     State.Style.SectionEnabled = true;
     State.Style.SectionPlane   = SectionEquation(Plane.Plane);
-    Session.Clip = ComposeSketcherSectionClip(DisplayedSketcherScene(State), State.Document, State.Style.SectionPlane);
+    Session.Clip = AssembleSketcherSectionClip(DisplayedSketcherScene(State), State.Document, State.Style.SectionPlane);
     if (Session.Refreshes > 0 && Session.Section.Revision == State.Document.Revision && Session.Section.RequestKey == Plane.RequestKey) return;
     Session.Section    = SectionSketcherDocument(State.Document, Session.Request);
     Session.Refreshes += 1;
@@ -13979,7 +13979,7 @@ void RefreshDrawingSheet(SketcherWorkspaceStatus& State)
     if (!Session.ActiveCondition) return;
     const std::string Key = SketcherDrawingSheetCacheKey(State.Document, State.Document.DrawingSheet);
     if (Session.Refreshes > 0 && Session.Sheet.Revision == State.Document.Revision && Session.Sheet.SettingsKey == Key) return;
-    Session.Sheet      = ComposeSketcherDrawingSheet(State.Document, State.Document.DrawingSheet);
+    Session.Sheet      = AssembleSketcherDrawingSheet(State.Document, State.Document.DrawingSheet);
     Session.Refreshes += 1;
 }
 
@@ -16388,7 +16388,7 @@ void ComputeSplitPaneRects(SketcherSplitViewMode& Split) noexcept
     }
 }
 
-OrbitCamera MakePresetPaneCamera(const OrbitCamera& Reference, OrbitViewPreset Preset, bool Orthographic) noexcept
+OrbitCamera ConstructPresetPaneCamera(const OrbitCamera& Reference, OrbitViewPreset Preset, bool Orthographic) noexcept
 {
     OrbitCamera Cam        = Reference;
     Cam.OrthographicEnabled = Orthographic;
@@ -16425,29 +16425,29 @@ void SetSketcherViewportLayout(SketcherWorkspaceStatus& State, SketcherViewportL
         Split.Cameras[0] = State.Camera;
         break;
     case SketcherViewportLayout::TwoVertical:
-        Split.Cameras[0] = MakePresetPaneCamera(RefCam, OrbitViewPreset::Top, true);
-        Split.Cameras[1] = MakePresetPaneCamera(RefCam, OrbitViewPreset::Right, true);
+        Split.Cameras[0] = ConstructPresetPaneCamera(RefCam, OrbitViewPreset::Top, true);
+        Split.Cameras[1] = ConstructPresetPaneCamera(RefCam, OrbitViewPreset::Right, true);
         Split.ActivePane = std::clamp(Split.ActivePane, 0, 1);
         State.Camera     = Split.Cameras[Split.ActivePane];
         break;
     case SketcherViewportLayout::TwoHorizontal:
-        Split.Cameras[0] = MakePresetPaneCamera(RefCam, OrbitViewPreset::Top, true);
-        Split.Cameras[1] = MakePresetPaneCamera(RefCam, OrbitViewPreset::Front, true);
+        Split.Cameras[0] = ConstructPresetPaneCamera(RefCam, OrbitViewPreset::Top, true);
+        Split.Cameras[1] = ConstructPresetPaneCamera(RefCam, OrbitViewPreset::Front, true);
         Split.ActivePane = std::clamp(Split.ActivePane, 0, 1);
         State.Camera     = Split.Cameras[Split.ActivePane];
         break;
     case SketcherViewportLayout::Three:
-        Split.Cameras[0] = MakePresetPaneCamera(RefCam, OrbitViewPreset::Top, true);
-        Split.Cameras[1] = MakePresetPaneCamera(RefCam, OrbitViewPreset::Front, true);
-        Split.Cameras[2] = MakePresetPaneCamera(RefCam, OrbitViewPreset::Isometric, false);
+        Split.Cameras[0] = ConstructPresetPaneCamera(RefCam, OrbitViewPreset::Top, true);
+        Split.Cameras[1] = ConstructPresetPaneCamera(RefCam, OrbitViewPreset::Front, true);
+        Split.Cameras[2] = ConstructPresetPaneCamera(RefCam, OrbitViewPreset::Isometric, false);
         Split.ActivePane = 2;
         State.Camera     = Split.Cameras[Split.ActivePane];
         break;
     case SketcherViewportLayout::Quad:
-        Split.Cameras[0] = MakePresetPaneCamera(RefCam, OrbitViewPreset::Top, true);
-        Split.Cameras[1] = MakePresetPaneCamera(RefCam, OrbitViewPreset::Isometric, false);
-        Split.Cameras[2] = MakePresetPaneCamera(RefCam, OrbitViewPreset::Front, true);
-        Split.Cameras[3] = MakePresetPaneCamera(RefCam, OrbitViewPreset::Right, true);
+        Split.Cameras[0] = ConstructPresetPaneCamera(RefCam, OrbitViewPreset::Top, true);
+        Split.Cameras[1] = ConstructPresetPaneCamera(RefCam, OrbitViewPreset::Isometric, false);
+        Split.Cameras[2] = ConstructPresetPaneCamera(RefCam, OrbitViewPreset::Front, true);
+        Split.Cameras[3] = ConstructPresetPaneCamera(RefCam, OrbitViewPreset::Right, true);
         Split.ActivePane = 1;
         State.Camera     = Split.Cameras[Split.ActivePane];
         break;
@@ -16458,7 +16458,7 @@ void SetSketcherViewportLayout(SketcherWorkspaceStatus& State, SketcherViewportL
     State.Style.GridPlane = ViewGridPlane(State.Camera);
 }
 
-std::vector<SketcherRasterPane> ComposeSketcherRasterPanes(const SketcherWorkspaceStatus& State, uint32_t TargetWidth, uint32_t TargetHeight)
+std::vector<SketcherRasterPane> AssembleSketcherRasterPanes(const SketcherWorkspaceStatus& State, uint32_t TargetWidth, uint32_t TargetHeight)
 {
     auto BuildPaneGizmo = [&](const OrbitCamera& Cam, const OrbitCameraBasis& PaneFrame, bool ActivePaneCondition) -> GizmoGeometry
     {
@@ -21322,7 +21322,7 @@ void StageModularPreview(SketcherWorkspaceStatus& State, const SolidArcModularIn
     ++State.Modular.Stagings;
 }
 
-void CommitModularReadings(SketcherWorkspaceStatus& State, const SolidArcModularInstance& Next, const std::string& Label, bool PushUndo = true)
+void ApplyModularReadings(SketcherWorkspaceStatus& State, const SolidArcModularInstance& Next, const std::string& Label, bool PushUndo = true)
 {
     State.Modular.DragKey.clear();
     State.Modular.Preview.reset();
@@ -21411,7 +21411,7 @@ void DrawModularComponentCards(SketcherWorkspaceStatus& State)
                     {
                         SolidArcModularInstance Next = Working;
                         Next.AssignReading(Control.Key, Enabled ? 0.0 : 1.0);
-                        CommitModularReadings(State, Next, Control.Caption + (Enabled ? " off" : " on"));
+                        ApplyModularReadings(State, Next, Control.Caption + (Enabled ? " off" : " on"));
                     }
                     return;
                 }
@@ -21433,7 +21433,7 @@ void DrawModularComponentCards(SketcherWorkspaceStatus& State)
                             {
                                 SolidArcModularInstance Next = Working;
                                 Next.AssignReading(Control.Key, double(Option));
-                                CommitModularReadings(State, Next, Control.Caption + " · " + Control.ChoiceLabels[Option]);
+                                ApplyModularReadings(State, Next, Control.Caption + " · " + Control.ChoiceLabels[Option]);
                             }
                         }
                         ImGui::EndCombo();
@@ -21476,7 +21476,7 @@ void DrawModularComponentCards(SketcherWorkspaceStatus& State)
                     {
                         SolidArcModularInstance Next = State.Document.Modular;
                         Next.AssignReading(Control.Key, FinalReading);
-                        CommitModularReadings(State, Next, Control.Caption + " = " + Compose(IsCount ? "%.0f" : "%.4g", FinalReading));
+                        ApplyModularReadings(State, Next, Control.Caption + " = " + Compose(IsCount ? "%.0f" : "%.4g", FinalReading));
                     }
                     else
                     {
@@ -21497,7 +21497,7 @@ void DrawModularComponentCards(SketcherWorkspaceStatus& State)
                 Factory.PresetName   = Working.PresetName;
                 Factory.SourcePath   = Working.SourcePath;
                 Factory.CustomControls = Working.CustomControls;
-                CommitModularReadings(State, Factory, "Modular factory reset");
+                ApplyModularReadings(State, Factory, "Modular factory reset");
             }
             EndCard();
         }
@@ -22982,7 +22982,7 @@ void ApplyShortcuts(SketcherWorkspaceStatus& State)
         if (State.DimensionTool.Stage == 2 && FeedDimensionTypedOffset(State.DimensionTool.Offset)) return;
         if ((OperationInput.ConfirmPressed()) && State.DimensionTool.Stage == 2)
         {
-            CommitInteractiveDimension(State);
+            FinalizeInteractiveDimension(State);
             return;
         }
         if (Pressed(ImGuiKey_Delete) || (Pressed(ImGuiKey_Backspace) && State.DimensionTool.TypedOffset.empty()))
@@ -24287,7 +24287,7 @@ void RefreshSketcherMatcaps(SketcherWorkspaceStatus& State)
     while (Shelf.Thumbnails.size() < Shelf.Library.Names.size()) Shelf.Thumbnails.push_back(std::make_unique<ImTextureData>());
     for (size_t Layer = 0; Layer < Shelf.Library.Names.size(); ++Layer)
     {
-        const SketcherPicture Picture = Layer == 0 ? ComposeSketcherStudioMatcap()
+        const SketcherPicture Picture = Layer == 0 ? AssembleSketcherWorkspaceMatcap()
                                       : Layer - 1 < Shelf.Library.Pictures.size() ? Shelf.Library.Pictures[Layer - 1] : SketcherPicture{};
         if (Picture.Width != SketcherMatcapExtent || Picture.Height != SketcherMatcapExtent ||
             Picture.Pixels.size() != size_t(SketcherMatcapExtent) * SketcherMatcapExtent * 4) continue;
@@ -24315,16 +24315,16 @@ void RefreshSketcherMatcaps(SketcherWorkspaceStatus& State)
 SketcherSceneStates DisplayedSketcherStates(const SketcherWorkspaceStatus& State)
 {
     const SketcherScene& Scene = DisplayedSketcherScene(State);
-    SketcherSceneStates States = &Scene == &State.Bevel.PreviewScene ? ComposeSketcherStates(Scene, State.Bevel.Preview->Selection, State.HoverIdentity)
-                               : &Scene == &State.Transform.PreviewScene ? ComposeSketcherStates(Scene, State.Transform.Preview ? State.Transform.Preview->Selection : State.Document.Selection, 0)
-                               : &Scene == &State.Sweep.PreviewScene ? ComposeSketcherStates(Scene, State.Sweep.Preview->Selection, 0)
-                               : &Scene == &State.Joint.PreviewScene ? ComposeSketcherStates(Scene, State.Joint.Preview->Selection, 0)
-                               : &Scene == &State.ParameterDrag.PreviewScene ? ComposeSketcherStates(Scene, State.ParameterDrag.Preview->Selection, 0)
-                               : &Scene == &State.Modular.PreviewScene ? ComposeSketcherStates(Scene, State.Modular.Preview->Selection, 0)
-                               : &Scene == &State.Gizmo.PreviewScene ? ComposeSketcherStates(Scene, State.Gizmo.Preview ? State.Gizmo.Preview->Selection : State.Document.Selection, 0)
-                                                                      : ComposeSketcherStates(Scene, State.Document.Selection, State.ViewportHovered ? State.HoverIdentity : 0);
+    SketcherSceneStates States = &Scene == &State.Bevel.PreviewScene ? AssembleSketcherModes(Scene, State.Bevel.Preview->Selection, State.HoverIdentity)
+                               : &Scene == &State.Transform.PreviewScene ? AssembleSketcherModes(Scene, State.Transform.Preview ? State.Transform.Preview->Selection : State.Document.Selection, 0)
+                               : &Scene == &State.Sweep.PreviewScene ? AssembleSketcherModes(Scene, State.Sweep.Preview->Selection, 0)
+                               : &Scene == &State.Joint.PreviewScene ? AssembleSketcherModes(Scene, State.Joint.Preview->Selection, 0)
+                               : &Scene == &State.ParameterDrag.PreviewScene ? AssembleSketcherModes(Scene, State.ParameterDrag.Preview->Selection, 0)
+                               : &Scene == &State.Modular.PreviewScene ? AssembleSketcherModes(Scene, State.Modular.Preview->Selection, 0)
+                               : &Scene == &State.Gizmo.PreviewScene ? AssembleSketcherModes(Scene, State.Gizmo.Preview ? State.Gizmo.Preview->Selection : State.Document.Selection, 0)
+                                                                      : AssembleSketcherModes(Scene, State.Document.Selection, State.ViewportHovered ? State.HoverIdentity : 0);
     // 📝 Matcap layers ride in bits 8 … 15 of each face word (SketcherSurface.slang).
-    const std::vector<uint32_t> Layers = ComposeSketcherMatcapLayers(Scene, DisplayedSketcherAppearance(State), State.Matcaps.Library);
+    const std::vector<uint32_t> Layers = AssembleSketcherMatcapLayers(Scene, DisplayedSketcherAppearance(State), State.Matcaps.Library);
     for (size_t Index = 0; Index < States.Faces.size() && Index < Layers.size(); ++Index) States.Faces[Index] |= Layers[Index];
     // 📝 Sheet faces carry StateSheetFace (bit 16) so a section never caps an open panel.
     if (State.Style.SectionEnabled)

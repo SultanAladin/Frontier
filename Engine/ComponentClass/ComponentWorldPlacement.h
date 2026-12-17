@@ -48,7 +48,7 @@ struct WorldPlacementEntry
 class ComponentWorldPlacementRegister
 {
 public:
-    [[nodiscard]] WorldPlacementToken SpawnPlacement(
+    [[nodiscard]] WorldPlacementToken InstantiatePlacement(
         ComponentClassToken ClassToken,
         std::string_view    InstanceTitle,
         ComponentTransform  WorldTransform);

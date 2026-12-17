@@ -732,7 +732,7 @@ int main()
         lf.ColorLinear    = (k % 3 == 0) ? V3{ 0.36f, 0.28f, 0.06f } : V3{ 0.20f, 0.36f, 0.08f };
         lf.HalfSpanMeters = 0.095f;
         lf.FlutterPhase   = th;
-        worldPart.SpawnFallingLeaf(lf);
+        worldPart.InstantiateFallingLeaf(lf);
     }
 
     // Record smooth C1 transition & leaf-state curves across 8.0s simulation (480 frames @ 60Hz)
@@ -1662,7 +1662,7 @@ int main()
         lf.ColorLinear    = (k % 2 == 0) ? V3{ 0.36f, 0.30f, 0.06f } : V3{ 0.18f, 0.38f, 0.08f };
         lf.HalfSpanMeters = 0.11f;
         lf.FlutterPhase   = th;
-        animWp.SpawnFallingLeaf(lf);
+        animWp.InstantiateFallingLeaf(lf);
     }
 
     bool wroteFrames = true;

@@ -245,7 +245,7 @@ void ChartTriangulation::LinkNeighbour(int Triangle, int Side, int Neighbour)
     }
 }
 
-int ChartTriangulation::CommitCavity(Vector2 Position, const std::vector<int>& Cavity, int Container)
+int ChartTriangulation::ApplyCavity(Vector2 Position, const std::vector<int>& Cavity, int Container)
 {
     struct BoundarySide
     {
@@ -321,7 +321,7 @@ int ChartTriangulation::InsertPoint(Vector2 Position)
     }
     const std::vector<int> Cavity = CollectCavity(Position, Container);
     if (Cavity.empty()) return -1;
-    return CommitCavity(Position, Cavity, Container);
+    return ApplyCavity(Position, Cavity, Container);
 }
 
 //------------------------------------------------------------------------------------------------------------------------

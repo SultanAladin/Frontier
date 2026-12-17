@@ -57,7 +57,7 @@ struct SketchRegion
 
 // 💡 A sketch holding exactly the region's boundary: lines, arcs (counter-clockwise from start to end), circles, and each
 //    spline piece as Bézier curves, one per knot span (exact). Consecutive pieces share their end points.
-[[nodiscard]] SketchModel ComposeRegionSketch(const SketchRegion& Region);
+[[nodiscard]] SketchModel AssembleRegionSketch(const SketchRegion& Region);
 
 // 💡 The part of Spline over the knot interval [Low, High] as Bézier spans (Boehm knot insertion to multiplicity p at Low,
 //    High and every interior knot between them): each entry holds the p + 1 control points of one span, in order.

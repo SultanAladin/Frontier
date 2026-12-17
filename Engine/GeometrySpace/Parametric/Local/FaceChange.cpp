@@ -185,7 +185,7 @@ namespace
             if (std::string Refusal = SolveEdges(); !Refusal.empty()) return Refusal;
             if (std::string Refusal = SolveVertices(); !Refusal.empty()) return Refusal;
             if (std::string Refusal = SolveIntervals(); !Refusal.empty()) return Refusal;
-            return ComposeBlueprint();
+            return AssembleBlueprint();
         }
 
         BodyBlueprint                  Blueprint;
@@ -562,7 +562,7 @@ namespace
             return {};
         }
 
-        std::string ComposeBlueprint()
+        std::string AssembleBlueprint()
         {
             Blueprint.Category = Partition.Bodies.Resolve(Body).Category;
             for (const Vector3& Position : Positions) Blueprint.Vertices.push_back({ Position });

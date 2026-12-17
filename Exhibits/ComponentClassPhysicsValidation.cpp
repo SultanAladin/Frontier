@@ -176,7 +176,7 @@ bool ValidateControlVehicleClass()
 
     // World placement & sparse per-instance overrides
     ComponentWorldPlacementRegister Placements {};
-    const WorldPlacementToken P1 = Placements.SpawnPlacement(
+    const WorldPlacementToken P1 = Placements.InstantiatePlacement(
         { 1u, 1u },
         "ControlVehicle_01",
         ComponentTransform{ { 12.0f, 0.0f, -4.0f }, { 0.0f, 35.0f, 0.0f }, { 1.0f, 1.0f, 1.0f } });

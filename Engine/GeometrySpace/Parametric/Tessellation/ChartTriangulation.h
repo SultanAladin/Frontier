@@ -61,7 +61,7 @@ public:
     [[nodiscard]] std::vector<int> CollectCavity(Vector2 Position, int Container);
 
     // Inserts a point into a cavity from CollectCavity. Returns the new point index.
-    int CommitCavity(Vector2 Position, const std::vector<int>& Cavity, int Container);
+    int ApplyCavity(Vector2 Position, const std::vector<int>& Cavity, int Container);
 
     // Recovers segment A–B as a triangulation side by flips (Sloan 1993) and marks it constrained; a point lying exactly
     // on the segment splits it. False when a constrained side crosses the segment.

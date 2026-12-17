@@ -81,7 +81,7 @@ struct SpecimenPart
     return { A.R * B.R, A.G * B.G, A.B * B.B };
 }
 
-[[nodiscard]] MaterialSpace::SurfaceMaterial MakeStudioMaterial(
+[[nodiscard]] MaterialSpace::SurfaceMaterial ConstructWorkspaceMaterial(
     Mathematics::LinearRGB BaseColor,
     float                  Roughness    = 0.38f,
     float                  Metallic     = 0.0f,
@@ -227,24 +227,24 @@ void BuildPropParts(
         OutParts.push_back(P);
     };
 
-    const MaterialSpace::SurfaceMaterial CinemaBody    = MakeStudioMaterial(SrgbHexToLinear(33u, 37u, 45u), 0.44f, 0.38f);
-    const MaterialSpace::SurfaceMaterial AnodizedBlack = MakeStudioMaterial(SrgbHexToLinear(20u, 22u, 27u), 0.34f, 0.78f);
-    const MaterialSpace::SurfaceMaterial Gunmetal      = MakeStudioMaterial(SrgbHexToLinear(59u, 66u, 78u), 0.28f, 0.86f);
-    const MaterialSpace::SurfaceMaterial Silver        = MakeStudioMaterial(SrgbHexToLinear(203u, 213u, 225u), 0.20f, 0.92f);
-    const MaterialSpace::SurfaceMaterial Chrome        = MakeStudioMaterial(SrgbHexToLinear(223u, 230u, 239u), 0.09f, 0.97f);
-    const MaterialSpace::SurfaceMaterial Carbon        = MakeStudioMaterial(SrgbHexToLinear(31u, 35u, 42u), 0.26f, 0.42f, 0.70f, 0.09f);
-    const MaterialSpace::SurfaceMaterial RubberDark    = MakeStudioMaterial(SrgbHexToLinear(37u, 38u, 42u), 0.76f, 0.02f);
-    const MaterialSpace::SurfaceMaterial FiaRed        = MakeStudioMaterial(SrgbHexToLinear(207u, 34u, 34u), 0.36f, 0.05f);
-    const MaterialSpace::SurfaceMaterial CobaltHub     = MakeStudioMaterial(SrgbHexToLinear(59u, 120u, 216u), 0.22f, 1.00f);
-    const MaterialSpace::SurfaceMaterial SapphireOptic = MakeStudioMaterial(SrgbHexToLinear(12u, 118u, 168u), 0.04f, 0.18f, 1.00f, 0.02f);
-    const MaterialSpace::SurfaceMaterial WarmGlow      = MakeStudioMaterial(SrgbHexToLinear(255u, 244u, 214u), 0.18f, 0.0f, 0.0f, 0.08f, 3.8f);
-    const MaterialSpace::SurfaceMaterial TallyGreen    = MakeStudioMaterial(SrgbHexToLinear(34u, 197u, 94u), 0.15f, 0.0f, 0.0f, 0.08f, 3.2f);
-    const MaterialSpace::SurfaceMaterial ClearCoatRed  = MakeStudioMaterial(SrgbHexToLinear(204u, 46u, 54u), 0.24f, 0.08f, 0.90f, 0.05f);
-    const MaterialSpace::SurfaceMaterial IvoryStone    = MakeStudioMaterial(SrgbHexToLinear(216u, 212u, 204u), 0.38f, 0.02f);
-    const MaterialSpace::SurfaceMaterial WarmBronze    = MakeStudioMaterial(SrgbHexToLinear(200u, 137u, 84u), 0.24f, 0.75f);
+    const MaterialSpace::SurfaceMaterial CinemaBody    = ConstructWorkspaceMaterial(SrgbHexToLinear(33u, 37u, 45u), 0.44f, 0.38f);
+    const MaterialSpace::SurfaceMaterial AnodizedBlack = ConstructWorkspaceMaterial(SrgbHexToLinear(20u, 22u, 27u), 0.34f, 0.78f);
+    const MaterialSpace::SurfaceMaterial Gunmetal      = ConstructWorkspaceMaterial(SrgbHexToLinear(59u, 66u, 78u), 0.28f, 0.86f);
+    const MaterialSpace::SurfaceMaterial Silver        = ConstructWorkspaceMaterial(SrgbHexToLinear(203u, 213u, 225u), 0.20f, 0.92f);
+    const MaterialSpace::SurfaceMaterial Chrome        = ConstructWorkspaceMaterial(SrgbHexToLinear(223u, 230u, 239u), 0.09f, 0.97f);
+    const MaterialSpace::SurfaceMaterial Carbon        = ConstructWorkspaceMaterial(SrgbHexToLinear(31u, 35u, 42u), 0.26f, 0.42f, 0.70f, 0.09f);
+    const MaterialSpace::SurfaceMaterial RubberDark    = ConstructWorkspaceMaterial(SrgbHexToLinear(37u, 38u, 42u), 0.76f, 0.02f);
+    const MaterialSpace::SurfaceMaterial FiaRed        = ConstructWorkspaceMaterial(SrgbHexToLinear(207u, 34u, 34u), 0.36f, 0.05f);
+    const MaterialSpace::SurfaceMaterial CobaltHub     = ConstructWorkspaceMaterial(SrgbHexToLinear(59u, 120u, 216u), 0.22f, 1.00f);
+    const MaterialSpace::SurfaceMaterial SapphireOptic = ConstructWorkspaceMaterial(SrgbHexToLinear(12u, 118u, 168u), 0.04f, 0.18f, 1.00f, 0.02f);
+    const MaterialSpace::SurfaceMaterial WarmGlow      = ConstructWorkspaceMaterial(SrgbHexToLinear(255u, 244u, 214u), 0.18f, 0.0f, 0.0f, 0.08f, 3.8f);
+    const MaterialSpace::SurfaceMaterial TallyGreen    = ConstructWorkspaceMaterial(SrgbHexToLinear(34u, 197u, 94u), 0.15f, 0.0f, 0.0f, 0.08f, 3.2f);
+    const MaterialSpace::SurfaceMaterial ClearCoatRed  = ConstructWorkspaceMaterial(SrgbHexToLinear(204u, 46u, 54u), 0.24f, 0.08f, 0.90f, 0.05f);
+    const MaterialSpace::SurfaceMaterial IvoryStone    = ConstructWorkspaceMaterial(SrgbHexToLinear(216u, 212u, 204u), 0.38f, 0.02f);
+    const MaterialSpace::SurfaceMaterial WarmBronze    = ConstructWorkspaceMaterial(SrgbHexToLinear(200u, 137u, 84u), 0.24f, 0.75f);
 
     const MaterialSpace::SurfaceMaterial TintMat = Descriptor.UseTintOverride
-        ? MakeStudioMaterial(Descriptor.PrimaryTint, 0.36f, 0.12f)
+        ? ConstructWorkspaceMaterial(Descriptor.PrimaryTint, 0.36f, 0.12f)
         : IvoryStone;
 
     Mathematics::Scalar3D RootRotDeg{ 0.0f, 0.0f, 0.0f };
@@ -253,7 +253,7 @@ void BuildPropParts(
     {
         case GeometrySpecimenArchetype::Cone:
         {
-            const MaterialSpace::SurfaceMaterial SafetyOrange = MakeStudioMaterial(SrgbHexToLinear(236u, 93u, 22u), 0.44f, 0.0f);
+            const MaterialSpace::SurfaceMaterial SafetyOrange = ConstructWorkspaceMaterial(SrgbHexToLinear(236u, 93u, 22u), 0.44f, 0.0f);
             Add(SpecimenPartShape::Box,  { 0.0f, 0.0f, -0.42f }, { 0.31f, 0.31f, 0.035f }, { 0.0f, 0.0f, 0.0f }, AnodizedBlack);
             Add(SpecimenPartShape::Cone, { 0.0f, 0.0f,  0.04f }, { 0.24f, 0.24f, 0.44f }, { 0.0f, 0.0f, 0.0f }, SafetyOrange, SpecimenStripePattern::TrafficCone);
             RootRotDeg = { 0.0f, 0.0f, 22.0f };
@@ -262,7 +262,7 @@ void BuildPropParts(
 
         case GeometrySpecimenArchetype::CylinderCone:
         {
-            const MaterialSpace::SurfaceMaterial HazardYellow = MakeStudioMaterial(SrgbHexToLinear(234u, 179u, 8u), 0.38f, 0.04f);
+            const MaterialSpace::SurfaceMaterial HazardYellow = ConstructWorkspaceMaterial(SrgbHexToLinear(234u, 179u, 8u), 0.38f, 0.04f);
             Add(SpecimenPartShape::Cylinder, { 0.0f, 0.0f, -0.40f }, { 0.30f, 0.30f, 0.045f }, { 0.0f, 0.0f, 0.0f }, AnodizedBlack);
             Add(SpecimenPartShape::Cylinder, { 0.0f, 0.0f,  0.04f }, { 0.21f, 0.21f, 0.42f }, { 0.0f, 0.0f, 0.0f }, HazardYellow, SpecimenStripePattern::HazardYellow);
             Add(SpecimenPartShape::Sphere,   { 0.0f, 0.0f,  0.46f }, { 0.205f, 0.205f, 0.09f }, { 0.0f, 0.0f, 0.0f }, HazardYellow);
@@ -273,8 +273,8 @@ void BuildPropParts(
         case GeometrySpecimenArchetype::Sphere:
         {
             const MaterialSpace::SurfaceMaterial SphereMat = Descriptor.UseTintOverride
-                ? MakeStudioMaterial(Descriptor.PrimaryTint, 0.22f, 0.28f)
-                : MakeStudioMaterial(SrgbHexToLinear(216u, 221u, 228u), 0.22f, 0.25f);
+                ? ConstructWorkspaceMaterial(Descriptor.PrimaryTint, 0.22f, 0.28f)
+                : ConstructWorkspaceMaterial(SrgbHexToLinear(216u, 221u, 228u), 0.22f, 0.25f);
             Add(SpecimenPartShape::Sphere, { 0.0f, 0.0f, 0.0f }, { 0.42f, 0.42f, 0.42f }, { 0.0f, 0.0f, 0.0f }, SphereMat);
             break;
         }
@@ -282,8 +282,8 @@ void BuildPropParts(
         case GeometrySpecimenArchetype::Cylinder:
         {
             const MaterialSpace::SurfaceMaterial CylMat = Descriptor.UseTintOverride
-                ? MakeStudioMaterial(Descriptor.PrimaryTint, 0.34f, 0.08f)
-                : MakeStudioMaterial(SrgbHexToLinear(203u, 200u, 194u), 0.36f, 0.0f);
+                ? ConstructWorkspaceMaterial(Descriptor.PrimaryTint, 0.34f, 0.08f)
+                : ConstructWorkspaceMaterial(SrgbHexToLinear(203u, 200u, 194u), 0.36f, 0.0f);
             Add(SpecimenPartShape::Cylinder, { 0.0f, 0.0f, 0.0f }, { 0.32f, 0.32f, 0.42f }, { 0.0f, 0.0f, 0.0f }, CylMat);
             break;
         }
@@ -291,7 +291,7 @@ void BuildPropParts(
         case GeometrySpecimenArchetype::Torus:
         {
             const MaterialSpace::SurfaceMaterial TorusMat = Descriptor.UseTintOverride
-                ? MakeStudioMaterial(Descriptor.PrimaryTint, 0.24f, 0.72f)
+                ? ConstructWorkspaceMaterial(Descriptor.PrimaryTint, 0.24f, 0.72f)
                 : WarmBronze;
             Add(SpecimenPartShape::Torus, { 0.0f, 0.0f, 0.0f }, { 0.42f, 0.42f, 0.145f }, { 32.0f, -16.0f, 12.0f }, TorusMat);
             break;
@@ -300,8 +300,8 @@ void BuildPropParts(
         case GeometrySpecimenArchetype::Box:
         {
             const MaterialSpace::SurfaceMaterial BoxMat = Descriptor.UseTintOverride
-                ? MakeStudioMaterial(Descriptor.PrimaryTint, 0.36f, 0.04f)
-                : MakeStudioMaterial(SrgbHexToLinear(210u, 207u, 201u), 0.34f, 0.0f);
+                ? ConstructWorkspaceMaterial(Descriptor.PrimaryTint, 0.36f, 0.04f)
+                : ConstructWorkspaceMaterial(SrgbHexToLinear(210u, 207u, 201u), 0.34f, 0.0f);
             Add(SpecimenPartShape::Box, { 0.0f, 0.0f, 0.0f }, { 0.37f, 0.37f, 0.37f }, { 0.0f, 0.0f, 34.0f }, BoxMat);
             break;
         }
@@ -329,7 +329,7 @@ void BuildPropParts(
         case GeometrySpecimenArchetype::AeroCoupeGT:
         {
             const MaterialSpace::SurfaceMaterial BodyMat = Descriptor.UseTintOverride
-                ? MakeStudioMaterial(Descriptor.PrimaryTint, 0.22f, 0.14f, 0.85f, 0.05f)
+                ? ConstructWorkspaceMaterial(Descriptor.PrimaryTint, 0.22f, 0.14f, 0.85f, 0.05f)
                 : ClearCoatRed;
             // Lower aero chassis + tapered nose + canopy greenhouse + rear wing + 4 wheels
             Add(SpecimenPartShape::Box,      { 0.0f,  0.00f, -0.08f }, { 0.25f, 0.54f, 0.10f }, { 0.0f, 0.0f, 0.0f }, BodyMat);
@@ -347,8 +347,8 @@ void BuildPropParts(
         case GeometrySpecimenArchetype::TacticalCrate:
         {
             const MaterialSpace::SurfaceMaterial Olive = Descriptor.UseTintOverride
-                ? MakeStudioMaterial(Descriptor.PrimaryTint, 0.56f, 0.10f)
-                : MakeStudioMaterial(SrgbHexToLinear(142u, 134u, 112u), 0.54f, 0.12f);
+                ? ConstructWorkspaceMaterial(Descriptor.PrimaryTint, 0.56f, 0.10f)
+                : ConstructWorkspaceMaterial(SrgbHexToLinear(142u, 134u, 112u), 0.54f, 0.12f);
             Add(SpecimenPartShape::Box, { 0.0f, 0.0f, 0.0f }, { 0.34f, 0.28f, 0.26f }, { 0.0f, 0.0f, 0.0f }, Olive);
             Add(SpecimenPartShape::Box, { 0.0f, 0.0f,  0.27f }, { 0.36f, 0.30f, 0.03f }, { 0.0f, 0.0f, 0.0f }, Gunmetal);
             Add(SpecimenPartShape::Box, { 0.0f, 0.0f, -0.27f }, { 0.36f, 0.30f, 0.03f }, { 0.0f, 0.0f, 0.0f }, Gunmetal);
@@ -388,8 +388,8 @@ void BuildPropParts(
         case GeometrySpecimenArchetype::ShaderBallSolid:
         {
             const MaterialSpace::SurfaceMaterial OuterShell = Descriptor.UseTintOverride
-                ? MakeStudioMaterial(Descriptor.PrimaryTint, 0.26f, 0.08f, 0.65f, 0.07f)
-                : MakeStudioMaterial(SrgbHexToLinear(212u, 192u, 166u), 0.26f, 0.06f, 0.55f, 0.07f);
+                ? ConstructWorkspaceMaterial(Descriptor.PrimaryTint, 0.26f, 0.08f, 0.65f, 0.07f)
+                : ConstructWorkspaceMaterial(SrgbHexToLinear(212u, 192u, 166u), 0.26f, 0.06f, 0.55f, 0.07f);
             Add(SpecimenPartShape::Cylinder, { 0.0f, 0.0f, -0.36f }, { 0.28f, 0.28f, 0.045f }, { 0.0f, 0.0f, 0.0f }, AnodizedBlack);
             Add(SpecimenPartShape::Sphere,   { 0.0f, 0.0f,  0.02f }, { 0.34f, 0.34f, 0.34f }, { 0.0f, 0.0f, 0.0f }, OuterShell);
             Add(SpecimenPartShape::Torus,    { 0.0f, 0.0f,  0.02f }, { 0.39f, 0.39f, 0.055f }, { 62.0f, 18.0f, 0.0f }, Chrome);
@@ -401,8 +401,8 @@ void BuildPropParts(
         case GeometrySpecimenArchetype::ModularHullAssembly:
         {
             const MaterialSpace::SurfaceMaterial HullMat = Descriptor.UseTintOverride
-                ? MakeStudioMaterial(Descriptor.PrimaryTint, 0.28f, 0.45f)
-                : MakeStudioMaterial(SrgbHexToLinear(152u, 198u, 178u), 0.28f, 0.42f);
+                ? ConstructWorkspaceMaterial(Descriptor.PrimaryTint, 0.28f, 0.45f)
+                : ConstructWorkspaceMaterial(SrgbHexToLinear(152u, 198u, 178u), 0.28f, 0.42f);
             Add(SpecimenPartShape::Cylinder, { 0.0f, 0.0f, 0.0f }, { 0.16f, 0.16f, 0.48f }, { 90.0f, 0.0f, 0.0f }, HullMat);
             Add(SpecimenPartShape::Cone,     { 0.0f, -0.56f, 0.0f }, { 0.16f, 0.16f, 0.18f }, { 90.0f, 0.0f, 0.0f }, Silver);
             Add(SpecimenPartShape::Box,      { 0.0f,  0.08f, -0.02f }, { 0.48f, 0.16f, 0.025f }, { 0.0f, 0.0f, 0.0f }, Gunmetal);

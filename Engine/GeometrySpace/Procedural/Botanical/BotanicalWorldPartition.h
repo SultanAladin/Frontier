@@ -192,7 +192,7 @@ public:
     explicit BotanicalWorldPartition(WorldPartitionConfig cfg = {}) noexcept : Config_(cfg) {}
 
     uint32_t RegisterPlant(const BotanicalPlantInstance& instance);
-    void     SpawnFallingLeaf(const FallingLeafParticle& leaf);
+    void     InstantiateFallingLeaf(const FallingLeafParticle& leaf);
 
     /// Advances WorldPartition cells (GPU <-> C1 Deterministic CPU), plant physics, falling/sleeping/waking leaves.
     void Step(

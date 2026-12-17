@@ -261,7 +261,7 @@ void RunFluidAdvectCpu(
         {
             for (uint32_t x = 0u; x < W; ++x)
             {
-                if (IsSolidAtFluidCell(uniforms.Volume, {
+                if (SolidAtFluidCellCondition(uniforms.Volume, {
                     static_cast<int32_t>(x), static_cast<int32_t>(y), static_cast<int32_t>(z) }))
                 {
                     output.Cells[output.LinearIndex(static_cast<int32_t>(x), static_cast<int32_t>(y), static_cast<int32_t>(z))] = {};
@@ -317,7 +317,7 @@ void RunFluidMacCormackCpu(
                 const int32_t ix = static_cast<int32_t>(x);
                 const int32_t iy = static_cast<int32_t>(y);
                 const int32_t iz = static_cast<int32_t>(z);
-                if (IsSolidAtFluidCell(uniforms.Volume, { ix, iy, iz }))
+                if (SolidAtFluidCellCondition(uniforms.Volume, { ix, iy, iz }))
                 {
                     output.Cells[output.LinearIndex(ix, iy, iz)] = {};
                     continue;
@@ -435,7 +435,7 @@ void RunFluidInjectCpu(
                     static_cast<float>(y) + 0.5f,
                     static_cast<float>(z) + 0.5f
                 });
-                if (IsSolidAtFluidWorld(uniforms.Volume, world))
+                if (SolidAtFluidWorldCondition(uniforms.Volume, world))
                 {
                     output.Cells[output.LinearIndex(ix, iy, iz)] = {};
                     continue;
@@ -530,7 +530,7 @@ void RunFluidForcesCpu(
                     static_cast<float>(y) + 0.5f,
                     static_cast<float>(z) + 0.5f
                 });
-                if (IsSolidAtFluidWorld(uniforms.Volume, world))
+                if (SolidAtFluidWorldCondition(uniforms.Volume, world))
                 {
                     output.Cells[output.LinearIndex(ix, iy, iz)] = { 0.0f, 0.0f, 0.0f, 0.0f };
                     continue;
@@ -584,7 +584,7 @@ namespace
 
 [[nodiscard]] bool IsSolidAtCellCpu(const FluidVolumeUniformBlock& vol, const int32_t x, const int32_t y, const int32_t z) noexcept
 {
-    return IsSolidAtFluidWorld(vol, WorldFromFluidCell(vol, {
+    return SolidAtFluidWorldCondition(vol, WorldFromFluidCell(vol, {
         static_cast<float>(x) + 0.5f,
         static_cast<float>(y) + 0.5f,
         static_cast<float>(z) + 0.5f
@@ -607,12 +607,12 @@ namespace
     const float band = std::max(3.5f, static_cast<float>(std::max({ gx, gy, gz })) * 0.085f);
     float keep = 1.0f;
 
-    if (IsOpenFluidFace(vol, { cx, gy, cz })) keep *= Frontier::Mathematics::EvaluateSmoothStep(0.0f, band, static_cast<float>(gy - 1 - cy));
-    if (IsOpenFluidFace(vol, { cx, -1, cz })) keep *= Frontier::Mathematics::EvaluateSmoothStep(0.0f, band, static_cast<float>(cy));
-    if (IsOpenFluidFace(vol, { gx, cy, cz })) keep *= Frontier::Mathematics::EvaluateSmoothStep(0.0f, band, static_cast<float>(gx - 1 - cx));
-    if (IsOpenFluidFace(vol, { -1, cy, cz })) keep *= Frontier::Mathematics::EvaluateSmoothStep(0.0f, band, static_cast<float>(cx));
-    if (IsOpenFluidFace(vol, { cx, cy, gz })) keep *= Frontier::Mathematics::EvaluateSmoothStep(0.0f, band, static_cast<float>(gz - 1 - cz));
-    if (IsOpenFluidFace(vol, { cx, cy, -1 })) keep *= Frontier::Mathematics::EvaluateSmoothStep(0.0f, band, static_cast<float>(cz));
+    if (OpenFluidFaceCondition(vol, { cx, gy, cz })) keep *= Frontier::Mathematics::EvaluateSmoothStep(0.0f, band, static_cast<float>(gy - 1 - cy));
+    if (OpenFluidFaceCondition(vol, { cx, -1, cz })) keep *= Frontier::Mathematics::EvaluateSmoothStep(0.0f, band, static_cast<float>(cy));
+    if (OpenFluidFaceCondition(vol, { gx, cy, cz })) keep *= Frontier::Mathematics::EvaluateSmoothStep(0.0f, band, static_cast<float>(gx - 1 - cx));
+    if (OpenFluidFaceCondition(vol, { -1, cy, cz })) keep *= Frontier::Mathematics::EvaluateSmoothStep(0.0f, band, static_cast<float>(cx));
+    if (OpenFluidFaceCondition(vol, { cx, cy, gz })) keep *= Frontier::Mathematics::EvaluateSmoothStep(0.0f, band, static_cast<float>(gz - 1 - cz));
+    if (OpenFluidFaceCondition(vol, { cx, cy, -1 })) keep *= Frontier::Mathematics::EvaluateSmoothStep(0.0f, band, static_cast<float>(cz));
 
     return Frontier::Mathematics::InterpolateScalar(0.74f, 1.0f, keep);
 }
@@ -628,7 +628,7 @@ namespace
 {
     if (!IsCellInsideVolume(vol, nx, ny, nz))
     {
-        return IsOpenFluidFace(vol, { nx, ny, nz }) ? centreComp : 0.0f;
+        return OpenFluidFaceCondition(vol, { nx, ny, nz }) ? centreComp : 0.0f;
     }
     if (IsSolidAtCellCpu(vol, nx, ny, nz))
     {
@@ -648,7 +648,7 @@ namespace
 {
     if (!IsCellInsideVolume(vol, nx, ny, nz))
     {
-        return IsOpenFluidFace(vol, { nx, ny, nz }) ? 0.0f : centre;
+        return OpenFluidFaceCondition(vol, { nx, ny, nz }) ? 0.0f : centre;
     }
     if (IsSolidAtCellCpu(vol, nx, ny, nz))
     {
@@ -787,7 +787,7 @@ void RunFluidThermodynamicsCpu(
                 const int32_t iy = static_cast<int32_t>(y);
                 const int32_t iz = static_cast<int32_t>(z);
 
-                if (IsSolidAtFluidCell(uniforms.Volume, { ix, iy, iz }))
+                if (SolidAtFluidCellCondition(uniforms.Volume, { ix, iy, iz }))
                 {
                     outputState.Cells[outputState.LinearIndex(ix, iy, iz)] = {};
                     continue;
@@ -970,12 +970,12 @@ void RunFluidGradientCpu(
                 float vy = vel[1] - gy;
                 float vz = vel[2] - gz;
 
-                if (!IsCellInsideVolume(uniforms.Volume, ix - 1, iy, iz) && !IsOpenFluidFace(uniforms.Volume, { ix - 1, iy, iz })) vx = std::max(vx, 0.0f);
-                if (!IsCellInsideVolume(uniforms.Volume, ix + 1, iy, iz) && !IsOpenFluidFace(uniforms.Volume, { ix + 1, iy, iz })) vx = std::min(vx, 0.0f);
-                if (!IsCellInsideVolume(uniforms.Volume, ix, iy - 1, iz) && !IsOpenFluidFace(uniforms.Volume, { ix, iy - 1, iz })) vy = std::max(vy, 0.0f);
-                if (!IsCellInsideVolume(uniforms.Volume, ix, iy + 1, iz) && !IsOpenFluidFace(uniforms.Volume, { ix, iy + 1, iz })) vy = std::min(vy, 0.0f);
-                if (!IsCellInsideVolume(uniforms.Volume, ix, iy, iz - 1) && !IsOpenFluidFace(uniforms.Volume, { ix, iy, iz - 1 })) vz = std::max(vz, 0.0f);
-                if (!IsCellInsideVolume(uniforms.Volume, ix, iy, iz + 1) && !IsOpenFluidFace(uniforms.Volume, { ix, iy, iz + 1 })) vz = std::min(vz, 0.0f);
+                if (!IsCellInsideVolume(uniforms.Volume, ix - 1, iy, iz) && !OpenFluidFaceCondition(uniforms.Volume, { ix - 1, iy, iz })) vx = std::max(vx, 0.0f);
+                if (!IsCellInsideVolume(uniforms.Volume, ix + 1, iy, iz) && !OpenFluidFaceCondition(uniforms.Volume, { ix + 1, iy, iz })) vx = std::min(vx, 0.0f);
+                if (!IsCellInsideVolume(uniforms.Volume, ix, iy - 1, iz) && !OpenFluidFaceCondition(uniforms.Volume, { ix, iy - 1, iz })) vy = std::max(vy, 0.0f);
+                if (!IsCellInsideVolume(uniforms.Volume, ix, iy + 1, iz) && !OpenFluidFaceCondition(uniforms.Volume, { ix, iy + 1, iz })) vy = std::min(vy, 0.0f);
+                if (!IsCellInsideVolume(uniforms.Volume, ix, iy, iz - 1) && !OpenFluidFaceCondition(uniforms.Volume, { ix, iy, iz - 1 })) vz = std::max(vz, 0.0f);
+                if (!IsCellInsideVolume(uniforms.Volume, ix, iy, iz + 1) && !OpenFluidFaceCondition(uniforms.Volume, { ix, iy, iz + 1 })) vz = std::min(vz, 0.0f);
 
                 outputVelocity.Cells[outputVelocity.LinearIndex(ix, iy, iz)] = { vx, vy, vz, 0.0f };
             }

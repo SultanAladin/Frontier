@@ -462,10 +462,10 @@ struct VehicleCurveFile;
                                                          std::map<std::string, std::string> Captions, const std::string& Label);
 
 // 💡 Drawing → sketch: the request becomes one Sketch step on its construction plane (caption "Line1", "Curve2", …).
-//    ComposeSketcherSketch builds the same sketch without touching a document (live preview); a degenerate drawing
+//    AssembleSketcherSketch builds the same sketch without touching a document (live preview); a degenerate drawing
 //    (zero size, collinear arc, coincident spline points) is refused with the reason.
 [[nodiscard]] SketcherCommandOutcome DrawSketcherSketch(SketcherDocument& Document, const SketcherDrawingRequest& Request);
-[[nodiscard]] std::string            ComposeSketcherSketch(const SketcherDrawingRequest& Request, GeometrySpace::Parametric::SketchModel& Sketch);
+[[nodiscard]] std::string            AssembleSketcherSketch(const SketcherDrawingRequest& Request, GeometrySpace::Parametric::SketchModel& Sketch);
 
 // Extrude a sketch step's profile by Distance along its plane normal; the first body is always New, a later one must
 // combine (Union, Difference, Intersection). Refused (document untouched) when the profile or the Boolean refuses.

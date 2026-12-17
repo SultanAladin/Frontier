@@ -276,7 +276,7 @@ void WorldInstanceEditorAdapter::AdoptWorldSceneIntoRegister(
     (void)World::ExecuteWorldSimulationSequence(TargetRegister, 0.0f, false);
 }
 
-World::InstanceToken WorldInstanceEditorAdapter::SpawnInstanceFromDocument(
+World::InstanceToken WorldInstanceEditorAdapter::InstantiateInstanceFromDocument(
     World::WorldInstanceRegister&        TargetRegister,
     const Codecs::InstanceDocumentModel& DocumentModel,
     World::InstanceToken                 EnclosingToken)
@@ -469,7 +469,7 @@ World::InstanceToken WorldInstanceEditorAdapter::SpawnInstanceFromDocument(
     return Token;
 }
 
-World::InstanceToken WorldInstanceEditorAdapter::SpawnInstanceFromFile(
+World::InstanceToken WorldInstanceEditorAdapter::InstantiateInstanceFromFile(
     World::WorldInstanceRegister& TargetRegister,
     const std::filesystem::path&  SourcePath,
     const std::array<float, 3>&   WorldPosition,
@@ -488,7 +488,7 @@ World::InstanceToken WorldInstanceEditorAdapter::SpawnInstanceFromFile(
     }
 
     DecodedModel.PositionMeters = WorldPosition;
-    const World::InstanceToken Token = SpawnInstanceFromDocument(TargetRegister, DecodedModel, EnclosingToken);
+    const World::InstanceToken Token = InstantiateInstanceFromDocument(TargetRegister, DecodedModel, EnclosingToken);
     if (Token.QueryValid() && (BoundOutliner != nullptr))
     {
         const OutlinerSlotToken OutlinerSlot = QueryOutlinerSlot(Token);
@@ -583,7 +583,7 @@ OutlinerSlotToken WorldInstanceEditorAdapter::DuplicateOutlinerBoundSlot(
         ClonedModel.EditorDirectives.OutlinerTitle += " Copy";
     }
 
-    const World::InstanceToken ClonedToken = SpawnInstanceFromDocument(TargetRegister, ClonedModel);
+    const World::InstanceToken ClonedToken = InstantiateInstanceFromDocument(TargetRegister, ClonedModel);
     if (!ClonedToken.QueryValid())
     {
         return OutlinerSlotToken{};
