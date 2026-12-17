@@ -1,0 +1,800 @@
+[
+  {
+    "scene": "desert",
+    "triangles": 721000,
+    "mesh_objects": 277,
+    "bounds_min": [
+      -248.0,
+      -256.0,
+      -11.0
+    ],
+    "bounds_max": [
+      252.0,
+      244.0,
+      43.0
+    ],
+    "size_m": [
+      500.0,
+      500.0,
+      54.0
+    ],
+    "materials": [
+      {
+        "name": "AbyssalSilt",
+        "colour": [
+          0.275,
+          0.268,
+          0.238
+        ],
+        "metallic": 0.0,
+        "roughness": 0.9,
+        "ior": 1.45
+      },
+      {
+        "name": "AlgaeFilm",
+        "colour": [
+          0.078,
+          0.104,
+          0.048
+        ],
+        "metallic": 0.0,
+        "roughness": 0.38,
+        "ior": 1.45
+      },
+      {
+        "name": "CompactSand",
+        "colour": [
+          0.318,
+          0.196,
+          0.102
+        ],
+        "metallic": 0.0,
+        "roughness": 0.86,
+        "ior": 1.45
+      },
+      {
+        "name": "ContainerBlue",
+        "colour": [
+          0.016,
+          0.048,
+          0.082
+        ],
+        "metallic": 0.42,
+        "roughness": 0.58,
+        "ior": 1.45
+      },
+      {
+        "name": "ContainerGrey",
+        "colour": [
+          0.088,
+          0.092,
+          0.088
+        ],
+        "metallic": 0.45,
+        "roughness": 0.6,
+        "ior": 1.45
+      },
+      {
+        "name": "ContainerOchre",
+        "colour": [
+          0.215,
+          0.072,
+          0.026
+        ],
+        "metallic": 0.55,
+        "roughness": 0.62,
+        "ior": 1.45
+      },
+      {
+        "name": "ContainerRust",
+        "colour": [
+          0.15,
+          0.048,
+          0.022
+        ],
+        "metallic": 0.45,
+        "roughness": 0.72,
+        "ior": 1.45
+      },
+      {
+        "name": "CoralBone",
+        "colour": [
+          0.56,
+          0.52,
+          0.44
+        ],
+        "metallic": 0.0,
+        "roughness": 0.7,
+        "ior": 1.45
+      },
+      {
+        "name": "CoralCrimson",
+        "colour": [
+          0.33,
+          0.082,
+          0.092
+        ],
+        "metallic": 0.0,
+        "roughness": 0.62,
+        "ior": 1.45
+      },
+      {
+        "name": "CoralOchre",
+        "colour": [
+          0.42,
+          0.205,
+          0.062
+        ],
+        "metallic": 0.0,
+        "roughness": 0.66,
+        "ior": 1.45
+      },
+      {
+        "name": "CoralRose",
+        "colour": [
+          0.38,
+          0.155,
+          0.175
+        ],
+        "metallic": 0.0,
+        "roughness": 0.6,
+        "ior": 1.45
+      },
+      {
+        "name": "DeckPine",
+        "colour": [
+          0.286,
+          0.196,
+          0.104
+        ],
+        "metallic": 0.0,
+        "roughness": 0.74,
+        "ior": 1.45
+      },
+      {
+        "name": "DeckSteel",
+        "colour": [
+          0.058,
+          0.06,
+          0.062
+        ],
+        "metallic": 0.88,
+        "roughness": 0.54,
+        "ior": 1.45
+      },
+      {
+        "name": "DesertLimestone",
+        "colour": [
+          0.268,
+          0.202,
+          0.146
+        ],
+        "metallic": 0.0,
+        "roughness": 0.88,
+        "ior": 1.45
+      },
+      {
+        "name": "DuneSand",
+        "colour": [
+          0.455,
+          0.3,
+          0.156
+        ],
+        "metallic": 0.0,
+        "roughness": 0.92,
+        "ior": 1.45
+      },
+      {
+        "name": "HempRope",
+        "colour": [
+          0.215,
+          0.176,
+          0.106
+        ],
+        "metallic": 0.0,
+        "roughness": 0.86,
+        "ior": 1.45
+      },
+      {
+        "name": "HullEnamel",
+        "colour": [
+          0.038,
+          0.062,
+          0.072
+        ],
+        "metallic": 0.3,
+        "roughness": 0.46,
+        "ior": 1.45
+      },
+      {
+        "name": "KelpBlade",
+        "colour": [
+          0.052,
+          0.088,
+          0.04
+        ],
+        "metallic": 0.0,
+        "roughness": 0.55,
+        "ior": 1.45
+      },
+      {
+        "name": "LifeboatEnamel",
+        "colour": [
+          0.52,
+          0.23,
+          0.055
+        ],
+        "metallic": 0.1,
+        "roughness": 0.42,
+        "ior": 1.45
+      },
+      {
+        "name": "ManganeseBronze",
+        "colour": [
+          0.36,
+          0.235,
+          0.098
+        ],
+        "metallic": 1.0,
+        "roughness": 0.4,
+        "ior": 1.45
+      },
+      {
+        "name": "PortholeGlass",
+        "colour": [
+          0.012,
+          0.02,
+          0.024
+        ],
+        "metallic": 0.0,
+        "roughness": 0.08,
+        "ior": 1.52
+      },
+      {
+        "name": "PrimerGrey",
+        "colour": [
+          0.135,
+          0.14,
+          0.142
+        ],
+        "metallic": 0.25,
+        "roughness": 0.55,
+        "ior": 1.45
+      },
+      {
+        "name": "ReefLimestone",
+        "colour": [
+          0.255,
+          0.242,
+          0.212
+        ],
+        "metallic": 0.0,
+        "roughness": 0.82,
+        "ior": 1.45
+      },
+      {
+        "name": "RustSteel",
+        "colour": [
+          0.128,
+          0.058,
+          0.028
+        ],
+        "metallic": 0.72,
+        "roughness": 0.77,
+        "ior": 1.45
+      },
+      {
+        "name": "SardineScale",
+        "colour": [
+          0.3,
+          0.32,
+          0.345
+        ],
+        "metallic": 0.8,
+        "roughness": 0.26,
+        "ior": 1.45
+      },
+      {
+        "name": "SeaSurface",
+        "colour": [
+          0.01,
+          0.045,
+          0.058
+        ],
+        "metallic": 0.0,
+        "roughness": 0.095,
+        "ior": 1.333
+      },
+      {
+        "name": "ShipBrass",
+        "colour": [
+          0.56,
+          0.4,
+          0.15
+        ],
+        "metallic": 1.0,
+        "roughness": 0.32,
+        "ior": 1.45
+      },
+      {
+        "name": "SunbleachedOak",
+        "colour": [
+          0.196,
+          0.135,
+          0.074
+        ],
+        "metallic": 0.0,
+        "roughness": 0.68,
+        "ior": 1.45
+      },
+      {
+        "name": "SuspendedMatter",
+        "colour": [
+          0.48,
+          0.51,
+          0.48
+        ],
+        "metallic": 0.0,
+        "roughness": 0.8,
+        "ior": 1.45
+      },
+      {
+        "name": "TarpaulinCanvas",
+        "colour": [
+          0.395,
+          0.36,
+          0.29
+        ],
+        "metallic": 0.0,
+        "roughness": 0.88,
+        "ior": 1.45
+      },
+      {
+        "name": "TarredOak",
+        "colour": [
+          0.048,
+          0.031,
+          0.019
+        ],
+        "metallic": 0.0,
+        "roughness": 0.56,
+        "ior": 1.45
+      },
+      {
+        "name": "WeatheredOak",
+        "colour": [
+          0.146,
+          0.098,
+          0.052
+        ],
+        "metallic": 0.0,
+        "roughness": 0.64,
+        "ior": 1.45
+      },
+      {
+        "name": "WindSand",
+        "colour": [
+          0.505,
+          0.345,
+          0.18
+        ],
+        "metallic": 0.0,
+        "roughness": 0.93,
+        "ior": 1.45
+      },
+      {
+        "name": "WroughtIron",
+        "colour": [
+          0.105,
+          0.1,
+          0.094
+        ],
+        "metallic": 1.0,
+        "roughness": 0.6,
+        "ior": 1.45
+      }
+    ],
+    "glb_bytes": 19305568,
+    "glb_path": "Site/assets/wreck_desert.glb",
+    "seconds": 6.8
+  },
+  {
+    "scene": "abyss",
+    "triangles": 588693,
+    "mesh_objects": 527,
+    "bounds_min": [
+      -150.0,
+      -150.0,
+      -32.0
+    ],
+    "bounds_max": [
+      150.0,
+      150.0,
+      28.0
+    ],
+    "size_m": [
+      300.0,
+      300.0,
+      60.0
+    ],
+    "materials": [
+      {
+        "name": "AbyssalSilt",
+        "colour": [
+          0.275,
+          0.268,
+          0.238
+        ],
+        "metallic": 0.0,
+        "roughness": 0.9,
+        "ior": 1.45
+      },
+      {
+        "name": "AlgaeFilm",
+        "colour": [
+          0.078,
+          0.104,
+          0.048
+        ],
+        "metallic": 0.0,
+        "roughness": 0.38,
+        "ior": 1.45
+      },
+      {
+        "name": "CompactSand",
+        "colour": [
+          0.318,
+          0.196,
+          0.102
+        ],
+        "metallic": 0.0,
+        "roughness": 0.86,
+        "ior": 1.45
+      },
+      {
+        "name": "ContainerBlue",
+        "colour": [
+          0.016,
+          0.048,
+          0.082
+        ],
+        "metallic": 0.42,
+        "roughness": 0.58,
+        "ior": 1.45
+      },
+      {
+        "name": "ContainerGrey",
+        "colour": [
+          0.088,
+          0.092,
+          0.088
+        ],
+        "metallic": 0.45,
+        "roughness": 0.6,
+        "ior": 1.45
+      },
+      {
+        "name": "ContainerOchre",
+        "colour": [
+          0.215,
+          0.072,
+          0.026
+        ],
+        "metallic": 0.55,
+        "roughness": 0.62,
+        "ior": 1.45
+      },
+      {
+        "name": "ContainerRust",
+        "colour": [
+          0.15,
+          0.048,
+          0.022
+        ],
+        "metallic": 0.45,
+        "roughness": 0.72,
+        "ior": 1.45
+      },
+      {
+        "name": "CoralBone",
+        "colour": [
+          0.56,
+          0.52,
+          0.44
+        ],
+        "metallic": 0.0,
+        "roughness": 0.7,
+        "ior": 1.45
+      },
+      {
+        "name": "CoralCrimson",
+        "colour": [
+          0.33,
+          0.082,
+          0.092
+        ],
+        "metallic": 0.0,
+        "roughness": 0.62,
+        "ior": 1.45
+      },
+      {
+        "name": "CoralOchre",
+        "colour": [
+          0.42,
+          0.205,
+          0.062
+        ],
+        "metallic": 0.0,
+        "roughness": 0.66,
+        "ior": 1.45
+      },
+      {
+        "name": "CoralRose",
+        "colour": [
+          0.38,
+          0.155,
+          0.175
+        ],
+        "metallic": 0.0,
+        "roughness": 0.6,
+        "ior": 1.45
+      },
+      {
+        "name": "DeckPine",
+        "colour": [
+          0.286,
+          0.196,
+          0.104
+        ],
+        "metallic": 0.0,
+        "roughness": 0.74,
+        "ior": 1.45
+      },
+      {
+        "name": "DeckSteel",
+        "colour": [
+          0.058,
+          0.06,
+          0.062
+        ],
+        "metallic": 0.88,
+        "roughness": 0.54,
+        "ior": 1.45
+      },
+      {
+        "name": "DesertLimestone",
+        "colour": [
+          0.268,
+          0.202,
+          0.146
+        ],
+        "metallic": 0.0,
+        "roughness": 0.88,
+        "ior": 1.45
+      },
+      {
+        "name": "DuneSand",
+        "colour": [
+          0.455,
+          0.3,
+          0.156
+        ],
+        "metallic": 0.0,
+        "roughness": 0.92,
+        "ior": 1.45
+      },
+      {
+        "name": "HempRope",
+        "colour": [
+          0.215,
+          0.176,
+          0.106
+        ],
+        "metallic": 0.0,
+        "roughness": 0.86,
+        "ior": 1.45
+      },
+      {
+        "name": "HullEnamel",
+        "colour": [
+          0.038,
+          0.062,
+          0.072
+        ],
+        "metallic": 0.3,
+        "roughness": 0.46,
+        "ior": 1.45
+      },
+      {
+        "name": "KelpBlade",
+        "colour": [
+          0.052,
+          0.088,
+          0.04
+        ],
+        "metallic": 0.0,
+        "roughness": 0.55,
+        "ior": 1.45
+      },
+      {
+        "name": "LifeboatEnamel",
+        "colour": [
+          0.52,
+          0.23,
+          0.055
+        ],
+        "metallic": 0.1,
+        "roughness": 0.42,
+        "ior": 1.45
+      },
+      {
+        "name": "ManganeseBronze",
+        "colour": [
+          0.36,
+          0.235,
+          0.098
+        ],
+        "metallic": 1.0,
+        "roughness": 0.4,
+        "ior": 1.45
+      },
+      {
+        "name": "PortholeGlass",
+        "colour": [
+          0.012,
+          0.02,
+          0.024
+        ],
+        "metallic": 0.0,
+        "roughness": 0.08,
+        "ior": 1.52
+      },
+      {
+        "name": "PrimerGrey",
+        "colour": [
+          0.135,
+          0.14,
+          0.142
+        ],
+        "metallic": 0.25,
+        "roughness": 0.55,
+        "ior": 1.45
+      },
+      {
+        "name": "ReefLimestone",
+        "colour": [
+          0.255,
+          0.242,
+          0.212
+        ],
+        "metallic": 0.0,
+        "roughness": 0.82,
+        "ior": 1.45
+      },
+      {
+        "name": "RustSteel",
+        "colour": [
+          0.128,
+          0.058,
+          0.028
+        ],
+        "metallic": 0.72,
+        "roughness": 0.77,
+        "ior": 1.45
+      },
+      {
+        "name": "SardineScale",
+        "colour": [
+          0.3,
+          0.32,
+          0.345
+        ],
+        "metallic": 0.8,
+        "roughness": 0.26,
+        "ior": 1.45
+      },
+      {
+        "name": "SeaSurface",
+        "colour": [
+          0.01,
+          0.045,
+          0.058
+        ],
+        "metallic": 0.0,
+        "roughness": 0.095,
+        "ior": 1.333
+      },
+      {
+        "name": "ShipBrass",
+        "colour": [
+          0.56,
+          0.4,
+          0.15
+        ],
+        "metallic": 1.0,
+        "roughness": 0.32,
+        "ior": 1.45
+      },
+      {
+        "name": "SunbleachedOak",
+        "colour": [
+          0.196,
+          0.135,
+          0.074
+        ],
+        "metallic": 0.0,
+        "roughness": 0.68,
+        "ior": 1.45
+      },
+      {
+        "name": "SuspendedMatter",
+        "colour": [
+          0.48,
+          0.51,
+          0.48
+        ],
+        "metallic": 0.0,
+        "roughness": 0.8,
+        "ior": 1.45
+      },
+      {
+        "name": "TarpaulinCanvas",
+        "colour": [
+          0.395,
+          0.36,
+          0.29
+        ],
+        "metallic": 0.0,
+        "roughness": 0.88,
+        "ior": 1.45
+      },
+      {
+        "name": "TarredOak",
+        "colour": [
+          0.048,
+          0.031,
+          0.019
+        ],
+        "metallic": 0.0,
+        "roughness": 0.56,
+        "ior": 1.45
+      },
+      {
+        "name": "WeatheredOak",
+        "colour": [
+          0.146,
+          0.098,
+          0.052
+        ],
+        "metallic": 0.0,
+        "roughness": 0.64,
+        "ior": 1.45
+      },
+      {
+        "name": "WindSand",
+        "colour": [
+          0.505,
+          0.345,
+          0.18
+        ],
+        "metallic": 0.0,
+        "roughness": 0.93,
+        "ior": 1.45
+      },
+      {
+        "name": "WroughtIron",
+        "colour": [
+          0.105,
+          0.1,
+          0.094
+        ],
+        "metallic": 1.0,
+        "roughness": 0.6,
+        "ior": 1.45
+      }
+    ],
+    "glb_bytes": 10264900,
+    "glb_path": "Site/assets/wreck_abyss.glb",
+    "seconds": 20.0
+  }
+]

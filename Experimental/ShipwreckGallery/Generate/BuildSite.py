@@ -21,30 +21,44 @@ RESULTS = os.path.join(ROOT, "Results")
 
 SCENE_FRAMES = {
     "desert": [
-        ("desert_hero", "Desert hero", "Broken galleon settled in a deflation flat, steel coaster stranded on the lee dune."),
-        ("desert_breach", "Hull breach study", "Torn planking, exposed frames, silt fill, cap rail and gun-deck structures."),
-        ("desert_wide", "Dune approach", "Both generations in one frame: timber ribcage against welded plate."),
-        ("desert_coaster", "Coaster study", "Corrugated containers, deck crane, funnel, portholes, and railing runs."),
+        ("desert_hero", "The galleon and the coaster",
+         "A 38 m carvel hull heeled into a deflation flat, torn open along the starboard side, with a "
+         "64 m welded steel coaster stranded on the lee dune behind it."),
+        ("desert_breach", "Deck, bulwark and carved breach",
+         "Low along the starboard quarter: the breach volumes have deleted planking and left frames "
+         "standing proud, the cap rail runs on its posts, and deck stores have slid to the low side."),
+        ("desert_wide", "Broadside",
+         "The whole hull in one frame: sheer line, wales, ragged breach forward, stepped castles aft, "
+         "and the keel line disappearing into the sand."),
+        ("desert_coaster", "Coaster deck study",
+         "Welded plate with butt seams and raised strakes, portholes, railing runs, corrugated "
+         "containers, and the funnel of the steel coaster."),
     ],
     "abyss": [
-        ("abyss_hero", "Abyss hero", "Forward half on its beam in 20 m of water, surface ripples and shafts overhead."),
-        ("abyss_propeller", "Stern study", "Bronze propeller, rudder, wheelhouse block, funnel, and colonised plate."),
-        ("abyss_wide", "Reef panorama", "Both freighter halves and the collapsed brig across the reef shelf."),
+        ("abyss_hero", "Forward half on its beam",
+         "The welded bow section rolled onto its side in 21 m of water, main deck facing the reef, "
+         "with the rippled surface overhead and coral taking the plate."),
+        ("abyss_propeller", "Stern, propeller and rudder",
+         "The after half's bronze propeller and rudder still in place, wheelhouse block, funnel, and "
+         "containers holding their lashings."),
+        ("abyss_wide", "Reef panorama",
+         "Both freighter halves and the collapsed wooden brig across the limestone shelf."),
     ],
 }
 
 HOTSPOTS = {
     "desert_hero": [
-        (30.0, 42.0, "Carved shell", "Planking deleted inside a breach volume; solidified plate exposes torn edges."),
-        (63.0, 36.0, "Worked deck", "Individual cambered planks with staggered joints and sand fill between."),
-        (44.0, 20.0, "Standing mast", "Tapered lower mast, top platform, hoops, shroud fan, and ratline ladder."),
-        (78.0, 26.0, "Steel coaster", "Welded shell with plate seams, containers, crane, and funnel."),
+        (31.0, 55.0, "Carved shell", "Planking deleted inside a breach volume; the solidified shell exposes torn edges and the frames behind them."),
+        (64.0, 54.0, "Worked deck", "Individual cambered planks with staggered butt joints; sand has drifted into the low side."),
+        (49.0, 23.0, "Standing mast", "Tapered lower mast with hoops, top platform, shroud fan, and a ratline ladder."),
+        (76.0, 16.0, "Steel coaster", "Welded shell with plate seams and raised strakes, deck railing, funnel, and vents."),
+        (22.0, 31.0, "Quarterdeck", "Planked castle with a tumblehome wall, dark stern lights, and a capped rail."),
     ],
     "abyss_hero": [
-        (34.0, 30.0, "Fracture face", "Complementary breach between the two halves; frames and plate lips exposed."),
-        (66.0, 26.0, "Coral colonisation", "Branching coral and sea fans seated on the shell surface normal."),
-        (50.0, 12.0, "Surface window", "Rippled transmission surface seen from below at 1.333 IOR."),
-        (24.0, 62.0, "Reef shelf", "Limestone pavement with silt banks, kelp blades, and spilled containers."),
+        (42.0, 74.0, "Surface swell", "A 12 m swell surface seen from below through a 1.333 transmission shader."),
+        (68.0, 55.0, "Colonised plate", "Branching coral and sea fans seated on the shell normal, algae fillets on the welds."),
+        (30.0, 44.0, "Fracture face", "The torn end of the forward half: frames, deck edge, and plate lips left open."),
+        (26.0, 62.0, "Silt plain", "Fine silt with ripples, fallen debris, and the shadow of the hull."),
     ],
 }
 

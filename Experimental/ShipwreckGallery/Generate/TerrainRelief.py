@@ -412,7 +412,7 @@ def BuildWaterSurface(Name, Material, Centre, Extent=90.0, Columns=170, Amplitud
     Fine = FractalNoise(np.stack([X * 2.6, Y * 2.6, np.zeros_like(X)], axis=1), 2, Seed + 33)
 
     Height = (SwellA * 0.55 + SwellB * 0.30) * Amplitude
-    Height += (Chop - 0.5) * Amplitude * 1.1 + (Fine - 0.5) * Amplitude * 0.28
+    Height += (Chop - 0.5) * Amplitude * 0.36 + (Fine - 0.5) * Amplitude * 0.08
     Vertices = np.stack([X, Y, Height + Centre[2]], axis=1)
     Faces = []
     for Row in range(Columns - 1):

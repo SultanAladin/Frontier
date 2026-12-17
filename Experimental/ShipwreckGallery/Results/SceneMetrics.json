@@ -1,7 +1,7 @@
 [
   {
     "scene": "desert",
-    "triangles": 719720,
+    "triangles": 721000,
     "mesh_objects": 277,
     "bounds_min": [
       -248.0,
@@ -165,12 +165,12 @@
       {
         "name": "DesertLimestone",
         "colour": [
-          0.335,
-          0.3,
-          0.245
+          0.268,
+          0.202,
+          0.146
         ],
         "metallic": 0.0,
-        "roughness": 0.84,
+        "roughness": 0.88,
         "ior": 1.45
       },
       {
@@ -302,7 +302,7 @@
           0.058
         ],
         "metallic": 0.0,
-        "roughness": 0.035,
+        "roughness": 0.095,
         "ior": 1.333
       },
       {
@@ -394,13 +394,13 @@
         "ior": 1.45
       }
     ],
-    "glb_bytes": 19302644,
+    "glb_bytes": 19305568,
     "glb_path": "Site/assets/wreck_desert.glb",
-    "seconds": 11.1
+    "seconds": 6.8
   },
   {
     "scene": "abyss",
-    "triangles": 586965,
+    "triangles": 588693,
     "mesh_objects": 527,
     "bounds_min": [
       -150.0,
@@ -564,12 +564,12 @@
       {
         "name": "DesertLimestone",
         "colour": [
-          0.335,
-          0.3,
-          0.245
+          0.268,
+          0.202,
+          0.146
         ],
         "metallic": 0.0,
-        "roughness": 0.84,
+        "roughness": 0.88,
         "ior": 1.45
       },
       {
@@ -701,7 +701,7 @@
           0.058
         ],
         "metallic": 0.0,
-        "roughness": 0.035,
+        "roughness": 0.095,
         "ior": 1.333
       },
       {
@@ -793,8 +793,8 @@
         "ior": 1.45
       }
     ],
-    "glb_bytes": 10269260,
+    "glb_bytes": 10264900,
     "glb_path": "Site/assets/wreck_abyss.glb",
-    "seconds": 33.7
+    "seconds": 20.0
   }
 ]

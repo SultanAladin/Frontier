@@ -67,7 +67,7 @@ def BuildMaterialArchive():
     NodeTree = Water.node_tree
     BSDF = NodeTree.nodes["Principled BSDF"]
     BSDF.inputs["Transmission Weight"].default_value = 1.0
-    BSDF.inputs["Roughness"].default_value = 0.035
+    BSDF.inputs["Roughness"].default_value = 0.095
     BSDF.inputs["IOR"].default_value = 1.333
 
     Snow = Materials["MarineSnow"]

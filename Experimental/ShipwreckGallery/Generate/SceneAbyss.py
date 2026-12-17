@@ -383,9 +383,11 @@ def BuildAbyssEnvironment(Materials, Collection):
                                        Rotation=(SF.RotationX(Tilt) @ SF.RotationZ(Yaw)),
                                        Shade=Shade))
 
+    # 📝 Broad swell only: fine chop on a 1.333 transmission surface reads as bubble wrap from
+    #    below, so the wavelength is raised and the ripple terms are damped in TerrainRelief.
     Surface = TR.BuildWaterSurface("SeaSurface", Materials["Water"], (0.0, 0.0, 7.5),
-                                   Extent=110.0, Columns=190, Amplitude=0.55,
-                                   Wavelength=6.5, Seed=12)
+                                   Extent=110.0, Columns=190, Amplitude=0.34,
+                                   Wavelength=12.0, Seed=12)
     Parts.append(Surface)
     return Parts
 
