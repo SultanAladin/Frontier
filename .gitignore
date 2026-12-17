@@ -49,3 +49,9 @@ _AgentScratch/
 *.lib
 /google_drive/
 **/Saved/
+
+# Headless Blender runtime for the shipwreck exhibit (built by Generate/PrepareRuntime.sh).
+Experimental/ShipwreckGallery/.venv/
+Experimental/ShipwreckGallery/.venv-scene/
+.venv/
+.venv-scene/

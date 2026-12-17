@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipwreck Surfaces · Desert and Abyss</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="mark">FRONTIER · EXHIBIT</div>
+  <h1>Shipwreck Surfaces</h1>
+  <p class="lede">Two playable-scale wrecks built from continuous lofts: a timber galleon broken in the
+  dunes and a welded freighter snapped on a reef. Flat physical materials, no sampled bitmaps, no
+  generated imagery. Every surface below is procedural geometry rendered with Cycles.</p>
+  <div class="pills">
+    <span>0 triangles</span>
+    <span>Desert 0</span>
+    <span>Abyss 0</span>
+    <span>flat PBR only</span>
+    <span>glTF export</span>
+  </div>
+  <p class='notice'>Render queue still running: desert_breach, desert_wide, desert_coaster, abyss_hero, abyss_propeller, abyss_wide</p>
+</header>
+
+<nav class="chapters">
+  <a href="#desert">01 Desert</a>
+  <a href="#abyss">02 Abyss</a>
+  <a href="#pipeline">03 Pipeline</a>
+  <a href="#use">04 Use in engine</a>
+</nav>
+
+<main>
+<section class='scene'><h2>01 · Desert wreck</h2><figure class='frame' id='desert_hero'><div class='viewport'><img src='assets/desert_hero.png' alt='Desert hero' loading='lazy'><button class='hotspot' style='left:30.0%;top:42.0%' data-label='Carved shell' data-text='Planking deleted inside a breach volume; solidified plate exposes torn edges.'><span>1</span></button><button class='hotspot' style='left:63.0%;top:36.0%' data-label='Worked deck' data-text='Individual cambered planks with staggered joints and sand fill between.'><span>2</span></button><button class='hotspot' style='left:44.0%;top:20.0%' data-label='Standing mast' data-text='Tapered lower mast, top platform, hoops, shroud fan, and ratline ladder.'><span>3</span></button><button class='hotspot' style='left:78.0%;top:26.0%' data-label='Steel coaster' data-text='Welded shell with plate seams, containers, crane, and funnel.'><span>4</span></button></div><figcaption><h3>Desert hero</h3><p>Broken galleon settled in a deflation flat, steel coaster stranded on the lee dune.</p><div class='meta'></div></figcaption></figure></section>
+<section class='scene'><h2>02 · Abyssal wreck</h2></section>
+
+<section class="pipeline" id="pipeline">
+  <h2>03 · Geometry pipeline</h2>
+  <p class="standfirst">Six generators turn a hull specification into plating, structure, damage, growth,
+  and light. Nothing is modelled by hand, so every dimension stays consistent and every wreck can be
+  re-rolled with a new seed.</p>
+  <div class="steps">
+    <article><h3>Station loft</h3><p>An analytic section per station: keel rocker, superelliptic bilge,
+    flare, tumblehome, cambered deck ribbon. Two mirrored quad grids, no poles.</p></article>
+    <article><h3>Strakes and seams</h3><p>Plank joints are valleys cut into the girth parameter; steel
+    hulls get welded butt seams and eight raised strakes instead. Relief, not texture.</p></article>
+    <article><h3>Frames and fittings</h3><p>Transverse frames, wales, bulwarks with cap rails and posts,
+    masts with hoops and tops, shrouds with ratlines, containers, cranes, propellers.</p></article>
+    <article><h3>Damage</h3><p>Breach volumes delete faces; a ragged pass displaces the open boundary
+    and solidify exposes plate thickness, leaving torn lips rather than a clean cut.</p></article>
+    <article><h3>Ground and growth</h3><p>One analytic ground field feeds both the fine sand patch and
+    the surrounding dune ring, so no seam can open. Coral seats on the shell normal.</p></article>
+    <article><h3>Medium and light</h3><p>Dust or water volumes with noise-stretched density for shafts,
+    one physical sun, flat materials carrying a per-vertex weathering field.</p></article>
+  </div>
+  <div class="bars">
+    <div class="bar"><span>Desert</span><i style="width:100%"></i><em>0</em></div>
+    <div class="bar"><span>Abyss</span><i style="width:64%"></i><em>0</em></div>
+  </div>
+</section>
+
+<section class="pipeline" id="use">
+  <h2>04 · Using these in an engine</h2>
+  <div class="twocol">
+    <div>
+      <h3>What you get</h3>
+      <ul>
+        <li>Binary glTF per scene with flat Principled materials carried as PBR factors.</li>
+        <li>Metres, Z-up in Blender, Y-up after export, origin at the wreck centre.</li>
+        <li>Separate hull halves, fittings, ground, and growth objects for LOD and streaming.</li>
+        <li>Generator scripts: re-run with another seed for a different wreck of the same class.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>AAA notes</h3>
+      <ul>
+        <li>Hull shells are quad-dominant lofts: decimate with planar collapse and keep the silhouette.</li>
+        <li>Frames and fittings are already batched per material, so draw calls stay low.</li>
+        <li>Weathering lives in a vertex colour attribute: multiply it into your material or bake to a mask.</li>
+        <li>Breach edges are open after solidify: keep them two-sided or patch for collision.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Generated with Blender 5.0 (bpy) headless on CPU. Frames rendered with Cycles and denoised with
+  OpenImageDenoise. Flat materials, no image maps, no AI-generated imagery.</p>
+  <p class="small">Reproduce: <code>Generate/PrepareRuntime.sh</code> then
+  <code>Generate/RenderAll.sh</code> and <code>Generate/ExportInterchange.py</code>, then
+  <code>python3 Generate/BuildSite.py</code>.</p>
+</footer>
+<div class="lightbox" id="lightbox"><img alt=""><button class="close">×</button></div>
+<script src="app.js"></script>
+</body>
+</html>

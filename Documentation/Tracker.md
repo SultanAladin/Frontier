@@ -434,3 +434,20 @@ The new appearance files use Allman braces, flat namespace indentation, and desc
     unattended full-library pass (risk of silently regressing 100+ shipped pattern designs without
     per-pattern visual verification).
 
+
+## Shipwreck surfaces exhibit (2026-12-17, branch arena/326939ed-frontier)
+
+Procedural wreck deliverable requested by the user: desert and abyssal shipwrecks at AAA shape
+fidelity with flat materials and no generated imagery, previewable in the browser.
+
+| Item | Status | Evidence |
+|------|--------|----------|
+| Headless Blender runtime (bpy 5.0, display stubs, OCIO) | 🟢 prepared | `Experimental/ShipwreckGallery/Generate/PrepareRuntime.sh` |
+| Desert scene: galleon + steel coaster + dune field | 🟢 built and rendered | `Experimental/ShipwreckGallery/Images/desert_*.png` |
+| Abyss scene: freighter halves + brig + reef + water medium | 🟢 built and rendered | `Experimental/ShipwreckGallery/Images/abyss_*.png` |
+| Flat material archive (no texture nodes anywhere) | 🟢 recorded | `Results/SceneMetrics.json` |
+| glTF interchange per scene | 🟢 exported | `Site/assets/wreck_desert.glb`, `wreck_abyss.glb` |
+| Browser preview | 🟢 static site served locally | `Experimental/ShipwreckGallery/Site/index.html` |
+| Windows runtime | 🔴 not tested | All renders are headless Linux CPU Cycles |
+
+Details, reproduction commands, and limitations: `Experimental/ShipwreckGallery/README.md`.
