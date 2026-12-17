@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Frontier // Scrap Basin — Bare Shack Variations (T75) &amp; Lookdev History</title>
+<title>Frontier // Scrap Basin — Vibrant Shack &amp; Container Variations (T76)</title>
 <style>
   :root {
     --bg: #0f0e0c;
@@ -194,18 +194,19 @@
 <header>
   <div>
     <div class="kicker">FRONTIER // EXPERIMENTAL / SCRAP BASIN LOOKDEV</div>
-    <h1>Bare Shack Variations (T75) &amp; Lookdev History</h1>
+    <h1>Vibrant Shack &amp; Container Variations (T76)</h1>
   </div>
   <div class="badges">
     <div class="badge">ENGINE <strong>Blender 5.0.1 Cycles CPU · AgX</strong></div>
-    <div class="badge">PROPS <strong>ZERO (bare shacks only)</strong></div>
-    <div class="badge">T75 LINEUP <strong>4 Variants · 641 obj · 242k verts</strong></div>
+    <div class="badge">SET DRESSING <strong>None · architecture studies</strong></div>
+    <div class="badge">T76 LINEUP <strong>5 Variants · 366 obj · 138k verts</strong></div>
     <div class="badge">SCANS <strong>7 × 4K Quixel Megascans</strong></div>
   </div>
 </header>
 
 <nav class="tabs">
-  <button class="active" data-tab="t75-vars">Bare Variations (T75)</button>
+  <button class="active" data-tab="t76-vars">Vibrant Variations (T76)</button>
+  <button data-tab="t75-vars">Bare Variations (T75)</button>
   <button data-tab="t74-bare">Bare Shack v2 (T74)</button>
   <button data-tab="t73-shacks">Shacks &amp; Hero AC (T73)</button>
   <button data-tab="t73-kit">Component Presets &amp; 4K Variants</button>
@@ -214,8 +215,88 @@
 </nav>
 
 <main>
-  <!-- TAB 0: T75 BARE SHACK VARIATIONS -->
-  <div id="t75-vars" class="tab-pane active">
+  <!-- TAB 0: T76 VIBRANT SHACK & CONTAINER VARIATIONS -->
+  <div id="t76-vars" class="tab-pane active">
+    <section>
+      <h2>Five Reference-Inspired Shack &amp; Container Builds <span>Vibrant weathered metal · stair silhouettes · clean roof junctions · no set-dressing props</span></h2>
+      <figure onclick="openLB(this)">
+        <img src="shack_t76_lineup.png?v=76" alt="Lineup of five colorful post-apocalyptic shack and shipping-container architectural variations" />
+        <figcaption><strong>shack_t76_lineup.png</strong><span>Left → right: staggered container tower · single container shack · cantilevered two-storey shack · full-corrugated shack · L-shaped gable-roof shack</span></figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Individual Hero Renders <span>Click any image to zoom · the L-shaped roof shows the corrected hip and valley cuts</span></h2>
+      <div class="grid-2">
+        <figure onclick="openLB(this)">
+          <img src="shack_t76_containers.png?v=76" alt="Staggered stack of vivid cyan, teal, crimson and orange shipping-container shacks with stairs and walkways" />
+          <figcaption><strong>shack_t76_containers.png</strong><span>Staggered ISO container tower + single-container house · steel stairs and access decks</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t76_full_corrugated.png?v=76" alt="Fully corrugated post-apocalyptic shack with internal timber framing, armor patches and a side stair to a roof landing" />
+          <figcaption><strong>shack_t76_full_corrugated.png</strong><span>Continuous corrugated-metal shell · timber support frame kept inside · side-hugging stair</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t76_cantilever.png?v=76" alt="Two-storey cantilevered shack with heavy knee braces, side stair and a safety-yellow landing rail" />
+          <figcaption><strong>shack_t76_cantilever.png</strong><span>Offset upper storey · heavy timber knee braces · exterior stair to a railed entry landing</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t76_lvalley.png?v=76" alt="L-shaped corrugated shack with cleanly cut gable-roof hip and valley intersections and metal flashing" />
+          <figcaption><strong>shack_t76_lvalley.png</strong><span>Clean valley + hip intersections · extended ridge cap · closed east gable</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>Architecture &amp; Construction Breakdown <span>Reference-led silhouettes, stairs, roofs and material systems</span></h2>
+      <table>
+        <thead>
+          <tr><th>Study</th><th>Building form</th><th>Stair / access silhouette</th><th>Roof / exterior system</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>ContainerStack</code></td><td>Three staggered ISO shipping-container modules forming a narrow vertical tower</td><td>External steel fire-escape flights and connecting walkways link the levels</td><td>Ribbed container shells, corner castings and vivid teal, crimson and burnt-orange panels</td></tr>
+          <tr><td><code>SingleISO</code></td><td>One 20-foot container converted into a compact shack</td><td>Side stair rises to a rooftop landing; cargo-door hardware and cut-in openings retain the container read</td><td>Continuous ribbed steel container skin with bright cyan/blue paint and weathering</td></tr>
+          <tr><td><code>Cantilever</code></td><td>Ground-level bay with an offset, overhanging upper room</td><td>Side stair climbs to the upper entry landing, with a high-contrast safety-yellow rail</td><td>Mixed salvaged cladding; the cantilever is visibly carried by thick timber knee braces</td></tr>
+          <tr><td><code>FullCorrugated</code></td><td>Compact rectangular shack wrapped on all four sides</td><td>Side-hugging stair and corner landing keep the access path tight to the building</td><td>Corrugated metal covers the complete exterior; timber studs/supports sit inside the shell</td></tr>
+          <tr><td><code>LShapeCleanValley</code></td><td>Intersecting gable-roof wings in a true L footprint</td><td>Roof-end gables and eaves are closed at the outside edges</td><td>Sheet strips are split at the crossing and bisected to form distinct clean valley/hip seams, with flashing and a continuous ridge cap</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>What Changed in T76 <span>Vibrant paint over real scanned metal · weathered rather than toy-like</span></h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Shape &amp; Stair Placement</h3>
+          <ul>
+            <li>Stairs follow the building edge and land at a usable roof or upper-storey deck instead of floating beside the silhouette.</li>
+            <li>Added staggered container access, a side-hugging corrugated-shack stair, and a braced cantilever entry stair.</li>
+            <li>Varied the footprint and roof profile across a tower, ISO box, offset two-storey form, full-metal box, and L-shaped gable.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Clean Roof Intersections</h3>
+          <ul>
+            <li>Split north-slope roof sheets at the L-roof ridge crossing so no sheet straddles both cuts.</li>
+            <li>Cut the concave valley and convex hip on their own planes; leave the unobstructed south slope whole.</li>
+            <li>Extended the ridge cap and hip flashing to the eave corner, and sealed the previously open east gable.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Vibrant Weathered Palette</h3>
+          <ul>
+            <li>Introduced cyan, teal, crimson, cobalt, forest green, mint, mustard, safety yellow, burnt orange, brick red and slate blue.</li>
+            <li>Kept scanned rust, scratched paint, dust and metallic response in the finish so the stronger hues still read as salvaged steel.</li>
+            <li>Uses the existing 4K Quixel metal sets with per-build color tuning.</li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin:14px 0 0;color:var(--muted);font-size:12px;">Standalone scene: <code>shack_variants_t76.blend</code> · 5 architectural variants · 366 scene objects · 138,055 mesh vertices · summary in <code>stats_t76.json</code>.</p>
+    </section>
+  </div>
+
+  <!-- TAB 1: T75 BARE SHACK VARIATIONS -->
+  <div id="t75-vars" class="tab-pane">
     <section>
       <h2>Bare Shack Variations Lineup <span>Zero props · T-shape, longhouse, L-compound, '^' gables, mixed roof pitches &amp; variable support heights</span></h2>
       <figure onclick="openLB(this)">
