@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                        SKETCHEROPERATIONINPUT.H
 ============================================================================================================================================*/
-// Dedicated modal-operation input view. SolidArc commands consume Frontier's InputExtension snapshot through this class
+// 🧩 Dedicated modal-operation input view. SolidArc commands consume Frontier's InputExtension snapshot through this class
 // instead of binding operation confirmation/cancellation directly to ImGui. The ImGui fallback only serves isolated
 // validation contexts where no InputExtension lifecycle participant exists.
 

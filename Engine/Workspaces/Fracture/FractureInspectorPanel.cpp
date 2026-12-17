@@ -7,7 +7,7 @@
 
 #include "Engine/Components/Controls/ExclusiveSelector.h"
 #include "Engine/Components/Controls/ScalarSlider.h"
-#include "Engine/Components/Panes/StudioPaneAppearance.h"
+#include "Engine/Components/Panes/WorkspacePaneAppearance.h"
 #include "Engine/Workspaces/Fracture/FractureIcons.h"
 #include "Engine/ColourSpace/TransferFunction.h"
 

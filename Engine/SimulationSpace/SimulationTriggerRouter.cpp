@@ -33,9 +33,9 @@ void SimulationTriggerRouter::ClearAll() noexcept
     TotalDispatches_ = 0ull;
 }
 
-uint32_t SimulationTriggerRouter::EvaluateAndDispatch(
+uint32_t SimulationTriggerRouter::RouteEvaluatedSignals(
     const TriggerDomainPool& triggers,
-    SimulationCoordinatorExtension& coordinator) noexcept
+    SimulationExtension& coordinator) noexcept
 {
     const uint32_t count = std::min(triggers.ActiveCount, kMaxTrackedTriggers);
     uint32_t dispatchedThisTick = 0u;
@@ -79,13 +79,13 @@ uint32_t SimulationTriggerRouter::EvaluateAndDispatch(
                 }
                 case TriggerActionKind::InjectRadialBlast:
                 {
-                    (void)SimulationInteractionBridge::InjectRadialBlastImpulse(
+                    (void)SimulationInteractionAdapter::InjectRadialBlastImpulse(
                         coordinator, bind.WorldCentreMeters, bind.RadiusMeters, bind.Magnitude);
                     break;
                 }
                 case TriggerActionKind::InjectFluidStroke:
                 {
-                    (void)SimulationInteractionBridge::InjectFluidBrushStroke(
+                    (void)SimulationInteractionAdapter::InjectFluidBrushStroke(
                         coordinator, bind.WorldCentreMeters, bind.VelocityMps, bind.Magnitude, bind.Magnitude, bind.RadiusMeters);
                     break;
                 }

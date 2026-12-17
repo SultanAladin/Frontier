@@ -1,6 +1,7 @@
 /*============================================================================================================================================
                                                 SIMULATIONREPLAYRECORDER.CPP
 ============================================================================================================================================*/
+// 🧩 Deterministic simulation timeline capture and playback serialization
 
 #include "Engine/SimulationSpace/SimulationReplayRecorder.h"
 #include "Engine/Constants/EngineConstants.h"
@@ -146,7 +147,7 @@ bool SimulationReplayRecorder::RecordRadialBlast(
 
 uint32_t SimulationReplayRecorder::ApplyPlaybackForTick(
     uint64_t currentTickIndex,
-    SimulationCoordinatorExtension& coordinator) noexcept
+    SimulationExtension& coordinator) noexcept
 {
     if (!Playing_) return 0u;
 
@@ -163,7 +164,7 @@ uint32_t SimulationReplayRecorder::ApplyPlaybackForTick(
                 h.PointIndex     = rec.PointIndex;
                 h.HitWorldMeters = rec.VectorA;
                 h.Valid          = true;
-                (void)SimulationInteractionBridge::BeginSoftBodyGrab(coordinator, h);
+                (void)SimulationInteractionAdapter::BeginSoftBodyGrab(coordinator, h);
                 ++replayed;
                 break;
             }
@@ -173,7 +174,7 @@ uint32_t SimulationReplayRecorder::ApplyPlaybackForTick(
                 h.InstanceId = rec.InstanceId;
                 h.PointIndex = rec.PointIndex;
                 h.Valid      = true;
-                (void)SimulationInteractionBridge::MoveSoftBodyGrab(coordinator, h, rec.VectorA);
+                (void)SimulationInteractionAdapter::MoveSoftBodyGrab(coordinator, h, rec.VectorA);
                 ++replayed;
                 break;
             }
@@ -183,20 +184,20 @@ uint32_t SimulationReplayRecorder::ApplyPlaybackForTick(
                 h.InstanceId = rec.InstanceId;
                 h.PointIndex = rec.PointIndex;
                 h.Valid      = true;
-                SimulationInteractionBridge::ReleaseSoftBodyGrab(coordinator, h);
+                SimulationInteractionAdapter::ReleaseSoftBodyGrab(coordinator, h);
                 ++replayed;
                 break;
             }
             case ReplayActionKind::FluidBrushStroke:
             {
-                (void)SimulationInteractionBridge::InjectFluidBrushStroke(
+                (void)SimulationInteractionAdapter::InjectFluidBrushStroke(
                     coordinator, rec.VectorA, rec.VectorB, rec.ScalarA, rec.ScalarB, rec.ScalarC);
                 ++replayed;
                 break;
             }
             case ReplayActionKind::RadialBlastImpulse:
             {
-                (void)SimulationInteractionBridge::InjectRadialBlastImpulse(
+                (void)SimulationInteractionAdapter::InjectRadialBlastImpulse(
                     coordinator, rec.VectorA, rec.ScalarA, rec.ScalarB, rec.ScalarC);
                 ++replayed;
                 break;

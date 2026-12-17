@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                     STANDALONEINSPECTORSVALIDATION.CPP
 ============================================================================================================================================*/
-// 🧪 Validation & 340x825 visual parity exhibit for all 21 standalone Editor Inspectors, multi-instance coexistence, and retained LUT surfaces
+// 🧩 Validation & 340x825 visual parity exhibit for all 21 standalone Editor Inspectors, multi-instance coexistence, and retained LUT surfaces
 
 //------------------------------------------------------------------------------------------------------------------------
 //                                                        INCLUDES

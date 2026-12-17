@@ -265,7 +265,7 @@ struct HexCellSample
 //------------------------------------------------------------------------------------------------------------------------
 
 ResolvedDynamicSurface ResolveDynamicSurface(
-    const DynamicMaterialRecipe& Recipe,
+    const DynamicMaterialSpecification& Recipe,
     const DynamicParameterBlock& Parameters,
     const DynamicSurfaceQuery&   Query) noexcept
 {

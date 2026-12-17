@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                            DYNAMICSURFACERESOLVER.H
 ============================================================================================================================================*/
-// 🧩 Asset-agnostic CPU reference resolver converting any DynamicMaterialRecipe + DynamicParameterBlock into a full 10-lobe OpenPBR sample
+// 🧩 Asset-agnostic CPU reference resolver converting any DynamicMaterialSpecification + DynamicParameterBlock into a full 10-lobe OpenPBR sample
 
 #pragma once
 
@@ -9,7 +9,7 @@
 //                                                        INCLUDES
 //------------------------------------------------------------------------------------------------------------------------
 
-#include "Engine/MaterialSpace/Dynamic/DynamicMaterialRecipe.h"
+#include "Engine/MaterialSpace/Dynamic/DynamicMaterialSpecification.h"
 #include "Engine/Mathematics/AxisCoordinates.h"
 #include "Engine/Mathematics/LinearColors.h"
 
@@ -43,9 +43,9 @@ struct ResolvedDynamicSurface
 //                                                   PUBLIC OPERATIONS
 //------------------------------------------------------------------------------------------------------------------------
 
-// 📝 Resolve any DynamicMaterialRecipe at a surface point into full 10-lobe OpenPBR parameters, perturbed normal, glow & opacity
+// 📝 Resolve any DynamicMaterialSpecification at a surface point into full 10-lobe OpenPBR parameters, perturbed normal, glow & opacity
 [[nodiscard]] ResolvedDynamicSurface ResolveDynamicSurface(
-    const DynamicMaterialRecipe& Recipe,
+    const DynamicMaterialSpecification& Recipe,
     const DynamicParameterBlock& Parameters,
     const DynamicSurfaceQuery&   Query) noexcept;
 

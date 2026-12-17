@@ -1,7 +1,7 @@
 /*==========================================================================================================================================
                                                    TEXTUREPAINTWORKSPACEHOST.CPP
 ==========================================================================================================================================*/
-// 🏛️ Implementation of TexturePaintWorkspaceHost: 3-column GPU studio dock, Vulkan 1.3 + .slang VulkanTexturePaintRasterizer binding,
+// 🧩 Implementation of TexturePaintWorkspaceHost: 3-column GPU studio dock, Vulkan 1.3 + .slang VulkanTexturePaintRasterizer binding,
 //    .PaintSpace / .TextureSpace / PBR PNG export & load, ContentBrowser integration, and GPU Stamp / Pattern / Baking bridges.
 
 #include "Engine/Workspaces/Texturing/TexturePaintWorkspaceHost.h"

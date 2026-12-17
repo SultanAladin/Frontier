@@ -15,7 +15,7 @@
 #include "Engine/Lifecycle/LifecycleSequence.h"
 #include "Engine/World/CategoryInstances.h"
 #include "Engine/World/WorldInstanceRegister.h"
-#include "Engine/World/WorldSceneSyncBridge.h"
+#include "Engine/World/WorldSceneSyncAdapter.h"
 
 #include <cstdint>
 #include <filesystem>
@@ -84,8 +84,8 @@ public:
 
     [[nodiscard]] World::WorldInstanceRegister&              AccessWorldRegister() noexcept { return WorldRegister; }
     [[nodiscard]] const World::WorldInstanceRegister&        InspectWorldRegister() const noexcept { return WorldRegister; }
-    [[nodiscard]] World::WorldSceneSyncBridge&               AccessSceneSyncBridge() noexcept { return SceneSyncBridge; }
-    [[nodiscard]] const World::WorldSceneSyncBridge&         InspectSceneSyncBridge() const noexcept { return SceneSyncBridge; }
+    [[nodiscard]] World::WorldSceneSyncAdapter&               AccessSceneSyncBridge() noexcept { return SceneSyncBridge; }
+    [[nodiscard]] const World::WorldSceneSyncAdapter&         InspectSceneSyncBridge() const noexcept { return SceneSyncBridge; }
     [[nodiscard]] GeometricRaster::WorldSceneSpecification&  AccessActiveScene() noexcept { return ActiveScene; }
     [[nodiscard]] const GeometricRaster::WorldSceneSpecification& InspectActiveScene() const noexcept { return ActiveScene; }
     [[nodiscard]] const RuntimeWorldStepReport&              InspectLastStepReport() const noexcept { return LastStepReport; }
@@ -94,7 +94,7 @@ public:
 
 private:
     World::WorldInstanceRegister                WorldRegister      {};    // [-]     - Contiguous SoA world register
-    World::WorldSceneSyncBridge                 SceneSyncBridge    {};    // [-]     - O(rebuilt) transform & atmosphere sync
+    World::WorldSceneSyncAdapter                 SceneSyncBridge    {};    // [-]     - O(rebuilt) transform & atmosphere sync
     GeometricRaster::WorldSceneSpecification    ActiveScene        {};    // [-]     - GPU-ready world scene specification
     std::vector<World::CategoryInstanceHandle>  ResidentHandles    {};    // [-]     - 16B Production RAII handles (zero heap/item)
     RuntimeWorldStepReport                      LastStepReport     {};    // [-]     - Most recent step telemetry

@@ -18,7 +18,7 @@
 #include "Engine/Components/Motion/SpringIntegrator.h"
 #include "Engine/Components/Panes/OutlinerPanel.h"
 #include "Engine/Components/PixelSpace.h"
-#include "Engine/Threading/Threads/Streaming/AssetStreamThread.h"
+#include "Engine/Threading/Threads/Streaming/DocumentStreamThread.h"
 
 #include <array>
 #include <cstddef>
@@ -212,8 +212,8 @@ public:
     [[nodiscard]] const ColourSwatchBrowserView&                  QueryColourSwatchBrowser() const noexcept;
     [[nodiscard]] ThumbnailSheetRepository&           AccessThumbnailRepository() noexcept;
     [[nodiscard]] const ThumbnailSheetRepository&     QueryThumbnailRepository() const noexcept;
-    [[nodiscard]] Threading::AssetStreamThread&       AccessStreamThread() noexcept;
-    [[nodiscard]] const Threading::AssetStreamThread& QueryStreamThread() const noexcept;
+    [[nodiscard]] Threading::DocumentStreamThread&       AccessStreamThread() noexcept;
+    [[nodiscard]] const Threading::DocumentStreamThread& QueryStreamThread() const noexcept;
 
 private:
     struct RecordedCellHitbox
@@ -258,7 +258,7 @@ private:
 
     ColourSwatchBrowserView                         CodexLibrary          {};                                       // [-]   - Built-in + custom ColourSwatchBrowserView (.ColourSwatch)
     ThumbnailSheetRepository            ThumbnailRepository   {};                                       // [-]   - Pre-baked 1024x1024 ThumbnailSheet + 64B index
-    Threading::AssetStreamThread        StreamChannelThread   {};                                       // [-]   - Dual-path SSD/HDD streaming thread
+    Threading::DocumentStreamThread        StreamChannelThread   {};                                       // [-]   - Dual-path SSD/HDD streaming thread
     SpringIntegrator                    ShelfSpring           {};                                       // [-]   - Smooth bottom-drawer spring
     uint32_t                            ShelfAxis             = 0u;                                     // [idx] - Vertical shelf spring axis
     ContentShelfExtent                  TargetExtent          = ContentShelfExtent::Closed;             // [-]   - Target stop (Closed/SplitHalf/Full)
@@ -320,7 +320,7 @@ private:
     uint32_t                            LastHeaderInteractiveCount  = 0u;                               // [cnt] - Recorded header hitbox count
     Rectangle2D                         LastHostBoundsPhysical{ 0.0f, 0.0f, 1840.0f, 980.0f };          // [px]  - Last host viewport physical bounds
     float                               LastSafeScale         = 1.0f;                                   // [-]   - Last rendered DPI safe scale
-    RetainedCanvasCache                 RetainedCanvas        {};                                       // [-]   - Cached ImDrawList snapshot for settled shelf
+    RetainedCanvasRepository                 RetainedCanvas        {};                                       // [-]   - Cached ImDrawList snapshot for settled shelf
     std::vector<std::size_t>            CachedFilteredIndices {};                                       // [idx] - Cached filtered ThumbnailRepository indices
     uint64_t                            CachedFilterSignature = 0ull;                                   // [sig] - Dirty hash for CachedFilteredIndices
 };

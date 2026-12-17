@@ -10,7 +10,7 @@
 | :--- | :--- |
 | `ComponentWorkspaceSession.{h,cpp}` | Multi-tab class documents, `ComponentRepository`, compile state (`COMPILED`/`DIRTY`/`ERRORS`), simulation toggle, selection/duplication |
 | `ComponentWorkspaceHost.{h,cpp}` | 3-dock host: Left (`Components`/`Content` tabs), Center (trapezoidal `WorkspaceTabStrip`, `ComponentViewportHost`, collapsible `ComponentDrawerPanel`), Right (`ComponentDetailsPanel`) |
-| `ComponentTreePanel.{h,cpp}` | `Components` / `Triangles` metric tiles, `+ Add` component button, `ROOT` hierarchical component tree |
+| `ComponentDirectoryPanel.{h,cpp}` | `Components` / `Triangles` metric tiles, `+ Add` component button, `ROOT` hierarchical component tree |
 | `ComponentContentTray.{h,cpp}` | Component catalog browser, `+ Add`, `New Class`, `Compile` controls |
 | `ComponentViewportHost.{h,cpp}` | `Viewport` / `Execution Sequence` switcher, 7 inspection channels, `Simulate`/`Stop`, `Focus`, `Grid`, Vulkan `RenderClassViewport` + pixel pick |
 | `ComponentDetailsPanel.{h,cpp}` | `CLASS DEFAULTS`, `COMPILER RESULTS`, `TRANSFORM`, `CONSTRAINT`, `LIGHT`, `VEHICLE DYNAMICS`, `RENDERING` |

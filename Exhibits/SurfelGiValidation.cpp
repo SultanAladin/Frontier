@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                         SURFELGIVALIDATION.CPP
 ============================================================================================================================================*/
-// Standalone validation exhibit for the Native Adaptive 3D Surfel GI Architecture (Deterministic 4-Tier Hybrid + 3-Step Joint SVGF):
+// 🧩 Standalone validation exhibit for the Native Adaptive 3D Surfel GI Architecture (Deterministic 4-Tier Hybrid + 3-Step Joint SVGF):
 //   1. SPIR-V size audit across all 13 lean modular Surfel GI + 4-Tier Direct + SVGF + Hi-Z GTAO compute shaders
 //   2. Renders all 9 Surfel GI Diagnostic/Render Modes (0..8) on AutoSpace Studio Lobby 1 Cyclorama -> 3x3 PNG Proof Sheet
 //   3. Zero-Miss 3D Surfel Coverage audit (Mode 6 magenta miss ratio < 1%)
@@ -14,7 +14,7 @@
 #include "Engine/Configuration/BuildConfiguration.h"
 #include "Engine/GeometricRaster/GlobalIllumination/TieredWorldRenderSequence.h"
 #include "Engine/GeometricRaster/GlobalIllumination/VulkanWorldRenderSequence.h"
-#include "Engine/GeometricRaster/SurfelGi/SurfelGiRenderPass.h"
+#include "Engine/GeometricRaster/SurfelGi/SurfelGiRasterization.h"
 #include "Engine/GeometricRaster/SurfelGi/UnifiedLuminairePacker.h"
 #include "Engine/GeometricRaster/VulkanInterchange.h"
 #include "Projects/AutoSpace/Source/Gameplay/AutoSpaceLifecycle.h"
@@ -225,7 +225,7 @@ int main()
     Policy.EnableHeroVehiclePhysics = false;
     Policy.EnableEngineParticles    = false;
     std::string Diag {};
-    const bool LobbyOk = Lobby.InitializeAndBuild(RepoRoot, Policy, Diag);
+    const bool LobbyOk = Lobby.InitializeSceneLayout(RepoRoot, Policy, Diag);
     Tally.Verify(LobbyOk, "AutoSpace Lobby 1 Cyclorama scene initialized");
     if (!LobbyOk) return 1;
 
@@ -237,7 +237,7 @@ int main()
 
     VulkanWorldRenderSequence Renderer {};
     const bool SeqOk = Renderer.InitializeSequence(VulkanDevice, ShaderDir);
-    Tally.Verify(SeqOk, "VulkanWorldRenderSequence + SurfelGiRenderPass initialized");
+    Tally.Verify(SeqOk, "VulkanWorldRenderSequence + SurfelGiRasterization initialized");
     if (!SeqOk) return 1;
 
     WorldSceneSpecification Scene = Lobby.InspectWorldScene();
@@ -280,7 +280,7 @@ int main()
 
     // Check surfel count & luminaire count
     const auto* SurfelPass = Renderer.QuerySurfelGiPass();
-    Tally.Verify(SurfelPass != nullptr && SurfelPass->Ready(), "SurfelGiRenderPass active & ready");
+    Tally.Verify(SurfelPass != nullptr && SurfelPass->Ready(), "SurfelGiRasterization active & ready");
     const uint32_t ResSurfels = SurfelPass ? SurfelPass->QueryResidentSurfelCount() : 0u;
     const uint32_t ActiveLums = SurfelPass ? SurfelPass->QueryActiveLuminaireCount() : 0u;
     std::printf("[SurfelGiValidation] ResidentSurfels=%u | ActiveLuminaires=%u\n", ResSurfels, ActiveLums);

@@ -9,7 +9,7 @@
 //                                                    INCLUDES
 //------------------------------------------------------------------------------------------------------------------------
 
-#include "Engine/GeometrySpace/Parametric/Containment/FaceDomain.h"
+#include "Engine/GeometrySpace/Parametric/Containment/FaceParameterScope.h"
 #include "Engine/GeometrySpace/Parametric/Precision/PrecisionSpecification.h"
 
 #include <cstdint>
@@ -56,7 +56,7 @@ struct SolidPointClass
 // 📝 Prepared faces of a body (or of any face set — an open set gives the fractional winding of a leaky surface).
 struct BodyContainment
 {
-    std::vector<FaceDomain> Faces           = {};                                            // [-]   - One domain per face
+    std::vector<FaceParameterScope> Faces           = {};                                            // [-]   - One domain per face
     Vector3                 BoundsLow       = { 1.0e300, 1.0e300, 1.0e300 };                 // [len] - Body box low
     Vector3                 BoundsHigh      = { -1.0e300, -1.0e300, -1.0e300 };              // [len] - Body box high
     bool                    ClosedCondition = false;                                         // [-]   - Certified closed solid shell(s)
@@ -72,7 +72,7 @@ struct BodyContainment
 // 💡 Ω_F(P) = ∬_F (S − P)·(S_𝑢 × S_𝑣) / |S − P|³ d𝑢 d𝑣 = ∮_∂F G d𝑣 with G(𝑢, 𝑣) = ∫_{𝑢ref}^{𝑢} (…)(s, 𝑣) ds (Green in
 //    the chart; loop orientation carries the face sense, as in EnclosedVolume). Both integrals are adaptive Gauss–Kronrod
 //    7/15, split at the foot of P so the near-surface Lorentzian peak (width ≈ distance) is never straddled.
-[[nodiscard]] double MeasureFaceSolidAngle(const FaceDomain& Domain, Vector3 Position, const WindingSettings& Settings, WindingTally& Tally);
+[[nodiscard]] double MeasureFaceSolidAngle(const FaceParameterScope& Domain, Vector3 Position, const WindingSettings& Settings, WindingTally& Tally);
 
 // Σ Ω_F / 4π without boundary detection (fractional for open face sets).
 [[nodiscard]] double MeasureWindingNumber(const BodyContainment& Containment, Vector3 Position, const WindingSettings& Settings, WindingTally& Tally);

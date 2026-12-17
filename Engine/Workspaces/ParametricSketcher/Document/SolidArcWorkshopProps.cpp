@@ -47,7 +47,7 @@ void AppendCasterWheel(
         TwoPiConstant,
         FeatureCombination::Separate, {},
         "Workshop.CasterTyre");
-    Rec.LabelAndStyleBody(TyreKey, std::string(NamePrefix) + "Tyre", SketcherStudioMatcap, "Rubber");
+    Rec.AssignBodyAppearance(TyreKey, std::string(NamePrefix) + "Tyre", SketcherStudioMatcap, "Rubber");
 
     const std::string ForkKey = Rec.ExtrudeCenteredRect(
         ConstructBasisXY({ MountXY.X, MountXY.Y, 1.55 * Radius }),
@@ -57,7 +57,7 @@ void AppendCasterWheel(
         0.65 * Radius + ContactSink,
         FeatureCombination::Separate, {},
         "Workshop.CasterSwivelFork");
-    Rec.LabelAndStyleBody(ForkKey, std::string(NamePrefix) + "Fork", SketcherStudioMatcap, "ChromeTrim");
+    Rec.AssignBodyAppearance(ForkKey, std::string(NamePrefix) + "Fork", SketcherStudioMatcap, "ChromeTrim");
 }
 
 //------------------------------------------------------------------------------------------------------------------------
@@ -97,7 +97,7 @@ void BuildWorkshopToolChest(SolidArcCadAccumulator& Rec)
         Height - 2.0 * WallT,
         FeatureCombination::Difference, CabinetKey,
         "ToolChest.DrawerCavityCut");
-    Rec.LabelAndStyleBody(CabinetKey, "CherryRedCabinetShell", SketcherStudioMatcap, "PaintBody");
+    Rec.AssignBodyAppearance(CabinetKey, "CherryRedCabinetShell", SketcherStudioMatcap, "PaintBody");
 
     // Drawer fronts + full-width anodized pull handles
     const int    Banks    = DoubleBank ? 2 : 1;
@@ -125,7 +125,7 @@ void BuildWorkshopToolChest(SolidArcCadAccumulator& Rec)
                 FaceH,
                 FeatureCombination::Separate, {},
                 "ToolChest.DrawerFront");
-            Rec.LabelAndStyleBody(FrontKey, "DrawerFront", SketcherStudioMatcap, "DrawerFace");
+            Rec.AssignBodyAppearance(FrontKey, "DrawerFront", SketcherStudioMatcap, "DrawerFace");
 
             const std::string PullKey = Rec.ExtrudeCenteredRect(
                 ConstructBasisXY({ BankX, 0.5 * Depth + 0.008, ZRow + 0.5 * FaceH - 0.026 }),
@@ -134,7 +134,7 @@ void BuildWorkshopToolChest(SolidArcCadAccumulator& Rec)
                 0.014,
                 FeatureCombination::Separate, {},
                 "ToolChest.DrawerPull");
-            Rec.LabelAndStyleBody(PullKey, "AnodizedDrawerPull", SketcherStudioMatcap, "ChromeTrim");
+            Rec.AssignBodyAppearance(PullKey, "AnodizedDrawerPull", SketcherStudioMatcap, "ChromeTrim");
         }
     }
 
@@ -147,7 +147,7 @@ void BuildWorkshopToolChest(SolidArcCadAccumulator& Rec)
             0.014,
             FeatureCombination::Separate, {},
             "ToolChest.RibbedTopMat");
-        Rec.LabelAndStyleBody(MatKey, "RubberWorkTopMat", SketcherStudioMatcap, "Rubber");
+        Rec.AssignBodyAppearance(MatKey, "RubberWorkTopMat", SketcherStudioMatcap, "Rubber");
     }
 
     if (SideHandle)
@@ -162,7 +162,7 @@ void BuildWorkshopToolChest(SolidArcCadAccumulator& Rec)
             0.05, 0.016,
             FeatureCombination::Separate, {},
             "ToolChest.SidePushHandle");
-        Rec.LabelAndStyleBody(HandleKey, "TubularPushHandle", SketcherStudioMatcap, "ChromeTrim");
+        Rec.AssignBodyAppearance(HandleKey, "TubularPushHandle", SketcherStudioMatcap, "ChromeTrim");
     }
 
     if (Casters)
@@ -189,7 +189,7 @@ void BuildWorkshopToolChest(SolidArcCadAccumulator& Rec)
             HutchH,
             FeatureCombination::Separate, {},
             "ToolChest.TopHutchBox");
-        Rec.LabelAndStyleBody(BoxKey, "StackedTopChest", SketcherStudioMatcap, "PaintBody");
+        Rec.AssignBodyAppearance(BoxKey, "StackedTopChest", SketcherStudioMatcap, "PaintBody");
     }
 }
 
@@ -219,7 +219,7 @@ void BuildWorkshopWorkbench(SolidArcCadAccumulator& Rec)
         TopThick,
         FeatureCombination::Separate, {},
         "Workbench.ButcherBlockTop");
-    Rec.LabelAndStyleBody(TopKey, "ButcherBlockTop", SketcherStudioMatcap, "TimberTop");
+    Rec.AssignBodyAppearance(TopKey, "ButcherBlockTop", SketcherStudioMatcap, "TimberTop");
 
     for (int SX = -1; SX <= 1; SX += 2)
     {
@@ -235,7 +235,7 @@ void BuildWorkshopWorkbench(SolidArcCadAccumulator& Rec)
                 ZTop,
                 FeatureCombination::Separate, {},
                 "Workbench.SupportPost");
-            Rec.LabelAndStyleBody(LegKey, "SquareTubeLeg", SketcherStudioMatcap, "SteelSupport");
+            Rec.AssignBodyAppearance(LegKey, "SquareTubeLeg", SketcherStudioMatcap, "SteelSupport");
         }
     }
 
@@ -248,7 +248,7 @@ void BuildWorkshopWorkbench(SolidArcCadAccumulator& Rec)
             0.030,
             FeatureCombination::Separate, {},
             "Workbench.LowerShelf");
-        Rec.LabelAndStyleBody(Key, "LowerSteelShelf", SketcherStudioMatcap, "SteelSupport");
+        Rec.AssignBodyAppearance(Key, "LowerSteelShelf", SketcherStudioMatcap, "SteelSupport");
     }
 
     if (Pegboard)
@@ -260,7 +260,7 @@ void BuildWorkshopWorkbench(SolidArcCadAccumulator& Rec)
             PegH - 0.12,
             FeatureCombination::Separate, {},
             "Workbench.PegboardPanel");
-        Rec.LabelAndStyleBody(Key, "BackPegboardPanel", SketcherStudioMatcap, "Pegboard");
+        Rec.AssignBodyAppearance(Key, "BackPegboardPanel", SketcherStudioMatcap, "Pegboard");
 
         if (TaskLight)
         {
@@ -271,7 +271,7 @@ void BuildWorkshopWorkbench(SolidArcCadAccumulator& Rec)
                 0.055,
                 FeatureCombination::Separate, {},
                 "Workbench.OverheadLightHood");
-            Rec.LabelAndStyleBody(HoodKey, "OverheadShelfHood", SketcherStudioMatcap, "SteelSupport");
+            Rec.AssignBodyAppearance(HoodKey, "OverheadShelfHood", SketcherStudioMatcap, "SteelSupport");
 
             const std::string LedKey = Rec.ExtrudeCenteredRect(
                 ConstructBasisXY({ 0.0, -0.5 * Depth + 0.24, Height + PegH - 0.064 }),
@@ -280,7 +280,7 @@ void BuildWorkshopWorkbench(SolidArcCadAccumulator& Rec)
                 0.006,
                 FeatureCombination::Separate, {},
                 "Workbench.UnderShelfLed");
-            Rec.LabelAndStyleBody(LedKey, "LinearTaskDiffuser", SketcherStudioMatcap, "EmissiveDiffuser");
+            Rec.AssignBodyAppearance(LedKey, "LinearTaskDiffuser", SketcherStudioMatcap, "EmissiveDiffuser");
         }
     }
 
@@ -295,7 +295,7 @@ void BuildWorkshopWorkbench(SolidArcCadAccumulator& Rec)
             0.15,
             FeatureCombination::Separate, {},
             "Workbench.BenchViseBody");
-        Rec.LabelAndStyleBody(BodyKey, "CastBenchVise", SketcherStudioMatcap, "ViseMetal");
+        Rec.AssignBodyAppearance(BodyKey, "CastBenchVise", SketcherStudioMatcap, "ViseMetal");
 
         const OrthonormalBasis ScrewPlane = ConstructCustomBasis(
             { VX, VY + 0.12, Height + 0.07 },
@@ -308,7 +308,7 @@ void BuildWorkshopWorkbench(SolidArcCadAccumulator& Rec)
             FeatureCombination::Separate, {},
             "Workbench.ViseTommyBar");
         (void)ScrewPlane;
-        Rec.LabelAndStyleBody(HandleKey, "ViseSlideHandle", SketcherStudioMatcap, "ChromeTrim");
+        Rec.AssignBodyAppearance(HandleKey, "ViseSlideHandle", SketcherStudioMatcap, "ChromeTrim");
     }
 }
 
@@ -341,7 +341,7 @@ void BuildWorkshopTireRack(SolidArcCadAccumulator& Rec)
                 Height,
                 FeatureCombination::Separate, {},
                 "TireRack.Upright");
-            Rec.LabelAndStyleBody(PostKey, "RackUpright", SketcherStudioMatcap, "RackPosts");
+            Rec.AssignBodyAppearance(PostKey, "RackUpright", SketcherStudioMatcap, "RackPosts");
         }
     }
 
@@ -357,7 +357,7 @@ void BuildWorkshopTireRack(SolidArcCadAccumulator& Rec)
                 0.070,
                 FeatureCombination::Separate, {},
                 "TireRack.TierBeam");
-            Rec.LabelAndStyleBody(BeamKey, "SafetyYellowBeam", SketcherStudioMatcap, "BeamPaint");
+            Rec.AssignBodyAppearance(BeamKey, "SafetyYellowBeam", SketcherStudioMatcap, "BeamPaint");
         }
 
         for (int T = 0; T < TyresPerRow; ++T)
@@ -382,7 +382,7 @@ void BuildWorkshopTireRack(SolidArcCadAccumulator& Rec)
                 TwoPiConstant,
                 FeatureCombination::Separate, {},
                 "TireRack.SlickTyre");
-            Rec.LabelAndStyleBody(TyreKey, "RacingSlickTyre", SketcherStudioMatcap, "TyreRubber");
+            Rec.AssignBodyAppearance(TyreKey, "RacingSlickTyre", SketcherStudioMatcap, "TyreRubber");
 
             const std::string RimKey = Rec.RevolveMeridian(
                 TyrePlane,
@@ -395,7 +395,7 @@ void BuildWorkshopTireRack(SolidArcCadAccumulator& Rec)
                 TwoPiConstant,
                 FeatureCombination::Separate, {},
                 "TireRack.ForgedRim");
-            Rec.LabelAndStyleBody(RimKey, "ForgedAlloyRim", SketcherStudioMatcap, "RimAlloy");
+            Rec.AssignBodyAppearance(RimKey, "ForgedAlloyRim", SketcherStudioMatcap, "RimAlloy");
         }
     }
 }
@@ -428,7 +428,7 @@ void BuildWorkshopFlightCase(SolidArcCadAccumulator& Rec)
         Height * (1.0 - LidSplit),
         FeatureCombination::Separate, {},
         "FlightCase.LowerShell");
-    Rec.LabelAndStyleBody(LowerKey, "MouldedLowerShell", SketcherStudioMatcap, "CaseShell");
+    Rec.AssignBodyAppearance(LowerKey, "MouldedLowerShell", SketcherStudioMatcap, "CaseShell");
 
     const std::string LidKey = Rec.ExtrudeCenteredRect(
         ConstructBasisXY({ 0.0, 0.0, LidZ + 0.002 }),
@@ -437,7 +437,7 @@ void BuildWorkshopFlightCase(SolidArcCadAccumulator& Rec)
         Height * LidSplit - 0.002,
         FeatureCombination::Separate, {},
         "FlightCase.LidShell");
-    Rec.LabelAndStyleBody(LidKey, "MouldedLidShell", SketcherStudioMatcap, "CaseShell");
+    Rec.AssignBodyAppearance(LidKey, "MouldedLidShell", SketcherStudioMatcap, "CaseShell");
 
     // Extruded aluminium split-valance band around the lid seam
     std::string ValanceKey = Rec.ExtrudeCenteredRect(
@@ -454,7 +454,7 @@ void BuildWorkshopFlightCase(SolidArcCadAccumulator& Rec)
         2.0 * BandH,
         FeatureCombination::Difference, ValanceKey,
         "FlightCase.ValanceInnerCut");
-    Rec.LabelAndStyleBody(ValanceKey, "SplitValanceBand", SketcherStudioMatcap, "AluminiumTrim");
+    Rec.AssignBodyAppearance(ValanceKey, "SplitValanceBand", SketcherStudioMatcap, "AluminiumTrim");
 
     for (int R = 0; R < Ribs; ++R)
     {
@@ -466,7 +466,7 @@ void BuildWorkshopFlightCase(SolidArcCadAccumulator& Rec)
             0.010,
             FeatureCombination::Separate, {},
             "FlightCase.LidRib");
-        Rec.LabelAndStyleBody(RibKey, "ReinforcingRib", SketcherStudioMatcap, "CaseShell");
+        Rec.AssignBodyAppearance(RibKey, "ReinforcingRib", SketcherStudioMatcap, "CaseShell");
     }
 
     for (int L = 0; L < Latches; ++L)
@@ -479,7 +479,7 @@ void BuildWorkshopFlightCase(SolidArcCadAccumulator& Rec)
             0.068,
             FeatureCombination::Separate, {},
             "FlightCase.ButterflyLatch");
-        Rec.LabelAndStyleBody(LatchKey, "RecessedLatch", SketcherStudioMatcap, "AluminiumTrim");
+        Rec.AssignBodyAppearance(LatchKey, "RecessedLatch", SketcherStudioMatcap, "AluminiumTrim");
     }
 
     if (Handle)
@@ -495,7 +495,7 @@ void BuildWorkshopFlightCase(SolidArcCadAccumulator& Rec)
             0.015, 0.008,
             FeatureCombination::Separate, {},
             "FlightCase.SpringHandle");
-        Rec.LabelAndStyleBody(HandleKey, "SprungCarryHandle", SketcherStudioMatcap, "AluminiumTrim");
+        Rec.AssignBodyAppearance(HandleKey, "SprungCarryHandle", SketcherStudioMatcap, "AluminiumTrim");
     }
 
     if (Wheels)
@@ -527,7 +527,7 @@ void BuildWorkshopStudioFan(SolidArcCadAccumulator& Rec)
         0.0, 0.0, 0.026, SpindleZ - 0.10,
         FeatureCombination::Separate, {},
         "WindFan.TelescopicColumn");
-    Rec.LabelAndStyleBody(ColumnKey, "ChromedStandColumn", SketcherStudioMatcap, "Stand");
+    Rec.AssignBodyAppearance(ColumnKey, "ChromedStandColumn", SketcherStudioMatcap, "Stand");
 
     for (int L = 0; L < 4; ++L)
     {
@@ -544,7 +544,7 @@ void BuildWorkshopStudioFan(SolidArcCadAccumulator& Rec)
             0.05, 0.018,
             FeatureCombination::Separate, {},
             "WindFan.SplayedLeg");
-        Rec.LabelAndStyleBody(LegKey, "SplayedBaseLeg", SketcherStudioMatcap, "Stand");
+        Rec.AssignBodyAppearance(LegKey, "SplayedBaseLeg", SketcherStudioMatcap, "Stand");
     }
 
     // Tilted fan head basis: local U→+X, local V→tilted +Z, normal→tilted -Y (airflow forward)
@@ -573,7 +573,7 @@ void BuildWorkshopStudioFan(SolidArcCadAccumulator& Rec)
         TwoPiConstant,
         FeatureCombination::Separate, {},
         "WindFan.RolledVenturiShroud");
-    Rec.LabelAndStyleBody(ShroudKey, "VenturiDrumShroud", SketcherStudioMatcap, "Housing");
+    Rec.AssignBodyAppearance(ShroudKey, "VenturiDrumShroud", SketcherStudioMatcap, "Housing");
 
     // Spindle motor + spinner cone
     const std::string MotorKey = Rec.RevolveMeridian(
@@ -589,7 +589,7 @@ void BuildWorkshopStudioFan(SolidArcCadAccumulator& Rec)
         TwoPiConstant,
         FeatureCombination::Separate, {},
         "WindFan.SpindleMotor");
-    Rec.LabelAndStyleBody(MotorKey, "DirectDriveMotorSpindle", SketcherStudioMatcap, "Housing");
+    Rec.AssignBodyAppearance(MotorKey, "DirectDriveMotorSpindle", SketcherStudioMatcap, "Housing");
 
     // Pitched paddle blades as thin lofted/extruded plates rotated around DrumAxis
     const double RIn  = 0.15 * CageR;
@@ -612,7 +612,7 @@ void BuildWorkshopStudioFan(SolidArcCadAccumulator& Rec)
             0.008,
             FeatureCombination::Separate, {},
             "WindFan.PitchedBlade");
-        Rec.LabelAndStyleBody(BladeKey, "AirfoilBlade", SketcherStudioMatcap, "Blades");
+        Rec.AssignBodyAppearance(BladeKey, "AirfoilBlade", SketcherStudioMatcap, "Blades");
     }
 
     if (Cage)
@@ -631,7 +631,7 @@ void BuildWorkshopStudioFan(SolidArcCadAccumulator& Rec)
                 TwoPiConstant,
                 FeatureCombination::Separate, {},
                 "WindFan.GuardRing");
-            Rec.LabelAndStyleBody(RingKey, "WireGuardRing", SketcherStudioMatcap, "Stand");
+            Rec.AssignBodyAppearance(RingKey, "WireGuardRing", SketcherStudioMatcap, "Stand");
         }
     }
     (void)DrumPlane;
@@ -665,7 +665,7 @@ void BuildWorkshopCeilingTruss(SolidArcCadAccumulator& Rec)
                 0.05, TubeR,
                 FeatureCombination::Separate, {},
                 "CeilingTruss.MainChord");
-            Rec.LabelAndStyleBody(Key, "MainChord", SketcherStudioMatcap, "Chords");
+            Rec.AssignBodyAppearance(Key, "MainChord", SketcherStudioMatcap, "Chords");
         }
     }
 
@@ -692,7 +692,7 @@ void BuildWorkshopCeilingTruss(SolidArcCadAccumulator& Rec)
                     0.05, 0.55 * TubeR,
                     FeatureCombination::Separate, {},
                     Label);
-                Rec.LabelAndStyleBody(Key, Label, SketcherStudioMatcap, Channel);
+                Rec.AssignBodyAppearance(Key, Label, SketcherStudioMatcap, Channel);
             };
             if (VerticalFace)
             {
@@ -745,7 +745,7 @@ void BuildWorkshopAirCompressor(SolidArcCadAccumulator& Rec)
         TwoPiConstant,
         FeatureCombination::Separate, {},
         "AirCompressor.DommedPressureVessel");
-    Rec.LabelAndStyleBody(TankKey, "VerticalPressureTank", SketcherStudioMatcap, "TankPaint");
+    Rec.AssignBodyAppearance(TankKey, "VerticalPressureTank", SketcherStudioMatcap, "TankPaint");
 
     const std::string FootKey = Rec.ExtrudeCenteredRect(
         ConstructBasisXY({ 0.0, 0.0, 0.0 }),
@@ -754,7 +754,7 @@ void BuildWorkshopAirCompressor(SolidArcCadAccumulator& Rec)
         0.10 + ContactSink,
         FeatureCombination::Separate, {},
         "AirCompressor.BaseSkid");
-    Rec.LabelAndStyleBody(FootKey, "WeldedBaseSkid", SketcherStudioMatcap, "MotorMetal");
+    Rec.AssignBodyAppearance(FootKey, "WeldedBaseSkid", SketcherStudioMatcap, "MotorMetal");
 
     if (Motor)
     {
@@ -766,7 +766,7 @@ void BuildWorkshopAirCompressor(SolidArcCadAccumulator& Rec)
             0.04,
             FeatureCombination::Separate, {},
             "AirCompressor.MotorDeck");
-        Rec.LabelAndStyleBody(PlateKey, "TopMotorMountDeck", SketcherStudioMatcap, "MotorMetal");
+        Rec.AssignBodyAppearance(PlateKey, "TopMotorMountDeck", SketcherStudioMatcap, "MotorMetal");
 
         const OrthonormalBasis MotorPlane = ConstructCustomBasis(
             { -0.55 * TankR, 0.0, TopZ + 0.04 + MotorR },
@@ -783,7 +783,7 @@ void BuildWorkshopAirCompressor(SolidArcCadAccumulator& Rec)
             TwoPiConstant,
             FeatureCombination::Separate, {},
             "AirCompressor.ElectricMotor");
-        Rec.LabelAndStyleBody(MotorKey, "FinnedElectricMotor", SketcherStudioMatcap, "MotorMetal");
+        Rec.AssignBodyAppearance(MotorKey, "FinnedElectricMotor", SketcherStudioMatcap, "MotorMetal");
     }
 
     if (Cylinders)
@@ -807,7 +807,7 @@ void BuildWorkshopAirCompressor(SolidArcCadAccumulator& Rec)
                 TwoPiConstant,
                 FeatureCombination::Separate, {},
                 "AirCompressor.ShieldingGasBottle");
-            Rec.LabelAndStyleBody(Key, "ShieldingGasCylinder", SketcherStudioMatcap, "GasBottlePaint");
+            Rec.AssignBodyAppearance(Key, "ShieldingGasCylinder", SketcherStudioMatcap, "GasBottlePaint");
         }
     }
 }
@@ -843,7 +843,7 @@ void BuildWorkshopCarLift(SolidArcCadAccumulator& Rec)
                 PostH,
                 FeatureCombination::Separate, {},
                 "CarLift.ColumnPost");
-            Rec.LabelAndStyleBody(PostKey, "LiftColumn", SketcherStudioMatcap, "PostPaint");
+            Rec.AssignBodyAppearance(PostKey, "LiftColumn", SketcherStudioMatcap, "PostPaint");
 
             const std::string FootKey = Rec.ExtrudeCenteredRect(
                 ConstructBasisXY({ PX, PY, 0.0 }),
@@ -852,7 +852,7 @@ void BuildWorkshopCarLift(SolidArcCadAccumulator& Rec)
                 0.05 + ContactSink,
                 FeatureCombination::Separate, {},
                 "CarLift.AnchorFoot");
-            Rec.LabelAndStyleBody(FootKey, "AnchorBasePlate", SketcherStudioMatcap, "SafetyYellow");
+            Rec.AssignBodyAppearance(FootKey, "AnchorBasePlate", SketcherStudioMatcap, "SafetyYellow");
 
             const std::string CarKey = Rec.ExtrudeCenteredRect(
                 ConstructBasisXY({ PX, PY, LiftH - 0.28 }),
@@ -861,7 +861,7 @@ void BuildWorkshopCarLift(SolidArcCadAccumulator& Rec)
                 0.42,
                 FeatureCombination::Separate, {},
                 "CarLift.CarriageBlock");
-            Rec.LabelAndStyleBody(CarKey, "SlidingLockCarriage", SketcherStudioMatcap, "SafetyYellow");
+            Rec.AssignBodyAppearance(CarKey, "SlidingLockCarriage", SketcherStudioMatcap, "SafetyYellow");
         }
     }
 
@@ -875,7 +875,7 @@ void BuildWorkshopCarLift(SolidArcCadAccumulator& Rec)
             0.12,
             FeatureCombination::Separate, {},
             "CarLift.RunwayBeam");
-        Rec.LabelAndStyleBody(RunKey, "DriveOnRunway", SketcherStudioMatcap, "PostPaint");
+        Rec.AssignBodyAppearance(RunKey, "DriveOnRunway", SketcherStudioMatcap, "PostPaint");
 
         const std::string StopKey = Rec.ExtrudeCenteredRect(
             ConstructBasisXY({ 0.5 * DeckLen - 0.04, RY, LiftH }),
@@ -884,7 +884,7 @@ void BuildWorkshopCarLift(SolidArcCadAccumulator& Rec)
             0.11,
             FeatureCombination::Separate, {},
             "CarLift.WheelStop");
-        Rec.LabelAndStyleBody(StopKey, "FrontWheelStop", SketcherStudioMatcap, "SafetyYellow");
+        Rec.AssignBodyAppearance(StopKey, "FrontWheelStop", SketcherStudioMatcap, "SafetyYellow");
 
         if (Ramps)
         {
@@ -909,7 +909,7 @@ void BuildWorkshopCarLift(SolidArcCadAccumulator& Rec)
                 RunW,
                 FeatureCombination::Separate, {},
                 "CarLift.ApproachRamp");
-            Rec.LabelAndStyleBody(RampKey, "HingedApproachRamp", SketcherStudioMatcap, "SafetyYellow");
+            Rec.AssignBodyAppearance(RampKey, "HingedApproachRamp", SketcherStudioMatcap, "SafetyYellow");
         }
     }
 
@@ -922,7 +922,7 @@ void BuildWorkshopCarLift(SolidArcCadAccumulator& Rec)
             0.08,
             FeatureCombination::Separate, {},
             "CarLift.RollingCrossJack");
-        Rec.LabelAndStyleBody(BeamKey, "RollingCrossJack", SketcherStudioMatcap, "JackRed");
+        Rec.AssignBodyAppearance(BeamKey, "RollingCrossJack", SketcherStudioMatcap, "JackRed");
     }
 }
 

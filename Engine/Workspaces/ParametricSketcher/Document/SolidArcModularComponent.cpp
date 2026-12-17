@@ -416,7 +416,7 @@ SketcherCommandOutcome ReauthorModularComponent(
 
     if (Instance.GeneratorId == "Custom.TreeVariables")
     {
-        GeometrySpace::Parametric::FeatureTree UpdatedTree = Document.Tree;
+        GeometrySpace::Parametric::FeatureNetwork UpdatedTree = Document.Tree;
         for (GeometrySpace::Parametric::FeatureParameter& Parameter : UpdatedTree.Parameters)
         {
             if (!SketcherUserVariableCondition(Parameter)) continue;

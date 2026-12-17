@@ -659,7 +659,7 @@ both. The exit code is the fault count, so it drops straight into a check.
 ## Staying inside what the kernel will accept
 
 `ValidateSolidArc.py` mirrors `SketcherDocumentCodec.cpp::DecodeSketcherDocument` and the replay rules in
-`FeatureTree.cpp`, and the build fails if any document trips one:
+`FeatureNetwork.cpp`, and the build fails if any document trips one:
 
 - `Format` must be `Sketcher`; `FormatVersion` must not exceed 1; every step needs a unique non-empty `Label`.
 - `Kind`, `Combination` and modifier `Kind` must stay inside their enumerations.

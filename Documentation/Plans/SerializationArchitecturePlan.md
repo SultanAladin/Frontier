@@ -117,7 +117,7 @@ Engine/
     ├── README.md                                      // Suffix registry, embedding rules, wire layout & naming audit
     │
     ├── Container/                                     // Sectioned Document Container (TOML Header + SFNT/TTF 64B binary + mmap)
-    │   ├── DocumentContainerCodec.{h,cpp}             // UTF-8 PascalCase TOML + 64B sections + FNV-1a 64 + ExecutionChannels + AssetStreamThread
+    │   ├── DocumentContainerCodec.{h,cpp}             // UTF-8 PascalCase TOML + 64B sections + FNV-1a 64 + ExecutionChannels + DocumentStreamThread
     │   ├── MemoryMappedFileView.{h,cpp}               // Cross-platform read-only zero-copy OS mmap / Win32 MapViewOfFile
     │   ├── SuffixRegistry.{h,cpp}                     // Canonical PascalCase registry + case-insensitive alias decoder
     │   ├── RevisionSectionCodec.{h,cpp}               // Embedded .Revision stream (215 MiB per-doc / 750 MiB global cap)
@@ -415,7 +415,7 @@ Because declarative/compiled behavior logic controlling instances, vehicles, and
 
 ## 5. Multi-Pillar Embedded Container Architecture (Concrete Blueprints)
 
-Frontier's **Sectioned Document Container (`DocumentContainerCodec`)** natively supports **both standalone files and single-file multi-pillar embedding** with zero format fragmentation. Every container begins with a human-readable UTF-8 PascalCase TOML header (fast header-only open without reading Tier 2 payloads), followed by an SFNT/TTF-inspired `64 B`-aligned binary section directory (`[['.SectionDirectory']]`) verified in parallel across `ExecutionChannels`, zero-copy OS memory mapping (`MemoryMappedFileView`), and storage-aware slice streaming via `AssetStreamThread`.
+Frontier's **Sectioned Document Container (`DocumentContainerCodec`)** natively supports **both standalone files and single-file multi-pillar embedding** with zero format fragmentation. Every container begins with a human-readable UTF-8 PascalCase TOML header (fast header-only open without reading Tier 2 payloads), followed by an SFNT/TTF-inspired `64 B`-aligned binary section directory (`[['.SectionDirectory']]`) verified in parallel across `ExecutionChannels`, zero-copy OS memory mapping (`MemoryMappedFileView`), and storage-aware slice streaming via `DocumentStreamThread`.
 
 ### 5.1 Embedded Multi-Pillar Blueprints
 

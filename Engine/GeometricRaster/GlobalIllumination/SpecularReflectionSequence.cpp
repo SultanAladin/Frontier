@@ -147,7 +147,7 @@ void SampleOwenSobol02Pixel(uint32_t PX, uint32_t PY, uint32_t SampleIdx, float&
 }
 
 [[nodiscard]] Mathematics::LinearRGB ShadeSecondaryRayHit(
-    const SpatialAcceleration::WideBoundingTree&    SceneTree,
+    const SpatialAcceleration::WideBoundingNetwork&    SceneTree,
     const MaterialSpace::CompactMaterialRegister&   MaterialRegister,
     std::span<const MaterialSpace::BounceSlabEntry> BounceSummaries,
     const SolarDirectionalSource&                   Sun,
@@ -386,7 +386,7 @@ SpecularReflectionBuffer SpecularReflectionSequence::EvaluateSpecularRefractionW
     std::span<const AnalyticResolvedSurfaceSample>  PrimarySamples,
     const MaterialSpace::CompactMaterialRegister&   MaterialRegister,
     std::span<const MaterialSpace::BounceSlabEntry> BounceSummaries,
-    const SpatialAcceleration::WideBoundingTree&    SceneTree,
+    const SpatialAcceleration::WideBoundingNetwork&    SceneTree,
     const SolarDirectionalSource&                   Sun,
     Mathematics::LinearRGB                          SkyRadiance,
     std::span<const PolygonalAreaQuadLight>         AreaLights,
@@ -477,7 +477,7 @@ SpecularReflectionBuffer SpecularReflectionSequence::EvaluateRtxSpecularRefracti
     std::span<const AnalyticResolvedSurfaceSample>  PrimarySamples,
     const MaterialSpace::CompactMaterialRegister&   MaterialRegister,
     std::span<const MaterialSpace::BounceSlabEntry> BounceSummaries,
-    const SpatialAcceleration::WideBoundingTree&    SceneTree,
+    const SpatialAcceleration::WideBoundingNetwork&    SceneTree,
     const SolarDirectionalSource&                   Sun,
     Mathematics::LinearRGB                          SkyRadiance,
     std::span<const PolygonalAreaQuadLight>         AreaLights,

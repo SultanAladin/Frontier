@@ -209,7 +209,7 @@ Per `Documentation/Plans/DocumentFormatsInstancePlan.md` and `Engine/Codecs/Spac
    - Indexed in **`ContentBrowser`** with auto-rendered thumbnail glyphs so artists can drag-and-drop any `.ForceModel` preset straight into **`OutlinerPanel`** or **`ViewportPanel`**!
 
 ```text
-ContentBrowser / AssetStreamThread
+ContentBrowser / DocumentStreamThread
   ├── HurricaneEye.VectorFieldSpace   ──► VectorFieldCodec        (Full multi-source rig + curves + GPU binary cache)
   ├── JetExhaust.ForceModel           ──► ForceModelPresetCodec   (Optional reusable single-force preset TOML)
   └── ProvingGround.SimulationSpace   ──► SimulationCodec         (Inline ForceSourceRecord[] + .VectorFieldSpace links)

@@ -17,7 +17,7 @@
 #include "Engine/Mathematics/AxisCoordinates.h"
 #include "Engine/Serialization/Container/TextFormatPrimitives.h"
 #include "Source/Gameplay/LobbyLifecycle.h"
-#include "Source/Serialization/AutoSpaceSpaceResourceArchive.h"
+#include "Source/Serialization/AutoSpaceSpaceResourceRepository.h"
 
 #include <algorithm>
 #include <cctype>
@@ -149,14 +149,14 @@ namespace
         ? (Request.RepositoryRoot / "Projects" / "AutoSpace")
         : Request.ProjectSpacePath.parent_path();
     const std::filesystem::path LobbyWorldPath =
-        AutoSpaceSpaceResourceArchive::ResolveLobbyWorldPath(ProjectRoot, SelectedLobby);
+        AutoSpaceSpaceResourceRepository::ResolveLobbyWorldPath(ProjectRoot, SelectedLobby);
     std::error_code DiskCheckEc {};
     if (std::filesystem::exists(LobbyWorldPath, DiskCheckEc))
     {
         std::vector<LobbyLoadedCameraPreset> DiskExtraCameras;
         LobbyArchiveSummary                  DiskSummary {};
         std::string                          DiskDiag {};
-        if (AutoSpaceSpaceResourceArchive::LoadLobbyFromDisk(
+        if (AutoSpaceSpaceResourceRepository::LoadLobbyFromDisk(
                 ProjectRoot,
                 SelectedLobby,
                 Request.ViewportWidthPx,
@@ -191,7 +191,7 @@ namespace
     Policy.EnableEngineParticles      = false;
 
     LobbyLifecycle LobbyBuilder {};
-    if (!LobbyBuilder.InitializeAndBuild(Request.RepositoryRoot, Policy, OutDiagnostic))
+    if (!LobbyBuilder.InitializeSceneLayout(Request.RepositoryRoot, Policy, OutDiagnostic))
     {
         return false;
     }

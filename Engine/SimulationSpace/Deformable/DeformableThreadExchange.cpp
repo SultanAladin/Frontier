@@ -145,7 +145,7 @@ void DeformableThreadExchange::PublishCurrentReading()
         StepOrdinal_);
 }
 
-void DeformableThreadExchange::StepAndPublishOnOwnerThread(
+void DeformableThreadExchange::PublishSteppedOwnerReading(
     float dtSeconds,
     float windPulse,
     const DeformableExternalCoupling* externalCoupling)

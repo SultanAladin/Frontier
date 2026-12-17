@@ -141,7 +141,7 @@ float LedLightInspector::Construct(
                 char WBuf[24]{}, EffBuf[24]{};
                 std::snprintf(WBuf, sizeof(WBuf), "%.3g W", Instance.DriverWatts * Instance.Dimmer);
                 std::snprintf(EffBuf, sizeof(EffBuf), "%.0f lm/W", Instance.EfficacyLmPerW);
-                float SY = LightUi::ConstructStudyTilesAndGroupHeading(
+                float SY = LightUi::ConstructStudyGroupTiles(
                     Surface, BodyX, ImgBox.Bottom() + 24.0f, BodyW,
                     "Source study \xC2\xB7 HTML authoring",
                     "Driver power", WBuf,

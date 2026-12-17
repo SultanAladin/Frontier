@@ -17,7 +17,7 @@ namespace Frontier::SimulationSpace
 
 ComponentSimulationPreviewDriver::~ComponentSimulationPreviewDriver()
 {
-    StopAndResetPreview();
+    ResetStoppedPreview();
 }
 
 bool ComponentSimulationPreviewDriver::QueryHasSimulationComponents(
@@ -31,7 +31,7 @@ bool ComponentSimulationPreviewDriver::StartPreview(
     const ComponentClass::ComponentClassDefinition& definition,
     std::string*                                    outError)
 {
-    StopAndResetPreview();
+    ResetStoppedPreview();
 
     if (!QueryHasSimulationComponents(definition))
     {
@@ -62,7 +62,7 @@ bool ComponentSimulationPreviewDriver::StartPreview(
         params.DeformableParameters.CompiledShaderDirectory = CompiledShaderDirectory_;
     }
 #endif
-    Coordinator_ = std::make_unique<SimulationCoordinatorExtension>(std::move(params));
+    Coordinator_ = std::make_unique<SimulationExtension>(std::move(params));
     Coordinator_->SetShouldUpdate(ShouldUpdate_);
 #if FRONTIER_FLUID_HAS_VULKAN
     if (Interchange_ != nullptr)
@@ -75,14 +75,14 @@ bool ComponentSimulationPreviewDriver::StartPreview(
     (void)Sequence_->RegisterParticipant("ComponentSimPreview", *Coordinator_);
     if (!Sequence_->Initialize())
     {
-        if (outError != nullptr) *outError = "Failed to initialize SimulationCoordinatorExtension for preview.";
-        StopAndResetPreview();
+        if (outError != nullptr) *outError = "Failed to initialize SimulationExtension for preview.";
+        ResetStoppedPreview();
         return false;
     }
 
     if (!SimulationSceneCodec::MountIntoCoordinator(sceneDoc, *Coordinator_, outError))
     {
-        StopAndResetPreview();
+        ResetStoppedPreview();
         return false;
     }
 
@@ -157,7 +157,7 @@ bool ComponentSimulationPreviewDriver::ResumePreview() noexcept
     return true;
 }
 
-void ComponentSimulationPreviewDriver::StopAndResetPreview() noexcept
+void ComponentSimulationPreviewDriver::ResetStoppedPreview() noexcept
 {
     if (Sequence_)
     {

@@ -33,7 +33,7 @@ namespace
 {
     using Clock = std::chrono::steady_clock;
 
-    constexpr double ClosureGap       = 1.0e-9;                                              // [-] - Chart gap needing a closure (FaceDomain)
+    constexpr double ClosureGap       = 1.0e-9;                                              // [-] - Chart gap needing a closure (FaceParameterScope)
     constexpr int    EdgeDepthLimit   = 30;                                                  // [-] - Bisection depth cap per edge
     constexpr int    ClosureMinimum   = 4;                                                   // [-] - Fewest points on a singular row
     constexpr int    ClosureMaximum   = 4096;                                                 // [-] - Most points on a singular row

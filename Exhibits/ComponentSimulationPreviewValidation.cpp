@@ -104,17 +104,17 @@ int main()
           "D33: ExtractDeformableRenderSurfaces produces valid finite 3D triangle surfaces for all active SoftBodies");
 
     // 6. Stop & Reset -> Idle -> Clean Re-Play
-    driver.StopAndResetPreview();
+    driver.ResetStoppedPreview();
     Check(driver.QueryStatus() == PreviewRunStatus::Idle && driver.InspectCoordinator() == nullptr &&
           driver.InspectTelemetry().CompletedTicks == 0ull,
-          "D33: StopAndResetPreview cleanly finalizes LifecycleSequence and releases coordinator");
+          "D33: ResetStoppedPreview cleanly finalizes LifecycleSequence and releases coordinator");
 
     Check(driver.StartPreview(rig, &err) && driver.QueryStatus() == PreviewRunStatus::Running,
-          "D33: Preview driver cleanly restarts after StopAndResetPreview");
+          "D33: Preview driver cleanly restarts after ResetStoppedPreview");
     driver.StepPreview(1.0 / 60.0);
     Check(driver.InspectTelemetry().CompletedTicks >= 1ull,
           "D33: Restarted preview steps cleanly from tick 0");
-    driver.StopAndResetPreview();
+    driver.ResetStoppedPreview();
 
     std::cout << "ComponentSimulationPreviewValidation: " << gPassed << " passed, " << gFailed << " failed.\n";
     return (gFailed == 0) ? 0 : 1;

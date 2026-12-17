@@ -6,14 +6,14 @@
 //            Radial blast across live ticks, persists & reloads binary .SimReplay stream with FNV-1a corruption guard,
 //            rewinds WorldSimulationSession to initial checkpoint, replays recorded stream with 0 heap allocations,
 //            and proves 64/64-bit identical FNV-1a final simulation state hash.
-//    2. L02: Zero-allocation SimulationAcousticBridge — extracts spatial WindFluidShear, distance-attenuated
+//    2. L02: Zero-allocation SimulationAcousticAdapter — extracts spatial WindFluidShear, distance-attenuated
 //            ShockwaveBlast, and SoftBodyTear/Snap acoustic + haptic cues with 0 heap allocations.
-//    3. L03: Zero-allocation SimulationAeroBuoyancyBridge — couples 3D Fluid velocity/temperature + ForceFields onto
+//    3. L03: Zero-allocation SimulationAeroBuoyancyAdapter — couples 3D Fluid velocity/temperature + ForceFields onto
 //            contiguous PhysicsDomainPool rigid bodies producing upward thermal buoyancy lift + aerodynamic drag
 //            with 0 heap allocations.
 
-#include "Engine/SimulationSpace/SimulationAcousticBridge.h"
-#include "Engine/SimulationSpace/SimulationAeroBuoyancyBridge.h"
+#include "Engine/SimulationSpace/SimulationAcousticAdapter.h"
+#include "Engine/SimulationSpace/SimulationAeroBuoyancyAdapter.h"
 #include "Engine/SimulationSpace/SimulationReplayRecorder.h"
 #include "Engine/SimulationSpace/WorldSimulationSession.h"
 
@@ -207,13 +207,13 @@ int main()
 
     Check(foundNearBlast && nearBlastGain > 0.5f && farBlastGain < nearBlastGain * 0.25f &&
           nearPkt.AmbientWindIntensity > 0.0f && gAllocCount.load() == 0ull,
-          "L02: SimulationAcousticBridge emits distance-attenuated ShockwaveBlast & WindFluidShear with 0 heap allocs");
+          "L02: SimulationAcousticAdapter emits distance-attenuated ShockwaveBlast & WindFluidShear with 0 heap allocs");
 
     // Verify SoftBodyTear transient cue emission when SeveredCount increments
-    SimulationAcousticBridge tearBridge {};
+    SimulationAcousticAdapter tearBridge {};
     const auto& coord = *sess.InspectCoordinator();
     (void)tearBridge.ExtractPacket(coord, fluidMid); // seed PrevSeveredCounts
-    auto* mutCoord = const_cast<SimulationCoordinatorExtension*>(&coord);
+    auto* mutCoord = const_cast<SimulationExtension*>(&coord);
     const auto firstInstId = instances[0].InstanceId;
     if (auto* mutInst = mutCoord->AccessDeformables().AccessWorldRegistry().FindMutable(firstInstId))
     {
@@ -260,7 +260,7 @@ int main()
           std::fabs(physPool.Velocities[0][0]) > 0.05f &&  // Accelerated laterally by aerodynamic drag / wind
           physPool.Velocities[1][0] == 0.0f && physPool.Velocities[1][1] == 0.0f && // Static body untouched
           gAllocCount.load() == 0ull,
-          "L03: SimulationAeroBuoyancyBridge integrates thermal buoyancy lift + aero drag onto PhysicsDomainPool (0 allocs)");
+          "L03: SimulationAeroBuoyancyAdapter integrates thermal buoyancy lift + aero drag onto PhysicsDomainPool (0 allocs)");
 
     sess.Stop();
     std::cout << "SimulationPhaseLValidation: " << gPassed << " passed, " << gFailed << " failed.\n";

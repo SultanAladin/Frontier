@@ -2042,7 +2042,7 @@ int LaunchDesktopWorkspace(
                 {
                     if (CurrentSurface == ActiveHostSurface::WorldEditorSurface && EditorStackReady && EditorLoopPtr != nullptr)
                     {
-                        (void)EditorLoopPtr->CaptureAndSaveActiveLevelScreenshot();
+                        (void)EditorLoopPtr->StoreActiveLevelCapture();
                     }
                     EnsureProjectBrowserReady();
                     if (HostProjectBrowserPtr != nullptr)
@@ -2168,7 +2168,7 @@ int LaunchDesktopWorkspace(
         EditorStackReady && EditorLoopPtr != nullptr &&
         !DeviceInterchange.QueryDeviceLost())
     {
-        (void)EditorLoopPtr->CaptureAndSaveActiveLevelScreenshot();
+        (void)EditorLoopPtr->StoreActiveLevelCapture();
     }
 #endif
 

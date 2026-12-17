@@ -55,7 +55,7 @@ Frontier achieves this with a **Vertical `MaterialLayerStack` + Parametric Field
 Engine/MaterialSpace/
 ├── Dynamic/
 │   ├── DynamicMaterialDefinitions.h       // Enums: ProceduralFieldPattern, MaskModifierMode, BlendChannelBitmask, ParameterDriverMode
-│   ├── DynamicMaterialRecipe.h/.cpp       // Authorable MaterialLayerStack, MaterialLayerEntry, NamedParameterSlot (asset-agnostic)
+│   ├── DynamicMaterialSpecification.h/.cpp       // Authorable MaterialLayerStack, MaterialLayerEntry, NamedParameterSlot (asset-agnostic)
 │   ├── DynamicParameterBlock.h/.cpp       // 256-byte GPU-aligned live uniform block + ResolveDynamicParameters(...)
 │   ├── DynamicMaterialCompiler.h/.cpp     // Lowers MaterialLayerStack -> flat MaterialInstructionSequence + Slang source
 │   ├── DynamicMaterialRepository.h/.cpp   // Built-in generic dynamic presets (all approved HTML proposals from :8098)
@@ -66,7 +66,7 @@ Engine/MaterialSpace/
 Engine/Shaders/MaterialSpace/
 ├── ProceduralFieldGenerators.slang        // Triplanar, DomainWarpedFbm, DualScaleVoronoi, HexLatticeGrid, GerstnerWaveSum, RainBeads
 ├── DynamicMaskSeam.slang                  // SweepWaveMask, FresnelGrazingMask, GeodesicImpactRipple, VoxelCutout, LidarScanBeam, PuddleRipples
-├── DynamicMaterialResolve.slang           // Resolves DynamicMaterialRecipe -> full 10-lobe OpenPBR SurfaceMaterial + IncandescentRadiance + Opacity
+├── DynamicMaterialResolve.slang           // Resolves DynamicMaterialSpecification -> full 10-lobe OpenPBR SurfaceMaterial + IncandescentRadiance + Opacity
 ├── StudioEnvironmentRadiance.slang        // Calibrated studio prefiltered IBL / octahedral radiance lookup (for GI-free PBR preview)
 └── TransmissiveSurfaceRasterization.slang // Forward refractive & luminous overlay (Ocean Water, Hex Barrier, Holographic Scan, Rain Glass)
 
@@ -148,9 +148,9 @@ Because every renderer consumes the **exact same `DynamicMaterialResolve.slang` 
 Once you approve this plan and the 13 live HTML material previews on `:8098`:
 
 ### **Phase M1 — Dynamic Material Foundation (`Engine/MaterialSpace/Dynamic/`)**
-- Implement `DynamicMaterialDefinitions.h`, `DynamicMaterialRecipe.{h,cpp}`, `DynamicParameterBlock.{h,cpp}`, `DynamicMaterialRepository.{h,cpp}`, and CPU reference `DynamicSurfaceResolver.{h,cpp}`.
+- Implement `DynamicMaterialDefinitions.h`, `DynamicMaterialSpecification.{h,cpp}`, `DynamicParameterBlock.{h,cpp}`, `DynamicMaterialRepository.{h,cpp}`, and CPU reference `DynamicSurfaceResolver.{h,cpp}`.
 - Add backward-compatible serialization for `MaterialLayerStack` recipes alongside static OpenPBR materials.
-- Validation exhibit: **`DynamicMaterialRecipeValidation`** (determinism, zero NaNs, energy conservation, zero banned words, CPU specimen snapshot proofs).
+- Validation exhibit: **`DynamicMaterialSpecificationValidation`** (determinism, zero NaNs, energy conservation, zero banned words, CPU specimen snapshot proofs).
 
 ### **Phase M2 — Slang GPU Shaders & Vulkan Validation (`Engine/Shaders/MaterialSpace/`)**
 - Author `ProceduralFieldGenerators.slang`, `DynamicMaskSeam.slang`, `DynamicMaterialResolve.slang`, and `StudioEnvironmentRadiance.slang`, compiling cleanly into SPIR-V 1.3 via CMake `FrontierShaders`.

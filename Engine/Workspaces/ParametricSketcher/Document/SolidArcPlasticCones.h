@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                     SOLIDARCPLASTICCONES.H
 ============================================================================================================================================*/
-// 🚧 Parametric B-rep plastic cone props researched from manufacturer CAD callouts & MUTCD / UK / sports training specs
+// 🧩 Parametric B-rep plastic cone props researched from manufacturer CAD callouts & MUTCD / UK / sports training specs
 
 #pragma once
 

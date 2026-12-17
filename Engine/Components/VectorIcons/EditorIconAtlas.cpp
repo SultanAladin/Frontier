@@ -197,7 +197,7 @@ bool RasterizeSvgIntoTile(
     return true;
 }
 
-void EnsureAtlasBuiltAndRegistered(AtlasState& State) noexcept
+void VerifyAtlasRegistration(AtlasState& State) noexcept
 {
     if (!State.Built)
     {
@@ -328,7 +328,7 @@ bool DrawSymbolIcon(
 
     AtlasState& State = GetAtlasState();
     std::lock_guard<std::mutex> Lock(State.Mutex);
-    EnsureAtlasBuiltAndRegistered(State);
+    VerifyAtlasRegistration(State);
 
     if (!State.TileValid[Idx] || State.Texture.Pixels == nullptr)
     {

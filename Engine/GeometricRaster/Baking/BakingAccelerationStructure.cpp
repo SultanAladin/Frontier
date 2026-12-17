@@ -107,7 +107,7 @@ bool BakingAccelerationStructure::UploadPreparedStudy(
         return false;
     }
 
-    SpatialAcceleration::WideBoundingTree Bvh4 {};
+    SpatialAcceleration::WideBoundingNetwork Bvh4 {};
     if (!Bvh4.BuildFromTrianglePrimitives(Study.HighBvhPrimitives))
     {
         return false;

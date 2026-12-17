@@ -133,7 +133,7 @@ float TubeLightInspector::Construct(
                 LightUi::FormatWithCommas(FluxPerM, FpmBuf, sizeof(FpmBuf));
                 const std::string FpmStr = std::string(FpmBuf) + " lm/m";
                 std::snprintf(RadVal, sizeof(RadVal), "%.0f mm", Instance.TubeRadiusMeters * 1000.0f);
-                float SY = LightUi::ConstructStudyTilesAndGroupHeading(
+                float SY = LightUi::ConstructStudyGroupTiles(
                     Surface, BodyX, ImgBox.Bottom() + 24.0f, BodyW,
                     "Source study \xC2\xB7 HTML authoring",
                     "Linear output", FpmStr.c_str(),

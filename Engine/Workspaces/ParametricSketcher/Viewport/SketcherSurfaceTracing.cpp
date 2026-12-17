@@ -1,3 +1,8 @@
+/*==========================================================================================================================================
+                                                         SKETCHERSURFACETRACING.CPP
+==========================================================================================================================================*/
+// 🧩 Viewport ray intersection and curve tracing over parametric surfaces
+
 #include "Engine/Workspaces/ParametricSketcher/Viewport/SketcherSurfaceTracing.h"
 #include "Engine/GeometrySpace/Parametric/Sketch/SketchProfile.h"
 #include <algorithm>

@@ -1,7 +1,7 @@
 /*==========================================================================================================================================
                                                        FRONTIERTEXTUREPAINTLAUNCH.CPP
 ==========================================================================================================================================*/
-// 🎨 Standalone FrontierTexturePaint desktop executable launching the 3D/2D Texture Paint Studio independently
+// 🧩 Standalone FrontierTexturePaint desktop executable launching the 3D/2D Texture Paint Studio independently
 
 //------------------------------------------------------------------------------------------------------------------------
 //                                                        INCLUDES

@@ -8,16 +8,16 @@
 //------------------------------------------------------------------------------------------------------------------------
 
 #include "Engine/GeometricRaster/GlobalIllumination/VulkanWorldRenderSequence.h"
-#include "Engine/Configuration/SystemHardwareProfile.h"
+#include "Engine/Configuration/HostHardwareProfile.h"
 #include "Engine/GeometricRaster/Instrumentation/VulkanInstrumentSurfaceRasterizer.h"
-#include "Engine/SpatialAcceleration/SharedAccelerationBakeCache.h"
-#include "Engine/GeometricRaster/SurfelGi/SurfelGiRenderPass.h"
+#include "Engine/SpatialAcceleration/SharedAccelerationRepository.h"
+#include "Engine/GeometricRaster/SurfelGi/SurfelGiRasterization.h"
 #include "Engine/Lifecycle/ThoughtLog.h"
 #include "Engine/GeometricRaster/Atmosphere/CloudNoiseVolume.h"
 #include "Engine/GeometricRaster/Atmosphere/J2000BrightStarRepository.h"
 #include "Engine/GeometricRaster/Atmosphere/LensFlareSequence.h"
 #include "Engine/GeometrySpace/Analysis/CurvatureAnalysis.h"
-#include "Engine/MaterialSpace/Scattering/BlackbodyEmission.h"
+#include "Engine/MaterialSpace/Scattering/BlackbodyRadiance.h"
 #include "Engine/Constants/EngineConstants.h"
 
 #include <algorithm>
@@ -592,7 +592,7 @@ bool VulkanWorldRenderSequence::InitializeSequence(
     };
 
     BoundDevice = &TargetDevice;
-    const Configuration::SystemHardwareProfile HwProfile = Configuration::SystemHardwareProfile::Detect(
+    const Configuration::HostHardwareProfile HwProfile = Configuration::HostHardwareProfile::Detect(
         &TargetDevice,
         CompiledShaderDirectory.empty() ? std::filesystem::path {} : CompiledShaderDirectory.parent_path());
     HwProfile.AppendToTimingLog({});
@@ -909,10 +909,10 @@ bool VulkanWorldRenderSequence::InitializeSequence(
                 : "NO");
         std::fflush(stdout);
 
-        SurfelGiPass = std::make_unique<SurfelGiRenderPass>();
+        SurfelGiPass = std::make_unique<SurfelGiRasterization>();
         if (!SurfelGiPass->Initialize(BoundDevice, CompiledShaderDirectory, ActiveEventPump))
         {
-            std::fprintf(stderr, "[VulkanWorldRenderSequence] WARNING: SurfelGiRenderPass failed to initialize (falling back to legacy SurfelGI path)\n");
+            std::fprintf(stderr, "[VulkanWorldRenderSequence] WARNING: SurfelGiRasterization failed to initialize (falling back to legacy SurfelGI path)\n");
             SurfelGiPass.reset();
         }
         DispatchEncoder.PersistProgramCache();
@@ -7430,7 +7430,7 @@ void VulkanWorldRenderSequence::SynchronizeCompressedBvh8Accelerator(
             uint32_t TotalTrisFloat4  = 0u;
             uint32_t TotalShading     = 0u;
 
-            // Batch-resolve missing assets through Process-Wide SharedAccelerationBakeCache (Memory -> Disk .cwbvh8/.FrontierBakePack -> LPT Parallel Bake)
+            // Batch-resolve missing assets through Process-Wide SharedAccelerationRepository (Memory -> Disk .cwbvh8/.FrontierBakePack -> LPT Parallel Bake)
             std::vector<const ClusterPyramid*> MissingAssets {};
             MissingAssets.reserve(UniqueAssets.size());
             for (const ClusterPyramid* Asset : UniqueAssets)
@@ -7445,7 +7445,7 @@ void VulkanWorldRenderSequence::SynchronizeCompressedBvh8Accelerator(
             if (!MissingAssets.empty())
             {
                 std::vector<std::shared_ptr<const CompressedBvh8Blas>> ResolvedBatch {};
-                SpatialAcceleration::SharedAccelerationBakeCache::Instance().ResolveOrBakeCwbvhBlasBatch(
+                SpatialAcceleration::SharedAccelerationRepository::Instance().ResolveOrBakeCwbvhBlasBatch(
                     MissingAssets, OpaqueSig, &MatOpaqueFlags, ResolvedBatch);
                 for (std::size_t M = 0u; M < MissingAssets.size(); ++M)
                 {
@@ -11069,7 +11069,7 @@ bool VulkanWorldRenderSequence::ExecuteSurfelGiDispatch(
     WarmupExt.CwbvhTlasNodeCount   = UploadedCwbvhTlasNodeCount;
     WarmupExt.HardwareTlas         = HwRtAccelerator.QueryTlasReady() ? HwRtAccelerator.AccessTlas() : VK_NULL_HANDLE;
 
-    if (!SurfelGiPass->PrepareSceneAndRunSplitWarmupIfNeeded(SlotIdx, Config, Camera, Scene, WarmupExt))
+    if (!SurfelGiPass->InitializeSplitSceneWarmup(SlotIdx, Config, Camera, Scene, WarmupExt))
     {
         return false;
     }

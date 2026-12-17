@@ -9,7 +9,7 @@
 //                                                        INCLUDES
 //------------------------------------------------------------------------------------------------------------------------
 
-#include "Engine/MaterialSpace/Dynamic/DynamicMaterialRecipe.h"
+#include "Engine/MaterialSpace/Dynamic/DynamicMaterialSpecification.h"
 
 #include <string_view>
 #include <vector>
@@ -22,14 +22,14 @@ namespace Frontier::MaterialSpace::Dynamic
 //------------------------------------------------------------------------------------------------------------------------
 
 // 📝 Construct any of the 13 built-in modular dynamic material recipes (attaches cleanly to any 3D asset)
-[[nodiscard]] DynamicMaterialRecipe ConstructDynamicMaterialPreset(DynamicPresetIdentity Identity);
+[[nodiscard]] DynamicMaterialSpecification ConstructDynamicMaterialPreset(DynamicPresetIdentity Identity);
 
 // 📝 Return all 13 built-in modular dynamic material recipes in showcase order
-[[nodiscard]] std::vector<DynamicMaterialRecipe> BuildAllDynamicMaterialPresets();
+[[nodiscard]] std::vector<DynamicMaterialSpecification> BuildAllDynamicMaterialPresets();
 
 // 📝 Look up a built-in dynamic material preset by its slug identifier
 [[nodiscard]] bool FindDynamicMaterialPreset(
     std::string_view       RecipeId,
-    DynamicMaterialRecipe& OutRecipe);
+    DynamicMaterialSpecification& OutRecipe);
 
 } // namespace Frontier::MaterialSpace::Dynamic

@@ -11,7 +11,7 @@
 
 #include "Engine/Components/Controls/ControlAppearance.h"
 #include "Engine/Components/Panes/OutlinerPanel.h"
-#include "Engine/Components/RetainedCanvasCache.h"
+#include "Engine/Components/RetainedCanvasRepository.h"
 #include "Engine/Mathematics/LinearColors.h"
 
 #include <imgui.h>
@@ -796,7 +796,7 @@ void ConstructDashedSegment(
     const PaneInputReading&   Input,
     bool&                     OutMutated) noexcept;
 
-// Interactive Notes card (NotesCards.jsx/.css: "1 note" + "+ Add note", per-note header + ⚙ settings + − remove + #191919 editor)
+// Interactive Notes card (NotesCards.jsx/.css: "1 note" + "+ Add note", per-note header + gear settings + − remove + #191919 editor)
 [[nodiscard]] float ConstructInteractiveNotesCard(
     PixelSpace&                         Surface,
     float                               LeftX,
@@ -809,7 +809,7 @@ void ConstructDashedSegment(
 
 // Frame capture scope for hover-zone dirty gating, scroll-clip culling, and drag-cadence bake throttling
 void BeginInspectorCaptureScope(
-    RetainedCanvasCache* ActiveCache,
+    RetainedCanvasRepository* ActiveCache,
     Rectangle2D          ScrollClipLogical,
     Point2D              SurfaceOriginPhysical,
     float                ScaleFactor) noexcept;

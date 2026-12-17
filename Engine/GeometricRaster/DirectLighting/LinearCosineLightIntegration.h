@@ -98,7 +98,7 @@ public:
         const AnalyticResolvedSurfaceSample&         HitSample,
         const MaterialSpace::SurfaceMaterial&        Mat,
         uint32_t                                     ActiveLobeMask,
-        const SpatialAcceleration::WideBoundingTree& SceneTree) noexcept;
+        const SpatialAcceleration::WideBoundingNetwork& SceneTree) noexcept;
 
     // Lagarde & de Rousiers (2014) physically motivated specular ambient occlusion preventing glowing rims in cavities
     [[nodiscard]] static float ComputeLagardeSpecularOcclusion(
@@ -113,7 +113,7 @@ public:
         std::span<const RigidClusterInstance>          Instances,
         const VisibilityBufferTargets&                 VisibilityTargets,
         const MaterialSpace::CompactMaterialRegister&  MaterialRegister,
-        const SpatialAcceleration::WideBoundingTree&   SceneTree,
+        const SpatialAcceleration::WideBoundingNetwork&   SceneTree,
         const SolarDirectionalSource&                  Sun,
         std::span<const PolygonalAreaQuadLight>        AreaLights,
         const OrthographicShadowCascade*                        OptionalFineClip    = nullptr,
@@ -133,7 +133,7 @@ public:
         std::span<const RigidClusterInstance>         Instances,
         const VisibilityBufferTargets&                VisibilityTargets,
         const MaterialSpace::CompactMaterialRegister& MaterialRegister,
-        const SpatialAcceleration::WideBoundingTree&  SceneTree,
+        const SpatialAcceleration::WideBoundingNetwork&  SceneTree,
         const SolarDirectionalSource&                 Sun,
         std::span<const PolygonalAreaQuadLight>       AreaLights,
         const OrthographicShadowCascade*              OptionalFineClip   = nullptr,

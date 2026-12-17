@@ -2,7 +2,7 @@
                                                        BAKESURFACETRANSFERCOMPUTE.SLANG
 ============================================================================================================================================*/
 // 🧩 Pure-GPU High-to-Low bidirectional cage raycaster + stratified Fibonacci AO / Bent Normal / Thickness kernel.
-// Compiled for BOTH GTX compute (WideBoundingTree BVH4, FRONTIER_USE_HW_RAY_QUERY=0) and RTX inline RayQuery (=1).
+// Compiled for BOTH GTX compute (WideBoundingNetwork BVH4, FRONTIER_USE_HW_RAY_QUERY=0) and RTX inline RayQuery (=1).
 
 import WideTreeRayQuery;
 #include "BakeShaderLayouts.slang"

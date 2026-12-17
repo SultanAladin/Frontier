@@ -12,7 +12,7 @@
 #include "Engine/Components/Appearance/ThemeRepository.h"
 #include "Engine/Components/Controls/TextInputField.h"
 #include "Engine/Components/PixelSpace.h"
-#include "Engine/Components/RetainedCanvasCache.h"
+#include "Engine/Components/RetainedCanvasRepository.h"
 #include "Engine/Configuration/ProjectGenerator.h"
 #include "Engine/GeometricRaster/GlobalIllumination/ShowcaseGalleryScene.h"
 #include "Engine/GeometricRaster/GlobalIllumination/TieredWorldRenderSequence.h"
@@ -208,7 +208,7 @@ private:
     std::string             StatusBannerMessage   {};
     double                  StatusBannerRemaining = 0.0;
     LaunchWorkspaceCallback LaunchCallback        {};
-    RetainedCanvasCache     RetainedCanvas        {};
+    RetainedCanvasRepository     RetainedCanvas        {};
 };
 
 } // namespace Frontier::Editor::Explorer

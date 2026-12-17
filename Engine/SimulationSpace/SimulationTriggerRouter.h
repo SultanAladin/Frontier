@@ -2,7 +2,7 @@
                                                  SIMULATIONTRIGGERROUTER.H
 ============================================================================================================================================*/
 // 🧩 Phase J02 Zero-Allocation Trigger-Zone Event Router bridging DualLoopSimulationPools (TriggerDomainPool +
-//    PhysicsDomainPool) to SimulationCoordinatorExtension actions with Enter/Stay/Exit edge detection.
+//    PhysicsDomainPool) to SimulationExtension actions with Enter/Stay/Exit edge detection.
 
 #pragma once
 
@@ -11,8 +11,8 @@
 //------------------------------------------------------------------------------------------------------------------------
 
 #include "Engine/SimulationSpace/DualLoopSimulationPools.h"
-#include "Engine/SimulationSpace/SimulationCoordinatorExtension.h"
-#include "Engine/SimulationSpace/SimulationInteractionBridge.h"
+#include "Engine/SimulationSpace/SimulationExtension.h"
+#include "Engine/SimulationSpace/SimulationInteractionAdapter.h"
 
 #include <array>
 #include <cstdint>
@@ -82,9 +82,9 @@ public:
 
     /// Evaluates Enter/Stay/Exit transitions across `triggers` (after ExecuteTriggerLoop) and dispatches bound actions
     /// into `coordinator` with 0 heap allocations. Returns the count of dispatched transitions.
-    [[nodiscard]] uint32_t EvaluateAndDispatch(
+    [[nodiscard]] uint32_t RouteEvaluatedSignals(
         const TriggerDomainPool& triggers,
-        SimulationCoordinatorExtension& coordinator) noexcept;
+        SimulationExtension& coordinator) noexcept;
 
     [[nodiscard]] uint32_t QueryBindingCount() const noexcept { return BindingCount_; }
     [[nodiscard]] uint64_t QueryTotalDispatches() const noexcept { return TotalDispatches_; }

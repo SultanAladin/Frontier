@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                     SOLIDARCPLASTICCONES.CPP
 ============================================================================================================================================*/
-// 🚧 10 native parametric B-rep plastic cone generators built from published dimensioned CAD callouts & standards:
+// 🧩 10 native parametric B-rep plastic cone generators built from published dimensioned CAD callouts & standards:
 //    • Work Area Protection PVC CAD schedule (28PVCS / 28PVCTL / 28PVCS-R / 36PVCH / 18PVCS / 12PVCS / 6PVCS: A base, B top hole, C top OD, D bottom OD, wall)
 //    • MUTCD §6K.03 retroreflective collar layout (28–36 in: 6 in upper 3–4 in below top, 2 in orange gap, 4 in lower; >36 in: alternating 4–6 in)
 //    • UK Melba 75 one-piece (750 mm, 385×385 mm, Starlux D2 R1B sleeve, moulded handle, black-painted base)
@@ -70,7 +70,7 @@ std::string AddSquareBase(
         Thickness,
         FeatureCombination::Separate, {},
         StepTag);
-    Rec.LabelAndStyleBody(Key, Caption, SketcherStudioMatcap, Channel);
+    Rec.AssignBodyAppearance(Key, Caption, SketcherStudioMatcap, Channel);
     return Key;
 }
 
@@ -91,7 +91,7 @@ std::string AddOctagonBase(
         Thickness,
         FeatureCombination::Separate, {},
         StepTag);
-    Rec.LabelAndStyleBody(Key, Caption, SketcherStudioMatcap, Channel);
+    Rec.AssignBodyAppearance(Key, Caption, SketcherStudioMatcap, Channel);
     return Key;
 }
 
@@ -212,7 +212,7 @@ std::string AddTrafficShell(
         TwoPiConstant,
         FeatureCombination::Separate, {},
         StepTag);
-    Rec.LabelAndStyleBody(Key, Caption, SketcherStudioMatcap, Channel);
+    Rec.AssignBodyAppearance(Key, Caption, SketcherStudioMatcap, Channel);
     return Key;
 }
 
@@ -248,7 +248,7 @@ std::string AddConeSleeve(
         TwoPiConstant,
         FeatureCombination::Separate, {},
         StepTag);
-    Rec.LabelAndStyleBody(Key, Caption, SketcherStudioMatcap, Channel);
+    Rec.AssignBodyAppearance(Key, Caption, SketcherStudioMatcap, Channel);
     return Key;
 }
 
@@ -278,7 +278,7 @@ std::string AddTopHandleLoop(
         Tube,
         FeatureCombination::Separate, {},
         StepTag);
-    Rec.LabelAndStyleBody(Key, Caption, SketcherStudioMatcap, Channel);
+    Rec.AssignBodyAppearance(Key, Caption, SketcherStudioMatcap, Channel);
     return Key;
 }
 
@@ -297,7 +297,7 @@ void AddWarningBeacon(
         0.0, 0.0, 1.08 * R, BaseH + ContactSink,
         FeatureCombination::Separate, {},
         "Cone.BeaconHousing");
-    Rec.LabelAndStyleBody(HousingKey, "WarningLampHousing", SketcherStudioMatcap, "BaseRubber");
+    Rec.AssignBodyAppearance(HousingKey, "WarningLampHousing", SketcherStudioMatcap, "BaseRubber");
 
     const std::string LensKey = Rec.RevolveMeridian(
         ConstructCustomBasis({ 0.0, 0.0, ZFoot + BaseH - ContactSink }, { 1.0, 0.0, 0.0 }, { 0.0, 0.0, 1.0 }),
@@ -312,7 +312,7 @@ void AddWarningBeacon(
         TwoPiConstant,
         FeatureCombination::Separate, {},
         "Cone.BeaconLens");
-    Rec.LabelAndStyleBody(LensKey, "AmberFresnelLens", SketcherStudioMatcap, LitCondition ? "LedLens" : "LensGlass");
+    Rec.AssignBodyAppearance(LensKey, "AmberFresnelLens", SketcherStudioMatcap, LitCondition ? "LedLens" : "LensGlass");
 }
 
 //------------------------------------------------------------------------------------------------------------------------
@@ -383,7 +383,7 @@ void BuildUkOnePiece750(SolidArcCadAccumulator& Rec)
             ConstructBasisXY({ 0.0, 0.0, Height - ContactSink }),
             0.0, 0.0, 0.5 * TopD * 0.92, 0.006 + ContactSink,
             FeatureCombination::Separate, {}, "UkOnePiece.HandleBoss");
-        Rec.LabelAndStyleBody(Rec.LatestBodyKey(), "HandleBossPad", SketcherStudioMatcap, "ConeBody");
+        Rec.AssignBodyAppearance(Rec.LatestBodyKey(), "HandleBossPad", SketcherStudioMatcap, "ConeBody");
         AddTopHandleLoop(Rec, "UkOnePiece.ChainHandle", "MouldedTopHandle",
                          Height + 0.005, 0.30 * TopD, HandleH, 0.0065, "ConeBody");
     }
@@ -424,7 +424,7 @@ void BuildUkTwoPieceStarlite(SolidArcCadAccumulator& Rec)
         TwoPiConstant,
         FeatureCombination::Separate, {},
         "Starlite.SocketRing");
-    Rec.LabelAndStyleBody(SocketKey, "BaseSocketCollar", SketcherStudioMatcap, "BaseRubber");
+    Rec.AssignBodyAppearance(SocketKey, "BaseSocketCollar", SketcherStudioMatcap, "BaseRubber");
 
     for (int L = 0; L < LugCount; ++L)
     {
@@ -434,7 +434,7 @@ void BuildUkTwoPieceStarlite(SolidArcCadAccumulator& Rec)
             ConstructBasisXY({ Rad * std::cos(Ang), Rad * std::sin(Ang), BaseT - ContactSink }),
             0.0, 0.0, 0.022, 0.010 + ContactSink,
             FeatureCombination::Separate, {}, "Starlite.StackingLug");
-        Rec.LabelAndStyleBody(LugKey, "BaseStackingLug", SketcherStudioMatcap, "BaseRubber");
+        Rec.AssignBodyAppearance(LugKey, "BaseStackingLug", SketcherStudioMatcap, "BaseRubber");
     }
 
     TrafficShellParams Shell {};
@@ -585,7 +585,7 @@ void BuildHeavyDuty36(SolidArcCadAccumulator& Rec)
             ConstructBasisXY({ 0.0, 0.0, Height - ContactSink }),
             0.0, 0.0, 0.012, 0.018 + ContactSink,
             FeatureCombination::Separate, {}, "Heavy36.LampBoltBoss");
-        Rec.LabelAndStyleBody(BoltKey, "LampMountingBoss", SketcherStudioMatcap, "BaseRubber");
+        Rec.AssignBodyAppearance(BoltKey, "LampMountingBoss", SketcherStudioMatcap, "BaseRubber");
         if (Beacon) AddWarningBeacon(Rec, Height + 0.017, 0.048, BeaconH, BeaconLit);
     }
 }
@@ -623,7 +623,7 @@ void BuildGrabberTHandle(SolidArcCadAccumulator& Rec)
             { +0.055 * std::cos(Ang + HalfPiConstant), +0.055 * std::sin(Ang + HalfPiConstant) },
             0.012, 0.012 + ContactSink,
             FeatureCombination::Separate, {}, "Grabber.BaseGripRib");
-        Rec.LabelAndStyleBody(GripKey, "RubberGripHandle", SketcherStudioMatcap, "BaseRubber");
+        Rec.AssignBodyAppearance(GripKey, "RubberGripHandle", SketcherStudioMatcap, "BaseRubber");
     }
 
     // Extra-large bottom flange on the LDPE stem
@@ -631,7 +631,7 @@ void BuildGrabberTHandle(SolidArcCadAccumulator& Rec)
         ConstructBasisXY({ 0.0, 0.0, BaseT - ContactSink }),
         0.0, 0.0, 0.5 * FlangeD, 0.022 + ContactSink,
         FeatureCombination::Separate, {}, "Grabber.StemBottomFlange");
-    Rec.LabelAndStyleBody(FlangeKey, "StemBottomFlange", SketcherStudioMatcap, "ConeBody");
+    Rec.AssignBodyAppearance(FlangeKey, "StemBottomFlange", SketcherStudioMatcap, "ConeBody");
 
     const double HandleRise = 0.115;
     const double StemTop    = Height - HandleRise;
@@ -699,7 +699,7 @@ void BuildGrabberTHandle(SolidArcCadAccumulator& Rec)
         ConstructBasisXY({ 0.0, 0.0, StemTop - ContactSink }),
         0.0, 0.0, 0.30 * TopD, HandleRise * 0.62 + ContactSink,
         FeatureCombination::Separate, {}, "Grabber.HandleNeck");
-    Rec.LabelAndStyleBody(NeckKey, "HandleNeck", SketcherStudioMatcap, "ConeBody");
+    Rec.AssignBodyAppearance(NeckKey, "HandleNeck", SketcherStudioMatcap, "ConeBody");
 
     const double TBarZ = Height - 0.018;
     const std::string TBarKey = Rec.SweepBentPipe(
@@ -707,7 +707,7 @@ void BuildGrabberTHandle(SolidArcCadAccumulator& Rec)
         { { -0.5 * HandleSpan, 0.0 }, { +0.5 * HandleSpan, 0.0 } },
         0.06, 0.016,
         FeatureCombination::Separate, {}, "Grabber.THandleBar");
-    Rec.LabelAndStyleBody(TBarKey, "ReinforcedTHandle", SketcherStudioMatcap, "ConeBody");
+    Rec.AssignBodyAppearance(TBarKey, "ReinforcedTHandle", SketcherStudioMatcap, "ConeBody");
 
     if (LightBoss)
     {
@@ -715,7 +715,7 @@ void BuildGrabberTHandle(SolidArcCadAccumulator& Rec)
             ConstructBasisXY({ 0.0, 0.0, TBarZ - 0.008 }),
             0.0, 0.0, 0.024, 0.020,
             FeatureCombination::Separate, {}, "Grabber.DCellLightBoss");
-        Rec.LabelAndStyleBody(BossKey, "DCellBarricadeLightBoss", SketcherStudioMatcap, "BaseRubber");
+        Rec.AssignBodyAppearance(BossKey, "DCellBarricadeLightBoss", SketcherStudioMatcap, "BaseRubber");
     }
 }
 
@@ -749,14 +749,14 @@ void BuildCollapsibleLed28(SolidArcCadAccumulator& Rec)
             ConstructBasisXY({ SX * 0.40 * BaseW, SY * 0.40 * BaseW, BaseT - ContactSink }),
             0.0, 0.0, 0.018, 0.006 + ContactSink,
             FeatureCombination::Separate, {}, "PackACone.RubberFootPad");
-        Rec.LabelAndStyleBody(PadKey, "RubberFootPad", SketcherStudioMatcap, "BaseRubber");
+        Rec.AssignBodyAppearance(PadKey, "RubberFootPad", SketcherStudioMatcap, "BaseRubber");
     }
     const std::string DoorKey = Rec.ExtrudeCenteredRect(
         ConstructBasisXY({ 0.0, -0.36 * BaseW, BaseT - ContactSink }),
         0.0, 0.0, 0.085, 0.036, 0.004, SketchCornerShape::Fillet,
         0.003 + ContactSink,
         FeatureCombination::Separate, {}, "PackACone.BatteryDoor");
-    Rec.LabelAndStyleBody(DoorKey, "AaaBatteryCompartmentDoor", SketcherStudioMatcap, "BaseRubber");
+    Rec.AssignBodyAppearance(DoorKey, "AaaBatteryCompartmentDoor", SketcherStudioMatcap, "BaseRubber");
 
     const double ShellH = std::max(0.016, Lerp(CollapsedH - BaseT, ExtendedH - BaseT, Extension));
     const double TopZ   = BaseT + ShellH;
@@ -799,7 +799,7 @@ void BuildCollapsibleLed28(SolidArcCadAccumulator& Rec)
                 RIn, 0.0, 0.0018,
                 TwoPiConstant,
                 FeatureCombination::Separate, {}, "PackACone.SpringCoil");
-            Rec.LabelAndStyleBody(CoilKey, "InternalSpringHelix", SketcherStudioMatcap, "SpringSteel");
+            Rec.AssignBodyAppearance(CoilKey, "InternalSpringHelix", SketcherStudioMatcap, "SpringSteel");
         }
     }
 
@@ -819,7 +819,7 @@ void BuildCollapsibleLed28(SolidArcCadAccumulator& Rec)
                 { { RFoot, BaseT - ContactSink }, { RAnchor - 0.001, AnchorZ } },
                 0.05, 0.004,
                 FeatureCombination::Separate, {}, "PackACone.FoldingStrut");
-            Rec.LabelAndStyleBody(StrutKey, "FoldingSupportStrut", SketcherStudioMatcap, "SpringSteel");
+            Rec.AssignBodyAppearance(StrutKey, "FoldingSupportStrut", SketcherStudioMatcap, "SpringSteel");
         }
     }
 
@@ -828,7 +828,7 @@ void BuildCollapsibleLed28(SolidArcCadAccumulator& Rec)
         ConstructBasisXY({ 0.0, 0.0, TopZ - ContactSink }),
         0.0, 0.0, 0.5 * TopD + 0.003, 0.008 + ContactSink,
         FeatureCombination::Separate, {}, "PackACone.LedCapRing");
-    Rec.LabelAndStyleBody(CapKey, "LedTopCapHousing", SketcherStudioMatcap, "BaseShell");
+    Rec.AssignBodyAppearance(CapKey, "LedTopCapHousing", SketcherStudioMatcap, "BaseShell");
     for (int L = 0; L < 4; ++L)
     {
         const double Ang = (double(L) + 0.5) * HalfPiConstant;
@@ -837,7 +837,7 @@ void BuildCollapsibleLed28(SolidArcCadAccumulator& Rec)
             ConstructBasisXY({ Rad * std::cos(Ang), Rad * std::sin(Ang), TopZ + 0.007 }),
             0.0, 0.0, 0.0045, 0.004,
             FeatureCombination::Separate, {}, "PackACone.LedLens");
-        Rec.LabelAndStyleBody(LedKey, "TopLedEmitter", SketcherStudioMatcap, LedsLit ? "LedLens" : "LensGlass");
+        Rec.AssignBodyAppearance(LedKey, "TopLedEmitter", SketcherStudioMatcap, LedsLit ? "LedLens" : "LensGlass");
     }
 }
 
@@ -899,7 +899,7 @@ void BuildSlottedHurdle50(SolidArcCadAccumulator& Rec)
                 FeatureCombination::Difference, ConeKey, "Hurdle50.PoleSlotCut");
         }
     }
-    Rec.LabelAndStyleBody(ConeKey, "SlottedHdpeCone", SketcherStudioMatcap, "ConeBody");
+    Rec.AssignBodyAppearance(ConeKey, "SlottedHdpeCone", SketcherStudioMatcap, "ConeBody");
 
     if (Pole)
     {
@@ -913,7 +913,7 @@ void BuildSlottedHurdle50(SolidArcCadAccumulator& Rec)
             { { -HalfSpan, 0.0 }, { +HalfSpan, 0.0 } },
             0.08, 0.5 * PoleD,
             FeatureCombination::Separate, {}, "Hurdle50.AgilityCrossbar");
-        Rec.LabelAndStyleBody(PoleKey, "AgilityHurdlePole25mm", SketcherStudioMatcap, "PolePlastic");
+        Rec.AssignBodyAppearance(PoleKey, "AgilityHurdlePole25mm", SketcherStudioMatcap, "PolePlastic");
     }
 }
 
@@ -952,14 +952,14 @@ void BuildSaucerDisc(SolidArcCadAccumulator& Rec)
         TwoPiConstant,
         FeatureCombination::Separate, {},
         "SaucerDisc.MouldedPeDisc");
-    Rec.LabelAndStyleBody(DiscKey, "PeSaucerDisc", SketcherStudioMatcap, "DiscPlastic");
+    Rec.AssignBodyAppearance(DiscKey, "PeSaucerDisc", SketcherStudioMatcap, "DiscPlastic");
 
     const std::string BeadKey = Rec.RevolveCircleSection(
         ConstructCustomBasis({ 0.0, 0.0, 0.40 * Height }, { 1.0, 0.0, 0.0 }, { 0.0, 0.0, 1.0 }),
         RBead + 0.3 * RimTube, 0.0, RimTube,
         TwoPiConstant,
         FeatureCombination::Separate, {}, "SaucerDisc.RolledRimBead");
-    Rec.LabelAndStyleBody(BeadKey, "RolledRimBead", SketcherStudioMatcap, "RimAccent");
+    Rec.AssignBodyAppearance(BeadKey, "RolledRimBead", SketcherStudioMatcap, "RimAccent");
 
     if (Notches)
     {
@@ -1052,7 +1052,7 @@ void BuildDomeMarker(SolidArcCadAccumulator& Rec)
         TwoPiConstant,
         FeatureCombination::Separate, {},
         "DomeMarker.ConcaveDomeShell");
-    Rec.LabelAndStyleBody(DomeKey, "ConcaveMegaDomeShell", SketcherStudioMatcap, "DomePlastic");
+    Rec.AssignBodyAppearance(DomeKey, "ConcaveMegaDomeShell", SketcherStudioMatcap, "DomePlastic");
 
     if (Holes)
     {
@@ -1079,7 +1079,7 @@ void BuildDomeMarker(SolidArcCadAccumulator& Rec)
             ConstructBasisXY({ Rad * std::cos(Ang), Rad * std::sin(Ang), FlangeH - ContactSink }),
             0.0, 0.0, 0.28 * FlangeW, 0.6 * FlangeH + ContactSink,
             FeatureCombination::Separate, {}, "DomeMarker.GripNub");
-        Rec.LabelAndStyleBody(NubKey, "FlangeGripNub", SketcherStudioMatcap, "DomePlastic");
+        Rec.AssignBodyAppearance(NubKey, "FlangeGripNub", SketcherStudioMatcap, "DomePlastic");
     }
 }
 

@@ -11,7 +11,7 @@
 
 #include "Engine/Mathematics/AxisCoordinates.h"
 #include "Engine/SpatialAcceleration/ClusterPyramid.h"
-#include "Engine/SpatialAcceleration/WideBoundingTree.h"
+#include "Engine/SpatialAcceleration/WideBoundingNetwork.h"
 
 #include <array>
 #include <cstdint>

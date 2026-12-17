@@ -1,3 +1,8 @@
+/*==========================================================================================================================================
+                                                          SKETCHERSURFACETRACING.H
+==========================================================================================================================================*/
+// 🧩 Declarations for parametric viewport surface tracing
+
 #pragma once
 #include "Engine/Workspaces/ParametricSketcher/Viewport/SketcherSnapping.h"
 #include "Engine/GeometrySpace/Parametric/Surfacing/CurveFitting.h"

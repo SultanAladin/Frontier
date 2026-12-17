@@ -254,7 +254,7 @@ void VehicleTyreFluidCoupling::StepFromVehicleCorners(
             BlowoutBurstTimer_[i] = std::max(0.0f, BlowoutBurstTimer_[i] - dt);
         }
 
-        // Realistic emission (TyreSmokeEmissionLedger): genuine-slip gate with hysteresis, friction-power severity,
+        // Realistic emission (TyreSmokeOutputLedger): genuine-slip gate with hysteresis, friction-power severity,
         // pyrolysis temperature ramp, and rubber-compound x surface-material pair yields. Grip rolling emits nothing.
         const float steerForSlipC = std::cos(w.SteerAngleRad);
         const float steerForSlipS = std::sin(w.SteerAngleRad);
@@ -289,7 +289,7 @@ void VehicleTyreFluidCoupling::StepFromVehicleCorners(
         const float smokeFlux = Emission.RubberRatePerSecond + Emission.DustRatePerSecond +
             ((BlowoutBurstTimer_[i] > 0.0f) ? 1.45f : 0.0f);
         const float fireLevel      = std::clamp(std::max(w.TireFireIntensity01,
-            Emission.FlameRatePerSecond / TyreSmokeEmissionLedger::CompactFlameRateMaximum), 0.0f, 1.0f);
+            Emission.FlameRatePerSecond / TyreSmokeOutputLedger::CompactFlameRateMaximum), 0.0f, 1.0f);
         const float fuelFlux       = std::max(std::max(0.0f, w.FireFuelRate), Emission.FlameRatePerSecond);
         const bool  isSmoking      = smokeFlux > 0.015f;
         const bool  isBurning      = Emission.FireActive || (fireLevel > 0.015f) || (fuelFlux > 0.03f);

@@ -192,7 +192,7 @@ bool SynchronizeShowcaseGallerySceneLive(
     bool                      PhysicsOwnsRigidGeometry          = false,
     OutlinerSlotToken         GizmoDraggedRoot                  = {});
 
-// Rebuilds SceneTree (WideBoundingTree) across all visible opaque geometry
+// Rebuilds SceneTree (WideBoundingNetwork) across all visible opaque geometry
 void RebuildShowcaseSceneAcceleration(ShowcaseWorldSceneBundle& InOutBundle);
 
 // Constructs a new analytical primitive directly in Showcase folder + OutlinerPanel and compiles its geometry

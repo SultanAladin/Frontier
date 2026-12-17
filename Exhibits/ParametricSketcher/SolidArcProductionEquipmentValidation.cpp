@@ -203,11 +203,11 @@ int main()
             return 1;
         }
 
-        // Verify deterministic TOML roundtrip of the parametric FeatureTree
+        // Verify deterministic TOML roundtrip of the parametric FeatureNetwork
         const std::string EncodedToml    = EncodeSketcherDocument(Document);
         const SketcherDocumentFile Parsed = DecodeSketcherDocument(EncodedToml);
         if (!VerifyCondition(Parsed.Refusal.empty() && Parsed.Tree.Steps.size() == Document.Tree.Steps.size(),
-                             "Parametric TOML FeatureTree roundtrips cleanly"))
+                             "Parametric TOML FeatureNetwork roundtrips cleanly"))
         {
             std::fprintf(stderr, "[%s] TOML parse refusal: %s\n", std::string(Desc.Identifier).c_str(), Parsed.Refusal.c_str());
             return 1;
@@ -332,7 +332,7 @@ int main()
             return 1;
         }
 
-        // 3b. Persist compact runtime .solidarc container (TOML FeatureTree + GeometrySpace + ParametricCurves)
+        // 3b. Persist compact runtime .solidarc container (TOML FeatureNetwork + GeometrySpace + ParametricCurves)
         const std::filesystem::path ContainerPath = ContainerDir / std::string(Desc.ContainerFilename);
         SolidArcCompileSettings DiskSettings = BsdfAuditSettings;
         DiskSettings.BakeSurfaceDistanceField = false;

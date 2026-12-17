@@ -38,7 +38,7 @@ All 5 SolidArc standalone validation binaries and the `FrontierSketcher` desktop
 | Target | Result | Highlights |
 | :--- | :--- | :--- |
 | `FrontierSketcher` | Built & Linked | Standalone SolidArc desktop executable with ZSTD + 4 new SPIR-V shaders |
-| `SketcherKernelValidation` | **Passed=4, Failed=0** | Core B-rep & NURBS kernel unchanged |
+| `SketcherGeometryValidation` | **Passed=4, Failed=0** | Core B-rep & NURBS kernel unchanged |
 | `SketcherDocumentValidation` | **Passed=7, Failed=0** | O(1) `ReferenceSurfaces` undo/redo clone stability |
 | `SketcherViewportValidation` | **Passed=8, Failed=0** | `NonZeroIds=67511`, zero regression across all 16 Vulkan pipelines |
 | `SketcherWorkspaceValidation` | **Passed=6, Failed=0** | `Tabs=5 Faces=9 Edges=18`, Outliner & Inspector UI clean |

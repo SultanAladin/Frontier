@@ -8,7 +8,7 @@
 //------------------------------------------------------------------------------------------------------------------------
 
 #include "Engine/GeometrySpace/Parametric/Surfacing/SectionLoft.h"
-#include "Engine/GeometrySpace/Parametric/Surfacing/LinearSystem.h"
+#include "Engine/GeometrySpace/Parametric/Surfacing/LinearEquationSolver.h"
 #include "Engine/GeometrySpace/Parametric/Surfacing/SurfaceAlgebra.h"
 #include "Engine/GeometrySpace/Parametric/Construction/BodyArrangement.h"
 

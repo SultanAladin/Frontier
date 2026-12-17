@@ -548,14 +548,14 @@ bool InspectorRegistry::ConstructActiveInspector(
 
 uint64_t InspectorRegistry::QueryActiveSignature() const noexcept
 {
-    uint64_t Sig = RetainedCanvasCache::MixHash(0x51A7C0DE1337BEEFull, ActivePanelRevision);
-    Sig = RetainedCanvasCache::MixHash(Sig, LastEntryId);
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(std::llround(ScrollView.QueryDisplayOffset() * 4.0f)));
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(std::llround(ScrollView.QueryTargetOffset() * 4.0f)));
+    uint64_t Sig = RetainedCanvasRepository::MixHash(0x51A7C0DE1337BEEFull, ActivePanelRevision);
+    Sig = RetainedCanvasRepository::MixHash(Sig, LastEntryId);
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(std::llround(ScrollView.QueryDisplayOffset() * 4.0f)));
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(std::llround(ScrollView.QueryTargetOffset() * 4.0f)));
     if (ScrollView.QueryAnimating() || InspectorPrimitives::QueryAnyCarouselAnimating())
     {
         const uint64_t Tick = static_cast<uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count() >> 14);
-        Sig = RetainedCanvasCache::MixHash(Sig, Tick);
+        Sig = RetainedCanvasRepository::MixHash(Sig, Tick);
     }
     return Sig;
 }

@@ -410,7 +410,7 @@ void ComponentWorkspaceSession::ToggleSimulation() noexcept
     }
     else
     {
-        SimulationPreview.StopAndResetPreview();
+        SimulationPreview.ResetStoppedPreview();
         ResetMotionKinematics();
     }
     ++RenderMutator;
@@ -433,7 +433,7 @@ void ComponentWorkspaceSession::ResetMotionKinematics() noexcept
     SteerInput       = 0.0f;
     SpringVelocities.clear();
     KickImpulses.clear();
-    SimulationPreview.StopAndResetPreview();
+    SimulationPreview.ResetStoppedPreview();
     if (auto* Doc = AccessActiveDocument())
     {
         SyncEditPoseFromClass(*Doc);

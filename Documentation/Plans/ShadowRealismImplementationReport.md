@@ -28,7 +28,7 @@ While implementing the 7-part plan from [ShadowBlueNoiseRealismReport.md](Shadow
 
 > **Legend** (`SKILL-Emoji.md` §5): **Outcome**: `⭐⭐⭐` = measurable upgrade, `⭐⭐` = parity preserved with zero regression; **Budget Fit**: `✔️` = within strict hardware/SPIR-V cap.
 
-| Validation Metric (`SurfelGiValidation` + `SvgfAndSphericalShadowValidation`) | Baseline (`bc717b4`) | Upgraded (`HEAD`) | Outcome | Budget Fit |
+| Validation Metric (`SurfelGiValidation` + `SvgfSphericalShadowValidation`) | Baseline (`bc717b4`) | Upgraded (`HEAD`) | Outcome | Budget Fit |
 | :--- | :---: | :---: | :---: | :---: |
 | **Automated Validation Tally** | `49/49` + `21/21` | **`52/52` + `21/21` (`73/73`)** | ⭐⭐⭐ | ✔️ |
 | **Combined `13`-Shader SPIR-V Size** (`< 520 KB` cap; `< 120 KB` max each) | `473,636 B` (`Max 110.5 KB`) | **`504,096 B` (`Max 111.1 KB`)** | ⭐⭐ | ✔️ |
@@ -70,7 +70,7 @@ Three targeted optimizations (`🥇 + 🥈 + 🥉`) were applied across `SurfelD
 
 ### Pixel-by-Pixel Render Parity (`b3f9a55` Before vs. Optimized `HEAD`)
 
-| Render Target (`SurfelGiValidation` + `SvgfAndSphericalShadowValidation`) | Resolution | PSNR (`dB`) | RMSE (`0..1`) | MAE (`/ 255`) | `P99` Diff | Bit-Exact (`0/255`) | Within `<= 2/255` |
+| Render Target (`SurfelGiValidation` + `SvgfSphericalShadowValidation`) | Resolution | PSNR (`dB`) | RMSE (`0..1`) | MAE (`/ 255`) | `P99` Diff | Bit-Exact (`0/255`) | Within `<= 2/255` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`SurfelGi_Mode0_Hero.png`** *(Full PBR Studio + Glass + Multi-Light Shadows)* | `480×270` | **`70.71 dB`** | `0.000291` | `0.0026` | `0.0` | **`99.68%`** | **`99.98%`** |
 | **`SurfelGi_All9Modes.png`** *(Full `3×3` Diagnostic Proof Sheet)* | `1440×810` | **`71.28 dB`** | `0.000273` | `0.0017` | `0.0` | **`99.79%`** | **`99.99%`** |

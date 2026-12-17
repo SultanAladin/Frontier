@@ -32,10 +32,10 @@ Target branch: `SultanAladin/Frontier-1` (`arena/39c6910b-frontier-1`).
 
 4. **Launcher, Browser & Validation (`Engine/Lifecycle/`, `Engine/Editor/Explorer/`, `Exhibits/ParametricSketcher/`)**
    - Register `ActiveHostSurface::ParametricSketcherSurface` + `SketcherDock` in `DesktopWorkspaceLaunch.cpp`, add `FrontierSketcherLaunch.cpp`, wire `.sketcher` previews in `ProjectBrowser`, and include `FrontierSketcher` in CI workflows.
-   - Add CTest validation targets: `SketcherKernelValidation`, `SketcherDocumentValidation`, `SketcherCurveWorkflowValidation`, `SketcherViewportValidation`, `SketcherWorkspaceUIValidation`.
+   - Add CTest validation targets: `SketcherGeometryValidation`, `SketcherDocumentValidation`, `SketcherCurveWorkflowValidation`, `SketcherViewportValidation`, `SketcherWorkspaceUIValidation`.
 
 ## 3. Phased Implementation
-- **Phase 1**: Parametric B-Rep & 2D Sketch Kernel (`Engine/GeometrySpace/Parametric/`) + `SketcherKernelValidation` across Editor/Development/Shipping.
+- **Phase 1**: Parametric B-Rep & 2D Sketch Kernel (`Engine/GeometrySpace/Parametric/`) + `SketcherGeometryValidation` across Editor/Development/Shipping.
 - **Phase 2**: Document, Codec, Drawing Sheet, Exchange, MatCap & ImagePlane + `SketcherDocumentValidation`.
 - **Phase 3**: Slang Shaders & `SketcherRasterizer` on `VulkanInterchange` + `SketcherViewportValidation`.
 - **Phase 4**: Dockable UI (`Outliner`, `Viewport`, `Drawing Sheet`, `Construct`, `Inspector`), `DesktopWorkspaceLaunch.cpp`, `FrontierSketcher`, `ProjectBrowser`, `SketcherWorkspaceUIValidation`, and CI packaging updates.

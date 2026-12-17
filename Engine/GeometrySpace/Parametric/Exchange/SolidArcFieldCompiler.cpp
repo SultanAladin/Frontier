@@ -9,7 +9,7 @@
 
 #include "Engine/GeometrySpace/Parametric/Exchange/SolidArcFieldCompiler.h"
 
-#include "Engine/GeometrySpace/Parametric/Containment/FaceDomain.h"
+#include "Engine/GeometrySpace/Parametric/Containment/FaceParameterScope.h"
 #include "Engine/GeometrySpace/Parametric/Containment/WindingNumber.h"
 #include "Engine/GeometrySpace/Parametric/Geometry/NurbsCarrier.h"
 #include "Engine/GeometrySpace/Parametric/Tessellation/BodyTessellation.h"
@@ -111,7 +111,7 @@ using DistanceFieldSpace::SurfacePrimitiveCategory;
 
 // Appends closed 2D chart loops (including seam/pole virtual closures) using exact Line2D and CircularArc2D primitives
 void AppendFaceTrimLoops(
-    const FaceDomain&                     FaceRegion,
+    const FaceParameterScope&                     FaceRegion,
     std::vector<CompiledTrimSegment2D>&   OutTrimSegments,
     uint32_t&                             OutFirstTrim,
     uint32_t&                             OutTrimCount)
@@ -455,7 +455,7 @@ void AppendBezierSubPatch(
 }
 
 void CompileSingleFace(
-    const FaceDomain&                       FaceRegion,
+    const FaceParameterScope&                       FaceRegion,
     uint32_t                                BodyOrdinal,
     double                                  ScaleMeters,
     std::vector<CompiledTrimSegment2D>&     OutTrims,
@@ -1331,7 +1331,7 @@ void AuditCompiledSurfaceField(
             const SolidPointClass BodyClass = ClassifySolidPointScreened(Cont, PosPart);
             const bool BodyInside = (BodyClass.Membership == PointMembership::Inside);
             double BodyUnsignedMeters = 1.0e30;
-            for (const FaceDomain& Dom : Cont.Faces)
+            for (const FaceParameterScope& Dom : Cont.Faces)
             {
                 const Vector2 RefUV {
                     0.5 * (Dom.Window.Low.X + Dom.Window.High.X),
@@ -1530,7 +1530,7 @@ SolidArcCompiledBundle CompileSolidArcPartition(
 
         for (FaceToken Face : Inventory.Faces)
         {
-            const FaceDomain FaceRegion = DescribeFaceDomain(Partition, Face);
+            const FaceParameterScope FaceRegion = DescribeFaceDomain(Partition, Face);
             CompileSingleFace(
                 FaceRegion,
                 BodyOrd,

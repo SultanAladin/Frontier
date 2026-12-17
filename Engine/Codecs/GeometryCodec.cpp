@@ -330,8 +330,8 @@ SpaceContainerPayload GeometryEncoder::ConstructPayload(
     if (Document.WideTreeIncluded && !Document.RayAcceleration.WideEntries.empty())
     {
         BinarySectionBlock WideTreeBlock {};
-        WideTreeBlock.SectionIdentifier = "WideBoundingTree";
-        WideTreeBlock.SubFormatTag      = ".WideBoundingTree";
+        WideTreeBlock.SectionIdentifier = "WideBoundingNetwork";
+        WideTreeBlock.SubFormatTag      = ".WideBoundingNetwork";
         WideTreeBlock.PayloadBytes      = Document.RayAcceleration.SerializeToBinaryBytes();
         Payload.BinarySections.push_back(std::move(WideTreeBlock));
     }
@@ -510,11 +510,11 @@ bool GeometryDecoder::ExtractDocument(
             }
             OutDocument.ClustersIncluded = true;
         }
-        else if (Section.SubFormatTag == ".WideBoundingTree")
+        else if (Section.SubFormatTag == ".WideBoundingNetwork")
         {
             if (!OutDocument.RayAcceleration.DeserializeFromBinaryBytes(Section.PayloadBytes))
             {
-                OutDiagnostic = "Corrupt .WideBoundingTree section inside .GeometrySpace.";
+                OutDiagnostic = "Corrupt .WideBoundingNetwork section inside .GeometrySpace.";
                 return false;
             }
             OutDocument.WideTreeIncluded = true;

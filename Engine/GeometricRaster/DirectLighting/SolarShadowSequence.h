@@ -10,7 +10,7 @@
 //------------------------------------------------------------------------------------------------------------------------
 
 #include "Engine/GeometricRaster/Visibility/VisibilityMaterialResolve.h"
-#include "Engine/SpatialAcceleration/WideBoundingTree.h"
+#include "Engine/SpatialAcceleration/WideBoundingNetwork.h"
 
 #include <cstdint>
 #include <span>
@@ -83,7 +83,7 @@ public:
     static void BuildTwoCascadeContactClips(
         const SolarDirectionalSource&               Sun,
         Mathematics::Axis3D                          FocusCenterWorld,
-        const SpatialAcceleration::WideBoundingTree& SceneTree,
+        const SpatialAcceleration::WideBoundingNetwork& SceneTree,
         OrthographicShadowCascade&                   OutFineCascade,
         OrthographicShadowCascade&                   OutCoarseCascade);
 
@@ -94,7 +94,7 @@ public:
         uint32_t                                       ViewportWidth,
         uint32_t                                       ViewportHeight,
         std::span<const AnalyticResolvedSurfaceSample> PrimarySamples,
-        const SpatialAcceleration::WideBoundingTree&   SceneTree,
+        const SpatialAcceleration::WideBoundingNetwork&   SceneTree,
         const OrthographicShadowCascade*               OptionalFineClip   = nullptr,
         const OrthographicShadowCascade*               OptionalCoarseClip = nullptr);
 
@@ -105,7 +105,7 @@ public:
         uint32_t                                       ViewportWidth,
         uint32_t                                       ViewportHeight,
         std::span<const AnalyticResolvedSurfaceSample> PrimarySamples,
-        const SpatialAcceleration::WideBoundingTree&   SceneTree,
+        const SpatialAcceleration::WideBoundingNetwork&   SceneTree,
         const OrthographicShadowCascade*               OptionalFineClip   = nullptr,
         const OrthographicShadowCascade*               OptionalCoarseClip = nullptr);
 

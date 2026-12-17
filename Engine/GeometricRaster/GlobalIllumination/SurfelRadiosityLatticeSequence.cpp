@@ -70,7 +70,7 @@ void SampleOwenSobol02Surfel(uint32_t SampleIdx, uint32_t Seed, float& OutU, flo
     Mathematics::Axis3D                            OriginNormal,
     Mathematics::Axis3D                            TargetPos,
     float                                          /*SourceRadius*/,
-    const SpatialAcceleration::CompressedWideTree* SceneBvh,
+    const SpatialAcceleration::CompressedWideNetwork* SceneBvh,
     const SurfelLatticeTierSettings&               /*Settings*/) noexcept
 {
     if (SceneBvh == nullptr)
@@ -95,7 +95,7 @@ void SampleOwenSobol02Surfel(uint32_t SampleIdx, uint32_t Seed, float& OutU, flo
 // Relocate lattice cell gather position out of walls and geometry using 6 cardinal BVH clearance rays (zero SDF!)
 [[nodiscard]] Mathematics::Axis3D RelocateLatticeGatherOrigin(
     Mathematics::Axis3D                            NominalPos,
-    const SpatialAcceleration::CompressedWideTree* SceneBvh,
+    const SpatialAcceleration::CompressedWideNetwork* SceneBvh,
     const SurfelLatticeTierSettings&               /*Settings*/) noexcept
 {
     constexpr float MinClearance = 0.26f;
@@ -338,7 +338,7 @@ void SurfelRadiosityLatticeSequence::BuildRelaxedLatticeFromScene(
     std::span<const SpatialAcceleration::RayTrianglePrimitive> Primitives,
     std::span<const Mathematics::LinearRGB>                    MaterialDiffuseAlbedos,
     std::span<const Mathematics::LinearRGB>                    MaterialEmissiveRadiance,
-    const SpatialAcceleration::CompressedWideTree*             SceneBvh,
+    const SpatialAcceleration::CompressedWideNetwork*             SceneBvh,
     const SurfelLatticeTierSettings&                           Settings)
 {
     Surfels.clear();
@@ -751,7 +751,7 @@ Mathematics::LinearRGB SurfelRadiosityLatticeSequence::EvaluateIndirectIrradianc
 Mathematics::LinearRGB SurfelRadiosityLatticeSequence::EvaluateTotalIrradiance(
     Mathematics::Axis3D                            ShadingPos,
     Mathematics::Axis3D                            ShadingNormal,
-    const SpatialAcceleration::CompressedWideTree* SceneBvh,
+    const SpatialAcceleration::CompressedWideNetwork* SceneBvh,
     const SurfelLatticeTierSettings&               Settings) const noexcept
 {
     StokesContourTierSettings StokesTier {};

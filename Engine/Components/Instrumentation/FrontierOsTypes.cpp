@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                         FRONTIEROSTYPES.CPP
 ============================================================================================================================================*/
-// 1:1 C++20 theme tokens & app catalog for Frontier OS v3.7.2 ("Graphite")
+// 🧩 1:1 C++20 theme tokens & app catalog for Frontier OS v3.7.2 ("Graphite")
 
 #include "Engine/Components/Instrumentation/FrontierOsTypes.h"
 

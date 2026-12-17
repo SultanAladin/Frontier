@@ -12,7 +12,7 @@
 #include "Engine/ComponentClass/ComponentClassDefinition.h"
 #include "Engine/ComponentClass/ComponentInstanceCategories.h"
 #include "Engine/SimulationSpace/PhysicsSpace/PhysicsExtension.h"
-#include "Engine/World/PortalSystem.h"
+#include "Engine/World/PortalProjection.h"
 #include "Engine/SimulationSpace/PhysicsSpace/VehicleSpecifications.h"
 #include "Engine/Threading/Sync/ThreadBoundaryExchange.h"
 

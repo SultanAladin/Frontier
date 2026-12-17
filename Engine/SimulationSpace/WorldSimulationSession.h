@@ -15,15 +15,15 @@
 #include "Engine/Lifecycle/LifecycleSequence.h"
 #include "Engine/SimulationSpace/ComponentClassSimulationAssembler.h"
 #include "Engine/SimulationSpace/ComponentSimulationPreviewDriver.h"
-#include "Engine/SimulationSpace/Deformable/VertexAtlasFleetTable.h"
-#include "Engine/SimulationSpace/SimulationAcousticBridge.h"
-#include "Engine/SimulationSpace/SimulationAeroBuoyancyBridge.h"
+#include "Engine/SimulationSpace/Deformable/VertexFleetRegister.h"
+#include "Engine/SimulationSpace/SimulationAcousticAdapter.h"
+#include "Engine/SimulationSpace/SimulationAeroBuoyancyAdapter.h"
 #include "Engine/SimulationSpace/SimulationBudgetGovernor.h"
 #include "Engine/SimulationSpace/SimulationCheckpointBuffer.h"
 #include "Engine/SimulationSpace/SimulationEventTimeline.h"
-#include "Engine/SimulationSpace/SimulationFractureCouplingBridge.h"
+#include "Engine/SimulationSpace/SimulationFractureCouplingAdapter.h"
 #include "Engine/SimulationSpace/SimulationGpuRenderFeed.h"
-#include "Engine/SimulationSpace/SimulationInteractionBridge.h"
+#include "Engine/SimulationSpace/SimulationInteractionAdapter.h"
 #include "Engine/SimulationSpace/SimulationReplayRecorder.h"
 #include "Engine/SimulationSpace/SimulationSpatialQuery.h"
 #include "Engine/SimulationSpace/SimulationTelemetryProfiler.h"
@@ -127,8 +127,8 @@ public:
         const AeroBuoyancyParameters& params = {}) const noexcept;
 
     /// Multi-clip .VertexAtlas fleet instancing table (stepped automatically during Tick / StepSingleTick in 0 allocs).
-    [[nodiscard]] Deformable::VertexAtlasFleetTable&       AccessAtlasFleet() noexcept { return AtlasFleet_; }
-    [[nodiscard]] const Deformable::VertexAtlasFleetTable& InspectAtlasFleet() const noexcept { return AtlasFleet_; }
+    [[nodiscard]] Deformable::VertexFleetRegister&       AccessAtlasFleet() noexcept { return AtlasFleet_; }
+    [[nodiscard]] const Deformable::VertexFleetRegister& InspectAtlasFleet() const noexcept { return AtlasFleet_; }
 
     /// Triggers coupled destructible fracture impact across Fluid dust, SoftBodies, Physics shards & Acoustics (0 allocs).
     [[nodiscard]] FractureCouplingReport TriggerFractureImpact(
@@ -173,7 +173,7 @@ public:
     /// Serializes the active world scene document to pure-TOML text.
     [[nodiscard]] std::string ExportActiveSceneToToml() const;
 
-    [[nodiscard]] const SimulationCoordinatorExtension* InspectCoordinator() const noexcept { return Coordinator_.get(); }
+    [[nodiscard]] const SimulationExtension* InspectCoordinator() const noexcept { return Coordinator_.get(); }
 
 private:
     [[nodiscard]] bool MountPreparedScene(const SimulationSceneDocument& sceneDoc, std::string* outError);
@@ -186,7 +186,7 @@ private:
 #endif
     PrefabAssemblyReport                            AssemblyReport_ {};
     SimulationSceneDocument                         ActiveScene_    {};
-    std::unique_ptr<SimulationCoordinatorExtension> Coordinator_    {};
+    std::unique_ptr<SimulationExtension> Coordinator_    {};
     std::unique_ptr<Lifecycle::LifecycleSequence>   Sequence_       {};
     SimulationBudgetGovernor                        BudgetGovernor_ {};
     bool                                            BudgetGovernorEnabled_ = false;
@@ -195,8 +195,8 @@ private:
     SimulationEventTimeline                         EventTimeline_  {};
     SimulationTriggerRouter                         TriggerRouter_  {};
     SimulationReplayRecorder                        ReplayRecorder_ {};
-    SimulationAcousticBridge                        AcousticBridge_ {};
-    Deformable::VertexAtlasFleetTable               AtlasFleet_     {};
+    SimulationAcousticAdapter                        AcousticBridge_ {};
+    Deformable::VertexFleetRegister               AtlasFleet_     {};
 };
 
 } // namespace Frontier::SimulationSpace

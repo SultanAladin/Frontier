@@ -11,7 +11,7 @@
 1. **`375 KB` Monolithic Ubershader VGPR & Stack Spilling (`WorldViewportRadiometricCompute.comp.spv` = `375 KB` vs `DeterministicRadianceIntegration.comp.spv` = `108 KB`)**:
    - `ComputeEntry` compiled **all 6 engines** (`MatCap`, `OpenPbrDirect`, `GtxLowEnd`, `HighEnd`, **plus** `EvaluateProgressiveViewportPath` for `Engines 4 & 5`), **plus** `EvaluateOrbitalSpaceGpu`, `EvaluateCelestialBodiesUnifiedGpu` (`496 B` by-value uniform copy), and `VolumetricCloudCompute.slang` (`928 B` by-value `VolumetricCloudUniformBlock` copy + `8` `LocalClouds` structs) into **one single kernel** with `Stack[20]` BVH arrays inlined `25+` times.
    - On GTX (Pascal/Turing, max `64–128` VGPRs/thread for occupancy), the worst-case register/stack footprint of the entire `375 KB` kernel applied to **every thread**, spilling `Stack[20]` and uniform structs to global DRAM (`VkLocalMemory`) and collapsing SM warp occupancy.
-   - By contrast, the standalone `DeterministicPathTracer` uses hardware primary rasterization (`VK_FORMAT_R32_UINT`, `< 0.15 ms`), `64 B` quantized `CompressedWideTree`, and a lean `108 KB` kernel with zero volumetric/orbital register bloat.
+   - By contrast, the standalone `DeterministicPathTracer` uses hardware primary rasterization (`VK_FORMAT_R32_UINT`, `< 0.15 ms`), `64 B` quantized `CompressedWideNetwork`, and a lean `108 KB` kernel with zero volumetric/orbital register bloat.
 
 2. **`52–95` Divergent Software Triangle-BVH4 Traversals Per Pixel (vs `~6` Rays/Pixel in 1-SPP Path Tracer)**:
    - Without a baked Global Distance Field, `ShadePrimarySurfaceDemod` (`Engine 2 / 3`) traced **every single frame per pixel**:

@@ -10,7 +10,7 @@
 //                                                        INCLUDES
 //------------------------------------------------------------------------------------------------------------------------
 
-#include "Engine/SimulationSpace/SimulationCoordinatorExtension.h"
+#include "Engine/SimulationSpace/SimulationExtension.h"
 
 #include <cstdint>
 
@@ -63,7 +63,7 @@ public:
     void RecordStepDurationMs(float measuredMs) noexcept;
 
     /// Applies the active quality tier's Fluid pressure iteration budget and Deformable culling radii to `coordinator`.
-    void ApplyToCoordinator(SimulationCoordinatorExtension& coordinator) const noexcept;
+    void ApplyToCoordinator(SimulationExtension& coordinator) const noexcept;
 
     void Reset() noexcept;
 

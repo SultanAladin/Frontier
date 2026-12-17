@@ -20,7 +20,7 @@
 #include "Engine/MaterialSpace/Scattering/LinearlyTransformedSheen.h"
 #include "Engine/MaterialSpace/Scattering/MetallicFresnelTint.h"
 #include "Engine/MaterialSpace/Scattering/PorosityScattering.h"
-#include "Engine/MaterialSpace/Scattering/BlackbodyEmission.h"
+#include "Engine/MaterialSpace/Scattering/BlackbodyRadiance.h"
 #include "Engine/MaterialSpace/Scattering/SubsurfaceDiffusion.h"
 #include "Engine/MaterialSpace/Scattering/ThinFilmInterference.h"
 

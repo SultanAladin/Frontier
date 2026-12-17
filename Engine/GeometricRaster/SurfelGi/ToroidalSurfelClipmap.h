@@ -1,12 +1,12 @@
 /*============================================================================================================================================
                                                         TOROIDALSURFELCLIPMAP.H
 ============================================================================================================================================*/
-// Adaptive (Nanite-style) Surfel Residency over a camera-centered 6-level 32^3 Toroidal Clipmap + 65,536-slot Persistent Pool.
+// 🧩 Adaptive (Nanite-style) Surfel Residency over a camera-centered 6-level 32^3 Toroidal Clipmap + 65,536-slot Persistent Pool.
 // 1:1 C++ port of AutoSpace HTML ToroidalSurfelClipmap.js + SurfelResidencyCore.js.
 
 #pragma once
 
-#include "Engine/GeometricRaster/SurfelGi/SurfelLodHierarchy.h"
+#include "Engine/GeometricRaster/SurfelGi/SurfelLodContainment.h"
 #include "Engine/MaterialSpace/CompactMaterialRegister.h"
 #include "Engine/Mathematics/AxisCoordinates.h"
 

@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                   GEOMETRYINSPECTORTHEMEVALIDATION.CPP
 ============================================================================================================================================*/
-// Validate geometry card themes and the shared inspector page strip.
+// 🧩 Validate geometry card themes and the shared inspector page strip.
 
 #include "Engine/Editor/Inspectors/GeometryInspectorShared.h"
 

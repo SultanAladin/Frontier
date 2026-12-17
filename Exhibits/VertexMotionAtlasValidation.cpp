@@ -151,7 +151,7 @@ int main()
     player.SetAtlas(&femAtlas);
     player.ScrubToSlice(12.4f);
     player.SetPlaying(false);
-    const AtlasPlaybackReading reading = player.AdvanceAndSamplePose(0.0f);
+    const AtlasPlaybackReading reading = player.SampleAdvancedPose(0.0f);
     Check(reading.Slice0 == 12u && reading.Slice1 == 13u, "VAT player resolves sub-slice pair (12 -> 13)");
 
     DeformedSurfaceSample vatSample {};

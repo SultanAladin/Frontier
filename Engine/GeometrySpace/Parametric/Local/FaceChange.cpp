@@ -10,7 +10,7 @@
 #include "Engine/GeometrySpace/Parametric/Local/FaceChange.h"
 
 #include "Engine/GeometrySpace/Parametric/Construction/BodyArrangement.h"
-#include "Engine/GeometrySpace/Parametric/Containment/FaceDomain.h"
+#include "Engine/GeometrySpace/Parametric/Containment/FaceParameterScope.h"
 #include "Engine/GeometrySpace/Parametric/Geometry/ProjectedCurve.h"
 #include "Engine/GeometrySpace/Parametric/Intersection/CurveSurfaceIntersection.h"
 #include "Engine/GeometrySpace/Parametric/Intersection/IntersectionCurve.h"
@@ -685,7 +685,7 @@ std::string DetectSelfClash(const ModelPartition& Partition, BodyToken Body)
         High = { std::max(High.X, Position.X), std::max(High.Y, Position.Y), std::max(High.Z, Position.Z) };
     }
     const double Precision = 1.0e-9 * std::max(1.0e-300, Distance(Low, High));
-    std::vector<FaceDomain> Domains;
+    std::vector<FaceParameterScope> Domains;
     for (FaceToken Face : Inventory.Faces) Domains.push_back(DescribeFaceDomain(Partition, Face));
     CurveSurfaceSettings Settings;
     Settings.Precision = Precision;
@@ -763,7 +763,7 @@ std::string DetectSelfClash(const ModelPartition& Partition, BodyToken Body)
             //    Widen of the sample box), so disjoint boxes cannot clash. Skips the curve–surface scan for most of the
             //    E × F pairs (a pocketed cylinder: ~1800 scans of traced curves against procedural blends, ~1 s).
             {
-                const FaceDomain& Box    = Domains[Index];
+                const FaceParameterScope& Box    = Domains[Index];
                 const double      Margin = Widen + 1.0e3 * Precision;                        // [len] - Both boxes' slack
                 if (EdgeLow.X > Box.BoundsHigh.X + Margin || EdgeHigh.X < Box.BoundsLow.X - Margin || EdgeLow.Y > Box.BoundsHigh.Y + Margin ||
                     EdgeHigh.Y < Box.BoundsLow.Y - Margin || EdgeLow.Z > Box.BoundsHigh.Z + Margin || EdgeHigh.Z < Box.BoundsLow.Z - Margin) continue;
@@ -790,7 +790,7 @@ std::string DetectSelfClash(const ModelPartition& Partition, BodyToken Body)
                 ClipLow  = Profile.IntervalLow + Span * std::max(First - 1, 0) / EdgeSamples;
                 ClipHigh = Profile.IntervalLow + Span * std::min(Last + 1, EdgeSamples) / EdgeSamples;
             }
-            const FaceDomain& Domain = Domains[Index];
+            const FaceParameterScope& Domain = Domains[Index];
             // The scan keeps the spacing the whole edge would get on this carrier (Chord/256, ≤ Extent/100).
             CurveSurfaceSettings Clipped = Settings;
             if (const NurbsSurface* Freeform = ResolveNurbsChart(Domain.Surface)) Clipped.ScanSpacing = std::min(Chord / 256.0, 1.0e-2 * Freeform->Definition->Extent);

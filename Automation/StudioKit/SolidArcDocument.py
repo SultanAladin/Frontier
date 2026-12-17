@@ -7,7 +7,7 @@
 
 import math
 
-# FeatureStepCategory (Engine/GeometrySpace/Parametric/Feature/FeatureTree.h)
+# FeatureStepCategory (Engine/GeometrySpace/Parametric/Feature/FeatureNetwork.h)
 StepSketch = 0
 StepExtrude = 1
 StepRevolve = 2
@@ -333,7 +333,7 @@ class Document:
         return Entry
 
     def AddLoft(self, SectionLabels, Caption='', Combination=CombinationSeparate, Target=''):
-        """A solid loft: FeatureTree skins the named closed sections and caps the ends (Closed = true)."""
+        """A solid loft: FeatureNetwork skins the named closed sections and caps the ends (Closed = true)."""
         Entry = self.AddStep(StepLoft, Caption)
         Entry.Set('Sections', '[ %s ]' % ', '.join(Text(Label) for Label in SectionLabels))
         Entry.Set('Closed', 'true')

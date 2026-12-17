@@ -169,7 +169,7 @@ ninja -C /tmp/frontier-build TyrePlumePrototypeValidation
 
 ## 🚗 10. Production Tyre Integration (2026-12-05, User Feedback Round 4)
 
-The prototype gate is now the production emission authority in `Engine/SimulationSpace/Fluid/TyreSmokeEmissionLedger.{h,cpp}`,
+The prototype gate is now the production emission authority in `Engine/SimulationSpace/Fluid/TyreSmokeOutputLedger.{h,cpp}`,
 wired into `VehicleTyreFluidCoupling` (the AutoSpace hero-car path via `LobbyLifecycle::StepFromVehicleCorners`).
 The legacy coupling onset (200 W / 0.35 m/s, which smoked in ordinary cornering) is deleted.
 
@@ -305,7 +305,7 @@ car carries its own lamp state, published in its `VehicleReading`).
 - Reading publishes mode, fog flag, `BrakeLightsActive`, and the four smoothed intensities
   (headlight / fog / tail / brake) for render coupling.
 
-**Render coupling** (`LobbyLifecycle`, `StudioLobbyWorldBuilder`, `StudioProceduralSurface`):
+**Render coupling** (`LobbyLifecycle`, `WorkspaceLobbyWorldBuilder`, `WorkspaceProceduralSurface`):
 - The hero car gets **private** lens materials (`HeroHeadlightOptic` / `HeroTaillightOptic`, cloned from the
   shared palette optics) so its lens emission never lights up the parked cars sharing the palette materials.
 - Five dynamic `PhotometricPointRadiator` beams are appended per scene (tagged group `HLIT`): headlight L/R
@@ -318,4 +318,4 @@ car carries its own lamp state, published in its `VehicleReading`).
 **Validation:** new Section 9 in `ControlVehiclePhysicsValidation` — directive selects Low+fog
 (0.698 / 0.997 / tail 0.998 after 0.5 s), High > 0.9, brake lamps 0.994 within 100 ms of pedal, all lamps
 < 0.05 after Off. Suite: **ALL CHECKS PASSED**; smoke 108/108, prototype 26/26, PhysicsSpace PASS;
-`AutoSpaceProject` (incl. LobbyLifecycle / AutoSpaceLaunch / StudioLobbyWorldBuilder TUs) compiles clean.
+`AutoSpaceProject` (incl. LobbyLifecycle / AutoSpaceLaunch / WorkspaceLobbyWorldBuilder TUs) compiles clean.

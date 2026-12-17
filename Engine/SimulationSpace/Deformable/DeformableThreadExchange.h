@@ -88,7 +88,7 @@ public:
     [[nodiscard]] uint64_t QueryDrainedDirectiveCount() const noexcept;
 
     // Authoritative owner-thread tick: drains directives, steps XPBD/3D FEM solver, and publishes wait-free reading.
-    void StepAndPublishOnOwnerThread(
+    void PublishSteppedOwnerReading(
         float dtSeconds,
         float windPulse = 0.0f,
         const DeformableExternalCoupling* externalCoupling = nullptr);

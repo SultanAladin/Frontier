@@ -15,7 +15,7 @@
 #include "Engine/AudioSpace/SpatialAcoustics.h"
 #include "Engine/AudioSpace/WaveformDecoder.h"
 #include "Engine/Lifecycle/LifecycleSequence.h"
-#include "Engine/SpatialAcceleration/WideBoundingTree.h"
+#include "Engine/SpatialAcceleration/WideBoundingNetwork.h"
 #include "Engine/Threading/Sync/ThreadProgressionTracker.h"
 #include "Engine/Threading/Threads/Audio/AudioThread.h"
 
@@ -134,7 +134,7 @@ public:
         uint32_t                                               CollisionChannelMask = 0xFFFFFFFFu) noexcept;
 
     [[nodiscard]] RayAcousticFieldReading ApplyRayAcousticField(
-        const SpatialAcceleration::WideBoundingTree& SceneTree,
+        const SpatialAcceleration::WideBoundingNetwork& SceneTree,
         AcousticVoiceToken                           Token,
         Mathematics::Axis3D                          OriginPositionMeters,
         Mathematics::Axis3D                          OriginVelocityMps) noexcept;

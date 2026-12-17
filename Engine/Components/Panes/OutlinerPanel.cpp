@@ -2397,7 +2397,7 @@ void OutlinerPanel::PresentInImGuiPane(double Δt, float ScaleFactor)
             Fnv ^= static_cast<uint8_t>(Ch);
             Fnv *= Frontier::Constants::Fnv1a64Prime;
         }
-        return RetainedCanvasCache::MixHash(Seed, Fnv);
+        return RetainedCanvasRepository::MixHash(Seed, Fnv);
     };
     auto PackRgba = [](ColorRgba C) noexcept -> uint64_t
     {
@@ -2407,25 +2407,25 @@ void OutlinerPanel::PresentInImGuiPane(double Δt, float ScaleFactor)
                static_cast<uint64_t>(C.Alpha);
     };
 
-    uint64_t Sig = RetainedCanvasCache::MixBounds(0x51A7F00D9E3779B9ull, ScreenBounds, SafeScale);
-    Sig = RetainedCanvasCache::MixHash(Sig, PackRgba(WorkspaceSurfaceColors::SectionSurface));
-    Sig = RetainedCanvasCache::MixHash(Sig, PackRgba(WorkspaceSurfaceColors::PrimaryInk));
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(TitleVariant));
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(VisibilityFilter));
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(CategoryFilter));
-    Sig = RetainedCanvasCache::MixHash(Sig, FilterStripOpen ? 1ull : 0ull);
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(std::llround(ScrollView.QueryDisplayOffset() * 4.0f)));
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(std::llround(ScrollView.QueryTargetOffset() * 4.0f)));
+    uint64_t Sig = RetainedCanvasRepository::MixBounds(0x51A7F00D9E3779B9ull, ScreenBounds, SafeScale);
+    Sig = RetainedCanvasRepository::MixHash(Sig, PackRgba(WorkspaceSurfaceColors::SectionSurface));
+    Sig = RetainedCanvasRepository::MixHash(Sig, PackRgba(WorkspaceSurfaceColors::PrimaryInk));
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(TitleVariant));
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(VisibilityFilter));
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(CategoryFilter));
+    Sig = RetainedCanvasRepository::MixHash(Sig, FilterStripOpen ? 1ull : 0ull);
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(std::llround(ScrollView.QueryDisplayOffset() * 4.0f)));
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(std::llround(ScrollView.QueryTargetOffset() * 4.0f)));
     if (ScrollView.QueryAnimating())
     {
         const uint64_t Tick = static_cast<uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count() >> 14);
-        Sig = RetainedCanvasCache::MixHash(Sig, Tick);
+        Sig = RetainedCanvasRepository::MixHash(Sig, Tick);
     }
     Sig = MixString(Sig, std::string_view(SearchEditor.Text, SearchEditor.Length));
-    Sig = RetainedCanvasCache::MixHash(Sig, Entries.size());
+    Sig = RetainedCanvasRepository::MixHash(Sig, Entries.size());
     for (const OutlinerSlotToken& Tok : SelectedTokens)
     {
-        Sig = RetainedCanvasCache::MixHash(Sig, Tok.Identifier);
+        Sig = RetainedCanvasRepository::MixHash(Sig, Tok.Identifier);
     }
     for (const OutlinerRecordEntry& Rec : Entries)
     {
@@ -2438,13 +2438,13 @@ void OutlinerPanel::PresentInImGuiPane(double Δt, float ScaleFactor)
             (Rec.DynamicMotion ? 8ull : 0ull) |
             (Rec.CastShadows ? 16ull : 0ull) |
             (static_cast<uint64_t>(Rec.Category) << 5u);
-        Sig = RetainedCanvasCache::MixHash(Sig, Bits);
-        Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(Rec.IconTileIndex));
+        Sig = RetainedCanvasRepository::MixHash(Sig, Bits);
+        Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(Rec.IconTileIndex));
         Sig = MixString(Sig, Rec.Title);
         Sig = MixString(Sig, Rec.Subtitle);
         Sig = MixString(Sig, Rec.DomainTag);
     }
-    Sig = RetainedCanvasCache::MixHash(
+    Sig = RetainedCanvasRepository::MixHash(
         Sig,
         IconSheetRepository != nullptr ? static_cast<uint64_t>(IconSheetRepository->PageCount() + 1u) : 0ull);
     const double NowSec = ImGui::GetTime();

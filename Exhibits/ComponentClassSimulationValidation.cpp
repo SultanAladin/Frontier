@@ -2,7 +2,7 @@
                                                 COMPONENTCLASSSIMULATIONVALIDATION.CPP
 ============================================================================================================================================*/
 // 🧩 Phase D27-D29 Validation of ComponentClass simulation POD categories (SoftBody, ForceField, FluidRegion, ParticleCloud),
-//    non-destructive WorldPlacement overrides, and direct ComponentClass -> SimulationCoordinatorExtension assembly.
+//    non-destructive WorldPlacement overrides, and direct ComponentClass -> SimulationExtension assembly.
 
 #include "Engine/ComponentClass/ComponentClassValidator.h"
 #include "Engine/Lifecycle/LifecycleSequence.h"
@@ -132,9 +132,9 @@ int main()
           "D28: Assembled ComponentClass world round-trips cleanly through SimulationSceneCodec");
 
     // ---------------------------------------------------------------------------------------------------------
-    // D29: Live mount into SimulationCoordinatorExtension inside LifecycleSequence & 25-tick coupled run
+    // D29: Live mount into SimulationExtension inside LifecycleSequence & 25-tick coupled run
     // ---------------------------------------------------------------------------------------------------------
-    SimulationCoordinatorExtension coord(SimulationSceneCodec::BuildCoordinatorParameters(assembled));
+    SimulationExtension coord(SimulationSceneCodec::BuildCoordinatorParameters(assembled));
     LifecycleSequence seq {};
     Check(seq.RegisterParticipant("PrefabSimCoordinator", coord) == 0u && seq.Initialize(),
           "D29: LifecycleSequence initializes coordinator parameterized by assembled ComponentClass world");

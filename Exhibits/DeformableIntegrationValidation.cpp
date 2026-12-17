@@ -4,7 +4,7 @@
 // 🧩 Phase D09-D12 End-to-end Frontier engine integration validation:
 //    - D09: PolygonNetworkDeformer (Frontier PolygonNetwork <-> HighPolySurfaceRest <-> Live FEM/Nanson deformation)
 //    - D10: DeformableGpuDispatch (16B-aligned SSBO packer & lock-free conflict-colored compute dispatch plan)
-//    - D11: VehicleTireDeformBridge (4-wheel Jolt load/spin/thermal/curb bridge + 3-tier Live FEM / Live XPBD / 0-CPU VAT LOD)
+//    - D11: VehicleTireDeformAdapter (4-wheel Jolt load/spin/thermal/curb bridge + 3-tier Live FEM / Live XPBD / 0-CPU VAT LOD)
 //    - D12: DeformableThreadExchange (real multi-threaded wait-free ThreadBoundaryExchange publication & lock-free directive intake)
 
 #include "Engine/GeometrySpace/Deformation/PolygonNetworkDeformer.h"
@@ -14,7 +14,7 @@
 #include "Engine/SimulationSpace/Deformable/DeformableGpuDispatch.h"
 #include "Engine/SimulationSpace/Deformable/DeformablePresetRegistry.h"
 #include "Engine/SimulationSpace/Deformable/DeformableThreadExchange.h"
-#include "Engine/SimulationSpace/Deformable/VehicleTireDeformBridge.h"
+#include "Engine/SimulationSpace/Deformable/VehicleTireDeformAdapter.h"
 #include "Engine/SimulationSpace/Deformable/XpbdConstraintSolver.h"
 
 #include <atomic>
@@ -149,12 +149,12 @@ int main()
         const VertexMotionAtlas sharedAtlas = VertexMotionAtlasBaker::BakeFromDeformable(femBody, femCfg, femEmbed, vatSettings);
         Check(sharedAtlas.Ready(), "D11: Pre-baked shared vehicle VAT is ready");
 
-        VehicleTireDeformBridge vehicleBridge {};
+        VehicleTireDeformAdapter vehicleBridge {};
         VehicleTireLodPolicy policy {};
         policy.LiveFemMaxDistanceMeters  = 18.0f;
         policy.LiveXpbdMaxDistanceMeters = 45.0f;
         vehicleBridge.Initialize(policy, &sharedAtlas);
-        Check(vehicleBridge.Initialized(), "D11: VehicleTireDeformBridge initializes all 4 wheels cleanly");
+        Check(vehicleBridge.Initialized(), "D11: VehicleTireDeformAdapter initializes all 4 wheels cleanly");
         Check(vehicleBridge.SelectTierForDistance(10.0f) == WheelSolverTier::LiveFem3D &&
               vehicleBridge.SelectTierForDistance(30.0f) == WheelSolverTier::LivePneumaticXpbd &&
               vehicleBridge.SelectTierForDistance(80.0f) == WheelSolverTier::BakedVatZeroCpu,
@@ -243,7 +243,7 @@ int main()
         // Owner Physics thread steps 40 ticks, then receives live preset switch + segment cut directives
         for (uint32_t step = 0u; step < 40u; ++step)
         {
-            exchange.StepAndPublishOnOwnerThread(1.0f / 60.0f);
+            exchange.PublishSteppedOwnerReading(1.0f / 60.0f);
             if (step == 15u)
             {
                 DeformableControlDirective sw {};

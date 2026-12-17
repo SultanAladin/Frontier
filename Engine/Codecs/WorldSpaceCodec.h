@@ -13,7 +13,7 @@
 #include "Engine/Codecs/SpaceContainerCodec.h"
 #include "Engine/GeometricRaster/Visibility/DepthPyramidSequence.h"
 #include "Engine/Mathematics/LinearColors.h"
-#include "Engine/World/PortalSystem.h"
+#include "Engine/World/PortalProjection.h"
 
 #include <cstdint>
 #include <filesystem>

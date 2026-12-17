@@ -3,8 +3,8 @@
 > **TL;DR**: Executed every phase of [`WorldRenderingRedoPlan.md`](WorldRenderingRedoPlan.md) on branch `arena/60be9d3e-frontier` with zero placeholders, strict [`BannedWordsVocabulary.md`](../BannedWordsVocabulary.md) enforcement (`0` violations across all `31` authored C++20 & `.slang` files), and 100% visual `.png` inspection across `14` rendered exhibits:
 > - **Phase 0 (`757b5c6`)**: Purged all general-purpose SDF & `.fvol` code across `69` files while preserving optical BSDF/NDF/BCSDF symbols.
 > - **Order 1 (`4294a70`) — Standalone Direct PBR (`0` GI, `0` SDF)**: ANSI/IESNA LM-63 `.ies` photometry (`PhotometricProfile`), `25,068`-tri `ControlVehicle` decoder (`ControlVehicleSurfaceDecoder`), and CPU/GPU `OpenPbrDirect` + `MatCap` (`DirectPbrWorldValidation`).
-> - **Order 2 (`18b3329`) — Real-Time GI (`GtxLowEnd` & `HighEnd`)**: `64 B` quantized 4-wide `BVH4` (`CompressedWideTree`, `0.118 ms` bottom-up refit), `GtxLowEnd` local `C0` SDF (`221 KB`) vs **`HighEnd` `0 B`-SDF `BVH4` shadows**, `StokesContourIrradianceSequence`, and `SurfelRadiosityLatticeSequence` (`GtxSdfGiShadowValidation`).
-> - **Order 3 — Unified Deterministic Path Tracer (`GameRealtime` & `SceneFinalRender`)**: Vulkan 1.3 + Slang 1:1 port of `Experimental/DeterministicPathTracer/` (`PhotometricLightTree`, 5 `.slang` SPIR-V 1.3 units, `DeterministicPathTraceSequence`, and native `DeterministicPathTracerPane`), verified by `DeterministicPathTracerValidation` (`0 / 147,456` Sobol' `(0, 2)` bit mismatches, `0.0321%` analytic contour error, bit-exact `ff27ba0b` raw float digests across batch sizes, `1.25M`-triangle 50-car fleet in `212 KB`, and `228`-luminaire `.ies` light tree built in `0.39 ms`).
+> - **Order 2 (`18b3329`) — Real-Time GI (`GtxLowEnd` & `HighEnd`)**: `64 B` quantized 4-wide `BVH4` (`CompressedWideNetwork`, `0.118 ms` bottom-up refit), `GtxLowEnd` local `C0` SDF (`221 KB`) vs **`HighEnd` `0 B`-SDF `BVH4` shadows**, `StokesContourIrradianceSequence`, and `SurfelRadiosityLatticeSequence` (`GtxSdfGiShadowValidation`).
+> - **Order 3 — Unified Deterministic Path Tracer (`GameRealtime` & `SceneFinalRender`)**: Vulkan 1.3 + Slang 1:1 port of `Experimental/DeterministicPathTracer/` (`PhotometricLightNetwork`, 5 `.slang` SPIR-V 1.3 units, `DeterministicPathTraceSequence`, and native `DeterministicPathTracerPane`), verified by `DeterministicPathTracerValidation` (`0 / 147,456` Sobol' `(0, 2)` bit mismatches, `0.0321%` analytic contour error, bit-exact `ff27ba0b` raw float digests across batch sizes, `1.25M`-triangle 50-car fleet in `212 KB`, and `228`-luminaire `.ies` light tree built in `0.39 ms`).
 
 ---
 
@@ -14,8 +14,8 @@
 | :--- | :---: | :--- | :---: | :--- |
 | **Phase 0 — SDF / `.fvol` Purge** | `757b5c6` | Archived `GpuSdfBaker`, `BakeVolumeSdfCompute.slang`, & `BakeVolumeSlicePreview.slang` to `Experimental/RemovedSdfGi/Source/BakingSdf/`; scrubbed non-optical SDF across `69` files | **`0 B`** across entire `Engine/` | `7/7` CTest suites (`BakingWorkspace`, `BakingUI`, `MaterialVisibility`, `SolarShadow`, `TieredWorldRender`, `ComponentEditorUI`, `EditorSmoke`) |
 | **Order 1 — Standalone Direct PBR** | `4294a70` | `Engine/Codecs/PhotometricProfile.{h,cpp}`, `Engine/Codecs/ControlVehicleSurfaceDecoder.{h,cpp}`, `EngineContent/Photometry/*.ies`, CPU + Vulkan `.slang` `.ies` direct evaluation | **`0 B`** (`0` GI, `0` SDF) | `DirectPbrWorldValidation` (`4` `.png` exhibits) |
-| **Order 2 — Real-Time GI (`GtxLowEnd` & `HighEnd`)** | `18b3329` | `CompressedWideTree.{h,cpp}`, `ArticulatedCapsuleRig.h`, `LocalSignedDistanceVolume.{h,cpp}`, `HybridConeShadowSequence.{h,cpp}`, `StokesContourIrradianceSequence.{h,cpp}`, `SurfelRadiosityLatticeSequence.{h,cpp}`, 5 `.slang` shaders | `GtxLowEnd`: **`221,184 B`** (`<= 3.7 MB`)<br>`HighEnd`: **`0 B`** (`100% BVH4`) | `GtxSdfGiShadowValidation` (`5` `.png` exhibits) |
-| **Order 3 — Unified Deterministic Path Tracer** | Current | `PhotometricLightTree.{h,cpp}`, `DeterministicPathTraceSequence.{h,cpp}`, `DeterministicPathTracerPane.{h,cpp}`, 5 `.slang` units (`9` `.spv` binaries), `TieredWorldRenderSequence` engines `4` & `5` | **`0 B`** (`GameRealtime` & `SceneFinalRender`) | `DeterministicPathTracerValidation` (`5` `.png` exhibits vs `HtmlReference/*.png`) |
+| **Order 2 — Real-Time GI (`GtxLowEnd` & `HighEnd`)** | `18b3329` | `CompressedWideNetwork.{h,cpp}`, `ArticulatedCapsuleRig.h`, `LocalSignedDistanceVolume.{h,cpp}`, `HybridConeShadowSequence.{h,cpp}`, `StokesContourIrradianceSequence.{h,cpp}`, `SurfelRadiosityLatticeSequence.{h,cpp}`, 5 `.slang` shaders | `GtxLowEnd`: **`221,184 B`** (`<= 3.7 MB`)<br>`HighEnd`: **`0 B`** (`100% BVH4`) | `GtxSdfGiShadowValidation` (`5` `.png` exhibits) |
+| **Order 3 — Unified Deterministic Path Tracer** | Current | `PhotometricLightNetwork.{h,cpp}`, `DeterministicPathTraceSequence.{h,cpp}`, `DeterministicPathTracerPane.{h,cpp}`, 5 `.slang` units (`9` `.spv` binaries), `TieredWorldRenderSequence` engines `4` & `5` | **`0 B`** (`GameRealtime` & `SceneFinalRender`) | `DeterministicPathTracerValidation` (`5` `.png` exhibits vs `HtmlReference/*.png`) |
 
 ---
 
@@ -46,9 +46,9 @@
 
 | Metric | Measured Result | Gate | Status |
 | :--- | :---: | :---: | :---: |
-| Dynamic `800`-triangle articulated character `CompressedWideTree` bottom-up refit | **`0.1176 ms`** | `< 0.50 ms` | 🟢 |
+| Dynamic `800`-triangle articulated character `CompressedWideNetwork` bottom-up refit | **`0.1176 ms`** | `< 0.50 ms` | 🟢 |
 | `GtxLowEnd` `LocalSignedDistanceVolume` (`48x24x96` `fp16` `C0` SDF) memory | **`221,184 B` (`216 KB`)** | `<= 3.7 MB` | 🟢 |
-| `HighEnd` SDF allocation (`CompressedWideTree` `64 B` `BVH4` shadows + GI) | **`0 B`** | `== 0 B` | 🟢 |
+| `HighEnd` SDF allocation (`CompressedWideNetwork` `64 B` `BVH4` shadows + GI) | **`0 B`** | `== 0 B` | 🟢 |
 | `GtxLowEnd` `HybridConeShadow` + `StokesContour` Full-Lit / Indirect GI RMSE vs 64-spp GT | **`0.0908` / `0.0674`** | `< 0.16` | 🟢 |
 | `GtxLowEnd` `HybridConeShadow` + `SurfelRadiosityLattice` Full-Lit / Indirect GI RMSE | **`0.1108` / `0.1088`** | `< 0.16` | 🟢 |
 | `HighEnd` `0 B`-SDF `BVH4` + `StokesContour` Full-Lit / Indirect GI RMSE vs 64-spp GT | **`0.0641` / `0.0675`** | `< 0.12` | 🟢 |

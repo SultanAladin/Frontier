@@ -105,7 +105,7 @@ struct SketcherOutlinerIntent
 // Bodies (creation order), then sketches and space curves (tree order), then image planes, with selection, visibility and lock.
 [[nodiscard]] std::vector<SketcherFigure> CollectSketcherFigures(const SketcherWorkspaceStatus& State);
 
-// Telemetry for Outliner figure-list cache & Frontier RetainedCanvasCache (shown in the F3 Profiler HUD).
+// Telemetry for Outliner figure-list cache & Frontier RetainedCanvasRepository (shown in the F3 Profiler HUD).
 void QuerySketcherOutlinerCacheStats(
     uint64_t& OutFigureHits,
     uint64_t& OutFigureRebuilds,

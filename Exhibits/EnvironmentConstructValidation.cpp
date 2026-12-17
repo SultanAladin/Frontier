@@ -123,7 +123,7 @@ bool WriteWorldRenderPng(const WorldRenderOutput& Render, const std::filesystem:
     return Canvas.WritePngFile(Path);
 }
 
-bool RunEnvironmentRegistryAndRenderProof(const std::filesystem::path& OutDir)
+bool ValidateEnvironmentRegistryOutput(const std::filesystem::path& OutDir)
 {
     ShowcaseWorldSceneBundle Bundle{};
     Frontier::GeometricRaster::BuildBlankPlaneSkyScene(Bundle, 240u, 144u);
@@ -493,7 +493,7 @@ int main()
     std::error_code DirEc{};
     std::filesystem::create_directories(OutDir, DirEc);
 
-    if (!RunEnvironmentRegistryAndRenderProof(OutDir))
+    if (!ValidateEnvironmentRegistryOutput(OutDir))
     {
         return 1;
     }

@@ -14,12 +14,12 @@
 #include "Engine/GeometricRaster/GlobalIllumination/SpecularReflectionSequence.h"
 #include "Engine/GeometricRaster/GlobalIllumination/StokesContourIrradianceSequence.h"
 #include "Engine/GeometricRaster/GlobalIllumination/SurfelRadiosityLatticeSequence.h"
-#include "Engine/World/PortalSystem.h"
+#include "Engine/World/PortalProjection.h"
 #include "Engine/MaterialSpace/CompactMaterialRegister.h"
 #include "Engine/MaterialSpace/MaterialSurfaceLayer/BounceLayerSummary.h"
 #include "Engine/SpatialAcceleration/ClusterPyramid.h"
-#include "Engine/SpatialAcceleration/CompressedWideTree.h"
-#include "Engine/SpatialAcceleration/WideBoundingTree.h"
+#include "Engine/SpatialAcceleration/CompressedWideNetwork.h"
+#include "Engine/SpatialAcceleration/WideBoundingNetwork.h"
 
 #include <array>
 #include <cstdint>
@@ -210,8 +210,8 @@ struct WorldSceneSpecification
     std::vector<RigidClusterInstance>                           ClusterInstances    {};
     MaterialSpace::CompactMaterialRegister                      MaterialRegister    {};
     std::vector<MaterialSpace::BounceSlabEntry>                 BounceSummaries     {};
-    SpatialAcceleration::WideBoundingTree                       SceneTree           {};
-    SpatialAcceleration::CompressedWideTree                     CompressedSceneTree {}; // 64 B quantized 4-wide BVH4 (Order 2 & 3)
+    SpatialAcceleration::WideBoundingNetwork                       SceneTree           {};
+    SpatialAcceleration::CompressedWideNetwork                     CompressedSceneTree {}; // 64 B quantized 4-wide BVH4 (Order 2 & 3)
     std::vector<DirectPointLightSpec>                           PointLights         {};
     std::vector<PhotometricPointRadiator>                        PhotometricRadiators {};
     std::vector<Codecs::ResampledPhotometricProfile>            PhotometricProfiles {};

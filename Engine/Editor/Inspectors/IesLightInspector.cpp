@@ -153,7 +153,7 @@ float IesLightInspector::Construct(
                 LightUi::FormatWithCommas(Instance.LuminousFlux * Instance.ProfileMultiplier, ScaledBuf, sizeof(ScaledBuf));
                 const std::string ScaledStr = std::string(ScaledBuf) + " lm";
                 std::snprintf(FieldBuf, sizeof(FieldBuf), "%.0f\xC2\xB0", Instance.FieldAngleDegrees);
-                float SY = LightUi::ConstructStudyTilesAndGroupHeading(
+                float SY = LightUi::ConstructStudyGroupTiles(
                     Surface, BodyX, ImgBox.Bottom() + 24.0f, BodyW,
                     "Illustrative preset \xC2\xB7 no measured IES data",
                     "Scaled output", ScaledStr.c_str(),

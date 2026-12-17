@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                     VEHICLEDEFORMABLECOUPLING.H
 ============================================================================================================================================*/
-// 🧩 Phase D18 Native adapter coupling Frontier 4-wheel VehicleReading corner telemetry into VehicleTireDeformBridge
+// 🧩 Phase D18 Native adapter coupling Frontier 4-wheel VehicleReading corner telemetry into VehicleTireDeformAdapter
 //    with world-space sculpted tire & alloy rim ProceduralRenderSurface assembly (Live FEM / Live XPBD / 0-CPU VAT).
 // Reference: Documentation/Plans/DeformableFemVatArchitecturePlan.md §4 (D18)
 
@@ -13,7 +13,7 @@
 
 #include "Engine/GeometrySpace/Deformation/DeformableSurfaceBuilder.h"
 #include "Engine/GeometrySpace/Deformation/VertexMotionAtlasTypes.h"
-#include "Engine/SimulationSpace/Deformable/VehicleTireDeformBridge.h"
+#include "Engine/SimulationSpace/Deformable/VehicleTireDeformAdapter.h"
 
 #include <array>
 #include <cstdint>
@@ -97,11 +97,11 @@ public:
 
     [[nodiscard]] bool Ready() const noexcept { return TireDriver_.Initialized(); }
     [[nodiscard]] bool HasShippedVertexAtlas() const noexcept { return LoadedAtlas_.Ready(); }
-    [[nodiscard]] const VehicleTireDeformBridge& InspectTireDriver() const noexcept { return TireDriver_; }
+    [[nodiscard]] const VehicleTireDeformAdapter& InspectTireDriver() const noexcept { return TireDriver_; }
     [[nodiscard]] const VehicleCouplingSummary& InspectLastSummary() const noexcept { return LastSummary_; }
 
 private:
-    VehicleTireDeformBridge                         TireDriver_  {};
+    VehicleTireDeformAdapter                         TireDriver_  {};
     GeometrySpace::Deformation::VertexMotionAtlas   LoadedAtlas_ {};
     VehicleCouplingSummary                          LastSummary_ {};
 };

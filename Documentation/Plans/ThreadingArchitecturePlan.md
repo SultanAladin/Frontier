@@ -1,6 +1,6 @@
 # Threading, Priority Budgets & Watchdog Architecture Plan
 
-> **TL;DR:** Frontier uses a **Hybrid Domain-Thread + Work-Stealing `ExecutionChannels`** architecture. Latency-critical loops (`GameThread`, `WorkspaceThread`, `EditorThread`, `RenderThread`, `PhysicsThread`, `AudioThread`, `NetworkThread`, `AssetStreamThread`) never block on mutexes or sleep-wait on dependent tasks, **`DifferentialWorldEncoder` replication executes first** at Priority Tier 0, leftover microseconds run opportunistic background tasks, and an isolated out-of-band **`DebugThread`** monitors lock-free heartbeats to catch hangs, crashes, assertions, and logs even if another thread stalls.
+> **TL;DR:** Frontier uses a **Hybrid Domain-Thread + Work-Stealing `ExecutionChannels`** architecture. Latency-critical loops (`GameThread`, `WorkspaceThread`, `EditorThread`, `RenderThread`, `PhysicsThread`, `AudioThread`, `NetworkThread`, `DocumentStreamThread`) never block on mutexes or sleep-wait on dependent tasks, **`DifferentialWorldEncoder` replication executes first** at Priority Tier 0, leftover microseconds run opportunistic background tasks, and an isolated out-of-band **`DebugThread`** monitors lock-free heartbeats to catch hangs, crashes, assertions, and logs even if another thread stalls.
 
 ---
 
@@ -73,7 +73,7 @@ To guarantee critical work (such as network replication) **always executes first
 | **`RenderThread`** | 🟢 Active | 🟢 Active | 🟢 Active | GPU command encoding & `VulkanInterchange` presentation |
 | **`AudioThread`** | 🟢 Active | 🟢 Active | 🟢 Active | Lock-free `AudioBusAccumulator` & hardware ring output |
 | **`NetworkThread`** | 🟢 Active | 🟢 Active | 🟢 Active | Socket polling, `PacketSerializer` & `NetworkEndpointRegister` |
-| **`AssetStreamThread`** | 🟢 Active | 🟢 Active | 🟢 Active | Asynchronous disk reads, `.Space` decoding & mip streaming |
+| **`DocumentStreamThread`** | 🟢 Active | 🟢 Active | 🟢 Active | Asynchronous disk reads, `.Space` decoding & mip streaming |
 | **`ExecutionChannels`** | 🟢 `max(2, Cores - Reserved)` | 🟢 `max(2, Cores - Reserved)` | 🟢 `max(2, Cores - Reserved)` | Work-stealing parallel execution across Priority Tiers 0–3 |
 
 ---
@@ -123,5 +123,5 @@ Engine/
         ├── Network/
         │   └── NetworkThread.{h,cpp}              // Non-blocking socket poll, replication & packet transport
         └── Streaming/
-            └── AssetStreamThread.{h,cpp}          // Asynchronous disk reads & .Space container decoding
+            └── DocumentStreamThread.{h,cpp}          // Asynchronous disk reads & .Space container decoding
 ```

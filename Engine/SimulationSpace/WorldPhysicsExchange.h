@@ -13,7 +13,7 @@
 #include "Engine/Codecs/GritTyrxCodec.h"
 #include "Engine/Components/Panes/OutlinerPanel.h"
 #include "Engine/GeometricRaster/GlobalIllumination/VulkanWorldRenderSequence.h"
-#include "Engine/SimulationSpace/Deformable/VehicleTireDeformBridge.h"
+#include "Engine/SimulationSpace/Deformable/VehicleTireDeformAdapter.h"
 #include "Engine/SimulationSpace/PhysicsSpace/PhysicsExtension.h"
 #include "Engine/SimulationSpace/PhysicsSpace/VehicleDynamicsSolver.h"
 #include "Engine/Threading/Sync/ThreadBoundaryExchange.h"
@@ -219,7 +219,7 @@ public:
     [[nodiscard]] bool             QueryPaused() const noexcept { return Paused_.load(std::memory_order_acquire); }
     [[nodiscard]] uint64_t         QueryCompletedPhysicsSteps() const noexcept;
     [[nodiscard]] const Codecs::GritTyrxSpecification& InspectLoadedTyrx() const noexcept { return LoadedTyrx_; }
-    [[nodiscard]] const Deformable::VehicleTireDeformBridge& InspectVisualFemTyres() const noexcept { return VisualFemTyres_; }
+    [[nodiscard]] const Deformable::VehicleTireDeformAdapter& InspectVisualFemTyres() const noexcept { return VisualFemTyres_; }
 
     /// Extracts up to `MaxSupportVertices` extremal convex hull vertices in Jolt RightHandedYUp meters from a ClusterPyramid.
     [[nodiscard]] static std::vector<Mathematics::Axis3D> ExtractConvexHullSupportVerticesYUp(
@@ -309,7 +309,7 @@ private:
     double                                                                          SimulatedSeconds_    = 0.0;
 
     // Visual-only Step 4 Neo-Hookean 1,080-tet FEM tyre state (main/render thread only — zero force feedback into Jolt!)
-    Deformable::VehicleTireDeformBridge                                                 VisualFemTyres_            {};
+    Deformable::VehicleTireDeformAdapter                                                 VisualFemTyres_            {};
     std::array<std::vector<Mathematics::Axis3D>, 4u>                                    RestWheelPositions_        {};
     std::array<const SpatialAcceleration::ClusterPyramid*, 4u>                          OriginalWheelPyramids_     { nullptr, nullptr, nullptr, nullptr };
     std::array<std::unique_ptr<SpatialAcceleration::ClusterPyramid>, 4u>                OwnedHeroWheelPyramids_    {};

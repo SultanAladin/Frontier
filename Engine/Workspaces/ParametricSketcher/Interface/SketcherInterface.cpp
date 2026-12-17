@@ -17,7 +17,7 @@
 #include "Engine/Workspaces/ParametricSketcher/Interface/SketcherStyleSheet.h"
 #include "Engine/Components/Appearance/TypographyRepository.h"
 #include "Engine/Components/Panes/WorkspaceAppearance.h"
-#include "Engine/Components/RetainedCanvasCache.h"
+#include "Engine/Components/RetainedCanvasRepository.h"
 
 #include "Engine/GeometrySpace/Parametric/Diagnostics/OperationTrace.h"
 #include "Engine/GeometrySpace/Parametric/Exchange/ExchangePath.h"
@@ -21642,7 +21642,7 @@ void DrawModularComponentCards(SketcherWorkspaceStatus& State)
             Announce(State, Compose("Captured %zu user variable(s) as modular controls", UserVariables));
         }
         if (UserVariables == 0u && !State.Document.Modular.ActiveCondition)
-            ImGui::TextDisabled("Tip: saving wraps user FeatureTree variables (History → Variables) as custom controls.");
+            ImGui::TextDisabled("Tip: saving wraps user FeatureNetwork variables (History → Variables) as custom controls.");
         EndCard();
     }
 

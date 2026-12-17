@@ -19,7 +19,7 @@
 | `FontCodec.cpp` | .FontSpace encoder & decoder implementation |
 | `FontCodec.h` | .FontSpace encoder & decoder persisting vector typography metrics, kerning pairs, and 64B-aligned contour streams |
 | `GeometryCodec.cpp` | Implementation of .GeometrySpace Two-Tier Hybrid encoder & decoder (full n-gon PolygonNetwork + legacy VehiclePolygon support) |
-| `GeometryCodec.h` | .GeometrySpace Two-Tier Hybrid encoder & decoder for PolygonNetwork, FacePartitionRegister, ClusterPyramid & WideBoundingTree |
+| `GeometryCodec.h` | .GeometrySpace Two-Tier Hybrid encoder & decoder for PolygonNetwork, FacePartitionRegister, ClusterPyramid & WideBoundingNetwork |
 | `ImageCodec.cpp` | .ImageSpace encoder & decoder implementation |
 | `ImageCodec.h` | .ImageSpace encoder & decoder persisting linear-light .CanvasLayer metadata, .LayerStackOrder, and 64B-aligned pixels |
 | `InputCodec.cpp` | Two-Tier Hybrid .InputSpace encoder & decoder implementation (.DeviceProfile + .AxisCalibration + .ChordRegister + 64B binary index) |

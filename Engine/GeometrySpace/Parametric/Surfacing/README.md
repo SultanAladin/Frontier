@@ -14,8 +14,8 @@
 | `CurveFitting.h` | Space-curve fitting: ordered noisy points → a fair clamped B-spline within a tolerance (P&T ch. 9), corners split |
 | `CurveNetwork.cpp` | Curve networks: crossing search, 2-colour family sorting, monotone reparametrisation + KKT refit, Gordon S₁ + S₂ − T |
 | `CurveNetwork.h` | Curve networks (vehicle plan V5): family sorting, crossing search, compatible reparametrisation, Gordon / Coons surface |
-| `LinearSystem.cpp` | Dense square solves: Doolittle LU with partial pivoting and a relative pivot floor |
-| `LinearSystem.h` | Dense square solves for fitting and interpolation: LU with partial pivoting, several right-hand sides at once |
+| `LinearEquationSolver.cpp` | Dense square solves: Doolittle LU with partial pivoting and a relative pivot floor |
+| `LinearEquationSolver.h` | Dense square solves for fitting and interpolation: LU with partial pivoting, several right-hand sides at once |
 | `PanelJoining.cpp` | Panel sewing: corner merging, point-for-point boundary pairing, rim loops, plane caps, outward side by signed volume |
 | `PanelJoining.h` | Panels → body (vehicle plan V7): sewing of coincident boundaries, mirror copies, planar caps, sheet or solid |
 | `SectionLoft.cpp` | Loft through sections: knot merging, chord-averaged 𝑣ₖ, homogeneous interpolation, sheet assembly with iso-line charts |

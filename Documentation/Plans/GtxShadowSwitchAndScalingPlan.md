@@ -4,7 +4,7 @@
 > 1. **Resetting Engine/Shaders/Editor cleanly to `82be297`** (removing all post-`82be297` regressions while optionally retaining isolated `.solidarc` equipment assets),
 > 2. **Fixing the "Many Shadows" & Flickering Bugs** across **MatCap** (+ true screen-space Cavity), **Low-End GTX (`SurfelGi`)**, and **High-End GTX (`RealTimeGiHighEnd`)** — verified via rendered PNG proofs,
 > 3. **Fixing Both `VK_ERROR_DEVICE_LOST` / Crash Bugs**: **Low-End ↔ High-End GTX engine switch** on 4 GB VRAM and **Editor Project Browser level switching**,
-> 4. **Re-implementing `SystemHardwareProfile`, Multithreaded Startup Baking + Persistent `.cwbvh8`/`.fslh`/`.FrontierBakePack` Caches, and Hardware RTX (`VK_KHR_acceleration_structure` + `VK_KHR_ray_query`)** cleanly on top of `82be297` with zero blind early-outs.
+> 4. **Re-implementing `HostHardwareProfile`, Multithreaded Startup Baking + Persistent `.cwbvh8`/`.fslh`/`.FrontierBakePack` Caches, and Hardware RTX (`VK_KHR_acceleration_structure` + `VK_KHR_ray_query`)** cleanly on top of `82be297` with zero blind early-outs.
 
 ---
 
@@ -35,7 +35,7 @@ When `82be297` removed per-pixel noise (`(void)PixelXY;`), three multi-ray / mul
 
 | Crash | Exact Location in `82be297` | Verified Root Cause | Exact Fix |
 | :--- | :--- | :--- | :--- |
-| **Low-End (`SurfelGi`) → High-End (`RealTimeGiHighEnd`) `VK_ERROR_DEVICE_LOST`** | `VulkanWorldRenderSequence.cpp:8480-8484` & `10030-10078` | 1. `SurfelGiPass->ReleaseTransientViewportTargets()` (`SurfelGiRenderPass.cpp:721`) has **zero callers**; 27 `SurfelGi` `DEVICE_LOCAL` images (~180–250 MB) remain allocated while High-End allocates 16 full-res `RGBA32F` buffers on a 4 GB GTX 1650 SUPER.<br>2. Strip 1 + `HalfResHighEndGi` + 5× `RGBA32F` `DenoiseComposite` (`59.02 ms` at `776×644`) + `VolumetricMedia` run in a single submit, risking WDDM TDR under VRAM paging. | 1. In `if (LastRenderedUsedSurfelGi)` (`8480`), after `FlushAllAsyncDispatches()`, call `SurfelGiPass->ReleaseTransientViewportTargets()` on `LowVramBudgetAdapter` (symmetric with `ReleaseScreenIntermediateBuffers()` at `10584`), logging live `DEVICE_LOCAL` VRAM before/after.<br>2. Split High-End post-trace passes (`HalfResHighEndGi`, `DenoiseComposite`, `VolumetricMedia`) into TDR-safe chunked submits on `LowVramBudgetAdapter` with explicit compute barriers, and pack SVGF/G-buffer irradiance/normal/moment intermediates to bandwidth-lean `RGBA16F` (`Den` `59 ms` → `< 12 ms`, `-50%` VRAM). |
+| **Low-End (`SurfelGi`) → High-End (`RealTimeGiHighEnd`) `VK_ERROR_DEVICE_LOST`** | `VulkanWorldRenderSequence.cpp:8480-8484` & `10030-10078` | 1. `SurfelGiPass->ReleaseTransientViewportTargets()` (`SurfelGiRasterization.cpp:721`) has **zero callers**; 27 `SurfelGi` `DEVICE_LOCAL` images (~180–250 MB) remain allocated while High-End allocates 16 full-res `RGBA32F` buffers on a 4 GB GTX 1650 SUPER.<br>2. Strip 1 + `HalfResHighEndGi` + 5× `RGBA32F` `DenoiseComposite` (`59.02 ms` at `776×644`) + `VolumetricMedia` run in a single submit, risking WDDM TDR under VRAM paging. | 1. In `if (LastRenderedUsedSurfelGi)` (`8480`), after `FlushAllAsyncDispatches()`, call `SurfelGiPass->ReleaseTransientViewportTargets()` on `LowVramBudgetAdapter` (symmetric with `ReleaseScreenIntermediateBuffers()` at `10584`), logging live `DEVICE_LOCAL` VRAM before/after.<br>2. Split High-End post-trace passes (`HalfResHighEndGi`, `DenoiseComposite`, `VolumetricMedia`) into TDR-safe chunked submits on `LowVramBudgetAdapter` with explicit compute barriers, and pack SVGF/G-buffer irradiance/normal/moment intermediates to bandwidth-lean `RGBA16F` (`Den` `59 ms` → `< 12 ms`, `-50%` VRAM). |
 | **Editor Project Browser Level Switch Crash** | `EditorLifecycle.cpp:383-405, 560-605` (`OpenProjectSpaceSession` → `PopulateWorldSceneSession`) | Replaces `ShowcaseBundle` (freeing old `ClusterPyramid` meshes) and calls `SynchronizeSceneResources` **without** draining in-flight GPU work or purging `const ClusterPyramid*` pointer-keyed BLAS / cluster / surfel caches, deferred upload queues, and temporal history. | Add `VulkanWorldRenderSequence::PurgeSceneResidencyForLevelSwitch()` (and matching `SurfelGiPass::PurgeSceneResidency()`), called at the top of `PopulateWorldSceneSession` before destroying/rebuilding `ShowcaseBundle`: `FlushAllAsyncDispatches()` + `vkDeviceWaitIdle`, clear pointer-keyed `ClusterPyramid*` maps & pending uploads, reset temporal history, while keeping content-hash-keyed acceleration data safe. |
 
 ---
@@ -48,7 +48,7 @@ When `82be297` removed per-pixel noise (`(void)PixelXY;`), three multi-ray / mul
 
 ### Phase 1 — Fix Low-End ↔ High-End GTX Switch Crash + Project Browser Level-Switch Crash
 1. Wire mutual VRAM pool release (`SurfelGiPass->ReleaseTransientViewportTargets()`) + live `DEVICE_LOCAL` VRAM telemetry + TDR-safe High-End multi-submit splitting + `RGBA16F` SVGF intermediates on `< 6 GiB` adapters.
-2. Implement `PurgeSceneResidencyForLevelSwitch()` across `VulkanWorldRenderSequence`, `SurfelGiRenderPass`, and `EditorLifecycle::PopulateWorldSceneSession`.
+2. Implement `PurgeSceneResidencyForLevelSwitch()` across `VulkanWorldRenderSequence`, `SurfelGiRasterization`, and `EditorLifecycle::PopulateWorldSceneSession`.
 3. Build & run a dedicated automated stress exhibit cycling **Surfel GI ↔ High-End GTX ↔ MatCap ↔ OpenPBR** (`20` switches) and **Lobby 1 → Lobby 2 → Lobby 3 → Lobby 4 → Blank Level** (`10` level switches) with zero validation errors and zero VRAM growth.
 
 ### Phase 2 — Fix Shadows & Cavity Across MatCap, Low-End Surfel GI, and High-End GTX (Verified via PNGs)
@@ -57,8 +57,8 @@ When `82be297` removed per-pixel noise (`(void)PixelXY;`), three multi-ray / mul
 3. **High-End GTX**: Remove `TempSeq` / `Tick` jitter from `EvaluateAreaQuadLightSplit` and `PixelR2` in deterministic real-time modes so static scenes produce **100% static, single-silhouette shadows** (`RMSE == 0.0` across consecutive frames!).
 4. Render before/after PNG visual proofs (`MatCap` Contact + Soft + Cavity ON/OFF, `SurfelGi` Frame `1` vs Frame `16` + camera orbit, `HighEnd` Frame `1` vs Frame `16`) and inspect every image via `read_file` to verify crisp single shadows and clean panel/edge cavities.
 
-### Phase 3 — `SystemHardwareProfile` (Cross-Platform GPU/VRAM/RT + CPU Physical Cores + NVMe/SSD/HDD + RAM)
-1. Implement `Engine/Configuration/SystemHardwareProfile.{h,cpp}` probing Vulkan adapter tier & true hardware RT cores (distinguishing true RTX/RDNA2+/Arc RT silicon from driver-emulated `VK_KHR_ray_query` on Pascal/GTX 1660), live `VK_EXT_memory_budget`, physical vs logical CPU cores, SSD/NVMe vs rotational HDD, and system RAM.
+### Phase 3 — `HostHardwareProfile` (Cross-Platform GPU/VRAM/RT + CPU Physical Cores + NVMe/SSD/HDD + RAM)
+1. Implement `Engine/Configuration/HostHardwareProfile.{h,cpp}` probing Vulkan adapter tier & true hardware RT cores (distinguishing true RTX/RDNA2+/Arc RT silicon from driver-emulated `VK_KHR_ray_query` on Pascal/GTX 1660), live `VK_EXT_memory_budget`, physical vs logical CPU cores, SSD/NVMe vs rotational HDD, and system RAM.
 2. Log the hardware profile header cleanly to `FrontierTiming.log` and expose safe per-tier budgets without altering rendering look.
 
 ### Phase 4 — Multithreaded Startup Baking + Persistent `.cwbvh8` / `.fslh` / `.FrontierBakePack` Caches
@@ -67,4 +67,4 @@ When `82be297` removed per-pixel noise (`(void)PixelXY;`), three multi-ray / mul
 
 ### Phase 5 — Hardware RTX (`VK_KHR_acceleration_structure` + `VK_KHR_ray_query`) Backend
 1. Implement `WorldHardwareRtAccelerator` (compacted per-asset GPU BLAS + dynamic per-frame GPU TLAS) alongside untouched software CWBVH8 on GTX cards.
-2. Specialize Slang `RayQuery` behind the shared `TraceScene*` / `TraceSurfel*` ray interface one pass at a time (`MatCap`/`OpenPBR` → `SurfelGi` → `HighEnd` → `PathTracer*`), gated by `SystemHardwareProfile::TrueHardwareRaytracing` and verified bit-for-bit on GTX software CWBVH8.
+2. Specialize Slang `RayQuery` behind the shared `TraceScene*` / `TraceSurfel*` ray interface one pass at a time (`MatCap`/`OpenPBR` → `SurfelGi` → `HighEnd` → `PathTracer*`), gated by `HostHardwareProfile::TrueHardwareRaytracing` and verified bit-for-bit on GTX software CWBVH8.

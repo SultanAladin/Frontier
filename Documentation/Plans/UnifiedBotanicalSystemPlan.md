@@ -122,7 +122,7 @@ Extends Frontier's existing `Engine/GeometrySpace/Procedural/ProceduralGeometry.
     3. **Instanced Leaf/Frond Attachments** (`center, basis, half-span s_i, camber (kappa_x, kappa_z), archetypeId, windFlex, detachThreshold`).
 - **3 Unified Motion Modes (All Driven by 1 Shared `ForceField` System — `Engine/SimulationSpace/ForceFields/`):**
   1. **Procedural `ForceField` Wind Sway:** Analytic cantilever + gust wave driven directly by `ForceModelRegistry` / `ForceFieldSampler` (supports directional wind, gusts, vortices, and Lobby 2's `FlowStream` fan jet).
-  2. **Two-Channel VAT (`VertexMotionAtlas` / `VertexAtlasFleetTable`):**
+  2. **Two-Channel VAT (`VertexMotionAtlas` / `VertexFleetRegister`):**
      - **1 Canonical `+X` Directional Sway LUT** (`32` wind-speed rows, azimuth-rotated at runtime by `R_z(theta)` for full 360° wind & vortex response).
      - **1 Seamless Leaf Rustle VAT** (`64` loop slices, wind-scaled amplitude + golden-ratio 2-octave self-blend to eliminate sync across 10,000+ instances).
   3. **Hero Deterministic Physics (`WorldPartition` CPU-Promoted Cells):** Jolt wood capsules + `120 Hz` deterministic `CompliantSpring` fronds (Section 3).
@@ -185,7 +185,7 @@ Reuses Frontier's existing **`ParticleSpace`** + **`ParticleSpatialHash`** insid
 
 ---
 
-## 4. AutoSpace Lobby 2 Integration (`Lobby2ForestStageLevel.cpp`)
+## 4. AutoSpace Lobby 2 Integration (`Lobby2ForestSceneLevel.cpp`)
 
 - Bind a live **`ForceModelNode` (`FlowStream` directional jet cone)** to **`l2-studio-fan`** aligned to its `AimFan` vector and blower housing nozzle.
 - Connect **`l2-dust-particles`** (`ParticleSpace`) to sample the fan `ForceField` so sunbeam dust motes stream authentically from the blower.

@@ -10,7 +10,7 @@
 //------------------------------------------------------------------------------------------------------------------------
 
 #include "Engine/GeometrySpace/Parametric/Construction/BodyTransform.h"
-#include "Engine/GeometrySpace/Parametric/Containment/FaceDomain.h"
+#include "Engine/GeometrySpace/Parametric/Containment/FaceParameterScope.h"
 #include "Engine/GeometrySpace/Parametric/Feature/TopologicalNaming.h"
 #include "Engine/GeometrySpace/Parametric/Geometry/NurbsCarrier.h"
 #include "Engine/GeometrySpace/Parametric/Surfacing/CarrierApproximation.h"
@@ -62,7 +62,7 @@ struct ModifierBodyOutcome
 
 // Pattern across a target shape face's trimmed UV domain (holes automatically skipped), aligned to the outward surface normal.
 [[nodiscard]] ModifierBodyOutcome ArrayBodyOnSurface(ModelPartition& Partition, BodyToken Source, const BodyNaming& SourceNaming,
-                                                     const std::string& Label, const FaceDomain& Domain,
+                                                     const std::string& Label, const FaceParameterScope& Domain,
                                                      int CountU, int CountV, double Margin, double NormalOffset,
                                                      bool AlignCondition, bool MergeCondition);
 

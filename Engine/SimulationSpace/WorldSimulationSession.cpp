@@ -41,7 +41,7 @@ bool WorldSimulationSession::MountPreparedScene(const SimulationSceneDocument& s
         params.DeformableParameters.CompiledShaderDirectory = CompiledShaderDirectory_;
     }
 #endif
-    Coordinator_ = std::make_unique<SimulationCoordinatorExtension>(std::move(params));
+    Coordinator_ = std::make_unique<SimulationExtension>(std::move(params));
     Coordinator_->SetShouldUpdate(ShouldUpdate_);
 #if FRONTIER_FLUID_HAS_VULKAN
     if (Interchange_ != nullptr)
@@ -54,7 +54,7 @@ bool WorldSimulationSession::MountPreparedScene(const SimulationSceneDocument& s
     (void)Sequence_->RegisterParticipant("FrontierWorldSimulation", *Coordinator_);
     if (!Sequence_->Initialize())
     {
-        if (outError != nullptr) *outError = "Failed to initialize SimulationCoordinatorExtension in WorldSimulationSession.";
+        if (outError != nullptr) *outError = "Failed to initialize SimulationExtension in WorldSimulationSession.";
         Stop();
         return false;
     }
@@ -241,7 +241,7 @@ bool WorldSimulationSession::RewindToCheckpoint(uint32_t chronologicalOrdinal)
 uint32_t WorldSimulationSession::EvaluateTriggers(const TriggerDomainPool& triggerPool) noexcept
 {
     if (!Coordinator_) return 0u;
-    return TriggerRouter_.EvaluateAndDispatch(triggerPool, *Coordinator_);
+    return TriggerRouter_.RouteEvaluatedSignals(triggerPool, *Coordinator_);
 }
 
 SoftBodyGrabHandle WorldSimulationSession::PickSoftBodyPoint(
@@ -250,13 +250,13 @@ SoftBodyGrabHandle WorldSimulationSession::PickSoftBodyPoint(
     float maxDistM) const noexcept
 {
     if (!Coordinator_) return {};
-    return SimulationInteractionBridge::PickSoftBodyPoint(*Coordinator_, rayOrigin, rayDir, maxDistM);
+    return SimulationInteractionAdapter::PickSoftBodyPoint(*Coordinator_, rayOrigin, rayDir, maxDistM);
 }
 
 bool WorldSimulationSession::BeginSoftBodyGrab(const SoftBodyGrabHandle& handle) noexcept
 {
     if (!Coordinator_) return false;
-    const bool ok = SimulationInteractionBridge::BeginSoftBodyGrab(*Coordinator_, handle);
+    const bool ok = SimulationInteractionAdapter::BeginSoftBodyGrab(*Coordinator_, handle);
     if (ok && ReplayRecorder_.IsRecording())
     {
         (void)ReplayRecorder_.RecordSoftBodyGrabBegin(Coordinator_->InspectTelemetry().CompletedTicks, handle);
@@ -269,7 +269,7 @@ bool WorldSimulationSession::MoveSoftBodyGrab(
     const std::array<float, 3>& targetMeters) noexcept
 {
     if (!Coordinator_) return false;
-    const bool ok = SimulationInteractionBridge::MoveSoftBodyGrab(*Coordinator_, handle, targetMeters);
+    const bool ok = SimulationInteractionAdapter::MoveSoftBodyGrab(*Coordinator_, handle, targetMeters);
     if (ok && ReplayRecorder_.IsRecording())
     {
         (void)ReplayRecorder_.RecordSoftBodyGrabMove(Coordinator_->InspectTelemetry().CompletedTicks, handle, targetMeters);
@@ -280,7 +280,7 @@ bool WorldSimulationSession::MoveSoftBodyGrab(
 void WorldSimulationSession::ReleaseSoftBodyGrab(const SoftBodyGrabHandle& handle) noexcept
 {
     if (!Coordinator_) return;
-    SimulationInteractionBridge::ReleaseSoftBodyGrab(*Coordinator_, handle);
+    SimulationInteractionAdapter::ReleaseSoftBodyGrab(*Coordinator_, handle);
     if (ReplayRecorder_.IsRecording())
     {
         (void)ReplayRecorder_.RecordSoftBodyGrabRelease(Coordinator_->InspectTelemetry().CompletedTicks, handle);
@@ -300,7 +300,7 @@ uint32_t WorldSimulationSession::InjectFluidBrushStroke(
         (void)ReplayRecorder_.RecordFluidBrushStroke(
             Coordinator_->InspectTelemetry().CompletedTicks, centreMeters, velocityMps, density, temp, radiusMeters);
     }
-    return SimulationInteractionBridge::InjectFluidBrushStroke(*Coordinator_, centreMeters, velocityMps, density, temp, radiusMeters);
+    return SimulationInteractionAdapter::InjectFluidBrushStroke(*Coordinator_, centreMeters, velocityMps, density, temp, radiusMeters);
 }
 
 RadialBlastReport WorldSimulationSession::InjectRadialBlastImpulse(
@@ -316,7 +316,7 @@ RadialBlastReport WorldSimulationSession::InjectRadialBlastImpulse(
             Coordinator_->InspectTelemetry().CompletedTicks, centreMeters, radiusMeters, peakSpeedMps, fluidTempBoost);
     }
     AcousticBridge_.NotifyRadialBlast(centreMeters, peakSpeedMps);
-    return SimulationInteractionBridge::InjectRadialBlastImpulse(*Coordinator_, centreMeters, radiusMeters, peakSpeedMps, fluidTempBoost);
+    return SimulationInteractionAdapter::InjectRadialBlastImpulse(*Coordinator_, centreMeters, radiusMeters, peakSpeedMps, fluidTempBoost);
 }
 
 SimulationAcousticPacket WorldSimulationSession::ExtractAcousticPacket(
@@ -332,7 +332,7 @@ AeroBuoyancyStepReport WorldSimulationSession::ApplyAeroBuoyancy(
     const AeroBuoyancyParameters& params) const noexcept
 {
     if (!Coordinator_) return {};
-    return SimulationAeroBuoyancyBridge::StepPool(*Coordinator_, physicsPool, deltaTimeSeconds, params);
+    return SimulationAeroBuoyancyAdapter::StepPool(*Coordinator_, physicsPool, deltaTimeSeconds, params);
 }
 
 FractureCouplingReport WorldSimulationSession::TriggerFractureImpact(
@@ -340,7 +340,7 @@ FractureCouplingReport WorldSimulationSession::TriggerFractureImpact(
     PhysicsDomainPool* shardPool) noexcept
 {
     if (!Coordinator_) return {};
-    return SimulationFractureCouplingBridge::TriggerFractureImpact(*Coordinator_, impact, shardPool, &AcousticBridge_);
+    return SimulationFractureCouplingAdapter::TriggerFractureImpact(*Coordinator_, impact, shardPool, &AcousticBridge_);
 }
 
 SimulationPointProbe WorldSimulationSession::SampleWorldPoint(

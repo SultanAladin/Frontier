@@ -2,7 +2,7 @@
                                                     SIMULATIONSCENEVALIDATION.CPP
 ============================================================================================================================================*/
 // 🧩 Phase D24-D26 Validation of unified 5-domain SimulationSceneDocument (.VolumetricSpace) round-trip,
-//    one-call SimulationCoordinatorExtension mounting, and static CMake <-> .slang entry-point parity check.
+//    one-call SimulationExtension mounting, and static CMake <-> .slang entry-point parity check.
 
 #include "Engine/Lifecycle/LifecycleSequence.h"
 #include "Engine/SimulationSpace/SimulationSceneDocument.h"
@@ -70,7 +70,7 @@ int main()
     // ---------------------------------------------------------------------------------------------------------
     // D25/D26: One-call MountIntoCoordinator & deterministic 25-tick coupled execution
     // ---------------------------------------------------------------------------------------------------------
-    SimulationCoordinatorExtension coord(SimulationSceneCodec::BuildCoordinatorParameters(decodedDoc));
+    SimulationExtension coord(SimulationSceneCodec::BuildCoordinatorParameters(decodedDoc));
     LifecycleSequence seq {};
     Check(seq.RegisterParticipant("SceneCoordinator", coord) == 0u && seq.Initialize(),
           "D26: LifecycleSequence initializes coordinator built directly from .VolumetricSpace scene");

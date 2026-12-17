@@ -48,7 +48,7 @@ All fixes preserve full radiometric accuracy, contact-hardening PCSS penumbras, 
 | `SurfelDirectLighting.comp.spv` compiled SPIR-V size (`-O3`) | `119,092 B` (`< 120 KB` cap) | PASS |
 | `SurfelGiValidation` (`53` checks incl. Test 23 live `HighEnd` switch) | `53 PASSED, 0 FAILED` | PASS |
 | `TieredWorldRenderValidation` (`MatCap` + `OpenPbrDirect` + `12` debug views) | `24 passed, 0 failed` | PASS |
-| `SvgfAndSphericalShadowValidation` (`HighEnd` + `SurfelGI` + `OpenPbrDirect`) | `21 passed, 0 failed` | PASS |
+| `SvgfSphericalShadowValidation` (`HighEnd` + `SurfelGI` + `OpenPbrDirect`) | `21 passed, 0 failed` | PASS |
 | Cyclorama floor penumbra Laplacian smoothness (`Clay` mode) | `0.394` (`< 3.0` gate) | PASS |
 | `ThinGlass` partial shadow luma (`Open` / `Glass` / `Opaque`) | `198.7` / `158.3` / `23.5` | PASS |
 | Fast-init `SurfelGi` -> live `RealTimeGiHighEnd` / `OpenPbrDirect` / `MatCap` | `AllOk = 1`, `HighEndLuma = 133.15` | PASS |

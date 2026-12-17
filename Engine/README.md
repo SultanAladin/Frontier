@@ -26,7 +26,7 @@
 | [`NetworkingSpace/`](NetworkingSpace/README.md) | Distributed simulation (`NetworkingExtension`), `'FP1'` CRC32C framing, sector-relative 24-bit sub-mm delta encoding, and UDP/STUN/relay transports |
 | [`Shaders/`](Shaders/README.md) | Unified **Slang (`.slang`)** shader library across `Atmosphere/` (`PlanetaryClouds`), `Baking/`, `Colour/`, `ComponentEditor/`, `DirectLighting/`, `GeometricRaster/`, `GlobalIllumination/`, `MaterialSpace/`, `Sketcher/`, `Vector/`, and `Visibility/` |
 | [`SimulationSpace/`](SimulationSpace/README.md) | JoltPhysics v5.6.0 rigid-body dynamics, breakable constraints, `BroadphaseSolver`, `VehicleDynamicsSolver`, and `FractureSimulationRunner` (`PhysicsSpace/`) |
-| [`SpatialAcceleration/`](SpatialAcceleration/README.md) | 128-triangle hierarchical `ClusterPyramid` LODs with seam-locked QEM collapse and `128 B` 4-Wide SAH `WideBoundingTree` (`BVH4`) |
+| [`SpatialAcceleration/`](SpatialAcceleration/README.md) | 128-triangle hierarchical `ClusterPyramid` LODs with seam-locked QEM collapse and `128 B` 4-Wide SAH `WideBoundingNetwork` (`BVH4`) |
 | [`Threading/`](Threading/README.md) | Lock-free synchronization (`SpinLock`, `AtomicQueue`, `CompletionCounter`, `ThreadProgressionTracker`), 4-tier `TaskScheduler` / `ExecutionChannels`, `WorkspaceThread`, and `AudioThread` |
 | [`Windowing/`](Windowing/README.md) | Cross-platform window and surface interface (`PlatformWindowDesktop`, `PlatformWindowStub`) with directive masks and fullscreen transitions |
 | [`Workspaces/`](Workspaces/README.md) | Multi-document session infrastructure (`WorkspaceCapabilityRegister`, `Revision/`) and 9 registered host workspaces (`FrontierWorld`, `UV`, `Pattern`, `Stamp`, `Baking`, `Fracture`, `Sketcher`, `Material`, `ComponentEditor`) |

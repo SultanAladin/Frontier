@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                 LIVELIGHTINGSYNCHRONIZATIONVALIDATION.CPP
 ============================================================================================================================================*/
-// Live Vulkan 1.3 verification of Phase 2 + Phase 3:
+// 🧩 Live Vulkan 1.3 verification of Phase 2 + Phase 3:
 //   1. Build-time FRONTIER_GIT_COMMIT_HASH accuracy (never "unknown")
 //   2. Zero phantom lights when AutoSpace Lobby 1 binds into OutlinerPanel + ShowcaseGalleryScene
 //   3. Preserved authored radiance on AreaLights[0] (never overwritten with hardcoded 7.5 nits)

@@ -225,7 +225,7 @@ int main()
         VertexMotionAtlasPlayer player {};
         player.SetAtlas(&doc.Atlas);
         player.ScrubToSlice(7.4f);
-        const auto reading = player.AdvanceAndSamplePose(1.0f / 60.0f);
+        const auto reading = player.SampleAdvancedPose(1.0f / 60.0f);
         DeformedSurfaceSample vatSample {};
         VertexMotionAtlasPlayer::SampleInterpolatedSurface(doc.Atlas, reading, vatSample);
         Check(vatSample.Positions.size() == 7552u * 3u && reading.Slice0 < doc.Atlas.SliceCount && std::isfinite(reading.Pose.AxleY),

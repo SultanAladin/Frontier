@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                         TOROIDALSURFELCLIPMAP.CPP
 ============================================================================================================================================*/
-// Adaptive (Nanite-style) Surfel Residency over a camera-centered 6-level 32^3 Toroidal Clipmap (1:1 HTML port).
+// 🧩 Adaptive (Nanite-style) Surfel Residency over a camera-centered 6-level 32^3 Toroidal Clipmap (1:1 HTML port).
 
 #include "Engine/GeometricRaster/SurfelGi/ToroidalSurfelClipmap.h"
 

@@ -79,7 +79,7 @@ inline float ComputeOverviewCardHeight(float ImgHeight, uint32_t InlineScalarCou
 }
 
 // Source study 2-tile KPI row + divider + group subheading inside the Overview hero card
-inline float ConstructStudyTilesAndGroupHeading(
+inline float ConstructStudyGroupTiles(
     PixelSpace& Surface, float BodyX, float Y, float BodyW,
     const char* StudyCaption,
     const char* LeftLabel,  const char* LeftValue,

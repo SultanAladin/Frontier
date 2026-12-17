@@ -19,7 +19,7 @@
 #include "Engine/ParticleSpace/ParticleCloudTypes.h"
 #include "Engine/ParticleSpace/ParticleGpuSimulation.h"
 #include "Engine/ParticleSpace/ParticleTemplateRegistry.h"
-#include "Engine/SimulationSpace/Deformable/VehicleTireDeformBridge.h"
+#include "Engine/SimulationSpace/Deformable/VehicleTireDeformAdapter.h"
 #include "Engine/SimulationSpace/EffectLayers/EffectLayerSpecification.h"
 #include "Engine/SimulationSpace/Fluid/VehicleTyreFluidCoupling.h"
 #include "Engine/SimulationSpace/PhysicsSpace/PhysicsExtension.h"
@@ -27,14 +27,14 @@
 #include "Engine/SpatialAcceleration/ClusterPyramid.h"
 #include "Engine/World/CategoryInstances.h"
 #include "Engine/World/WorldInstanceRegister.h"
-#include "Engine/World/WorldSceneSyncBridge.h"
-#include "Source/Geometry/StudioProceduralSurface.h"
-#include "Source/Levels/StudioLobbyWorldBuilder.h"
+#include "Engine/World/WorldSceneSyncAdapter.h"
+#include "Source/Geometry/WorkspaceProceduralSurface.h"
+#include "Source/Levels/WorkspaceLobbyWorldBuilder.h"
 #include "Source/Policies/LobbyPolicy.h"
 
 #if FRONTIER_PROFILE_EDITOR
 #include "Engine/Components/Panes/OutlinerPanel.h"
-#include "Engine/Editor/WorldInstanceEditorBridge.h"
+#include "Engine/Editor/WorldInstanceEditorAdapter.h"
 #endif
 
 #include <array>
@@ -92,7 +92,7 @@ public:
     LobbyLifecycle(const LobbyLifecycle&)            = delete;
     LobbyLifecycle& operator=(const LobbyLifecycle&) = delete;
 
-    [[nodiscard]] bool InitializeAndBuild(
+    [[nodiscard]] bool InitializeSceneLayout(
         const std::filesystem::path& RepoRoot,
         const LobbyPolicy&           Policy,
         std::string&                 OutDiagnostic);
@@ -130,7 +130,7 @@ public:
     {
         return HeroTyreFluid.InspectVolumeGpuFeed();
     }
-    [[nodiscard]] const Frontier::SimulationSpace::Deformable::VehicleTireDeformBridge& InspectHeroFemTyres() const noexcept
+    [[nodiscard]] const Frontier::SimulationSpace::Deformable::VehicleTireDeformAdapter& InspectHeroFemTyres() const noexcept
     {
         return HeroFemTyres;
     }
@@ -239,7 +239,7 @@ private:
     LobbyPolicy                                                          ActivePolicy           {};
     StudioMaterialPalette                                                MaterialPalette        {};
     Frontier::World::WorldInstanceRegister                               WorldRegister          {};
-    Frontier::World::WorldSceneSyncBridge                                SceneSyncBridge        {};
+    Frontier::World::WorldSceneSyncAdapter                                SceneSyncBridge        {};
     Frontier::GeometricRaster::WorldSceneSpecification                   WorldScene             {};
     std::vector<std::unique_ptr<LobbyGeometryAsset>>                     GeometryAssets         {};
     std::vector<Frontier::World::CategoryInstanceHandle>                 ManagedCategoryHandles {};
@@ -278,7 +278,7 @@ private:
     Frontier::SimulationSpace::PhysicsSpace::VehicleRigSpecification     HeroVehicleSpec             {};
     std::unique_ptr<Frontier::SimulationSpace::PhysicsSpace::PhysicsExtension>     HeroPhysics       {};
     std::unique_ptr<Frontier::SimulationSpace::PhysicsSpace::VehiclePhysicsRig>    HeroVehicleRig    {};
-    Frontier::SimulationSpace::Deformable::VehicleTireDeformBridge                 HeroFemTyres      {};
+    Frontier::SimulationSpace::Deformable::VehicleTireDeformAdapter                 HeroFemTyres      {};
     Frontier::SimulationSpace::Fluid::VehicleTyreFluidCoupling                     HeroTyreFluid     {};
     std::array<float, 4u>                                                          HeroFemRadialSquishM { 0.0f, 0.0f, 0.0f, 0.0f };
     Frontier::Mathematics::Axis3D                                                  ActiveCameraWorldZUp { 0.0f, -6.0f, 2.0f };
@@ -315,7 +315,7 @@ private:
 
 #if FRONTIER_PROFILE_EDITOR
     Frontier::OutlinerPanel*                                             BoundOutliner          = nullptr;
-    std::unique_ptr<Frontier::Editor::WorldInstanceEditorBridge>         EditorBridge           {};
+    std::unique_ptr<Frontier::Editor::WorldInstanceEditorAdapter>         EditorBridge           {};
 #endif
 };
 

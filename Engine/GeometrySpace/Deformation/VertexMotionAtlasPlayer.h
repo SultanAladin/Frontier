@@ -44,7 +44,7 @@ public:
     [[nodiscard]] float QueryCursorSlice() const noexcept { return CursorSlice_; }
 
     /// Advances the cursor by `dtSeconds` (if playing) and returns the interpolated GPU slice indices & rigid axle pose.
-    [[nodiscard]] AtlasPlaybackReading AdvanceAndSamplePose(float dtSeconds) noexcept;
+    [[nodiscard]] AtlasPlaybackReading SampleAdvancedPose(float dtSeconds) noexcept;
 
     /// Evaluates the exact interpolated vertex positions, normals, and strain on CPU (matches VertexMotionAtlasSampling.slang).
     static void SampleInterpolatedSurface(

@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                 VEHICLECOCKPITINSTRUMENTATION.H
 ============================================================================================================================================*/
-// 🚘 Native C++20 + Vulkan .slang automotive cockpit displays:
+// 🧩 Native C++20 + Vulkan .slang automotive cockpit displays:
 //    - Slot 0: Center-Console Android 14 Material You Tablet HMI (14 apps incl. Messenger, 3D Car Customizer, 3D Arcade, Live Camera)
 //    - Slot 1: Recessed Dashboard Instrument Cluster (5 switchable RPM Cluster Editor designs + bespoke 4s OS boot & TTF SDF fonts)
 //    - Slot 2: Optical Windshield Glass HUD (preserved)
@@ -21,7 +21,7 @@
 #include "Engine/GeometricRaster/GlobalIllumination/TieredWorldRenderSequence.h"
 #include "Engine/Mathematics/CoordinateSpace.h"
 #include "Engine/SimulationSpace/PhysicsSpace/VehicleDynamicsSolver.h"
-#include "Source/Geometry/StudioProceduralSurface.h"
+#include "Source/Geometry/WorkspaceProceduralSurface.h"
 
 #include <array>
 #include <cstdint>

@@ -146,7 +146,7 @@ Frontier/
 ## 4. Physics & Rendering Architecture (Turn 2 `.slang` + CPU Parity)
 
 1. **Right-Handed World Coordinate Alignment (`+X` Forward, `+Y` Left, `+Z` Up):**
-   - `CelestialEphemerisSolver` converts `(Azimuth, Elevation)` to Frontier's `+Z` Up world unit vector so Sun, Moon, and Stars match `WideBoundingTree` and `PerspectiveCameraFrame` exactly.
+   - `CelestialEphemerisSolver` converts `(Azimuth, Elevation)` to Frontier's `+Z` Up world unit vector so Sun, Moon, and Stars match `WideBoundingNetwork` and `PerspectiveCameraFrame` exactly.
 2. **Physical Bruneton/Hillaire Sky-View & Transmittance LUT (`SkyViewTransmittanceCompute.slang`):**
    - Precomputes `128x32` optical-depth transmittance LUT and `96x48` non-linear sky-view LUT (Rayleigh + Henyey-Greenstein Mie + Ozone absorption + Hillaire isotropic multi-scattering + twilight airglow + ground bounce) whenever Sun/Atmosphere parameters change.
    - Feeds **both** sky background rays and environment IBL for metallic/glass reflections and DDGI/PathTracer sky bounces!

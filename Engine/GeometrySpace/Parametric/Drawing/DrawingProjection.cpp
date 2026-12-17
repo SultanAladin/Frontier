@@ -9,7 +9,7 @@
 
 #include "Engine/GeometrySpace/Parametric/Drawing/DrawingProjection.h"
 #include "Engine/GeometrySpace/Parametric/Audit/EnclosedVolume.h"
-#include "Engine/GeometrySpace/Parametric/Containment/FaceDomain.h"
+#include "Engine/GeometrySpace/Parametric/Containment/FaceParameterScope.h"
 #include "Engine/GeometrySpace/Parametric/Geometry/CurveGeometry.h"
 #include "Engine/GeometrySpace/Parametric/Geometry/SurfaceGeometry.h"
 #include "Engine/GeometrySpace/Parametric/Intersection/CurveSurfaceIntersection.h"
@@ -37,7 +37,7 @@ namespace
     {
         FaceToken  Face      = {};                                                           // [-]   - Face
         BodyToken  Body      = {};                                                           // [-]   - Its body
-        FaceDomain Domain    = {};                                                           // [-]   - Chart loops + carrier
+        FaceParameterScope Domain    = {};                                                           // [-]   - Chart loops + carrier
         Vector2    Low       = {};                                                           // [len] - View box
         Vector2    High      = {};                                                           // [len] - View box
         double     DepthHigh = 0.0;                                                          // [len] - Nearest point toward the viewer
@@ -248,7 +248,7 @@ namespace
         return Faces;
     }
 
-    [[nodiscard]] Vector3 OutwardNormal(const ModelPartition& Partition, const FaceDomain& Domain, Vector3 Position)
+    [[nodiscard]] Vector3 OutwardNormal(const ModelPartition& Partition, const FaceParameterScope& Domain, Vector3 Position)
     {
         const Vector2 Reference = { 0.5 * (Domain.Window.Low.X + Domain.Window.High.X), 0.5 * (Domain.Window.Low.Y + Domain.Window.High.Y) };
         const Vector3 Normal    = EvaluateSurfaceNormal(Domain.Surface, ProjectOntoSurface(Domain.Surface, Position, Reference));

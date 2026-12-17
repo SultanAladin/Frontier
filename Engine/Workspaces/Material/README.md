@@ -1,6 +1,6 @@
 # 🧩 `Engine/Workspaces/Material/` — Dynamic OpenPBR Material Studio (`FrontierMaterial`)
 
-> **TL;DR**: `MaterialWorkspace` authors time-varying, multi-layer OpenPBR materials (`DynamicMaterialRecipe` + `DynamicMaterialCompiler`) rendered via Vulkan 1.3 compute (`MaterialPreviewRenderer`) with live Content Browser thumbnail synchronization and drag-and-drop preset application.
+> **TL;DR**: `MaterialWorkspace` authors time-varying, multi-layer OpenPBR materials (`DynamicMaterialSpecification` + `DynamicMaterialCompiler`) rendered via Vulkan 1.3 compute (`MaterialPreviewRenderer`) with live Content Browser thumbnail synchronization and drag-and-drop preset application.
 
 ---
 

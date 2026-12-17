@@ -11,7 +11,7 @@
 
 #include "Engine/GeometricRaster/Atmosphere/VolumetricCloudSequence.h"
 #include "Engine/GeometricRaster/VulkanInterchange.h"
-#include "Engine/SpatialAcceleration/WideBoundingTree.h"
+#include "Engine/SpatialAcceleration/WideBoundingNetwork.h"
 
 #include <cstdint>
 #include <filesystem>
@@ -80,7 +80,7 @@ public:
         float                                       TanHalfFovX,
         float                                       TanHalfFovY,
         const WorldAtmosphereConfiguration&         Atmosphere,
-        const SpatialAcceleration::WideBoundingTree* OptionalSceneTree) noexcept;
+        const SpatialAcceleration::WideBoundingNetwork* OptionalSceneTree) noexcept;
 
     // Evaluates the baked 2D kernel tile + spectral halos + coated aperture ghosts at screen UV
     [[nodiscard]] static Mathematics::LinearRGB EvaluateBakedLensFlare(

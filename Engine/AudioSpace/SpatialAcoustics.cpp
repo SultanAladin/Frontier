@@ -11,7 +11,7 @@
 #include "Engine/Components/Camera/CameraPosture.h"
 #include "Engine/Constants/MathConstants.h"
 #include "Engine/SimulationSpace/PhysicsSpace/PhysicsExtension.h"
-#include "Engine/SpatialAcceleration/WideBoundingTree.h"
+#include "Engine/SpatialAcceleration/WideBoundingNetwork.h"
 #include "Engine/Mathematics/AxisCoordinates.h"
 
 #include <algorithm>
@@ -706,7 +706,7 @@ float SpatialAcoustics::EvaluatePhysicsOcclusion(
 }
 
 RayAcousticFieldReading SpatialAcoustics::EvaluateRayAcousticField(
-    const SpatialAcceleration::WideBoundingTree& SceneTree,
+    const SpatialAcceleration::WideBoundingNetwork& SceneTree,
     Mathematics::Axis3D                          ReceiverPositionMeters,
     Mathematics::Axis3D                          OriginPositionMeters) noexcept
 {

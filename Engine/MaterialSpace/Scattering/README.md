@@ -8,7 +8,7 @@
 
 | File | Purpose |
 | :--- | :--- |
-| `BlackbodyEmission.h` | Lobe 10B: Planckian spectral blackbody thermal emission radiance integrated into linear Rec.709 output |
+| `BlackbodyRadiance.h` | Lobe 10B: Planckian spectral blackbody thermal emission radiance integrated into linear Rec.709 output |
 | `ClearcoatAbsorption.h` | Lobe 3: Dielectric clearcoat reflection, OpenPBR underlying roughness widening, TIR darkening, & Beer-Lambert medium absorption |
 | `DielectricTransmission.h` | Lobe 6: Walter Rough Microfacet GGX BTDF, OpenPBR ThinWalledSlab glazing, Beer-Lambert attenuation, & Abbe Cauchy dispersion |
 | `EnergyPreservingOrenNayar.h` | Lobe 1: Portsmouth, Kutz & Hill (2025) / OpenPBR 1.1 Energy-Preserving Oren-Nayar (EON) rough porous diffuse BRDF & sampler |
@@ -29,7 +29,7 @@
 ## Usage
 
 ```cpp
-#include "Engine/MaterialSpace/Scattering/BlackbodyEmission.h"
+#include "Engine/MaterialSpace/Scattering/BlackbodyRadiance.h"
 #include "Engine/MaterialSpace/Scattering/ClearcoatAbsorption.h"
 #include "Engine/MaterialSpace/Scattering/DielectricTransmission.h"
 

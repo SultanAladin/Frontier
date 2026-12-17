@@ -135,7 +135,7 @@ float SpotLightInspector::Construct(
                 char ConeVal[16]{}, SoftVal[16]{};
                 std::snprintf(ConeVal, sizeof(ConeVal), "%.0f\xC2\xB0", Instance.FullConeDegrees);
                 std::snprintf(SoftVal, sizeof(SoftVal), "%.0f %%", Instance.Penumbra * 100.0f);
-                float SY = LightUi::ConstructStudyTilesAndGroupHeading(
+                float SY = LightUi::ConstructStudyGroupTiles(
                     Surface, BodyX, ImgBox.Bottom() + 24.0f, BodyW,
                     "Source study \xC2\xB7 HTML authoring",
                     "Full cone", ConeVal,

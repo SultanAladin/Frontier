@@ -128,7 +128,7 @@ struct SolidArcCadAccumulator
         return Document.Summary.Bodies.empty() ? std::string{} : Document.Summary.Bodies.back().Key;
     }
 
-    void LabelAndStyleBody(
+    void AssignBodyAppearance(
         const std::string& BodyKey,
         const std::string& CaptionText,
         const std::string& MatcapName,

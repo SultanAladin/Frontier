@@ -11,7 +11,7 @@
 
 #include "Engine/GeometricRaster/Baking/StudyGeometryBuilder.h"
 #include "Engine/GeometricRaster/VulkanInterchange.h"
-#include "Engine/SpatialAcceleration/WideBoundingTree.h"
+#include "Engine/SpatialAcceleration/WideBoundingNetwork.h"
 
 #include <cstdint>
 

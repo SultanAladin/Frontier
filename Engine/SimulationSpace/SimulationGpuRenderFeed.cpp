@@ -8,7 +8,7 @@
 //------------------------------------------------------------------------------------------------------------------------
 
 #include "Engine/SimulationSpace/SimulationGpuRenderFeed.h"
-#include "Engine/SimulationSpace/SimulationCoordinatorExtension.h"
+#include "Engine/SimulationSpace/SimulationExtension.h"
 
 #include <algorithm>
 
@@ -16,7 +16,7 @@ namespace Frontier::SimulationSpace
 {
 
 void PopulateSimulationGpuRenderFeed(
-    const SimulationCoordinatorExtension& coordinator,
+    const SimulationExtension& coordinator,
     SimulationGpuRenderFeedPacket& outPacket) noexcept
 {
     const auto& telemetry = coordinator.InspectTelemetry();

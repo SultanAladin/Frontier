@@ -106,7 +106,7 @@ bool EditableDimensionCondition(const SketchConstraint& Constraint)
     }
 }
 
-std::string EncodeFeature(const ModelPartition& Partition, const FeatureSpecimen& Specimen, const FeatureTree& Tree,
+std::string EncodeFeature(const ModelPartition& Partition, const FeatureSpecimen& Specimen, const FeatureNetwork& Tree,
                           const RegenerationOutcome& Outcome, const AuditReport& Audit, const FeatureInspection& Inspection)
 {
     const bool Complete = Inspection.ShownSteps == Inspection.TotalSteps;

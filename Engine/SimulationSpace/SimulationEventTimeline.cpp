@@ -133,7 +133,7 @@ bool SimulationEventTimeline::RecordForceStrength(
 
 uint32_t SimulationEventTimeline::EvaluateUpToTime(
     double simTimeSeconds,
-    SimulationCoordinatorExtension& coordinator) noexcept
+    SimulationExtension& coordinator) noexcept
 {
     uint32_t fired = 0u;
     for (uint32_t i = 0u; i < EventCount_; ++i)
@@ -145,11 +145,11 @@ uint32_t SimulationEventTimeline::EvaluateUpToTime(
         switch (e.Action)
         {
         case TimelineActionKind::InjectRadialBlast:
-            (void)SimulationInteractionBridge::InjectRadialBlastImpulse(
+            (void)SimulationInteractionAdapter::InjectRadialBlastImpulse(
                 coordinator, e.WorldCentreMeters, e.RadiusMeters, e.Magnitude, e.SecondaryParam);
             break;
         case TimelineActionKind::InjectFluidStroke:
-            (void)SimulationInteractionBridge::InjectFluidBrushStroke(
+            (void)SimulationInteractionAdapter::InjectFluidBrushStroke(
                 coordinator, e.WorldCentreMeters, e.VectorParam, e.RadiusMeters, e.Magnitude, e.SecondaryParam);
             break;
         case TimelineActionKind::EnableSoftBody:

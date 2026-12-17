@@ -9,7 +9,7 @@
 
 #include "Engine/GeometrySpace/Parametric/Surfacing/CarrierApproximation.h"
 
-#include "Engine/GeometrySpace/Parametric/Surfacing/LinearSystem.h"
+#include "Engine/GeometrySpace/Parametric/Surfacing/LinearEquationSolver.h"
 
 #include <algorithm>
 #include <array>

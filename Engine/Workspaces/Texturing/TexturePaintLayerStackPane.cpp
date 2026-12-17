@@ -1,7 +1,7 @@
 /*==========================================================================================================================================
                                                     TEXTUREPAINTLAYERSTACKPANE.CPP
 ==========================================================================================================================================*/
-// 🗂️ Implementation of TexturePaintLayerStackPane: Project Zero PaintOutliner parity with thumbnails, gradient points & footer action bar.
+// 🧩 Implementation of TexturePaintLayerStackPane: Project Zero PaintOutliner parity with thumbnails, gradient points & footer action bar.
 
 #include "Engine/Workspaces/Texturing/TexturePaintLayerStackPane.h"
 
@@ -46,7 +46,7 @@ constexpr std::array<AddLayerOptionSpec, 8u> AddLayerCatalog {{
     { PaintLayerCategory::Folder,   ControlIcon::FolderClosed,   "Folder",    "Group layers together",     "Folder layer"    },
 }};
 
-[[nodiscard]] bool MatchesSearchAndFilter(
+[[nodiscard]] bool VerifyQueryFilterMatch(
     const PaintLayerEntry& Layer,
     PaintFilterTab         ActiveFilter,
     std::string_view       Query) noexcept
@@ -436,7 +436,7 @@ void TexturePaintLayerStackPane::Render(
     for (auto It = Session->Layers.rbegin(); It != Session->Layers.rend(); ++It)
     {
         PaintLayerEntry& Layer = *It;
-        if (!MatchesSearchAndFilter(Layer, Session->LayerFilter, Session->SearchQuery))
+        if (!VerifyQueryFilterMatch(Layer, Session->LayerFilter, Session->SearchQuery))
         {
             continue;
         }

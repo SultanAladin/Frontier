@@ -30,7 +30,7 @@ static const uint  kSurfelCellsPerLevel = 32768u;
 static const uint  kSurfelMatFlagThinGlass = 1u << 0u;
 static const uint  kSurfelMatFlagSkyDome   = 1u << 1u;
 
-// Exact 496-byte UBO (static_assert enforced in SurfelGiRenderPass.h, fits cleanly inside 512-byte dynamic ring slice)
+// Exact 496-byte UBO (static_assert enforced in SurfelGiRasterization.h, fits cleanly inside 512-byte dynamic ring slice)
 struct GpuSurfelGiFrameUniforms
 {
     float4 CamOriginTanX;        // [0]   xyz = CameraOrigin,  w = TanHalfFovX

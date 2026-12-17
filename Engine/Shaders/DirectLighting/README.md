@@ -10,7 +10,7 @@
 | :--- | :--- |
 | `HybridConeShadowCompute.slang` | Order 2 soft-shadow compute shader (`GtxLowEnd` local `C0` SDF + `ArticulatedCapsuleRig` cone trace vs `HighEnd` 64 B `BVH4` Vogel ray trace) |
 | `PlaneAwareShadowFilter.slang` | Coplanar blocker-dilated continuous-sigma plane-aware à-trous shadow denoiser preserving sharp 0 px contact edges |
-| `RefitWideBoundingTreeCompute.slang` | Sub-0.12 ms bottom-up GPU `CompressedWideTree` (`BVH4`) refit compute shader for dynamic/skinned surfaces without tree rebuild |
+| `RefitWideBoundingTreeCompute.slang` | Sub-0.12 ms bottom-up GPU `CompressedWideNetwork` (`BVH4`) refit compute shader for dynamic/skinned surfaces without tree rebuild |
 | `SolarFrustumShadow.slang` | Deterministic Vogel solar disc raytracer + 2-scale (`0.25 m` / `2.2 m`) chassis ambient occlusion over 4-Wide `BVH4` |
 | `WideTreeRayQuery.slang` | Shared 128 B & 64 B 8-bit quantized 4-Wide `BVH4` ray-box & Möller-Trumbore intersection routines |
 

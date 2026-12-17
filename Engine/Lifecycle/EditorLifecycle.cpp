@@ -792,7 +792,7 @@ void EditorLifecycle::PopulateShowcaseGallerySession(uint32_t RenderWidthPx, uin
     if (ShowcaseBundle != nullptr && ActiveLevelRenderedFrames > 0u &&
         LastCapturedScreenshotFrame != ActiveLevelRenderedFrames)
     {
-        (void)CaptureAndSaveActiveLevelScreenshot();
+        (void)StoreActiveLevelCapture();
     }
     BlankPlaneSkySessionActive   = false;
     ApocalypticCitySessionActive = false;
@@ -805,7 +805,7 @@ void EditorLifecycle::PopulateBlankPlaneSkySession(uint32_t RenderWidthPx, uint3
     if (ShowcaseBundle != nullptr && ActiveLevelRenderedFrames > 0u &&
         LastCapturedScreenshotFrame != ActiveLevelRenderedFrames)
     {
-        (void)CaptureAndSaveActiveLevelScreenshot();
+        (void)StoreActiveLevelCapture();
     }
     BlankPlaneSkySessionActive   = true;
     ApocalypticCitySessionActive = false;
@@ -821,7 +821,7 @@ void EditorLifecycle::OpenBlankProjectSpaceSession(
     if (ShowcaseBundle != nullptr && ActiveLevelRenderedFrames > 0u &&
         LastCapturedScreenshotFrame != ActiveLevelRenderedFrames)
     {
-        (void)CaptureAndSaveActiveLevelScreenshot();
+        (void)StoreActiveLevelCapture();
     }
     StartupConfig.ProjectSpacePath         = ProjectSpaceFile;
     StartupConfig.ProjectSceneVariantIndex = 0u;
@@ -840,7 +840,7 @@ void EditorLifecycle::PopulateApocalypticCitySession(uint32_t RenderWidthPx, uin
     if (ShowcaseBundle != nullptr && ActiveLevelRenderedFrames > 0u &&
         LastCapturedScreenshotFrame != ActiveLevelRenderedFrames)
     {
-        (void)CaptureAndSaveActiveLevelScreenshot();
+        (void)StoreActiveLevelCapture();
     }
     BlankPlaneSkySessionActive   = false;
     ApocalypticCitySessionActive = true;
@@ -856,7 +856,7 @@ void EditorLifecycle::OpenProjectSpaceSession(
     if (ShowcaseBundle != nullptr && ActiveLevelRenderedFrames > 0u &&
         LastCapturedScreenshotFrame != ActiveLevelRenderedFrames)
     {
-        (void)CaptureAndSaveActiveLevelScreenshot();
+        (void)StoreActiveLevelCapture();
     }
     StartupConfig.ProjectSpacePath         = ProjectSpaceFile;
     StartupConfig.ProjectSceneVariantIndex = SceneVariantIndex;
@@ -882,7 +882,7 @@ void EditorLifecycle::PopulateWorldSceneSession(uint32_t RenderWidthPx, uint32_t
     if (ShowcaseBundle != nullptr && ActiveLevelRenderedFrames > 0u &&
         LastCapturedScreenshotFrame != ActiveLevelRenderedFrames)
     {
-        (void)CaptureAndSaveActiveLevelScreenshot();
+        (void)StoreActiveLevelCapture();
     }
     PendingInitialLevelScreenshot = false;
     ActiveLevelRenderedFrames     = 0u;
@@ -1657,7 +1657,7 @@ void EditorLifecycle::PopulateWorldSceneSession(uint32_t RenderWidthPx, uint32_t
     if (PendingInitialLevelScreenshot &&
         !(GpuWorldRenderer != nullptr && GpuWorldRenderer->QueryReady() && GpuWorldRenderer->QueryNeedsTemporalSettleFrame()))
     {
-        (void)CaptureAndSaveActiveLevelScreenshot();
+        (void)StoreActiveLevelCapture();
         PendingInitialLevelScreenshot = false;
     }
 }
@@ -4166,7 +4166,7 @@ void EditorLifecycle::RefreshOutlinerFooterTelemetry() noexcept
         if (ShowcaseBundle != nullptr)
         {
             // Only populate PrimarySlot / SecondarySlot when WorldEnvironmentRegistry has not already authored them,
-            // using the identical SUN / MOONS format so the two systems never fight over the RetainedCanvasCache.
+            // using the identical SUN / MOONS format so the two systems never fight over the RetainedCanvasRepository.
             if (PriorFooter.PrimarySlot.empty() || PriorFooter.PrimarySlot == "--")
             {
                 const float SunElevDeg =
@@ -4917,7 +4917,7 @@ bool EditorLifecycle::ExecuteExternalDesktopTick(double Δt)
                     ActiveLevelRenderedFrames >= 2u &&
                     !(GpuReady && GpuWorldRenderer != nullptr && GpuWorldRenderer->QueryNeedsTemporalSettleFrame()))
                 {
-                    (void)CaptureAndSaveActiveLevelScreenshot();
+                    (void)StoreActiveLevelCapture();
                     PendingInitialLevelScreenshot = false;
                 }
                 if (PathTracerEngineActive && GpuWorldRenderer != nullptr)
@@ -5362,7 +5362,7 @@ void EditorLifecycle::PresentPrimaryEditorImGui(double Δt)
             Desc.PaddingX = 12.0f;
             if (CapsuleButton::Construct(TopOverlay, BtnBounds, Desc, Ptr).Pressed)
             {
-                (void)CaptureAndSaveActiveLevelScreenshot();
+                (void)StoreActiveLevelCapture();
                 ReturnToBrowserCallback();
             }
         }
@@ -5432,7 +5432,7 @@ std::filesystem::path EditorLifecycle::ResolveActiveLevelScreenshotPath() const
            (SafeName + "_Level_" + std::to_string(ActiveProjectSceneVariant) + ".png");
 }
 
-bool EditorLifecycle::CaptureAndSaveActiveLevelScreenshot()
+bool EditorLifecycle::StoreActiveLevelCapture()
 {
     if (!Initialized || ShowcaseBundle == nullptr || ShowcaseRenderer == nullptr)
     {
@@ -5568,7 +5568,7 @@ void EditorLifecycle::Finalize() noexcept
         LastCapturedScreenshotFrame != ActiveLevelRenderedFrames &&
         (StartupConfig.VulkanDevice == nullptr || !StartupConfig.VulkanDevice->QueryDeviceLost()))
     {
-        (void)CaptureAndSaveActiveLevelScreenshot();
+        (void)StoreActiveLevelCapture();
     }
 
     // 🔴 CRITICAL: Flush RAM-buffered viewport timing telemetry to disk on editor exit before tearing down subsystems.

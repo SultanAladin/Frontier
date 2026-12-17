@@ -25,7 +25,7 @@ namespace
 
     struct TreeAuthoring
     {
-        FeatureTree& Tree;
+        FeatureNetwork& Tree;
 
         double Value(const std::string& Name) const { return FeatureParameterValue(Tree, Name); }
 
@@ -103,7 +103,7 @@ namespace
         }
     };
 
-    [[nodiscard]] std::vector<std::string> NoRefusals(const FeatureTree&) { return {}; }
+    [[nodiscard]] std::vector<std::string> NoRefusals(const FeatureNetwork&) { return {}; }
 
     // Pappus: ring of a right-isosceles chamfer triangle (legs c) at radius R, convex (−) or concave (+) side.
     [[nodiscard]] double ChamferRing(double Radius, double Leg, double Side) { return Frontier::Constants::Pi * Leg * Leg * (Radius + Side * Leg / 3.0); }
@@ -119,7 +119,7 @@ namespace
     FeatureSpecimen BuildBlockFillet()
     {
         FeatureSpecimen Specimen;
-        FeatureTree& Tree = Specimen.Tree;
+        FeatureNetwork& Tree = Specimen.Tree;
         Tree.Name        = "BlockFillet";
         Tree.Description = "sketch → extrude → fillet the top-front edge; the bevel follows Width / Depth / Height";
         TreeAuthoring Author{ Tree };
@@ -132,7 +132,7 @@ namespace
         Author.Blend("Blend#3", BlendProfile::Fillet, "Radius", { "Edge(Extrude#2.Cap(End)|Extrude#2.Side(Line1))" });
         Specimen.Sweep = { {}, { { "Width", 4.5 } }, { { "Width", 6.0 }, { "Radius", 0.4 } }, { { "Depth", 1.2 }, { "Height", 0.6 }, { "Radius", 0.1 } },
                            { { "Width", 1.5 }, { "Depth", 3.0 }, { "Height", 2.0 }, { "Radius", 0.45 } } };
-        Specimen.ExpectedVolume = [](const FeatureTree& Tree)
+        Specimen.ExpectedVolume = [](const FeatureNetwork& Tree)
         {
             const double W = FeatureParameterValue(Tree, "Width"), D = FeatureParameterValue(Tree, "Depth");
             const double H = FeatureParameterValue(Tree, "Height"), R = FeatureParameterValue(Tree, "Radius");
@@ -151,7 +151,7 @@ namespace
     FeatureSpecimen BuildBlockVariableFillet()
     {
         FeatureSpecimen Specimen;
-        FeatureTree& Tree = Specimen.Tree;
+        FeatureNetwork& Tree = Specimen.Tree;
         Tree.Name        = "BlockVariableFillet";
         Tree.Description = "sketch → extrude → variable fillet on the top-front edge, StartRadius anchored at the x = Width corner";
         TreeAuthoring Author{ Tree };
@@ -167,12 +167,12 @@ namespace
         Blended.SizeAnchors.push_back({ ReferenceCategory::Vertex, "Vertex(Extrude#2.Cap(End)|Extrude#2.Side(Line1)|Extrude#2.Side(Line2))", {} });
         Specimen.Sweep = { {}, { { "Width", 4.5 } }, { { "StartRadius", 0.4 }, { "EndRadius", 0.1 } }, { { "StartRadius", 0.2 }, { "EndRadius", 0.2 } },
                            { { "Height", -1.0 } }, { { "Width", 1.5 }, { "Depth", 3.0 }, { "Height", 2.0 }, { "StartRadius", 0.45 }, { "EndRadius", 0.05 } } };
-        Specimen.ExpectedVolume = [](const FeatureTree& Tree)
+        Specimen.ExpectedVolume = [](const FeatureNetwork& Tree)
         {
             const double W = FeatureParameterValue(Tree, "Width"), D = FeatureParameterValue(Tree, "Depth"), H = FeatureParameterValue(Tree, "Height");
             return W * D * std::fabs(H) - MeasureVariableFilletLoss(W, FeatureParameterValue(Tree, "StartRadius"), FeatureParameterValue(Tree, "EndRadius"));
         };
-        Specimen.ExpectedVertices = [](const FeatureTree& Tree)
+        Specimen.ExpectedVertices = [](const FeatureNetwork& Tree)
         {
             const double W = FeatureParameterValue(Tree, "Width"), H = FeatureParameterValue(Tree, "Height");
             const double Start = FeatureParameterValue(Tree, "StartRadius"), End = FeatureParameterValue(Tree, "EndRadius");
@@ -188,7 +188,7 @@ namespace
     FeatureSpecimen BuildBossFillet()
     {
         FeatureSpecimen Specimen;
-        FeatureTree& Tree = Specimen.Tree;
+        FeatureNetwork& Tree = Specimen.Tree;
         Tree.Name        = "BossFillet";
         Tree.Description = "plate ∪ cylindrical boss, concave fillet at the root circle (Boolean history → blend reference)";
         TreeAuthoring Author{ Tree };
@@ -208,7 +208,7 @@ namespace
         Author.Blend("Blend#5", BlendProfile::Fillet, "Radius", { "Edge(Extrude#2.Cap(End)|Extrude#4.Side(Circle1))" });
         Specimen.Sweep = { {}, { { "BossRadius", 0.7 } }, { { "BossX", 1.0 }, { "BossHeight", 1.5 } }, { { "Thickness", 1.0 }, { "Radius", 0.25 } },
                            { { "Width", 5.0 }, { "BossX", 2.2 }, { "Radius", 0.05 } } };
-        Specimen.ExpectedVolume = [](const FeatureTree& Tree)
+        Specimen.ExpectedVolume = [](const FeatureNetwork& Tree)
         {
             const double W = FeatureParameterValue(Tree, "Width"), D = FeatureParameterValue(Tree, "Depth"), T = FeatureParameterValue(Tree, "Thickness");
             const double R = FeatureParameterValue(Tree, "BossRadius"), H = FeatureParameterValue(Tree, "BossHeight"), r = FeatureParameterValue(Tree, "Radius");
@@ -223,7 +223,7 @@ namespace
     FeatureSpecimen BuildSteppedShaft()
     {
         FeatureSpecimen Specimen;
-        FeatureTree& Tree = Specimen.Tree;
+        FeatureNetwork& Tree = Specimen.Tree;
         Tree.Name        = "SteppedShaft";
         Tree.Description = "half-section sketch revolved about its own closing line, chamfer on the small end";
         TreeAuthoring Author{ Tree };
@@ -259,7 +259,7 @@ namespace
         Author.Blend("Blend#3", BlendProfile::Chamfer, "Chamfer", { "Edge(Revolve#2.Side(Line4)|Revolve#2.Side(Line5))" });
         Specimen.Sweep = { {}, { { "PinRadius", 0.4 } }, { { "MainLength", 2.5 }, { "PinLength", 0.5 } }, { { "MainRadius", 1.4 }, { "Chamfer", 0.2 } },
                            { { "MainRadius", 0.7 }, { "PinRadius", 0.65 }, { "Chamfer", 0.03 } } };
-        Specimen.ExpectedVolume = [](const FeatureTree& Tree)
+        Specimen.ExpectedVolume = [](const FeatureNetwork& Tree)
         {
             const double R1 = FeatureParameterValue(Tree, "MainRadius"), L1 = FeatureParameterValue(Tree, "MainLength");
             const double R2 = FeatureParameterValue(Tree, "PinRadius"), L2 = FeatureParameterValue(Tree, "PinLength"), C = FeatureParameterValue(Tree, "Chamfer");
@@ -274,7 +274,7 @@ namespace
     FeatureSpecimen BuildSlotPocket()
     {
         FeatureSpecimen Specimen;
-        FeatureTree& Tree = Specimen.Tree;
+        FeatureNetwork& Tree = Specimen.Tree;
         Tree.Name        = "SlotPocket";
         Tree.Description = "plate − stadium pocket, pocket floor pushed (face reference through a Difference)";
         TreeAuthoring Author{ Tree };
@@ -319,7 +319,7 @@ namespace
         Author.Change("FaceOperation#5", FaceOperationCategory::Push, "Push", { "Extrude#4.Cap(End)" });
         Specimen.Sweep = { {}, { { "SlotLength", 0.5 } }, { { "SlotRadius", 0.2 }, { "Push", -0.1 } }, { { "PocketDepth", 0.2 }, { "Push", 0.15 } },
                            { { "Width", 6.0 }, { "SlotX", 1.5 }, { "SlotLength", 2.5 } } };
-        Specimen.ExpectedVolume = [](const FeatureTree& Tree)
+        Specimen.ExpectedVolume = [](const FeatureNetwork& Tree)
         {
             const double W = FeatureParameterValue(Tree, "Width"), D = FeatureParameterValue(Tree, "Depth"), T = FeatureParameterValue(Tree, "Thickness");
             const double L = FeatureParameterValue(Tree, "SlotLength"), R = FeatureParameterValue(Tree, "SlotRadius");
@@ -335,7 +335,7 @@ namespace
     FeatureSpecimen BuildTorusRing()
     {
         FeatureSpecimen Specimen;
-        FeatureTree& Tree = Specimen.Tree;
+        FeatureNetwork& Tree = Specimen.Tree;
         Tree.Name        = "TorusRing";
         Tree.Description = "circle revolved about a construction line: one toroidal face at a full turn, end caps below it";
         TreeAuthoring Author{ Tree };
@@ -358,7 +358,7 @@ namespace
         Revolve.AxisIdentifier = 1;
         Revolve.Angle          = ParameterValue("Turn");
         Specimen.Sweep = { {}, { { "Major", 0.8 }, { "Minor", 0.7 } }, { { "Major", 3.0 }, { "Minor", 0.2 } }, { { "Turn", 0.5 * Frontier::Constants::Pi } }, { { "Turn", 0.3 }, { "Major", 0.8 } } };
-        Specimen.ExpectedVolume = [](const FeatureTree& Tree)
+        Specimen.ExpectedVolume = [](const FeatureNetwork& Tree)
         {
             const double R = FeatureParameterValue(Tree, "Major"), r = FeatureParameterValue(Tree, "Minor");
             return FeatureParameterValue(Tree, "Turn") * Frontier::Constants::Pi * R * r * r;
@@ -373,7 +373,7 @@ namespace
     FeatureSpecimen BuildHoleLeavesPlate()
     {
         FeatureSpecimen Specimen;
-        FeatureTree& Tree = Specimen.Tree;
+        FeatureNetwork& Tree = Specimen.Tree;
         Tree.Name        = "HoleLeavesPlate";
         Tree.Description = "plate − hole, chamfer on the hole rim, push the right side; HoleX = 5 drops the hole off the plate";
         TreeAuthoring Author{ Tree };
@@ -394,7 +394,7 @@ namespace
         Author.Change("FaceOperation#6", FaceOperationCategory::Push, "Grow", { "Extrude#2.Side(Line2)" });
         Specimen.Sweep = { {}, { { "HoleX", 0.8 }, { "HoleRadius", 0.55 } }, { { "Chamfer", 0.15 }, { "Grow", -0.2 } }, { { "HoleX", 5.0 } },
                            { { "HoleX", 5.0 }, { "Grow", 0.4 } } };
-        Specimen.ExpectedVolume = [](const FeatureTree& Tree)
+        Specimen.ExpectedVolume = [](const FeatureNetwork& Tree)
         {
             const double W = FeatureParameterValue(Tree, "Width"), D = FeatureParameterValue(Tree, "Depth"), T = FeatureParameterValue(Tree, "Thickness");
             const double X = FeatureParameterValue(Tree, "HoleX"), R = FeatureParameterValue(Tree, "HoleRadius");
@@ -402,7 +402,7 @@ namespace
             if (X - R >= W) return (W + G) * D * T;
             return ((W + G) * D - Frontier::Constants::Pi * R * R) * T - ChamferRing(R, C, 1.0);
         };
-        Specimen.ExpectedRefusals = [](const FeatureTree& Tree) -> std::vector<std::string>
+        Specimen.ExpectedRefusals = [](const FeatureNetwork& Tree) -> std::vector<std::string>
         {
             if (FeatureParameterValue(Tree, "HoleX") - FeatureParameterValue(Tree, "HoleRadius") >= FeatureParameterValue(Tree, "Width")) return { "Blend#5" };
             return {};
@@ -416,7 +416,7 @@ namespace
     FeatureSpecimen BuildSplitFacePush()
     {
         FeatureSpecimen Specimen;
-        FeatureTree& Tree = Specimen.Tree;
+        FeatureNetwork& Tree = Specimen.Tree;
         Tree.Name        = "SplitFacePush";
         Tree.Description = "block, groove across y at GrooveX, push the top face; the groove splits the referenced face";
         TreeAuthoring Author{ Tree };
@@ -446,7 +446,7 @@ namespace
         Author.Sweep(FeatureStepCategory::Extrude, "Extrude#4", "Sketch#3", ParameterValue("GrooveDepth", -1.0, -0.5), FeatureCombination::Difference);
         Author.Change("FaceOperation#5", FaceOperationCategory::Push, "Push", { "Extrude#2.Cap(End)" });
         Specimen.Sweep = { {}, { { "Push", -0.2 } }, { { "GrooveX", 0.5 } }, { { "GrooveX", 1.5 } }, { { "GrooveX", 2.5 }, { "Push", 0.4 } } };
-        Specimen.ExpectedVolume = [](const FeatureTree& Tree)
+        Specimen.ExpectedVolume = [](const FeatureNetwork& Tree)
         {
             const double W = FeatureParameterValue(Tree, "Width"), D = FeatureParameterValue(Tree, "Depth"), H = FeatureParameterValue(Tree, "Height");
             const double X = FeatureParameterValue(Tree, "GrooveX"), Half = FeatureParameterValue(Tree, "GrooveHalfWidth");
@@ -456,7 +456,7 @@ namespace
             if (std::abs(Left - Right) < 1e-12 * W) return W * D * H - Groove;                // ambiguous: push refused
             return W * D * H - Groove + P * std::max(Left, Right) * D;
         };
-        Specimen.ExpectedRefusals = [](const FeatureTree& Tree) -> std::vector<std::string>
+        Specimen.ExpectedRefusals = [](const FeatureNetwork& Tree) -> std::vector<std::string>
         {
             const double W = FeatureParameterValue(Tree, "Width"), X = FeatureParameterValue(Tree, "GrooveX");
             if (std::abs(2.0 * X - W) < 1e-12 * W) return { "FaceOperation#5" };
@@ -514,7 +514,7 @@ namespace
     FeatureSpecimen BuildSplineArch()
     {
         FeatureSpecimen Specimen;
-        FeatureTree& Tree = Specimen.Tree;
+        FeatureNetwork& Tree = Specimen.Tree;
         Tree.Name        = "SplineArch";
         Tree.Description = "cubic-spline arch sketch → extrude → round hole; Crown / Shoulder / Span re-solve the spline points";
         TreeAuthoring Author{ Tree };
@@ -546,7 +546,7 @@ namespace
         AppendSketchConstraint(Hole.Sketch, Kind::Radius, 0, -1, -1, 0.4, "HoleRadius");
         Author.Sweep(FeatureStepCategory::Extrude, "Extrude#4", "Sketch#3", FeatureScalar{ 4.0 }, FeatureCombination::Difference);
         Specimen.Sweep = { {}, { { "Crown", 3.4 } }, { { "Span", 5.5 }, { "Shoulder", 1.3 } }, { { "Height", 0.6 }, { "Crown", 1.9 } }, { { "Span", 3.6 }, { "Shoulder", 2.9 }, { "Height", 3.0 } } };
-        Specimen.ExpectedVolume = [](const FeatureTree& Tree)
+        Specimen.ExpectedVolume = [](const FeatureNetwork& Tree)
         {
             const double Span = FeatureParameterValue(Tree, "Span"), Crown = FeatureParameterValue(Tree, "Crown");
             const double Shoulder = FeatureParameterValue(Tree, "Shoulder"), Height = FeatureParameterValue(Tree, "Height");
@@ -582,14 +582,14 @@ FeatureSpecimen BuildFeatureSpecimen(const std::string& Name)
     return {};
 }
 
-bool AssignFeatureParameters(FeatureTree& Tree, const FeatureAssignment& Assignment)
+bool AssignFeatureParameters(FeatureNetwork& Tree, const FeatureAssignment& Assignment)
 {
     bool AllCondition = true;
     for (const auto& [Name, Value] : Assignment) AllCondition = AssignFeatureParameter(Tree, Name, Value) && AllCondition;
     return AllCondition;
 }
 
-double FeatureParameterValue(const FeatureTree& Tree, const std::string& Name)
+double FeatureParameterValue(const FeatureNetwork& Tree, const std::string& Name)
 {
     for (const FeatureParameter& Parameter : Tree.Parameters) if (Parameter.Name == Name) return Parameter.Value;
     return std::nan("");

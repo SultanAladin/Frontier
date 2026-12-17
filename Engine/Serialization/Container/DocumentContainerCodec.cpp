@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                         DOCUMENTCONTAINERCODEC.CPP
 ============================================================================================================================================*/
-// 🧩 Implementation of Sectioned Document Container codec with header-only open, mmap zero-copy views, ExecutionChannels & AssetStreamThread
+// 🧩 Implementation of Sectioned Document Container codec with header-only open, mmap zero-copy views, ExecutionChannels & DocumentStreamThread
 
 //------------------------------------------------------------------------------------------------------------------------
 //                                                        INCLUDES
@@ -667,7 +667,7 @@ bool DocumentContainerDecoder::StreamSectionsViaAssetThread(
     const std::filesystem::path&      SourcePath,
     const DocumentHeaderSummary&      Header,
     std::span<const std::string_view> RequestedSectionIdentifiers,
-    Threading::AssetStreamThread&     StreamThread,
+    Threading::DocumentStreamThread&     StreamThread,
     std::vector<BinarySectionBlock>&  OutLoadedSections,
     std::string&                      OutDiagnostic,
     Threading::ExecutionChannels*     OptionalChannels)
@@ -675,7 +675,7 @@ bool DocumentContainerDecoder::StreamSectionsViaAssetThread(
     OutLoadedSections.clear();
     if (!StreamThread.QueryRunning())
     {
-        OutDiagnostic = "AssetStreamThread is not running.";
+        OutDiagnostic = "DocumentStreamThread is not running.";
         return false;
     }
 
@@ -711,7 +711,7 @@ bool DocumentContainerDecoder::StreamSectionsViaAssetThread(
         return true;
     }
 
-    // ② Enqueue 64B-aligned slice batch onto AssetStreamThread (NVMe 32-wide random or HDD C-SCAN 2 MiB sweep)
+    // ② Enqueue 64B-aligned slice batch onto DocumentStreamThread (NVMe 32-wide random or HDD C-SCAN 2 MiB sweep)
     OutLoadedSections.resize(TargetCount);
     std::vector<bool>            IoSucceeded(TargetCount, false);
     Threading::CompletionCounter IoLatch(static_cast<uint32_t>(TargetCount));
@@ -754,7 +754,7 @@ bool DocumentContainerDecoder::StreamSectionsViaAssetThread(
 
     if (!StreamThread.EnqueueSliceBatch(std::move(Batch)))
     {
-        OutDiagnostic = "AssetStreamThread rejected StreamSliceRequest batch.";
+        OutDiagnostic = "DocumentStreamThread rejected StreamSliceRequest batch.";
         return false;
     }
     StreamThread.FlushPendingSynchronously();

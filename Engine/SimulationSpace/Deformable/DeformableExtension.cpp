@@ -95,7 +95,7 @@ void DeformableExtension::Tick(double deltaSeconds) noexcept
 
             if (HeroExchange_)
             {
-                HeroExchange_->StepAndPublishOnOwnerThread(dtF, WindPulse_, ExternalCoupling_);
+                HeroExchange_->PublishSteppedOwnerReading(dtF, WindPulse_, ExternalCoupling_);
                 Telemetry_.HeroPublishedGeneration = HeroExchange_->QueryPublishedGeneration();
             }
 

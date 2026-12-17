@@ -3,7 +3,7 @@
 ============================================================================================================================================*/
 // 🧩 Compacted per-asset GPU BLAS + dynamic GPU TLAS manager (VK_KHR_acceleration_structure + VK_KHR_ray_query)
 //    aligned 1:1 with CompressedBvh8Accelerator's instance & GpuCwbvhTriShading64 primitive indices.
-//    Active strictly when SystemHardwareProfile::TrueHardwareRayQuery == true (never on GTX / Pascal / CPU ICD).
+//    Active strictly when HostHardwareProfile::TrueHardwareRayQuery == true (never on GTX / Pascal / CPU ICD).
 
 #pragma once
 

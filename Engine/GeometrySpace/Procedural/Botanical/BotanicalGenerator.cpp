@@ -337,7 +337,7 @@ void EmitGroovedRachis(
 }
 
 /// Sculpted 3D veined, serrated, auricled & cupped lamina blade + 2.5D Thin-Sheet SDF instance!
-void EmitSculptedBladeAndSdf(
+void ConstructSculptedBladeField(
     BotanicalPlantBuildResult& out,
     const V3&                  origin,
     const V3&                  axisLen,
@@ -551,7 +551,7 @@ void BuildFernGeometry(const BotanicalSpeciesDefinition& sp, uint32_t seed, uint
                 if (!bipinnate)
                 {
                     const float pWid = pLen * std::clamp(sp.Leaves.BladeAspect, 0.18f, 0.45f);
-                    EmitSculptedBladeAndSdf(out, rf.Pos, pDir, pWidAx, pNorm, pLen, pWid * 0.5f,
+                    ConstructSculptedBladeField(out, rf.Pos, pDir, pWidAx, pNorm, pLen, pWid * 0.5f,
                         fp.LaminaCamber, sp.Leaves.CamberZ, fp.Auricle, fp.SerrationDepth, side,
                         frondCol, colYoung, std::pow(tR, 1.25f), phase + uLeaf * 0.37f, arch, 4);
                 }
@@ -571,7 +571,7 @@ void BuildFernGeometry(const BotanicalSpeciesDefinition& sp, uint32_t seed, uint
                             const V3 subDir = Norm3(Add3(Mul3(pDir, 0.58f), Mul3(pWidAx, static_cast<float>(sSide) * 0.81f)));
                             const V3 subW   = Norm3(Frontier::Mathematics::EvaluateCross3(pNorm, subDir));
                             const V3 subN   = Norm3(Frontier::Mathematics::EvaluateCross3(subDir, subW));
-                            EmitSculptedBladeAndSdf(out, sPos, subDir, subW, subN, subLen, subWid * 0.5f,
+                            ConstructSculptedBladeField(out, sPos, subDir, subW, subN, subLen, subWid * 0.5f,
                                 fp.LaminaCamber, 0.18f, 0.0f, 0.15f, sSide,
                                 frondCol, colYoung, std::pow(tR, 1.25f), phase + su * 0.25f, arch, 3);
                         }
@@ -864,7 +864,7 @@ void BuildPalmGeometry(const BotanicalSpeciesDefinition& sp, uint32_t seed, uint
                 lDir = Norm3(RotateAxis(lDir, rf.Dir, static_cast<float>(side) * vTiltRad));
                 const V3 lWidAx = Norm3(Frontier::Mathematics::EvaluateCross3(rf.Up, lDir));
                 const V3 lNorm  = Norm3(Frontier::Mathematics::EvaluateCross3(lDir, lWidAx));
-                EmitSculptedBladeAndSdf(out, rf.Pos, lDir, lWidAx, lNorm, lLen, lWid * 0.5f,
+                ConstructSculptedBladeField(out, rf.Pos, lDir, lWidAx, lNorm, lLen, lWid * 0.5f,
                     0.22f, 0.24f, 0.0f, 0.0f, side, frondCol, colLeafYoung, 0.55f + 0.45f * u, phase + u * 0.41f, arch, 3);
             }
         }
@@ -1556,7 +1556,7 @@ void BuildTreeGeometry(const BotanicalSpeciesDefinition& sp, uint32_t seed, uint
         const V3 leafTint = Mix3(colLeafBase, colLeafTip, std::clamp(0.45f + lp.HueJitter * 0.35f + h01 * 0.20f, 0.08f, 0.96f));
         const float L = lp.LeafScale;
         const float halfW = L * 0.74f * 0.5f;
-        EmitSculptedBladeAndSdf(out, basePos, dir, leafRgt, normal, L, halfW,
+        ConstructSculptedBladeField(out, basePos, dir, leafRgt, normal, L, halfW,
             sp.Leaves.CamberX, sp.Leaves.CamberZ, 0.0f, 0.0f, 1,
             Mix3(colPetiole, colLeafBase, 0.65f), leafTint,
             std::clamp(0.35f + 0.65f * h01, 0.0f, 1.0f), metaMap[lp.Stem->Id].Phase, arch, 4);

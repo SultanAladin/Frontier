@@ -412,7 +412,7 @@ bool MaterialPreviewRenderer::RenderPreviewVulkanCompute(
 //------------------------------------------------------------------------------------------------------------------------
 
 PreviewRenderResult MaterialPreviewRenderer::RenderPreviewCpuReference(
-    const MaterialSpace::Dynamic::DynamicMaterialRecipe& Recipe,
+    const MaterialSpace::Dynamic::DynamicMaterialSpecification& Recipe,
     const MaterialSpace::Dynamic::DynamicParameterBlock& Parameters,
     PreviewSpecimenGeometry                              Specimen,
     const PreviewCameraSetup&                            Camera,
@@ -645,7 +645,7 @@ PreviewRenderResult MaterialPreviewRenderer::RenderPreviewCpuReference(
 }
 
 PreviewRenderResult MaterialPreviewRenderer::RenderPreview(
-    const MaterialSpace::Dynamic::DynamicMaterialRecipe& Recipe,
+    const MaterialSpace::Dynamic::DynamicMaterialSpecification& Recipe,
     const MaterialSpace::Dynamic::DynamicParameterBlock& Parameters,
     PreviewSpecimenGeometry                              Specimen,
     PreviewRenderMode                                    RenderMode,

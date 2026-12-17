@@ -17,7 +17,7 @@
 #include "Engine/Components/Camera/CameraPosture.h"
 #include "Engine/Constants/MathConstants.h"
 #include "Engine/Lifecycle/LifecycleSequence.h"
-#include "Engine/SpatialAcceleration/WideBoundingTree.h"
+#include "Engine/SpatialAcceleration/WideBoundingNetwork.h"
 #include "Engine/Threading/Sync/ThreadProgressionTracker.h"
 
 #if __has_include("imgui.h")
@@ -957,10 +957,10 @@ int main()
         AddSolidBox({ -6.0f, -2.5f,  2.0f }, { 6.0f,  2.5f,  2.6f }); // +Z ceiling
         AddSolidBox({  2.6f, -2.5f, -2.0f }, { 3.4f,  2.5f,  2.0f }); // Solid barrier wall at X ~ +3.0 m
 
-        SpatialAcceleration::WideBoundingTree CorridorBvh{};
+        SpatialAcceleration::WideBoundingNetwork CorridorBvh{};
         Board.Verify(
             CorridorBvh.BuildFromTrianglePrimitives(CorridorTris),
-            "Build corridor WideBoundingTree for acoustic ray probing");
+            "Build corridor WideBoundingNetwork for acoustic ray probing");
 
         const RayAcousticFieldReading ClearFieldReading = SpatialAcoustics::EvaluateRayAcousticField(
             CorridorBvh,

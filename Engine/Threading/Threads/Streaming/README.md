@@ -8,18 +8,18 @@
 
 | File | Purpose |
 | :--- | :--- |
-| `AssetStreamThread.cpp` | Implementation of dual-path SSD random-access and HDD elevator-coalesced sequential streaming thread |
-| `AssetStreamThread.h` | Dual-path SSD random-access and HDD elevator-coalesced sequential streaming thread for .Space and ThumbnailSheet pages |
+| `DocumentStreamThread.cpp` | Implementation of dual-path SSD random-access and HDD elevator-coalesced sequential streaming thread |
+| `DocumentStreamThread.h` | Dual-path SSD random-access and HDD elevator-coalesced sequential streaming thread for .Space and ThumbnailSheet pages |
 
 ## Namespaces & Primary Types
 
 - **Namespaces**: `Frontier::Threading`
-- **Primary Types**: `StorageHardwareTier`, `StreamSliceRequest`, `AssetStreamReading`, `AssetStreamThread`
+- **Primary Types**: `StorageHardwareTier`, `StreamSliceRequest`, `AssetStreamReading`, `DocumentStreamThread`
 
 ## Usage
 
 ```cpp
-#include "Engine/Threading/Threads/Streaming/AssetStreamThread.h"
+#include "Engine/Threading/Threads/Streaming/DocumentStreamThread.h"
 
 using namespace Frontier::Threading;
 StorageHardwareTier Instance {};

@@ -28,7 +28,7 @@
 #include "Engine/Editor/Explorer/ContentBrowser.h"
 #include "Engine/Editor/Inspectors/InspectorRegistry.h"
 #include "Engine/Editor/WorldEnvironmentRegistry.h"
-#include "Engine/Editor/WorldInstanceEditorBridge.h"
+#include "Engine/Editor/WorldInstanceEditorAdapter.h"
 #include "Engine/GeometricRaster/Gizmo/TransformGizmo.h"
 #include "Engine/GeometricRaster/Gizmo/WorldGizmoOverlayRasterization.h"
 #include "Engine/GeometricRaster/GlobalIllumination/ApocalypticCityBuilder.h"
@@ -152,7 +152,7 @@ public:
         uint32_t                     RenderWidthPx     = 640u,
         uint32_t                     RenderHeightPx    = 384u,
         uint32_t                     SceneVariantIndex = 0u);
-    bool               CaptureAndSaveActiveLevelScreenshot();
+    bool               StoreActiveLevelCapture();
     [[nodiscard]] std::filesystem::path QueryActiveLevelScreenshotPath() const noexcept { return ActiveLevelScreenshotPath; }
     void               RefreshShowcaseViewportRaster();
     void               FrameShowcaseCameraSelection() noexcept;
@@ -166,8 +166,8 @@ public:
     [[nodiscard]] const ComponentClass::ComponentWorldPlacementRegister& QueryWorldPlacements() const noexcept { return WorldPlacements; }
     [[nodiscard]] World::WorldInstanceRegister&                          AccessWorldRegister() noexcept { return WorldRegister; }
     [[nodiscard]] const World::WorldInstanceRegister&                    InspectWorldRegister() const noexcept { return WorldRegister; }
-    [[nodiscard]] Editor::WorldInstanceEditorBridge&                     AccessInstanceEditorBridge() noexcept { return InstanceEditorBridge; }
-    [[nodiscard]] World::WorldSceneSyncBridge&                           AccessSceneSyncBridge() noexcept { return SceneSyncBridge; }
+    [[nodiscard]] Editor::WorldInstanceEditorAdapter&                     AccessInstanceEditorBridge() noexcept { return InstanceEditorBridge; }
+    [[nodiscard]] World::WorldSceneSyncAdapter&                           AccessSceneSyncBridge() noexcept { return SceneSyncBridge; }
     [[nodiscard]] const std::vector<ComponentClass::ComponentClassDefinition>& QueryComponentDefinitions() const noexcept { return ComponentDefinitions; }
     [[nodiscard]] bool BeginWorldSimulationPlay(std::string* OutError = nullptr);
     [[nodiscard]] bool BeginWorldSimulationFromSceneFile(const std::filesystem::path& ScenePath, std::string* OutError = nullptr);
@@ -280,8 +280,8 @@ private:
     std::unique_ptr<::Frontier::Workspaces::Fracture::FractureWorkspaceHost> FractureWorkspaceHostPtr {}; // [-] - Lazily mounted integrated Fracture authoring host
     WorldEnvironmentRegistry                                         EnvironmentRegistry  {}; // [-] - Authoritative Environment Outliner & WorldScene registry
     World::WorldInstanceRegister                                     WorldRegister        {}; // [-] - Contiguous SoA world instance register
-    World::WorldSceneSyncBridge                                      SceneSyncBridge      {}; // [-] - O(rebuilt) transform & atmosphere sync bridge
-    Editor::WorldInstanceEditorBridge                                InstanceEditorBridge {}; // [-] - Outliner/WorldScene dual-profile bridge
+    World::WorldSceneSyncAdapter                                      SceneSyncBridge      {}; // [-] - O(rebuilt) transform & atmosphere sync bridge
+    Editor::WorldInstanceEditorAdapter                                InstanceEditorBridge {}; // [-] - Outliner/WorldScene dual-profile bridge
     InspectorRegistry                                                Inspectors           {}; // [-] - Modular per-type Inspector registry & multi-instance register
     std::unique_ptr<GeometricRaster::TieredWorldRenderSequence>      ShowcaseRenderer     {}; // [-] - Calibrated MatCap / OpenPBR Direct world renderer
     std::unique_ptr<GeometricRaster::VulkanWorldRenderSequence>      GpuWorldRenderer     {}; // [-] - Hardware Vulkan .slang compute world render sequence

@@ -1112,7 +1112,7 @@ bool WorldEnvironmentRegistry::SyncToWorld(
         DisplaySettings->CelestialStarsEnabled   = StarsActive;
     }
 
-    // Update Outliner footer telemetry slots for Sun and Moons (only write on actual change to preserve RetainedCanvasCache)
+    // Update Outliner footer telemetry slots for Sun and Moons (only write on actual change to preserve RetainedCanvasRepository)
     const OutlinerFooterReadings PriorFooter = Outliner.QueryFooterReadings();
     OutlinerFooterReadings       Footer      = PriorFooter;
     if (SunActive)

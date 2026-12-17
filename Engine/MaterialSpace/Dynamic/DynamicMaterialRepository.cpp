@@ -47,7 +47,7 @@ namespace
     return M;
 }
 
-void AppendStandardSliders(DynamicMaterialRecipe& Recipe)
+void AppendStandardSliders(DynamicMaterialSpecification& Recipe)
 {
     Recipe.ExposedSliders = {
         { "speed",    "Animation Speed",     0.0f,  4.0f, Recipe.Parameters.AnimationSpeed,       ParameterDriverMode::ConstantScalar },
@@ -60,9 +60,9 @@ void AppendStandardSliders(DynamicMaterialRecipe& Recipe)
 
 } // namespace
 
-DynamicMaterialRecipe ConstructDynamicMaterialPreset(DynamicPresetIdentity Identity)
+DynamicMaterialSpecification ConstructDynamicMaterialPreset(DynamicPresetIdentity Identity)
 {
-    DynamicMaterialRecipe Recipe {};
+    DynamicMaterialSpecification Recipe {};
     Recipe.PresetIdentity = Identity;
     Recipe.PrimaryFinish  = MakeObsidianFinish();
 
@@ -590,9 +590,9 @@ DynamicMaterialRecipe ConstructDynamicMaterialPreset(DynamicPresetIdentity Ident
     return Recipe;
 }
 
-std::vector<DynamicMaterialRecipe> BuildAllDynamicMaterialPresets()
+std::vector<DynamicMaterialSpecification> BuildAllDynamicMaterialPresets()
 {
-    std::vector<DynamicMaterialRecipe> Presets;
+    std::vector<DynamicMaterialSpecification> Presets;
     Presets.reserve(DynamicPresetTotalCount);
     for (uint32_t Index = 0u; Index < DynamicPresetTotalCount; ++Index)
     {
@@ -603,11 +603,11 @@ std::vector<DynamicMaterialRecipe> BuildAllDynamicMaterialPresets()
 
 bool FindDynamicMaterialPreset(
     std::string_view       RecipeId,
-    DynamicMaterialRecipe& OutRecipe)
+    DynamicMaterialSpecification& OutRecipe)
 {
     for (uint32_t Index = 0u; Index < DynamicPresetTotalCount; ++Index)
     {
-        DynamicMaterialRecipe Candidate = ConstructDynamicMaterialPreset(static_cast<DynamicPresetIdentity>(Index));
+        DynamicMaterialSpecification Candidate = ConstructDynamicMaterialPreset(static_cast<DynamicPresetIdentity>(Index));
         if (Candidate.RecipeId == RecipeId)
         {
             OutRecipe = std::move(Candidate);

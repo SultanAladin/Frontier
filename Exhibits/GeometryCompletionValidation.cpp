@@ -16,7 +16,7 @@
 #include "Engine/GeometrySpace/Primitives/WatertightSewing.h"
 #include "Engine/GeometrySpace/Selection/IslandFloodSelection.h"
 #include "Engine/SpatialAcceleration/ClusterPyramid.h"
-#include "Engine/SpatialAcceleration/WideBoundingTree.h"
+#include "Engine/SpatialAcceleration/WideBoundingNetwork.h"
 #include "Exhibits/SoftwareCanvasRasterizer.h"
 
 #include <imgui.h>
@@ -327,9 +327,9 @@ int main()
                 "Monotonic LOD cut reduces active triangle count cleanly at far camera distance");
 
     // Build 128 B 4-Wide BVH4 on ControlledIntegrator and verify 100% parity against brute-force reference rays
-    SpatialAcceleration::WideBoundingTree VehicleWideTree {};
+    SpatialAcceleration::WideBoundingNetwork VehicleWideTree {};
     const bool WideTreeBuilt = VehicleWideTree.BuildFromPolygonNetwork(VehicleAsset.Network);
-    Score.Check(WideTreeBuilt && !VehicleWideTree.WideEntries.empty(), "128 B 4-Wide WideBoundingTree built on ControlledIntegrator");
+    Score.Check(WideTreeBuilt && !VehicleWideTree.WideEntries.empty(), "128 B 4-Wide WideBoundingNetwork built on ControlledIntegrator");
 
     uint32_t ConfirmedRayHits        = 0u;
     uint32_t TotalBruteTests         = 0u;
@@ -341,7 +341,7 @@ int main()
     const float SceneRadius = 0.65f * Mathematics::EvaluateDistance(VehicleWideTree.RootBoundsMin, VehicleWideTree.RootBoundsMax);
 
     // Verify exact brute-force parity on TorusNet (720 quads = 1,440 triangles) across 192 rays + trace 512 rays on VehicleWideTree!
-    SpatialAcceleration::WideBoundingTree TorusWideTree {};
+    SpatialAcceleration::WideBoundingNetwork TorusWideTree {};
     (void)TorusWideTree.BuildFromPolygonNetwork(TorusNet);
 
     for (uint32_t RayIdx = 0u; RayIdx < 192u; ++RayIdx)
@@ -426,7 +426,7 @@ int main()
     //====================================================================================================================
     // 6. 4-WIDE BVH4 ANALYTIC RAY PROBE & OCCLUSION CONE CHECK
     //====================================================================================================================
-    SpatialAcceleration::WideBoundingTree SphereWideTree {};
+    SpatialAcceleration::WideBoundingNetwork SphereWideTree {};
     (void)SphereWideTree.BuildFromPolygonNetwork(SphereNet);
 
     const auto ProbeHit  = SphereWideTree.TraceClosestRay({ { -3.0f, 0.00f, 0.0f }, 0.0f, { 1.0f, 0.0f, 0.0f }, 6.0f });
@@ -454,7 +454,7 @@ int main()
     std::vector<std::byte> EncodedGeoBytes {};
     std::string            GeoDiag {};
     const bool EncodedOk = Codecs::GeometryEncoder::EncodeToBytes(OutGeoDoc, EncodedGeoBytes, GeoDiag, &GeoRev);
-    Score.Check(EncodedOk && !EncodedGeoBytes.empty(), "GeometryEncoder::EncodeToBytes (.PolygonNetwork + .ClusterHierarchy + .WideBoundingTree + .Revision)");
+    Score.Check(EncodedOk && !EncodedGeoBytes.empty(), "GeometryEncoder::EncodeToBytes (.PolygonNetwork + .ClusterHierarchy + .WideBoundingNetwork + .Revision)");
 
     Codecs::GeometrySpaceDocument DecodedGeoDoc {};
     Workspaces::RevisionTracker   DecodedRev {};
@@ -650,7 +650,7 @@ int main()
         { "Curvature & Mikk Tangents",   "Meyer Mixed-Voronoi Cotangent H & Angle-Deficit K + Mikk/Duff Orthonormal Tangents","VERIFIED  (Gauss-Bonnet Sphere 2.000 / Torus 0.000; Oct16x2 < 0.08 deg)" },
         { "Stretch & Island Flood",      "Exact 2x2 Jacobian SVD (Sander L2 + Symmetric Dirichlet) & UDIM Flood Reassignment","VERIFIED  (Zero Inverted UVs; Exact Seam-Bounded Flood & UDIM 1006 Move)" },
         { "ClusterPyramid & BVH4",       "128-Tri Border-Locked QEM LOD Pyramid + 128 B 4-Wide SAH BVH4 Ray Queries",        "VERIFIED  (100% Brute-Force Ray Parity < 50 um; > 91% Triangle Prune)" },
-        { "GeometryCodec & BVH4 Probes", ".GeometrySpace (.PolygonNetwork + .ClusterHierarchy + .WideBoundingTree)",       "VERIFIED  (Lossless Container Roundtrip + Exact Analytic Sphere Ray Probe)" },
+        { "GeometryCodec & BVH4 Probes", ".GeometrySpace (.PolygonNetwork + .ClusterHierarchy + .WideBoundingNetwork)",       "VERIFIED  (Lossless Container Roundtrip + Exact Analytic Sphere Ray Probe)" },
     }};
 
     for (std::size_t Idx = 0u; Idx < Rows.size(); ++Idx)

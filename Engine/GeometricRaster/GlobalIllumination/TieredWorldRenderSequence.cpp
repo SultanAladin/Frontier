@@ -11,7 +11,7 @@
 #include "Engine/Constants/MathConstants.h"
 #include "Engine/GeometricRaster/Atmosphere/LensFlareSequence.h"
 #include "Engine/GeometricRaster/GlobalIllumination/DeterministicPathTraceSequence.h"
-#include "Engine/MaterialSpace/Scattering/BlackbodyEmission.h"
+#include "Engine/MaterialSpace/Scattering/BlackbodyRadiance.h"
 #include "Engine/ColourSpace/TransferFunction.h"
 
 #include <algorithm>
@@ -878,7 +878,7 @@ WorldRenderOutput TieredWorldRenderSequence::RenderWorldFrameWithEngine(
         ? SolarShadowAlgorithm::WideTreeRayQuery
         : Config.ShadowAlgorithm;
 
-    const SpatialAcceleration::CompressedWideTree* Order2SceneBvh =
+    const SpatialAcceleration::CompressedWideNetwork* Order2SceneBvh =
         (!PreparedScene.CompressedSceneTree.Primitives.empty()) ? &PreparedScene.CompressedSceneTree : nullptr;
     GlobalIllumination::StokesContourIrradianceSequence Order2Stokes {};
     GlobalIllumination::SurfelRadiosityLatticeSequence  Order2Surfels {};

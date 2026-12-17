@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                   SOLIDARCFACTORYEQUIPMENT.H
 ============================================================================================================================================*/
-// 🏭 Parametric B-rep mega-factory cranes, ISO 14122 access systems & plant props (researched from CMAA / DIN 15401 / EN ISO 14122 / IEC 61439)
+// 🧩 Parametric B-rep mega-factory cranes, ISO 14122 access systems & plant props (researched from CMAA / DIN 15401 / EN ISO 14122 / IEC 61439)
 
 #pragma once
 

@@ -13,7 +13,7 @@ namespace Frontier::SimulationSpace
 {
 
 SimulationPointProbe SimulationSpatialQuery::SampleWorldPoint(
-    const SimulationCoordinatorExtension& coordinator,
+    const SimulationExtension& coordinator,
     const std::array<float, 3>& worldPosMeters,
     const std::array<float, 3>& probeVelocityMps) noexcept
 {
@@ -97,7 +97,7 @@ SimulationPointProbe SimulationSpatialQuery::SampleWorldPoint(
 }
 
 SimulationSphereSummary SimulationSpatialQuery::QuerySphereInfluence(
-    const SimulationCoordinatorExtension& coordinator,
+    const SimulationExtension& coordinator,
     const std::array<float, 3>& centreMeters,
     float radiusMeters) noexcept
 {
@@ -186,7 +186,7 @@ SimulationSphereSummary SimulationSpatialQuery::QuerySphereInfluence(
 }
 
 SimulationBoundsSnapshot SimulationSpatialQuery::ComputeDomainWorldBounds(
-    const SimulationCoordinatorExtension& coordinator) noexcept
+    const SimulationExtension& coordinator) noexcept
 {
     SimulationBoundsSnapshot out {};
     out.MinMeters = {  1e9f,  1e9f,  1e9f };

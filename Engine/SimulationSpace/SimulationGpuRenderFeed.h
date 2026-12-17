@@ -22,7 +22,7 @@
 namespace Frontier::SimulationSpace
 {
 
-class SimulationCoordinatorExtension;
+class SimulationExtension;
 
 //------------------------------------------------------------------------------------------------------------------------
 //                                      ZERO-ALLOCATION GPU RENDER-FEED PACKET
@@ -63,7 +63,7 @@ struct SimulationGpuRenderFeedPacket
 
 /// Populates `outPacket` from `coordinator` with 0 heap allocations and honest GPU residency flags.
 void PopulateSimulationGpuRenderFeed(
-    const SimulationCoordinatorExtension& coordinator,
+    const SimulationExtension& coordinator,
     SimulationGpuRenderFeedPacket& outPacket) noexcept;
 
 } // namespace Frontier::SimulationSpace

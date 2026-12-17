@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                         FRONTIEROSAPPS.H
 ============================================================================================================================================*/
-// 1:1 C++20 encoders for all Frontier OS applications (Vehicle Suite + System & Social Suite)
+// 🧩 1:1 C++20 encoders for all Frontier OS applications (Vehicle Suite + System & Social Suite)
 
 #pragma once
 
@@ -19,7 +19,7 @@ void EncodeAppTelemetry(const UiContext& Ctx, const FrontierOsState& State, cons
 void EncodeAppCockpit(const UiContext& Ctx, const FrontierOsState& State, const VehicleInstrumentReading& Reading);
 void EncodeAppEnergy(const UiContext& Ctx, const FrontierOsState& State, const VehicleInstrumentReading& Reading);
 
-// System & Entertainment Suite (FrontierOsApps_System.cpp)
+// System & Entertainment Suite (FrontierOsApps_Host.cpp)
 void EncodeAppStore(const UiContext& Ctx, const FrontierOsState& State);
 void EncodeAppSettings(const UiContext& Ctx, const FrontierOsState& State);
 void EncodeAppGallery(const UiContext& Ctx, const FrontierOsState& State);

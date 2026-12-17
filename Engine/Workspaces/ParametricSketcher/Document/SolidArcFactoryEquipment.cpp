@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                  SOLIDARCFACTORYEQUIPMENT.CPP
 ============================================================================================================================================*/
-// 🏭 Exact B-rep mega-factory builders: CMAA double-girder EOT / jib / portal gantry cranes, EN ISO 14122-2/-3/-4 stairs,
+// 🧩 Exact B-rep mega-factory builders: CMAA double-girder EOT / jib / portal gantry cranes, EN ISO 14122-2/-3/-4 stairs,
 //    crossover platforms & caged ladders, CEMA troughed conveyors, bulk silos, IEC 61439 MCC lineups & selective pallet racking.
 //    Dimensions & section callouts documented in Documentation/Plans/SolidArcMegaFactoryResearch.md.
 
@@ -69,7 +69,7 @@ std::string AddBoxAt(
         std::max(0.002, Size.Z),
         FeatureCombination::Separate, {},
         StepTag);
-    Rec.LabelAndStyleBody(Key, Caption, SketcherStudioMatcap, Channel);
+    Rec.AssignBodyAppearance(Key, Caption, SketcherStudioMatcap, Channel);
     return Key;
 }
 
@@ -95,7 +95,7 @@ std::string AddBoxMember(
         Len,
         FeatureCombination::Separate, {},
         StepTag);
-    Rec.LabelAndStyleBody(Key, Caption, SketcherStudioMatcap, Channel);
+    Rec.AssignBodyAppearance(Key, Caption, SketcherStudioMatcap, Channel);
     return Key;
 }
 
@@ -117,7 +117,7 @@ std::string AddRoundMember(
         Len,
         FeatureCombination::Separate, {},
         StepTag);
-    Rec.LabelAndStyleBody(Key, Caption, SketcherStudioMatcap, Channel);
+    Rec.AssignBodyAppearance(Key, Caption, SketcherStudioMatcap, Channel);
     return Key;
 }
 
@@ -148,7 +148,7 @@ std::string AddIBeam(
     const std::string Key = Rec.ExtrudeClosedPolyline(
         BeamBasis(P0, P1 - P0, UpHint), Contour, 0.0, SketchCornerShape::Chamfer, Len,
         FeatureCombination::Separate, {}, StepTag);
-    Rec.LabelAndStyleBody(Key, Caption, SketcherStudioMatcap, Channel);
+    Rec.AssignBodyAppearance(Key, Caption, SketcherStudioMatcap, Channel);
     return Key;
 }
 
@@ -178,7 +178,7 @@ std::string AddChannel(
     const std::string Key = Rec.ExtrudeClosedPolyline(
         BeamBasis(P0, P1 - P0, UpHint), Contour, 0.0, SketchCornerShape::Chamfer, Len,
         FeatureCombination::Separate, {}, StepTag);
-    Rec.LabelAndStyleBody(Key, Caption, SketcherStudioMatcap, Channel);
+    Rec.AssignBodyAppearance(Key, Caption, SketcherStudioMatcap, Channel);
     return Key;
 }
 
@@ -194,7 +194,7 @@ std::string AddVerticalRevolve(
     const std::string Key = Rec.RevolveMeridian(
         ConstructCustomBasis(BaseCenter, { 1.0, 0.0, 0.0 }, { 0.0, 0.0, 1.0 }),
         Meridian, TwoPiConstant, FeatureCombination::Separate, {}, StepTag);
-    Rec.LabelAndStyleBody(Key, Caption, SketcherStudioMatcap, Channel);
+    Rec.AssignBodyAppearance(Key, Caption, SketcherStudioMatcap, Channel);
     return Key;
 }
 
@@ -436,7 +436,7 @@ void AddCagedLadderAssembly(
 
 // DIN 15401 No. 4 single forged hook + twin-cheek 2-sheave load block + 4-part wire rope falls.
 // BlockTopCenter = rope deadhead / sheave top centre. Scale = 1.0 → No. 4 hook (10 t class P / 20 t class M).
-void AddHookBlockAndReeving(
+void AssembleHookBlockReeving(
     SolidArcCadAccumulator& Rec,
     const std::string&   Prefix,
     Vector3              BlockTop,
@@ -462,7 +462,7 @@ void AddHookBlockAndReeving(
         const std::string Key = Rec.ExtrudeClosedPolyline(
             ConstructBasisXZ({ 0.0, Y + 0.007 * S, 0.0 }), Cheek, 0.0, SketchCornerShape::Chamfer, 0.014 * S,
             FeatureCombination::Separate, {}, "Factory.HookCheek");
-        Rec.LabelAndStyleBody(Key, IndexedTag((Prefix + "BlockCheek").c_str(), Side), SketcherStudioMatcap, BlockChannel);
+        Rec.AssignBodyAppearance(Key, IndexedTag((Prefix + "BlockCheek").c_str(), Side), SketcherStudioMatcap, BlockChannel);
     }
     // Two sheaves inside the block (axis Y)
     for (int Side = -1; Side <= 1; Side += 2)
@@ -510,7 +510,7 @@ void AddHookBlockAndReeving(
     const std::string HookKey = Rec.ExtrudeClosedPolyline(
         ConstructBasisXZ({ 0.0, BlockTop.Y + 0.5 * HookT, 0.0 }), HookPts, 0.0, SketchCornerShape::Chamfer, HookT,
         FeatureCombination::Separate, {}, "Factory.ForgedHook");
-    Rec.LabelAndStyleBody(HookKey, Prefix + "Din15401Hook", SketcherStudioMatcap, HookChannel);
+    Rec.AssignBodyAppearance(HookKey, Prefix + "Din15401Hook", SketcherStudioMatcap, HookChannel);
     // Spring safety latch across throat
     AddBoxMember(Rec, "Factory.HookLatch", Prefix + "SafetyLatch",
                  { BlockTop.X + 0.02 * S, BlockTop.Y, HookTopZ - 0.030 * S },
@@ -562,7 +562,7 @@ void AddCraneWheel(
             { 0.22 * Radius, Width },
         },
         TwoPiConstant, FeatureCombination::Separate, {}, "Factory.CraneWheel");
-    Rec.LabelAndStyleBody(Key, Caption, SketcherStudioMatcap, "MachinedSteel");
+    Rec.AssignBodyAppearance(Key, Caption, SketcherStudioMatcap, "MachinedSteel");
 }
 
 // Small geared brake-motor: finned stator barrel + end bell + terminal box + gearbox flange
@@ -736,7 +736,7 @@ void BuildFactoryBridgeCrane(SolidArcCadAccumulator& Rec)
                  { TX + 0.42, BridgeY - 0.45, DrumZ }, { TX + 1.15, BridgeY - 0.45, DrumZ }, 0.18, "StructureBlue");
 
     const double BlockTopZ = std::max(1.15, RopeTop - HookDrop);
-    AddHookBlockAndReeving(Rec, "Eot", { TX, BridgeY, BlockTopZ }, RopeTop, 1.55, "CraneYellow", "MachinedSteel");
+    AssembleHookBlockReeving(Rec, "Eot", { TX, BridgeY, BlockTopZ }, RopeTop, 1.55, "CraneYellow", "MachinedSteel");
 
     // ── Suspended glazed operator cab ───────────────────────────────────────────────────────────────────────────
     if (Cab)
@@ -798,7 +798,7 @@ void BuildFactoryJibCrane(SolidArcCadAccumulator& Rec)
     const std::string BaseKey = Rec.ExtrudeRegularPolygon(
         ConstructBasisXY({ 0.0, 0.0, 0.0 }), 0.0, 0.0, BaseR, 6, PiConstant / 6.0, 0.0, 0.045,
         FeatureCombination::Separate, {}, "Factory.JibBasePlate");
-    Rec.LabelAndStyleBody(BaseKey, "HexagonalBasePlate", SketcherStudioMatcap, "CraneYellow");
+    Rec.AssignBodyAppearance(BaseKey, "HexagonalBasePlate", SketcherStudioMatcap, "CraneYellow");
     for (int B = 0; B < 12; ++B)
     {
         const double A = TwoPiConstant * double(B) / 12.0;
@@ -891,7 +891,7 @@ void BuildFactoryJibCrane(SolidArcCadAccumulator& Rec)
     AddRoundMember(Rec, "Factory.ChainHoistLower", "ChainHoistLowerBlock",
                    HoistTop + Vector3{ 0.0, 0.0, -0.06 }, HoistBot, 0.13, "CraneYellow");
     const double BlockZ = std::max(0.55, HUB - 0.36 - ChainDrop);
-    AddHookBlockAndReeving(Rec, "Jib", { TP.X, TP.Y, BlockZ }, HUB - 0.36, 0.72, "CraneYellow", "MachinedSteel");
+    AssembleHookBlockReeving(Rec, "Jib", { TP.X, TP.Y, BlockZ }, HUB - 0.36, 0.72, "CraneYellow", "MachinedSteel");
 
     // Festoon cable loops under top flange along boom
     if (Festoon)
@@ -1006,7 +1006,7 @@ void BuildFactoryGantryCrane(SolidArcCadAccumulator& Rec)
     AddGearmotor(Rec, "GantryHoistMotor", { TX + 0.32, 0.30, DeckZ + 0.34 }, { TX + 0.95, 0.30, DeckZ + 0.34 }, 0.15, "StructureBlue");
     const double RopeTop  = DeckZ + 0.14;
     const double BlockTop = std::max(0.90, RopeTop - HookDrop);
-    AddHookBlockAndReeving(Rec, "Gantry", { TX, 0.0, BlockTop }, RopeTop, 1.25, "CraneYellow", "MachinedSteel");
+    AssembleHookBlockReeving(Rec, "Gantry", { TX, 0.0, BlockTop }, RopeTop, 1.25, "CraneYellow", "MachinedSteel");
 
     if (Ladder)
     {
@@ -1355,7 +1355,7 @@ void BuildFactoryBeltConveyor(SolidArcCadAccumulator& Rec)
             HoodPlane,
             { { HoodR - 0.005, 0.0 }, { HoodR, 0.0 }, { HoodR, HoodLen }, { HoodR - 0.005, HoodLen } },
             PiConstant, FeatureCombination::Separate, {}, "Factory.WeatherHood");
-        Rec.LabelAndStyleBody(HoodKey, "WeatherHood", SketcherStudioMatcap, "Galvanized");
+        Rec.AssignBodyAppearance(HoodKey, "WeatherHood", SketcherStudioMatcap, "Galvanized");
     }
     (void)BeltDir;
 }
@@ -1455,7 +1455,7 @@ void BuildFactoryStorageSilo(SolidArcCadAccumulator& Rec)
             const double ZR = ZTop + (Level == 0 ? 1.10 : 0.55);
             const std::string Key = Rec.RevolveCircleSection(ZAxisPlane, RR, ZR, Level == 0 ? 0.0212 : 0.0168,
                                                              TwoPiConstant, FeatureCombination::Separate, {}, "Factory.SiloRoofRail");
-            Rec.LabelAndStyleBody(Key, Level == 0 ? "RoofHandrailRing" : "RoofKneeRailRing", SketcherStudioMatcap, "CraneYellow");
+            Rec.AssignBodyAppearance(Key, Level == 0 ? "RoofHandrailRing" : "RoofKneeRailRing", SketcherStudioMatcap, "CraneYellow");
         }
         const int Posts = std::max(8, Legs * 3);
         for (int PIdx = 0; PIdx < Posts; ++PIdx)

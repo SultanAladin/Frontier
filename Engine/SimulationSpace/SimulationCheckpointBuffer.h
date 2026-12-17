@@ -11,7 +11,7 @@
 //                                                        INCLUDES
 //------------------------------------------------------------------------------------------------------------------------
 
-#include "Engine/SimulationSpace/SimulationCoordinatorExtension.h"
+#include "Engine/SimulationSpace/SimulationExtension.h"
 
 #include <array>
 #include <cstdint>
@@ -63,16 +63,16 @@ public:
     explicit SimulationCheckpointBuffer(uint32_t ringCapacity = 32u);
 
     /// Pre-warms every ring slot against `coordinator` so subsequent Capture() calls perform 0 heap allocations.
-    void PrewarmForCoordinator(const SimulationCoordinatorExtension& coordinator);
+    void PrewarmForCoordinator(const SimulationExtension& coordinator);
 
     /// Captures the live simulation into the next ring slot (reusing existing capacity) and returns its 64-bit FNV-1a hash.
-    [[nodiscard]] uint64_t Capture(const SimulationCoordinatorExtension& coordinator);
+    [[nodiscard]] uint64_t Capture(const SimulationExtension& coordinator);
 
     /// Restores the checkpoint at chronological index `0 = oldest .. QueryCount()-1 = newest` into `coordinator`.
-    [[nodiscard]] bool RestoreByOrdinal(uint32_t chronologicalOrdinal, SimulationCoordinatorExtension& coordinator) const;
+    [[nodiscard]] bool RestoreByOrdinal(uint32_t chronologicalOrdinal, SimulationExtension& coordinator) const;
 
     /// Restores the most recently captured checkpoint into `coordinator`.
-    [[nodiscard]] bool RestoreLatest(SimulationCoordinatorExtension& coordinator) const;
+    [[nodiscard]] bool RestoreLatest(SimulationExtension& coordinator) const;
 
     /// Inspects the checkpoint at `chronologicalOrdinal` (returns nullptr if out of range).
     [[nodiscard]] const SimulationCheckpointRecord* InspectByOrdinal(uint32_t chronologicalOrdinal) const noexcept;
@@ -98,8 +98,8 @@ public:
     [[nodiscard]] uint32_t QueryCount() const noexcept { return OccupiedCount_; }
 
 private:
-    static void CaptureIntoSlot(const SimulationCoordinatorExtension& coordinator, SimulationCheckpointRecord& slot);
-    static bool RestoreFromSlot(const SimulationCheckpointRecord& slot, SimulationCoordinatorExtension& coordinator);
+    static void CaptureIntoSlot(const SimulationExtension& coordinator, SimulationCheckpointRecord& slot);
+    static bool RestoreFromSlot(const SimulationCheckpointRecord& slot, SimulationExtension& coordinator);
 
     std::vector<SimulationCheckpointRecord> RingSlots_     {};
     uint32_t                                NextWriteSlot_ = 0u;

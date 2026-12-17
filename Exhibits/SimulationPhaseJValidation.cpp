@@ -2,14 +2,14 @@
                                                 SIMULATIONPHASEJVALIDATION.CPP
 ============================================================================================================================================*/
 // 🧩 Phase J (J01-J04) Verification Suite proving:
-//    1. J01: Zero-allocation SimulationInteractionBridge (ray-pick SoftBody vertex, grab/drag/release displacing vertex,
+//    1. J01: Zero-allocation SimulationInteractionAdapter (ray-pick SoftBody vertex, grab/drag/release displacing vertex,
 //            Fluid brush stroke injection, and coupled Fluid + SoftBody radial blast impulse).
 //    2. J02: Zero-allocation SimulationTriggerRouter (Enter/Stay/Exit edge detection bridging TriggerDomainPool +
 //            PhysicsDomainPool to SoftBody toggle, radial blast, and custom callback dispatch).
 //    3. J03: Shipped multi-scene .VolumetricSpace library (4 scenes enumerated, decoded, mounted & stepped cleanly in
 //            WorldSimulationSession with valid deformed triangle render surfaces).
 
-#include "Engine/SimulationSpace/SimulationInteractionBridge.h"
+#include "Engine/SimulationSpace/SimulationInteractionAdapter.h"
 #include "Engine/SimulationSpace/SimulationSceneDocument.h"
 #include "Engine/SimulationSpace/SimulationTriggerRouter.h"
 #include "Engine/SimulationSpace/WorldSimulationSession.h"
@@ -77,7 +77,7 @@ int main()
     // 1. J01: Zero-Allocation Interactive Ray-Pick, Grab/Drag, Fluid Brush & Coupled Radial Blast
     // ---------------------------------------------------------------------------------------------------------
     const auto showcase = SimulationSceneCodec::BuildTracksideShowcaseDocument();
-    SimulationCoordinatorExtension coord(SimulationSceneCodec::BuildCoordinatorParameters(showcase));
+    SimulationExtension coord(SimulationSceneCodec::BuildCoordinatorParameters(showcase));
     std::string err;
     Check(coord.Initialize() && SimulationSceneCodec::MountIntoCoordinator(showcase, coord, &err),
           "J01: Coordinator initializes & mounts showcase scene");
@@ -105,10 +105,10 @@ int main()
 
     gAllocCount.store(0ull);
     gCountAllocs.store(true);
-    const SoftBodyGrabHandle grab = SimulationInteractionBridge::PickSoftBodyPoint(coord, rayOrigin, rayDir, 0.30f);
-    const bool beganGrab = SimulationInteractionBridge::BeginSoftBodyGrab(coord, grab);
+    const SoftBodyGrabHandle grab = SimulationInteractionAdapter::PickSoftBodyPoint(coord, rayOrigin, rayDir, 0.30f);
+    const bool beganGrab = SimulationInteractionAdapter::BeginSoftBodyGrab(coord, grab);
     const std::array<float, 3> dragTarget { grab.HitWorldMeters[0] + 0.35f, grab.HitWorldMeters[1] + 0.15f, grab.HitWorldMeters[2] };
-    const bool movedGrab = SimulationInteractionBridge::MoveSoftBodyGrab(coord, grab, dragTarget);
+    const bool movedGrab = SimulationInteractionAdapter::MoveSoftBodyGrab(coord, grab, dragTarget);
     gCountAllocs.store(false);
 
     Check(grab.Valid && beganGrab && movedGrab && gAllocCount.load() == 0ull,
@@ -123,16 +123,16 @@ int main()
     Check(movedDist < 0.12f,
           "J01: Dragged SoftBody vertex tracks interactive grab target during live simulation tick");
 
-    SimulationInteractionBridge::ReleaseSoftBodyGrab(coord, grab);
+    SimulationInteractionAdapter::ReleaseSoftBodyGrab(coord, grab);
     Check(grabbedInst != nullptr && grabbedInst->Body.GrabbedPointIndex == -1,
           "J01: ReleaseSoftBodyGrab cleanly releases vertex pin");
 
     // Fluid brush stroke + Coupled radial blast impulse (0 heap allocations)
     gAllocCount.store(0ull);
     gCountAllocs.store(true);
-    const uint32_t brushedVoxels = SimulationInteractionBridge::InjectFluidBrushStroke(
+    const uint32_t brushedVoxels = SimulationInteractionAdapter::InjectFluidBrushStroke(
         coord, coord.InspectParameters().FluidCentreMeters, { 2.0f, 3.0f, 0.0f }, 1.2f, 2.0f, 0.65f);
-    const RadialBlastReport blast = SimulationInteractionBridge::InjectRadialBlastImpulse(
+    const RadialBlastReport blast = SimulationInteractionAdapter::InjectRadialBlastImpulse(
         coord, aimTarget, 3.5f, 8.0f, 1.5f);
     gCountAllocs.store(false);
 
@@ -178,11 +178,11 @@ int main()
     gAllocCount.store(0ull);
     gCountAllocs.store(true);
     (void)ExecuteTriggerLoop(trPool, phPool, lp);
-    const uint32_t dEnter = router.EvaluateAndDispatch(trPool, coord); // Enter -> 2 actions (cb + blast)
-    const uint32_t dStay  = router.EvaluateAndDispatch(trPool, coord); // Stay  -> 0 Enter/Exit actions
+    const uint32_t dEnter = router.RouteEvaluatedSignals(trPool, coord); // Enter -> 2 actions (cb + blast)
+    const uint32_t dStay  = router.RouteEvaluatedSignals(trPool, coord); // Stay  -> 0 Enter/Exit actions
     phPool.Positions[0]   = { 10.0f, 1.0f, 0.0f };                     // Move body outside trigger
     (void)ExecuteTriggerLoop(trPool, phPool, lp);
-    const uint32_t dExit  = router.EvaluateAndDispatch(trPool, coord); // Exit  -> 1 action (exit cb)
+    const uint32_t dExit  = router.RouteEvaluatedSignals(trPool, coord); // Exit  -> 1 action (exit cb)
     gCountAllocs.store(false);
 
     Check(dEnter == 2u && dStay == 0u && dExit == 1u &&

@@ -10,7 +10,7 @@
 #include "Engine/GeometrySpace/Parametric/Blend/FairPatch.h"
 
 #include "Engine/GeometrySpace/Parametric/Construction/BodyArrangement.h"
-#include "Engine/GeometrySpace/Parametric/Containment/FaceDomain.h"
+#include "Engine/GeometrySpace/Parametric/Containment/FaceParameterScope.h"
 #include "Engine/GeometrySpace/Parametric/Geometry/NurbsCarrier.h"
 #include "Engine/GeometrySpace/Parametric/Geometry/ProjectedCurve.h"
 #include "Engine/GeometrySpace/Parametric/Geometry/RollingBallCarrier.h"
@@ -841,7 +841,7 @@ namespace
             }
             const CurveSurfaceOutcome Crossing = IntersectCurveSurface(Curve, Low, High, SurfaceOf(Face));
             if (Crossing.Crossings.size() < 2) return Crossing.Crossings.empty() ? std::nullopt : std::optional<Vector3>(Crossing.Crossings.front().Position);
-            const FaceDomain       Domain = DescribeFaceDomain(Partition, Face);
+            const FaceParameterScope       Domain = DescribeFaceDomain(Partition, Face);
             std::optional<Vector3> Best, BestOnFace;
             for (const CurveSurfaceCrossing& Point : Crossing.Crossings)
             {

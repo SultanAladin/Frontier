@@ -9,7 +9,7 @@
 
 #include "Engine/SimulationSpace/SimulationBudgetGovernor.h"
 #include "Engine/SimulationSpace/SimulationCheckpointBuffer.h"
-#include "Engine/SimulationSpace/SimulationCoordinatorExtension.h"
+#include "Engine/SimulationSpace/SimulationExtension.h"
 #include "Engine/SimulationSpace/SimulationSceneDocument.h"
 
 #include <atomic>
@@ -79,7 +79,7 @@ int main()
     // 2. H02: Deterministic SimulationCheckpointBuffer (0 steady-state allocs, bit-identical rewind/replay, binary IO)
     // ---------------------------------------------------------------------------------------------------------
     const auto showcase = SimulationSceneCodec::BuildTracksideShowcaseDocument();
-    SimulationCoordinatorExtension coord(SimulationSceneCodec::BuildCoordinatorParameters(showcase));
+    SimulationExtension coord(SimulationSceneCodec::BuildCoordinatorParameters(showcase));
     std::string err;
     Check(coord.Initialize() && SimulationSceneCodec::MountIntoCoordinator(showcase, coord, &err),
           "H02: Coordinator initializes & mounts 5-domain showcase");

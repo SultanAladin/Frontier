@@ -66,7 +66,7 @@
 
 | Metric | Measured Result | Gate | Status |
 | :--- | :---: | :---: | :---: |
-| Character `CompressedWideTree` (`1,400` tris, `193` `64 B` nodes) Bottom-Up Refit | **`0.2135 ms`** | `< 0.50 ms` | 🟢 |
+| Character `CompressedWideNetwork` (`1,400` tris, `193` `64 B` nodes) Bottom-Up Refit | **`0.2135 ms`** | `< 0.50 ms` | 🟢 |
 | `GtxLowEnd` Local `C0` SDF Footprint | **`204,800 B` (`200 KB`)** | `<= 3,700,000 B` (`3.7 MB`) | 🟢 |
 | `HighEnd` SDF Footprint (Pose A & Pose B) | **`0 B` / `0 B`** | Exact **`0 B`** | 🟢 |
 | **Zero-Denoiser** `GtxLowEnd (StokesContour)` vs `64-spp` Reference RMSE | **`HDR = 0.0716`**, **`GI = 0.0930`** | `< 0.14` | 🟢 |
@@ -97,8 +97,8 @@
 | `8-spp` IEEE-754 Raw Accumulation Digests (`batch = 1, 4, 8`) | **`fb7cdce2` / `fb7cdce2` / `fb7cdce2`** | Bit-identical across batch sizes | 🟢 |
 | Subpixel `R32_UINT` Raster Visibility vs Primary `BVH4` Ray Trace RMSE | **`0.00028`** | `< 0.005` | 🟢 |
 | `1-spp` `8-bit` MAE vs `32-spp` Converged (`Shared` vs `GameRealtime` Blue-Noise + A-Trous) | **`4.86` -> `1.96` levels** | Strict noise reduction | 🟢 |
-| `50`-Vehicle `ControlVehicle` Fleet (`1,253,400` tris) `CompressedWideTree` Size | **`3,373` wide4 entries (`212 KB` total)** | `< 1.0 MB` | 🟢 |
-| `228`-Luminaire `.ies` `PhotometricLightTree` Conty-Kulla Build Time | **`455` clusters in `0.30 ms`** | `< 2.0 ms` | 🟢 |
+| `50`-Vehicle `ControlVehicle` Fleet (`1,253,400` tris) `CompressedWideNetwork` Size | **`3,373` wide4 entries (`212 KB` total)** | `< 1.0 MB` | 🟢 |
+| `228`-Luminaire `.ies` `PhotometricLightNetwork` Conty-Kulla Build Time | **`455` clusters in `0.30 ms`** | `< 2.0 ms` | 🟢 |
 | `TieredWorldRenderSequence` Order 3 Custom `WorldScene` Sync & Studio Restore | **`0 B` SDF**, custom gallery synced & `25,068`-tri `PrototypeVehicle` restored | Lossless round-trip | 🟢 |
 
 ### Rendered Exhibits (`Exhibits/Images/DeterministicPathTracer/`)

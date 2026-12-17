@@ -9,10 +9,10 @@
 
 ## 1. Executive Summary
 
-With Frontier's 63-format `DocumentContainerCodec` (`TOML Header` + `64 B`-aligned binary sections + `MemoryMappedFileView` + `ExecutionChannels` + `AssetStreamThread`) complete and verified (`12/12` `SerializationValidation` gates), this phase delivers three tightly coupled pillars:
+With Frontier's 63-format `DocumentContainerCodec` (`TOML Header` + `64 B`-aligned binary sections + `MemoryMappedFileView` + `ExecutionChannels` + `DocumentStreamThread`) complete and verified (`12/12` `SerializationValidation` gates), this phase delivers three tightly coupled pillars:
 
 1. **Tight, Zero-Editor-Bloat Runtime Main Loop (`RuntimeLifecycle` + `ProjectExecutionPolicy`)**:
-   - Upgrades `Engine/Lifecycle/RuntimeLifecycle.{h,cpp}` with TOML boot-chain loading (`BootConfigurationLoader`), fixed-timestep simulation accumulator with interpolation alpha and spiral-of-death clamping, opt-in `ExecutionChannels` + `AssetStreamThread` attachment, and declarative `ProjectExecutionPolicy` — strictly zero `Engine/Editor/` or `ImGui` symbols.
+   - Upgrades `Engine/Lifecycle/RuntimeLifecycle.{h,cpp}` with TOML boot-chain loading (`BootConfigurationLoader`), fixed-timestep simulation accumulator with interpolation alpha and spiral-of-death clamping, opt-in `ExecutionChannels` + `DocumentStreamThread` attachment, and declarative `ProjectExecutionPolicy` — strictly zero `Engine/Editor/` or `ImGui` symbols.
    - Replaces the minimal 4-tick stub in `FrontierRunShippingProjectLoop` (`ProjectExecutionRunner.cpp`) with a genuine `RuntimeLifecycle` driver.
 2. **Canonical `Projects/` Root & Reference Project `Projects/Untitled/`**:
    - Establishes the top-level `Projects/` directory (`Projects/CMakeLists.txt`) isolated cleanly from `Engine/`.
@@ -66,4 +66,4 @@ Projects/
 | **P1** | `Engine/Lifecycle/ProjectExecutionPolicy.{h,cpp}`, upgraded `RuntimeLifecycle.{h,cpp}`, upgraded `ProjectExecutionRunner.cpp`. | TOML boot chain loading from `Projects/Untitled/`, fixed-step accumulator determinism, opt-in worker/stream channels, and zero-Editor shipping runner. |
 | **P2** | `Engine/SimulationSpace/Policies/GameplayRulePolicy.{h,cpp}` & `DeterministicDrivingPolicy.{h,cpp}`. | `< 128 B` wire pack/unpack, `64-bit` alignment hash mismatch detection, host directive rejection, `1,612 B` `DocumentContainerCodec` round-trip, `4 B` quantized controls, and deterministic `CEM-RL` epoch progression. |
 | **P3** | `Projects/CMakeLists.txt` + `Projects/Untitled/` (`Configuration/`, `Content/`, `Source/UntitledLifecycle.{h,cpp}`, `Source/UntitledPolicies.{h,cpp}`, `Source/UntitledLaunch.cpp`) + `CMakeLists.txt` wiring. | Standalone `Untitled` binary builds cleanly without `FrontierImGui` and passes `Untitled --headless --ticks=12 --verify-policy` (`exit 0`). |
-| **P4** | `Exhibits/ProjectLifecyclePolicyValidation.cpp` + `Exhibits/Images/Projects/UntitledLifecyclePolicyVerification.png` + full CTest pass + `MarkdownStudioViewer.html` rebuild. | 100% pass across `ProjectLifecyclePolicyValidation`, `SerializationValidation`, `LifecycleValidation`, `NetworkingSpaceValidation`, `DataDrivenSpaceContentValidation`, and `ProjectBrowserValidation`. |
+| **P4** | `Exhibits/ProjectLifecyclePolicyValidation.cpp` + `Exhibits/Images/Projects/UntitledLifecyclePolicyVerification.png` + full CTest pass + `MarkdownStudioViewer.html` rebuild. | 100% pass across `ProjectLifecyclePolicyValidation`, `SerializationValidation`, `LifecycleValidation`, `NetworkingSpaceValidation`, `StructuredSpaceContentValidation`, and `ProjectBrowserValidation`. |

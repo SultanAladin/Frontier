@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                         SURFELLATTICESAMPLER.CPP
 ============================================================================================================================================*/
-// Surface-Complete 3D Voxel-Normal Lattice Surfel Sampler for Adaptive 3D Surfel GI.
+// 🧩 Surface-Complete 3D Voxel-Normal Lattice Surfel Sampler for Adaptive 3D Surfel GI.
 
 #include "Engine/GeometricRaster/SurfelGi/SurfelLatticeSampler.h"
 

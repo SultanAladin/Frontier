@@ -140,7 +140,7 @@ void AppendCylinderHandle(
     }
 }
 
-void AppendActiveRotationCircleAndSweep(
+void AppendActiveRotationSweep(
     std::vector<GizmoGPUVertex>& OutStream,
     Mathematics::Axis3D          Pivot,
     Mathematics::Axis3D          AxisU,
@@ -533,7 +533,7 @@ std::vector<GizmoGPUVertex> TransformGizmo::BuildTriangleStream(
         const Mathematics::Scalar3D RotColor =
             (ActiveDragHandle == GizmoHandleOrdinal::RotateX) ? ColorAxisX
             : ((ActiveDragHandle == GizmoHandleOrdinal::RotateY) ? ColorAxisY : ColorAxisZ);
-        AppendActiveRotationCircleAndSweep(
+        AppendActiveRotationSweep(
             Stream,
             DragStartPivotPosition,
             DragAxisPrimary,

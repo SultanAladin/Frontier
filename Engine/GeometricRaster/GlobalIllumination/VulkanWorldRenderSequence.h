@@ -12,7 +12,7 @@
 #include "Engine/Components/Diagnostics/ViewportTimingTelemetry.h"
 #include "Engine/Components/Instrumentation/InstrumentPrimitiveBuffer.h"
 #include "Engine/GeometricRaster/Compute/ComputeDispatchEncoder.h"
-#include "Engine/GeometricRaster/DirectLighting/UnifiedLightHierarchy.h"
+#include "Engine/GeometricRaster/DirectLighting/UnifiedLightContainment.h"
 #include "Engine/GeometricRaster/GlobalIllumination/TieredWorldRenderSequence.h"
 #include "Engine/SpatialAcceleration/CompressedBvh8Accelerator.h"
 #include "Engine/SpatialAcceleration/WorldHardwareRtAccelerator.h"
@@ -34,7 +34,7 @@
 namespace Frontier::GeometricRaster
 {
 
-class SurfelGiRenderPass;
+class SurfelGiRasterization;
 
 namespace Instrumentation
 {
@@ -162,7 +162,7 @@ public:
         uint32_t                       DebugChannel,
         std::vector<uint8_t>&          OutDisplayRgba8);
 
-    [[nodiscard]] const SurfelGiRenderPass* QuerySurfelGiPass() const noexcept { return SurfelGiPass.get(); }
+    [[nodiscard]] const SurfelGiRasterization* QuerySurfelGiPass() const noexcept { return SurfelGiPass.get(); }
     [[nodiscard]] uint64_t QueryDisplayOutputGeneration() const noexcept { return DisplayOutputGeneration; }
     void PurgeSceneResidencyForLevelSwitch() noexcept;
     void ConfigureForceLowVramBudgetForTesting(bool ForceLowVram) noexcept { LowVramBudgetAdapter = ForceLowVram; }
@@ -212,7 +212,7 @@ private:
 
     struct CachedLocalLevelSubtree
     {
-        SpatialAcceleration::WideBoundingTree       LocalBvh                  {};
+        SpatialAcceleration::WideBoundingNetwork       LocalBvh                  {};
         std::vector<std::array<uint32_t, 4u>>       TransitionLaneClusterGate {};
         std::vector<uint8_t>                        LocalShadedTriBytes       {};
         std::vector<uint32_t>                       TriLocalClusterIndices    {};
@@ -701,7 +701,7 @@ private:
     std::array<UnifiedLightModeMetrics, 5u> CachedLightModeMetrics {};
 
     // Adaptive 3D Surfel GI + 4-Tier Hybrid Direct + SVGF Pipeline (Engine == SurfelGi)
-    std::unique_ptr<SurfelGiRenderPass>     SurfelGiPass {};
+    std::unique_ptr<SurfelGiRasterization>     SurfelGiPass {};
     DeviceBufferResource                    PickReadbackBuffer {}; // Tiny 2 KB host-visible buffer for 5x5 click readback
     uint32_t                                LastRenderedPickWidthPx      = 0u;
     uint32_t                                LastRenderedPickHeightPx     = 0u;

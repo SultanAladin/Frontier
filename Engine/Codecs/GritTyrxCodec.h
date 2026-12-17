@@ -9,7 +9,7 @@
 //                                                        INCLUDES
 //------------------------------------------------------------------------------------------------------------------------
 
-#include "Engine/SimulationSpace/Deformable/VehicleTireDeformBridge.h"
+#include "Engine/SimulationSpace/Deformable/VehicleTireDeformAdapter.h"
 #include "Engine/SimulationSpace/PhysicsSpace/VehicleSpecifications.h"
 
 #include <filesystem>

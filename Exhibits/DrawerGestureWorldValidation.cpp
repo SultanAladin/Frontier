@@ -1,4 +1,8 @@
-// =================================================================================================
+/*==========================================================================================================================================
+                                                      DRAWERGESTUREWORLDVALIDATION.CPP
+==========================================================================================================================================*/
+// 🧩 Unified 3-detent drawer gesture and world renderer validation exhibit
+
 // Frontier Engine - Drawer Gesture & World Renderer Validation Exhibit
 // -------------------------------------------------------------------------------------------------
 // Verifies:
@@ -6,7 +10,7 @@
 //      pointer-shield behaviour for PanelExpansionTab + ControlCentrePanel (top) and
 //      ContentBrowserPanel (bottom notch + empty top header strip).
 //   2. World Renderer acceleration fixes:
-//      - Per-object cached 49-degree smooth normals transform cleanly into WideBoundingTree without
+//      - Per-object cached 49-degree smooth normals transform cleanly into WideBoundingNetwork without
 //        any voxel volume or GI lattice state.
 //      - GPU VulkanWorldRenderSequence uploads compact BVH4 + triangle descriptors directly for
 //        non-GI OpenPbrDirect & MatCap compute rendering.
@@ -288,7 +292,7 @@ namespace
                     "ShowcaseGalleryScene populated opaque objects");
         VerifyCheck(!Bundle.Scene.SceneTree.Primitives.empty() &&
                         Bundle.Scene.SceneTree.PrimitiveNormals.size() == Bundle.Scene.SceneTree.Primitives.size(),
-                    "WideBoundingTree populated cached per-triangle smooth vertex normals");
+                    "WideBoundingNetwork populated cached per-triangle smooth vertex normals");
 
         bool AllOpaqueCached = true;
         for (const ShowcaseWorldAssetEntry& Object : Bundle.Objects)

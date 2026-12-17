@@ -21,7 +21,7 @@
 | Split-brain `ColourCodex` duplication | **0** ✔️ | Unified under `Engine/ColourSpace/ColourAliasRepository.{h,cpp}` + thin `ColourSwatchBrowserView` |
 | Dual shader root (`Engine/GeometricRaster/Shaders/`) | **Removed** ✔️ | All 27 shaders moved under single root `Engine/Shaders/` |
 | Raw `vk*` / `<vulkan/vulkan.h>` outside `Engine/GeometricRaster/` | **0** ✔️ | Moved Vulkan executors into `Engine/GeometricRaster/{Compute,Simulation}/` + `FreeCommandBuffer()` |
-| `*And*` filenames in `Engine/` & `Documentation/Plans/` | **0** ✔️ | Split `GpuTextureBaker`/`GpuSdfBaker` & `PorosityScattering`/`BlackbodyEmission`; renamed 3 shaders + 10 plans |
+| `*And*` filenames in `Engine/` & `Documentation/Plans/` | **0** ✔️ | Split `GpuTextureBaker`/`GpuSdfBaker` & `PorosityScattering`/`BlackbodyRadiance`; renamed 3 shaders + 10 plans |
 | True `*And*` C++/Slang code identifiers | **0** ✔️ | Replaced across 105 source & shader files |
 | Banned `Law`/`FlowField`/`Catalogue`/`Strata`/`Morph`/`Module`/`.facet` | **0** ✔️ | Replaced across C++, Slang, CMake, and `ControlVehicle*.face` |
 | Forbidden emojis (`SKILL-Emoji.md`) in `Engine/` + `Exhibits/` | **0** ✔️ | Sanitized to approved core set |
@@ -48,7 +48,7 @@
 
 ### Wave 3 — Zero-`And`, Single Shader Root, Vulkan Boundary & 3-Profile Isolation
 - Consolidated all 27 shaders from `Engine/GeometricRaster/Shaders/` into `Engine/Shaders/{GeometricRaster,Baking,Vector}/` and removed the duplicate root.
-- Split `GpuTextureAndSdfBaker.{h,cpp}` → `GpuTextureBaker.{h,cpp}` + `GpuSdfBaker.{h,cpp}` and `PorosityAndBlackbody.h` → `PorosityScattering.h` + `BlackbodyEmission.h`; renamed `SpecularGlassRaytrace.slang`, `SubsurfaceTransmission.slang`, and `ForcePathBeaconRasterization.slang`.
+- Split `GpuTextureAndSdfBaker.{h,cpp}` → `GpuTextureBaker.{h,cpp}` + `GpuSdfBaker.{h,cpp}` and `PorosityAndBlackbody.h` → `PorosityScattering.h` + `BlackbodyRadiance.h`; renamed `SpecularGlassRaytrace.slang`, `SubsurfaceTransmission.slang`, and `ForcePathBeaconRasterization.slang`.
 - Moved `ParticleVulkanExecutor.{h,cpp}`, `FieldLatticeVulkanExecutor.{h,cpp}`, and `VectorFieldOverlaySequence.{h,cpp}` into `Engine/GeometricRaster/{Compute,Simulation}/` and replaced remaining raw `vkFreeCommandBuffers` calls with `VulkanInterchange::FreeCommandBuffer()`.
 - Moved runtime math `ViewportProjection.{h,cpp}` → `Engine/Components/Camera/` and `TransformGizmo.{h,cpp}` → `Engine/GeometricRaster/Gizmo/`; isolated `Engine/Editor/`, `FRONTIER_UI_COMPONENT_SOURCES`, `FrontierImGui`, `FrontierWorkspaceUiDll`, and `FrontierEditor` strictly behind `FRONTIER_PROFILE=Editor`.
 - Deduplicated 4 local `Vec3`/`Vec3f` structs in `Engine/ParticleSpace/` into shared `Engine/ParticleSpace/ParticleVectorMath.h` backed by `Frontier::Mathematics::Axis3D`.
@@ -65,4 +65,4 @@
 - **Editor Profile (Full All-Targets):** `404/404` targets built & linked with **0 errors** (all 90+ `.slang` SPIR-V shaders, `libFrontierEngine.a`, `libFrontierEngine.so`, `libFrontierWorkspaceUi.so`, `Frontier`, `FrontierUV`, `FrontierEditor`, and all 45 validation executables).
 - **Development Profile:** Configured cleanly with `0` `Engine/Editor/` and `0` `FrontierImGui` build rules.
 - **Shipping Profile:** Built & linked `libFrontierEngine.so` (344 KiB) with `0` `Engine/Editor/` and `0` `ImGui::` symbols verified via `nm -C`.
-- **19 Executed Validation Suites (0 Failures):** `InputValidation`, `WorkspaceRevisionValidation`, `ColourSpaceValidation`, `ColourCodecInterchangeValidation`, `ParticleFoundationValidation`, `ParticleCodecInterchangeValidation`, `ParticleVulkanValidation`, `MaterialScatteringValidation`, `DynamicMaterialRecipeValidation`, `DynamicMaterialVulkanValidation`, `MaterialWorkspaceUIValidation`, `BakingGPUValidation`, `GeometryNetworkValidation`, `NetworkingSpaceValidation`, `ContentBrowserValidation`, `WorkspacePanesValidation`, `ParticleWorkspaceUIValidation`, `BakingWorkspaceUIValidation`, `ParticleVehicleDissolveValidation`.
+- **19 Executed Validation Suites (0 Failures):** `InputValidation`, `WorkspaceRevisionValidation`, `ColourSpaceValidation`, `ColourCodecInterchangeValidation`, `ParticleFoundationValidation`, `ParticleCodecInterchangeValidation`, `ParticleVulkanValidation`, `MaterialScatteringValidation`, `DynamicMaterialSpecificationValidation`, `DynamicMaterialVulkanValidation`, `MaterialWorkspaceUIValidation`, `BakingGPUValidation`, `GeometryNetworkValidation`, `NetworkingSpaceValidation`, `ContentBrowserValidation`, `WorkspacePanesValidation`, `ParticleWorkspaceUIValidation`, `BakingWorkspaceUIValidation`, `ParticleVehicleDissolveValidation`.

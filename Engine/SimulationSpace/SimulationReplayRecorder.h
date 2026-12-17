@@ -10,8 +10,8 @@
 //                                                        INCLUDES
 //------------------------------------------------------------------------------------------------------------------------
 
-#include "Engine/SimulationSpace/SimulationCoordinatorExtension.h"
-#include "Engine/SimulationSpace/SimulationInteractionBridge.h"
+#include "Engine/SimulationSpace/SimulationExtension.h"
+#include "Engine/SimulationSpace/SimulationInteractionAdapter.h"
 
 #include <array>
 #include <cstdint>
@@ -94,7 +94,7 @@ public:
     /// Returns the number of actions replayed during this call.
     [[nodiscard]] uint32_t ApplyPlaybackForTick(
         uint64_t currentTickIndex,
-        SimulationCoordinatorExtension& coordinator) noexcept;
+        SimulationExtension& coordinator) noexcept;
 
     /// Deterministic FNV-1a 64-bit checksum covering initialCheckpointHash + all recorded actions.
     [[nodiscard]] uint64_t ComputeTapeChecksum() const noexcept;

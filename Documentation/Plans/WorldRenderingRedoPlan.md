@@ -75,7 +75,7 @@ Empirical metrics from [`Experimental/RemovedSdfGi/Evidence/CleanEmissiveGi/vali
           ▼
 [Order 3 (3rd): Unified Deterministic Path Tracer — Games + Actual Scene Rendering]
    └── Step 0: Auto-capture live HTML screenshots of Experimental/DeterministicPathTracer/ first
-   └── Single .slang compute integrator (Sobol (0,2), lobe + Fresnel split, PhotometricLightTree, 64 B 4-wide BVH4)
+   └── Single .slang compute integrator (Sobol (0,2), lobe + Fresnel split, PhotometricLightNetwork, 64 B 4-wide BVH4)
    └── GameRealtime vs SceneFinalRender differ ONLY in settings (trace 1/2..1/4, spp, denoiser, reprojection)
    └── Gate: Bit-exact FNV-1a digest repeat + 1:1 HTML UI & pixel parity proofs
 ```
@@ -90,7 +90,7 @@ Empirical metrics from [`Experimental/RemovedSdfGi/Evidence/CleanEmissiveGi/vali
 | **0.2** | `Engine/Workspaces/Texturing/Baking{WorkspaceSession,InspectorPane,TargetsPane,ViewportPane}.{h,cpp}`<br>`Engine/GeometricRaster/Baking/{GpuTextureBaker.cpp,TextureBakerRasterizer.h}`<br>`Engine/Shaders/Baking/BakeShaderLayouts.slang`<br>`Exhibits/{BakingGPUValidation,BakingWorkspaceUIValidation}.cpp` | `BakerTargetId::VolumeSdf`, `"3D Volume SDF & Slice Inspector"`, `RefreshSdfSectionOnGpu()`, `ExportVolumeSdfFvol()`, `ColorizeSdfDistance()` | Strip all `VolumeSdf` / `.fvol` targets, UI controls, shaders, and validation checks. Narrow `FrontierBaking` cleanly to a **17-Target High-to-Low PBR Surface Texture Baker**; update `EngineConfiguration.h`, `FrontierBakingLaunch.cpp`, `WorkspaceCapabilityRegister.cpp`, and `FolderStructure.md` / READMEs. |
 | **0.3** | `Engine/GeometrySpace/Fracture/ConvexPartitioning.{h,cpp}`<br>`Engine/Workspaces/Fracture/{FractureWorkspaceSession.{h,cpp},FractureInspectorPanel.cpp}`<br>`Exhibits/FractureGeometryValidation.cpp` | `PieceSdfSectionOutput`, `SdfVolumeFootprint`, `ComputePieceSdfSection()`, `ComputeSdfVolumeFootprint()`, `QuerySdfFootprint()`, `SdfEnabled`, `SdfResolution`, `SignedDistanceLocal()` | Remove `PieceSdfSectionOutput`, `SdfVolumeFootprint`, and SDF baking/footprint queries from `Fracture`; rename analytic Voronoi seed-containment helper `SignedDistanceLocal` → `EvaluatePrimitiveBoundaryClearance`. |
 | **0.4** | `Engine/Workspaces/ComponentEditor/{ComponentContentTray,ComponentDrawerPanel}.cpp`<br>`Engine/GeometricRaster/ComponentEditor/ComponentViewportRenderer.cpp`<br>`Engine/Shaders/ComponentEditor/ComponentFieldHull.slang`<br>`Engine/Components/ContentBrowser/ThumbnailSheetRepository.cpp` | `"SDF"` compile badge/row (`"64^3"`, `"Signed distance shell"`), field-hull SDF comment, and `"Cumulus Density SDF"` mock asset entry | Remove `"SDF"` compile chips/rows from `ComponentEditor` (`UV`, `LOD`, `Collision`), update `ComponentFieldHull.slang` header/comments to collision hull bounds, and rename `"Cumulus Density SDF"` → `"Cumulus Density Volume"`. |
-| **0.5** | `Engine/AudioSpace/{SpatialAcoustics,AudioExtension}.{h,cpp}`<br>`Exhibits/AudioSpaceValidation.cpp` | `SdfAcousticFieldReading` (implementation already traces `WideBoundingTree` `BVH4` rays, zero SDF) | Rename `SdfAcousticFieldReading` → **`RayAcousticFieldReading`** and update comments/READMEs to reflect `BVH4` ray occlusion + 6-axis corridor clearance. |
+| **0.5** | `Engine/AudioSpace/{SpatialAcoustics,AudioExtension}.{h,cpp}`<br>`Exhibits/AudioSpaceValidation.cpp` | `SdfAcousticFieldReading` (implementation already traces `WideBoundingNetwork` `BVH4` rays, zero SDF) | Rename `SdfAcousticFieldReading` → **`RayAcousticFieldReading`** and update comments/READMEs to reflect `BVH4` ray occlusion + 6-axis corridor clearance. |
 | **0.6** | `Engine/Workspaces/Material/MaterialPreviewRenderer.cpp`<br>`Engine/Codecs/FontCodec.{h,cpp}`<br>`Exhibits/{GeometryCompletionValidation,DrawerGestureWorldValidation,SolarShadowValidation,WorkspaceRevisionValidation}.cpp` | Local analytic specimen lambdas `BoxSdf`/`ClothSdf`, `.FontSpace` `SignedDistanceField` vector, and stale SDF titles/comments in exhibits | Rename preview lambdas to `RoundedBoxImplicit` / `DrapedSheetImplicit`, rename `FontSpaceDocumentModel::SignedDistanceField` → `ContourClearanceSamples`, and clean stale SDF strings in `GeometryCompletionValidation.cpp` (`BVH4` slice readout). |
 
 ### Phase 0 Exit Gate
@@ -105,7 +105,7 @@ Empirical metrics from [`Experimental/RemovedSdfGi/Evidence/CleanEmissiveGi/vali
 | Component | C++20 / `.slang` Units | Exact Scope & Invariants |
 | :--- | :--- | :--- |
 | **Shading & Surface Transport** | `TieredWorldRenderSequence.{h,cpp}`<br>`VulkanWorldRenderSequence.{h,cpp}`<br>`WorldViewportRadiometricCompute.slang`<br>`OpenPbrSurfaceScattering.{h,slang}` | `WorldRenderEngine::MatCap` (`0u`) and `WorldRenderEngine::OpenPbrDirect` (`1u`) across all 10 OpenPBR lobes + Debug channels `0..11`. |
-| **Direct Light Sources** | `LinearCosineLightIntegration.{h,cpp}`<br>`BlackbodyEmission.h`<br>`PhotometricProfile.{h,cpp}` | Direct solar irradiance (`Neckel & Labs` limb darkening), analytic `LTC` polygonal quad/ribbon lights, punctured point/spot lights with `IES` candela tables, and direct `0`-bounce sky/studio hemisphere fallback (**zero GI**). |
+| **Direct Light Sources** | `LinearCosineLightIntegration.{h,cpp}`<br>`BlackbodyRadiance.h`<br>`PhotometricProfile.{h,cpp}` | Direct solar irradiance (`Neckel & Labs` limb darkening), analytic `LTC` polygonal quad/ribbon lights, punctured point/spot lights with `IES` candela tables, and direct `0`-bounce sky/studio hemisphere fallback (**zero GI**). |
 | **Direct Shadows & Reflections** | `SolarShadowSequence.{h,cpp}`<br>`SolarFrustumShadow.slang`<br>`PlaneAwareShadowFilter.slang`<br>`SpecularReflectionSequence.{h,cpp}`<br>`SpecularGlassRaytrace.slang` | Direct non-SDF solar shadows (`WideTreeRayQuery` deterministic Vogel solar frustum + `ContactPcss` `3.9 mm` 2-cascade orthographic depth clip + plane-aware filter), `4`-ray short-range `BVH4` contact AO (`0–0.55 m`), and `BVH4` / sky specular & Abbe dispersion glass refraction. |
 | **Unified Atmosphere** | `AtmosphericSkySequence`, `VolumetricCloudSequence`, `VolumetricFogSequence`, `LunarStarfieldSequence`, `LensFlareSequence` | Coupled 3-LUT Bruneton/Hillaire sky, single-source `PlanetaryClouds`, wind-advected height/local fog, `6` regolith moons, `1,640` Yale BSC5 stars, and zodiacal light. |
 
@@ -138,7 +138,7 @@ Empirical metrics from [`Experimental/RemovedSdfGi/Evidence/CleanEmissiveGi/vali
 | **Primary Visibility** | `Rasterized` (`r32uint` primary ID) at `1×` or `Traced` (`BVH4`) at `½` / `¼` | `Traced` (`BVH4` exact primary ray) |
 | **Camera Motion & History** | `Reproject` (`span = 8`, virtual-image mirror motion, `0` glossy lag) | `Restart` (`0` temporal history carry-over) |
 | **Denoiser (`DisplayReconstructionFilter`)** | **Enabled** (`σ = 4/n`, strength `1 → 0` over `4..64 spp`; **display-only**, raw float sums untouched) | **Disabled** (or auto-zeroed at `>= 64 spp`; raw float accumulation exact) |
-| **IES Lamp Sampling** | `split4` or `split8` adaptive `PhotometricLightTree` (`228+` `.ies` lamps) | `split8` or `all` reference |
+| **IES Lamp Sampling** | `split4` or `split8` adaptive `PhotometricLightNetwork` (`228+` `.ies` lamps) | `split8` or `all` reference |
 | **Indirect Bounces / Specular Depth** | `1–2` indirect bounces · `4–6` specular/glass chain | `2–4` indirect bounces · `10` specular/glass chain (`cutoff = 0.002`) |
 
 ---
@@ -189,8 +189,8 @@ Engine/
 │
 ├── SpatialAcceleration/
 │   ├── ClusterPyramid.{h,cpp}                     // 128-triangle cluster hierarchy for two-phase visibility culling
-│   ├── WideBoundingTree.{h,cpp}                   // 128 B 4-wide SIMD BVH4 (CPU + GPU direct ray queries)
-│   └── CompressedWideTree.{h,cpp}                 // [Order 2/3] 64 B 8-bit quantized 4-wide TLAS4 + BLAS4 (50+ instances) + GPU AABB refit
+│   ├── WideBoundingNetwork.{h,cpp}                   // 128 B 4-wide SIMD BVH4 (CPU + GPU direct ray queries)
+│   └── CompressedWideNetwork.{h,cpp}                 // [Order 2/3] 64 B 8-bit quantized 4-wide TLAS4 + BLAS4 (50+ instances) + GPU AABB refit
 │
 ├── DistanceFieldSpace/                            // [Order 2 — GtxLowEnd ONLY; HighEnd & Order 1 use 0 MB SDF]
 │   ├── LocalSignedDistanceVolume.{h,cpp}          // Per-asset Float16/Float32 local grid + C0 Euclidean outer-box clamp
@@ -213,7 +213,7 @@ Engine/
 │   │   ├── SolarShadowSequence.{h,cpp}            // [Order 1 & Order 2 HighEnd] BVH4/RayQuery Vogel solar + 2-cascade ContactPcss + PlaneAwareFilter
 │   │   ├── LinearCosineLightIntegration.{h,cpp}   // [Order 1] Analytic LTC polygonal area quads + point/IES + 4-ray BVH4 contact AO
 │   │   ├── HybridConeShadowSequence.{h,cpp}       // [Order 2 GtxLowEnd] Candidate 1: 0.28 m BVH4 contact + SmoothMin C0 SDF + bone capsules
-│   │   └── PhotometricLightTree.{h,cpp}           // [Order 3] Conty Estevez & Kulla adaptive split4/split8 .ies importance light tree
+│   │   └── PhotometricLightNetwork.{h,cpp}           // [Order 3] Conty Estevez & Kulla adaptive split4/split8 .ies importance light tree
 │   │
 │   ├── GlobalIllumination/
 │   │   ├── TieredWorldRenderSequence.{h,cpp}      // [Order 1–3] Unified CPU reference & engine selector
@@ -241,7 +241,7 @@ Engine/
     │   ├── StokesContourIrradianceCompute.slang   // [Order 2] GI Candidate 1 exact Stokes spherical-polygon contour compute
     │   ├── SurfelRadiosityLatticeCompute.slang    // [Order 2] GI Candidate 2 Bunnell surfel + Dual-Cascade C1-Hermite Octahedral Lattice
     │   ├── QuadratureSequence.slang               // [Order 3] Sobol' (0,2) + Laine-Karras permutation + 64^2 BlueNoise XOR shift
-    │   ├── DeterministicRadianceIntegration.slang // [Order 3] Zero-RNG Fresnel + full-lobe split + PhotometricLightTree + reproject guides
+    │   ├── DeterministicRadianceIntegration.slang // [Order 3] Zero-RNG Fresnel + full-lobe split + PhotometricLightNetwork + reproject guides
     │   ├── VisibilityTriangleRasterization.slang  // [Order 3] Optional subpixel r32uint primary triangle-ID raster
     │   ├── DisplayReconstructionFilter.slang      // [Order 3] Mirror-aware history reprojection + 5-step edge-aware a-trous (display-only)
     │   └── DisplayToneTransform.slang             // [Order 3] Exposure + ACES + sRGB + non-blocking timestamp ring

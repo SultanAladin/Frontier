@@ -1,7 +1,7 @@
 /*==========================================================================================================================================
                                                  TEXTUREPAINTWORKSPACEUIVALIDATION.CPP
 ==========================================================================================================================================*/
-// 🧪 Headless Vulkan 1.3 + .slang + Dear ImGui validation exhibit for the 100% GPU Texture Paint Studio workspace,
+// 🧩 Headless Vulkan 1.3 + .slang + Dear ImGui validation exhibit for the 100% GPU Texture Paint Studio workspace,
 //    zero-copy VkImageView 3D/2D OpenPBR viewport, GPU StampSheet/LayerStrip thumbnails, Brush/Stamp Studio, and Stamp -> Paint GPU bridge.
 
 #include "Engine/Components/Appearance/ThemeRepository.h"

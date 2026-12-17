@@ -14,7 +14,7 @@
 namespace Frontier::MaterialSpace::Dynamic
 {
 
-CompiledMaterialSequence CompileMaterialLayerStack(const DynamicMaterialRecipe& Recipe)
+CompiledMaterialSequence CompileMaterialLayerStack(const DynamicMaterialSpecification& Recipe)
 {
     CompiledMaterialSequence Compiled {};
     Compiled.StructuralHash = Recipe.LayerStack.ComputeStructuralSignatureHash();

@@ -314,7 +314,7 @@ int main()
                 !RuntimeDoc.Geometry.Network.Vertices.empty() &&
                 RuntimeDoc.Geometry.WideTreeIncluded &&
                 RuntimeDoc.Geometry.ClustersIncluded,
-                "Embedded .GeometrySpace includes watertight PolygonNetwork + WideBoundingTree BVH4 + ClusterPyramid"))
+                "Embedded .GeometrySpace includes watertight PolygonNetwork + WideBoundingNetwork BVH4 + ClusterPyramid"))
         {
             return 1;
         }

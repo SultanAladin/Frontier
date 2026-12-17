@@ -6,7 +6,7 @@
 //    1. Real VulkanComputeGpu execution across ALL 4 GPU pipelines (Fluid 3D, Particles, Deformable FEM/XPBD, VAT Baker)
 //    2. Non-zero, finite, physically evolving GPU VRAM readback values across all 4 pipelines (no CPU mirror fallback)
 //    3. EditorSimulationAdapter Play / Pause / Step / Stop lifecycle + ComponentSimulationPreviewDriver real Vulkan attachment
-//    4. Real Vulkan 1.2 SimulationViewportOverlayPass rendering Fluid 3D raymarch + Deformable cage-skinned mesh +
+//    4. Real Vulkan 1.2 SimulationViewportOverlayRasterization rendering Fluid 3D raymarch + Deformable cage-skinned mesh +
 //       Particle sprites directly from SimulationGpuRenderFeedPacket into visually inspected PNG proofs!
 
 #include "Engine/GeometricRaster/VulkanInterchange.h"
@@ -17,7 +17,7 @@
 #include "Engine/SimulationSpace/EditorSimulationAdapter.h"
 #include "Engine/SimulationSpace/SimulationGpuRenderFeed.h"
 #include "Engine/SimulationSpace/SimulationSceneDocument.h"
-#include "Engine/SimulationSpace/SimulationViewportOverlayPass.h"
+#include "Engine/SimulationSpace/SimulationViewportOverlayRasterization.h"
 #include "Engine/SimulationSpace/WorldSimulationSession.h"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
@@ -370,8 +370,8 @@ int main()
     WorldSimulationSession worldSession {};
     EditorSimulationAdapter editorAdapter {};
     T.Check(editorAdapter.AttachVulkanDevice(worldSession, &vkDevice, shaderDir),
-            "EditorSimulationAdapter attached VulkanInterchange to WorldSimulationSession + SimulationViewportOverlayPass");
-    T.Check(editorAdapter.QueryOverlayReady(), "SimulationViewportOverlayPass initialized with Fluid/Particle/Deformable pipelines");
+            "EditorSimulationAdapter attached VulkanInterchange to WorldSimulationSession + SimulationViewportOverlayRasterization");
+    T.Check(editorAdapter.QueryOverlayReady(), "SimulationViewportOverlayRasterization initialized with Fluid/Particle/Deformable pipelines");
 
     std::string startErr {};
     T.Check(worldSession.BeginPlayFromSceneFile(sceneTomlPath, &startErr),
@@ -379,7 +379,7 @@ int main()
 
     // Upload hero deformable surface to the Vulkan overlay pass
     const auto* coord = worldSession.InspectCoordinator();
-    T.Check(coord != nullptr, "SimulationCoordinatorExtension live after BeginPlay");
+    T.Check(coord != nullptr, "SimulationExtension live after BeginPlay");
 
     if (coord != nullptr)
     {
@@ -542,7 +542,7 @@ int main()
         SimulationViewportCompositeResult res {};
         const bool drawn = editorAdapter.AccessOverlayPass().CompositeOntoGpuViewport(req, res);
         T.Check(drawn && res.FluidPassesDrawn == 1u && res.DeformablePassesDrawn == 1u && res.ParticlePassesDrawn == 1u,
-                "Vulkan SimulationViewportOverlayPass drew Fluid + Deformable + Particles at Frame 06");
+                "Vulkan SimulationViewportOverlayRasterization drew Fluid + Deformable + Particles at Frame 06");
         T.Check(editorAdapter.AccessOverlayPass().ReadbackLastCompositeRgba8(rgbaFrame06, w06, h06),
                 "Readback Frame 06 Vulkan composite RGBA8 succeeded");
         T.Check(WritePngRgba8(pngOutDir / "01-LiveVulkanAllDomains_Frame06.png", w06, h06, rgbaFrame06),
@@ -594,7 +594,7 @@ int main()
         SimulationViewportCompositeResult res {};
         const bool drawn = editorAdapter.AccessOverlayPass().CompositeOntoGpuViewport(req, res);
         T.Check(drawn && res.FluidPassesDrawn == 1u && res.DeformablePassesDrawn == 1u && res.ParticlePassesDrawn == 1u,
-                "Vulkan SimulationViewportOverlayPass drew Fluid + Deformable + Particles at Frame 18");
+                "Vulkan SimulationViewportOverlayRasterization drew Fluid + Deformable + Particles at Frame 18");
         T.Check(editorAdapter.AccessOverlayPass().ReadbackLastCompositeRgba8(rgbaFrame18, w18, h18),
                 "Readback Frame 18 Vulkan composite RGBA8 succeeded");
         T.Check(WritePngRgba8(pngOutDir / "02-LiveVulkanAllDomains_Frame18.png", w18, h18, rgbaFrame18),
@@ -725,7 +725,7 @@ int main()
         const auto prevRoutes = preview.InspectExecutionRoutes();
         T.Check(prevRoutes.AllRealGpuDispatched,
                 "ComponentSimulationPreviewDriver::InspectExecutionRoutes().AllRealGpuDispatched == true");
-        preview.StopAndResetPreview();
+        preview.ResetStoppedPreview();
     }
 
     editorAdapter.Teardown();

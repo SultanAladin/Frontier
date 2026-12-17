@@ -164,7 +164,7 @@ int main()
                     Summary.BoundsDepthTier,
                     Summary.BoundsByteSize);
         if (!VerifyCheck(Summary.VehicleTriangleCount == 25068u && Summary.VehicleWideEntries > 1000u && Summary.VehicleWideEntries < 6000u,
-                         "ControlVehicle CompressedWideTree matches 25,068-triangle 64B quantized 4-wide spec"))
+                         "ControlVehicle CompressedWideNetwork matches 25,068-triangle 64B quantized 4-wide spec"))
         {
             return 4;
         }

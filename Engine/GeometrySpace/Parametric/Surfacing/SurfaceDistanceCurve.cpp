@@ -1,3 +1,8 @@
+/*==========================================================================================================================================
+                                                          SURFACEDISTANCECURVE.CPP
+==========================================================================================================================================*/
+// 🧩 Intrinsic geodesic surface-distance curve evaluation over connected triangles
+
 #include "Engine/GeometrySpace/Parametric/Surfacing/SurfaceDistanceCurve.h"
 #include <algorithm>
 #include <cmath>

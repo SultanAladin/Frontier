@@ -124,7 +124,7 @@ struct BvhClosestSurfaceStack
 };
 
 [[nodiscard]] float QueryExactUnsignedDistanceViaBvh(
-    const SpatialAcceleration::WideBoundingTree& Tree,
+    const SpatialAcceleration::WideBoundingNetwork& Tree,
     Mathematics::Axis3D                          QueryPoint) noexcept
 {
     if (Tree.WideEntries.empty() || Tree.Primitives.empty())
@@ -184,7 +184,7 @@ struct BvhClosestSurfaceStack
 }
 
 [[nodiscard]] uint32_t CountRayCrossingsAlongDirection(
-    const SpatialAcceleration::WideBoundingTree& Tree,
+    const SpatialAcceleration::WideBoundingNetwork& Tree,
     Mathematics::Axis3D                          Origin,
     Mathematics::Axis3D                          UnitDir) noexcept
 {
@@ -276,7 +276,7 @@ struct BvhClosestSurfaceStack
 }
 
 [[nodiscard]] bool ClassifyInsideViaMajorityParity(
-    const SpatialAcceleration::WideBoundingTree& Tree,
+    const SpatialAcceleration::WideBoundingNetwork& Tree,
     Mathematics::Axis3D                          QueryPoint) noexcept
 {
     if (QueryPoint.X <= Tree.RootBoundsMin.X || QueryPoint.X >= Tree.RootBoundsMax.X ||
@@ -373,7 +373,7 @@ bool LocalSignedDistanceVolume::BakeFromTrianglesAspect(
         return false;
     }
 
-    SpatialAcceleration::WideBoundingTree LocalTree {};
+    SpatialAcceleration::WideBoundingNetwork LocalTree {};
     if (!LocalTree.BuildFromTrianglePrimitives(InputPrimitives))
     {
         return false;
@@ -466,7 +466,7 @@ bool LocalSignedDistanceVolume::BakeSignedFromTrianglesAspect(
         return false;
     }
 
-    SpatialAcceleration::WideBoundingTree LocalTree {};
+    SpatialAcceleration::WideBoundingNetwork LocalTree {};
     if (!LocalTree.BuildFromTrianglePrimitives(InputPrimitives))
     {
         return false;

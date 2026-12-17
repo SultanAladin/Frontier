@@ -139,7 +139,7 @@ private:
     InspectorFullOverrideCallback  FullOverrideCallback  {};                                  // [-]  - Complete domain inspector replacement
     std::function<uint64_t()>      OverrideSignatureCallback {};                              // [-]  - Active inspector card revision hash for retained replay
     uint64_t                       ExternalRevision      = 0ull;                              // [cnt]- Optional host display-setting stamp
-    RetainedCanvasCache            RetainedCanvas        {};                                  // [-]  - Cached ImDrawList snapshot for unchanged ticks
+    RetainedCanvasRepository            RetainedCanvas        {};                                  // [-]  - Cached ImDrawList snapshot for unchanged ticks
     float                          LastRenderDurationMs  = 0.0f;                              // [ms] - Wall-clock build or replay time of last tick
     bool                           LastRenderReplayed    = false;                             // [-]  - True when last tick replayed RetainedCanvas without redraw
 };

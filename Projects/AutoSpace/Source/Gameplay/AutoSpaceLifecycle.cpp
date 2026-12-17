@@ -134,7 +134,7 @@ bool AutoSpaceLifecycle::Initialize(
     Lobby.AttachOutliner(&EditorOutliner);
 #endif
 
-    if (!Lobby.InitializeAndBuild(RepositoryRoot, Policies.Lobby, OutDiagnostic))
+    if (!Lobby.InitializeSceneLayout(RepositoryRoot, Policies.Lobby, OutDiagnostic))
     {
         Finalize();
         return false;
@@ -160,7 +160,7 @@ bool AutoSpaceLifecycle::SelectStudioLobby(StudioLobbyId LobbyId, std::string& O
     }
     Policies.Lobby = LobbyPolicyEngine::BuildDefault(LobbyId);
     LobbyPolicyEngine::ClampToSafeBounds(Policies.Lobby);
-    if (!Lobby.InitializeAndBuild(RepositoryRoot, Policies.Lobby, OutDiagnostic))
+    if (!Lobby.InitializeSceneLayout(RepositoryRoot, Policies.Lobby, OutDiagnostic))
     {
         return false;
     }
@@ -232,7 +232,7 @@ bool AutoSpaceLifecycle::VerifyProjectContracts(std::string& OutDiagnostic) cons
 #if FRONTIER_PROFILE_EDITOR
     if (Telemetry.OutlinerRowCount < 10u)
     {
-        OutDiagnostic = "AutoSpace Editor Outliner hierarchy was not populated via WorldInstanceEditorBridge.";
+        OutDiagnostic = "AutoSpace Editor Outliner hierarchy was not populated via WorldInstanceEditorAdapter.";
         return false;
     }
 #endif

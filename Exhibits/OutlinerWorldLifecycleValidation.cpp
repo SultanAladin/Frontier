@@ -19,7 +19,7 @@
 #include "Engine/Components/Panes/ViewportPanel.h"
 #include "Engine/Editor/Inspectors/InspectorInstanceRegister.h"
 #include "Engine/Editor/WorldEnvironmentRegistry.h"
-#include "Engine/Editor/WorldInstanceEditorBridge.h"
+#include "Engine/Editor/WorldInstanceEditorAdapter.h"
 #include "Engine/GeometricRaster/GlobalIllumination/ShowcaseGalleryScene.h"
 #include "Engine/World/CategoryInstances.h"
 #include "Engine/World/WorldInstanceRegister.h"
@@ -114,7 +114,7 @@ void ValidateGate1_AutoSpaceZeroPhantoms()
     OutlinerPanel                 Outliner{};
     ViewportDisplaySettings       Display{};
     World::WorldInstanceRegister  WorldRegister{};
-    Editor::WorldInstanceEditorBridge Bridge{};
+    Editor::WorldInstanceEditorAdapter Bridge{};
     WorldEnvironmentRegistry      EnvRegistry{};
     InspectorInstanceRegister     Inspectors{};
 
@@ -172,7 +172,7 @@ void ValidateGate2_RaiiConstructorDestructorLifecycle()
     OutlinerPanel                     Outliner{};
     ViewportDisplaySettings           Display{};
     World::WorldInstanceRegister      WorldRegister{};
-    Editor::WorldInstanceEditorBridge Bridge{};
+    Editor::WorldInstanceEditorAdapter Bridge{};
     WorldEnvironmentRegistry          EnvRegistry{};
     InspectorInstanceRegister         Inspectors{};
 
@@ -233,7 +233,7 @@ void ValidateGate2_RaiiConstructorDestructorLifecycle()
 //------------------------------------------------------------------------------------------------------------------------
 // GATE 3: Phantom-pruning & stale Inspector protection
 //------------------------------------------------------------------------------------------------------------------------
-void ValidateGate3_PhantomAndStaleInspectorPruning()
+void ValidateGate3_StaleInspectorPruning()
 {
     GeometricRaster::WorldSceneSpecification Scene{};
     Scene.Atmosphere.Medium.AtmosphereEnabled = true;
@@ -285,7 +285,7 @@ void ValidateGate3_PhantomAndStaleInspectorPruning()
 //------------------------------------------------------------------------------------------------------------------------
 // GATE 4: Multi-Moon add/delete/undo + external Outliner delete reconciliation
 //------------------------------------------------------------------------------------------------------------------------
-void ValidateGate4_MultiMoonUndoAndExternalDeleteReconcile()
+void ValidateGate4_MultiMoonUndoReconcile()
 {
     GeometricRaster::WorldSceneSpecification Scene{};
     for (auto& M : Scene.Atmosphere.Moons) M.Visible = false;
@@ -297,7 +297,7 @@ void ValidateGate4_MultiMoonUndoAndExternalDeleteReconcile()
     OutlinerPanel                     Outliner{};
     ViewportDisplaySettings           Display{};
     World::WorldInstanceRegister      WorldRegister{};
-    Editor::WorldInstanceEditorBridge Bridge{};
+    Editor::WorldInstanceEditorAdapter Bridge{};
     WorldEnvironmentRegistry          EnvRegistry{};
     InspectorInstanceRegister         Inspectors{};
 
@@ -358,8 +358,8 @@ int main()
 
     ValidateGate1_AutoSpaceZeroPhantoms();
     ValidateGate2_RaiiConstructorDestructorLifecycle();
-    ValidateGate3_PhantomAndStaleInspectorPruning();
-    ValidateGate4_MultiMoonUndoAndExternalDeleteReconcile();
+    ValidateGate3_StaleInspectorPruning();
+    ValidateGate4_MultiMoonUndoReconcile();
 
     if (gFailures > 0)
     {

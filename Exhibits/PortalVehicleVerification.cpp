@@ -8,10 +8,10 @@
 #include "Engine/Editor/WorldEnvironmentRegistry.h"
 #include "Engine/GeometricRaster/GlobalIllumination/ShowcaseGalleryScene.h"
 #include "Engine/GeometricRaster/GlobalIllumination/TieredWorldRenderSequence.h"
-#include "Engine/World/PortalSystem.h"
+#include "Engine/World/PortalProjection.h"
 #include "Source/Gameplay/AutoSpaceLifecycle.h"
 #include "Source/Gameplay/LobbyLifecycle.h"
-#include "Source/Serialization/AutoSpaceSpaceResourceArchive.h"
+#include "Source/Serialization/AutoSpaceSpaceResourceRepository.h"
 
 #include <cmath>
 #include <filesystem>
@@ -374,7 +374,7 @@ bool VerifyLobbySwitchDrivingTransit()
     return true;
 }
 
-bool VerifyWorldSpacePortalArchiveAndDefaultLevel()
+bool VerifyPortalRepositoryDefaultLevel()
 {
     using namespace AutoSpace;
     using namespace Frontier;
@@ -386,7 +386,7 @@ bool VerifyWorldSpacePortalArchiveAndDefaultLevel()
     {
         LobbyArchiveSummary BakeSummary {};
         std::string         Diag        {};
-        if (!AutoSpaceSpaceResourceArchive::BakeLobbyToDisk(
+        if (!AutoSpaceSpaceResourceRepository::BakeLobbyToDisk(
                 RepoRoot, ProjectRoot, StudioLobbyId::StudioLobby4TrainingGround, BakeSummary, Diag))
         {
             std::cerr << "[FAIL] BakeLobbyToDisk(Lobby4) failed: " << Diag << "\n";
@@ -396,7 +396,7 @@ bool VerifyWorldSpacePortalArchiveAndDefaultLevel()
         GeometricRaster::ShowcaseWorldSceneBundle LoadedBundle {};
         std::vector<LobbyLoadedCameraPreset>      ExtraCams    {};
         LobbyArchiveSummary                       LoadSummary  {};
-        if (!AutoSpaceSpaceResourceArchive::LoadLobbyFromDisk(
+        if (!AutoSpaceSpaceResourceRepository::LoadLobbyFromDisk(
                 ProjectRoot, StudioLobbyId::StudioLobby4TrainingGround, 320u, 192u, LoadedBundle, ExtraCams, LoadSummary, Diag))
         {
             std::cerr << "[FAIL] LoadLobbyFromDisk(Lobby4) failed: " << Diag << "\n";
@@ -530,7 +530,7 @@ int main()
     {
         return 2;
     }
-    if (!VerifyWorldSpacePortalArchiveAndDefaultLevel())
+    if (!VerifyPortalRepositoryDefaultLevel())
     {
         return 3;
     }

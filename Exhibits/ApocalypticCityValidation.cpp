@@ -1,11 +1,11 @@
 /*============================================================================================================================================
                                                        APOCALYPTICCITYVALIDATION.CPP
 ============================================================================================================================================*/
-// 🧩 Validates RAM-buffered shutdown telemetry, RetainedCanvasCache UI replay, and Vulkan GPU Apocalyptic City Racing Level + live destruction
+// 🧩 Validates RAM-buffered shutdown telemetry, RetainedCanvasRepository UI replay, and Vulkan GPU Apocalyptic City Racing Level + live destruction
 
 #include "Engine/Components/Diagnostics/ViewportTimingTelemetry.h"
 #include "Engine/Components/Panes/OutlinerPanel.h"
-#include "Engine/Components/RetainedCanvasCache.h"
+#include "Engine/Components/RetainedCanvasRepository.h"
 #include "Engine/Constants/MathConstants.h"
 #include "Engine/GeometricRaster/GlobalIllumination/ApocalypticCityBuilder.h"
 #include "Engine/GeometricRaster/GlobalIllumination/VulkanWorldRenderSequence.h"
@@ -228,7 +228,7 @@ int main()
     std::printf("[ApocalypticCityValidation] PASS 1/3: RAM-buffered shutdown-only telemetry verified (0 runtime disk writes).\n");
 
     //--------------------------------------------------------------------------------------------------------------------
-    // 2. Verify RetainedCanvasCache Zero-Rebuild ImDrawList Capture & Replay
+    // 2. Verify RetainedCanvasRepository Zero-Rebuild ImDrawList Capture & Replay
     //--------------------------------------------------------------------------------------------------------------------
     {
         ImGuiContext* GuiCtx = ImGui::CreateContext();
@@ -239,10 +239,10 @@ int main()
         int TexW = 0, TexH = 0;
         Io.Fonts->GetTexDataAsRGBA32(&Pixels, &TexW, &TexH);
 
-        RetainedCanvasCache Cache {};
+        RetainedCanvasRepository Cache {};
         const Rectangle2D   PaneRect { 16.0f, 32.0f, 320.0f, 640.0f };
         const Point2D       OutsideMouse { 920.0f, 400.0f };
-        const uint64_t      Sig = RetainedCanvasCache::MixBounds(0xABCDEFull, PaneRect, 1.0f);
+        const uint64_t      Sig = RetainedCanvasRepository::MixBounds(0xABCDEFull, PaneRect, 1.0f);
 
         ImGui::NewFrame();
         ImDrawList* Canvas = ImGui::GetForegroundDrawList();
@@ -266,13 +266,13 @@ int main()
         ImGui::EndFrame();
         ImGui::DestroyContext(GuiCtx);
 
-        if (!RequireCondition(Replayed && Cache.QueryCaptureCount() == 1ull && Cache.QueryReplayCount() == 1ull, "RetainedCanvasCache replay active") ||
-            !RequireCondition(CapturedVtx > 100 && CapturedVtx == ReplayedVtx && CapturedIdx == ReplayedIdx, "RetainedCanvasCache vertex/index parity"))
+        if (!RequireCondition(Replayed && Cache.QueryCaptureCount() == 1ull && Cache.QueryReplayCount() == 1ull, "RetainedCanvasRepository replay active") ||
+            !RequireCondition(CapturedVtx > 100 && CapturedVtx == ReplayedVtx && CapturedIdx == ReplayedIdx, "RetainedCanvasRepository vertex/index parity"))
         {
             return 1;
         }
     }
-    std::printf("[ApocalypticCityValidation] PASS 2/3: RetainedCanvasCache captured & replayed UI canvas with exact vertex/index parity.\n");
+    std::printf("[ApocalypticCityValidation] PASS 2/3: RetainedCanvasRepository captured & replayed UI canvas with exact vertex/index parity.\n");
 
     //--------------------------------------------------------------------------------------------------------------------
     // 3. Build Procedural Apocalyptic City Racing Level, Render Vulkan GPU Shots & Step Dynamic Warzone Destruction

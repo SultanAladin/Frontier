@@ -38,7 +38,7 @@ struct FeatureInspection
 
 // 💡 The regenerated body with every face / edge / vertex token mapped to its persistent name, the step reports
 //    (status, refusal, how each reference resolved), and every solved sketch drawn on its plane.
-[[nodiscard]] std::string EncodeFeature(const ModelPartition& Partition, const FeatureSpecimen& Specimen, const FeatureTree& Tree,
+[[nodiscard]] std::string EncodeFeature(const ModelPartition& Partition, const FeatureSpecimen& Specimen, const FeatureNetwork& Tree,
                                         const RegenerationOutcome& Outcome, const AuditReport& Audit, const FeatureInspection& Inspection);
 
 // 💡 A solved catalogue sketch: points, curves (plane z = 0), diagnosis, per-constraint status, profile.

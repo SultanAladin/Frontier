@@ -872,7 +872,7 @@ bool DeterministicPathTraceSequence::LoadStaticAssets(
         return false;
     }
 
-    // 3. Decode ControlVehicle (25,068 tris in Studio Y-up coordinates) and build prototype CompressedWideTree once
+    // 3. Decode ControlVehicle (25,068 tris in Studio Y-up coordinates) and build prototype CompressedWideNetwork once
     Codecs::AssembledControlVehicle Assembled {};
     std::string                     VehicleDiag {};
     if (!Codecs::ControlVehicleSurfaceDecoder::DecodeAssembledVehicle(
@@ -924,7 +924,7 @@ bool DeterministicPathTraceSequence::LoadStaticAssets(
     {
         if (OutDiagnostic != nullptr)
         {
-            *OutDiagnostic = "Failed to build ControlVehicle CompressedWideTree.";
+            *OutDiagnostic = "Failed to build ControlVehicle CompressedWideNetwork.";
         }
         return false;
     }
@@ -1350,7 +1350,7 @@ bool DeterministicPathTraceSequence::ConfigureStudioScene(const DeterministicTra
             BayProxies[I].Edge02  = MidPt - MinPt;
         }
 
-        SpatialAcceleration::CompressedWideTree InstanceWideTree {};
+        SpatialAcceleration::CompressedWideNetwork InstanceWideTree {};
         if (!InstanceWideTree.BuildFromPrimitives(BayProxies, {}, VehicleWideCount, 1u))
         {
             return false;
@@ -1564,7 +1564,7 @@ bool DeterministicPathTraceSequence::ConfigureCustomWorldScene(
         Normals.push_back(SpatialAcceleration::TriangleSmoothNormals { UpN, UpN, UpN });
     }
 
-    SpatialAcceleration::CompressedWideTree CustomTree {};
+    SpatialAcceleration::CompressedWideNetwork CustomTree {};
     if (!CustomTree.BuildFromPrimitives(Primitives, Normals, 0u, SpatialAcceleration::CompressedLeafPrimCeiling))
     {
         return false;

@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                       WORLDINSTANCEVALIDATION.CPP
 ============================================================================================================================================*/
-// 🧪 Validation exhibit for lean InstanceToken/InstanceRecordEntry, dual-profile RAII instances, tight loops & .Instance codec
+// 🧩 Validation exhibit for lean InstanceToken/InstanceRecordEntry, dual-profile RAII instances, tight loops & .Instance codec
 
 //------------------------------------------------------------------------------------------------------------------------
 //                                                        INCLUDES

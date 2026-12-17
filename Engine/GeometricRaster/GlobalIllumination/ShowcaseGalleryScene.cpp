@@ -2102,7 +2102,7 @@ void RebuildShowcaseSceneAcceleration(ShowcaseWorldSceneBundle& InOutBundle)
     else
     {
         // Populate exact RootBoundsMin/RootBoundsMax + Primitives for Vulkan cascade framing in O(N) (< 0.4 ms),
-        // deferring monolithic CPU BVH4/CompressedWideTree construction until TieredWorldRenderSequence::PrepareWorldScene!
+        // deferring monolithic CPU BVH4/CompressedWideNetwork construction until TieredWorldRenderSequence::PrepareWorldScene!
         Mathematics::Axis3D WorldMin {  1.0e30f,  1.0e30f,  1.0e30f };
         Mathematics::Axis3D WorldMax { -1.0e30f, -1.0e30f, -1.0e30f };
         for (const auto& P : WorldPrims)
@@ -4154,7 +4154,7 @@ uint32_t BakeShowcaseOutlinerIcons(
             {
                 std::vector<uint8_t> CapturedRgba {};
                 Entry->IconTileIndex =
-                    InOutRepository.BakeAndRegisterMeshSnapshotTile(Entry->Title, Payload.Desc, &CapturedRgba);
+                    InOutRepository.RegisterBakedPolygonReadingTile(Entry->Title, Payload.Desc, &CapturedRgba);
                 if (!CapturedRgba.empty())
                 {
                     SnapshotCache.emplace(Payload.Desc.ContentHash64, std::move(CapturedRgba));
@@ -4176,7 +4176,7 @@ uint32_t BakeShowcaseOutlinerIcons(
             Desc.Clearcoat    = std::clamp(Mat.Clearcoat.CoatWeight, 0.0f, 1.0f);
             Desc.Transmission = std::clamp(Mat.Transmission.TransmissionWeight, 0.0f, 1.0f);
             Desc.Emission     = std::max(0.0f, Mat.PorosityLight.EmissionLuminanceNits);
-            Entry->IconTileIndex = InOutRepository.BakeAndRegisterSpecimenTile(Entry->Title, Desc);
+            Entry->IconTileIndex = InOutRepository.RegisterBakedSpecimenTile(Entry->Title, Desc);
             ++BakedCount;
         }
     }
@@ -4229,7 +4229,7 @@ bool BakeSingleShowcaseOutlinerIcon(
         return true;
     }
 
-    Entry->IconTileIndex = InOutRepository.BakeAndRegisterMeshSnapshotTile(Entry->Title, Payload.Desc);
+    Entry->IconTileIndex = InOutRepository.RegisterBakedPolygonReadingTile(Entry->Title, Payload.Desc);
     return Entry->IconTileIndex != OutlinerNoIconTile;
 }
 

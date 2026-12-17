@@ -16,7 +16,7 @@
 #include "Engine/MaterialSpace/CompactMaterialRegister.h"
 #include "Engine/MaterialSpace/SurfaceMaterial.h"
 #include "Engine/SpatialAcceleration/ClusterPyramid.h"
-#include "Engine/SpatialAcceleration/WideBoundingTree.h"
+#include "Engine/SpatialAcceleration/WideBoundingNetwork.h"
 #include "Exhibits/SoftwareCanvasRasterizer.h"
 
 #include <imgui.h>
@@ -121,7 +121,7 @@ int main()
     const uint16_t SlotLacquer  = MatReg.RegisterMaterial(MaterialSpace::ConstructMaterialPreset(MaterialSpace::MaterialPresetCategory::ClearcoatedCarbonLacquer));
     const uint16_t SlotJade     = MatReg.RegisterMaterial(MaterialSpace::ConstructMaterialPreset(MaterialSpace::MaterialPresetCategory::SubsurfaceJadeOrganic));
 
-    // Build unified world PolygonNetwork so WideBoundingTree & SignedDistanceVolume cover the exact same world coordinates as ClusterPyramids!
+    // Build unified world PolygonNetwork so WideBoundingNetwork & SignedDistanceVolume cover the exact same world coordinates as ClusterPyramids!
     ShadowAssetBundle FloorAsset {};
     GeometrySpace::AppendBoxPrimitive(FloorAsset.Net, { 0.0f, 0.35f, -0.78f }, { 4.2f, 3.6f, 0.14f }, {}, {});
     (void)FloorAsset.Pyr.BuildFromPolygonNetwork(FloorAsset.Net, 2u);
@@ -153,7 +153,7 @@ int main()
     GeometrySpace::AppendSpherePrimitive(GoldReceiverAsset.Net, { 1.92f, -0.15f, -0.22f }, 0.42f, 40u, 22u, {}, {});
     (void)GoldReceiverAsset.Pyr.BuildFromPolygonNetwork(GoldReceiverAsset.Net, 3u);
 
-    // Merge all world primitives into unified world PolygonNetwork for WideBoundingTree BVH4!
+    // Merge all world primitives into unified world PolygonNetwork for WideBoundingNetwork BVH4!
     GeometrySpace::PolygonNetwork UnifiedWorldNet {};
     GeometrySpace::AppendBoxPrimitive(UnifiedWorldNet,    {  0.00f,  0.35f, -0.78f }, { 4.20f, 3.60f, 0.14f }, {}, {});
     GeometrySpace::AppendBoxPrimitive(UnifiedWorldNet,    { -0.95f, -0.35f,  0.26f }, { 0.16f, 0.16f, 0.92f }, {}, {});
@@ -164,7 +164,7 @@ int main()
     GeometrySpace::AppendBoxPrimitive(UnifiedWorldNet,    {  1.38f,  0.25f,  0.06f }, { 0.11f, 0.68f, 0.72f }, {}, {});
     GeometrySpace::AppendSpherePrimitive(UnifiedWorldNet, {  1.92f, -0.15f, -0.22f }, 0.42f, 40u, 22u, {}, {});
 
-    SpatialAcceleration::WideBoundingTree WorldBvh4 {};
+    SpatialAcceleration::WideBoundingNetwork WorldBvh4 {};
     Score.Verify(WorldBvh4.BuildFromPolygonNetwork(UnifiedWorldNet) && !WorldBvh4.WideEntries.empty(),
                  "Built 128 B 4-Wide BVH4 over unified architectural shadow & chassis scene");
 

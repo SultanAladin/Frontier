@@ -1,7 +1,7 @@
 /*==========================================================================================================================================
                                                    TEXTUREPAINTINSPECTORPANE.CPP
 ==========================================================================================================================================*/
-// 🎛️ Implementation of TexturePaintInspectorPane: Project Zero PaintInspector & ChannelStack parity with gradient points & inline channel editors.
+// 🧩 Implementation of TexturePaintInspectorPane: Project Zero PaintInspector & ChannelStack parity with gradient points & inline channel editors.
 
 #include "Engine/Workspaces/Texturing/TexturePaintInspectorPane.h"
 

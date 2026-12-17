@@ -350,7 +350,7 @@ bool ComponentClassSimulationAssembler::AssembleIntoCoordinator(
     ComponentClass::ComponentClassToken                    classToken,
     const ComponentClass::ComponentClassDefinition&        definition,
     const ComponentClass::ComponentWorldPlacementRegister& placementRegister,
-    SimulationCoordinatorExtension&                        coordinator,
+    SimulationExtension&                        coordinator,
     PrefabAssemblyReport*                                  outReport,
     std::string*                                           outError)
 {

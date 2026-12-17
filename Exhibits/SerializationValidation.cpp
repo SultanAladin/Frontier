@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                         SERIALIZATIONVALIDATION.CPP
 ============================================================================================================================================*/
-// 🧩 End-to-end validation exhibit for Engine/Serialization: 63-format registry, DocumentContainerCodec, mmap, ExecutionChannels & AssetStreamThread
+// 🧩 End-to-end validation exhibit for Engine/Serialization: 63-format registry, DocumentContainerCodec, mmap, ExecutionChannels & DocumentStreamThread
 
 //------------------------------------------------------------------------------------------------------------------------
 //                                                        INCLUDES
@@ -18,7 +18,7 @@
 #include "Engine/Serialization/DependencyOrder/DependencyOrderLedger.h"
 #include "Engine/Serialization/Embedding/InstanceContainerCodec.h"
 #include "Engine/Threading/Tasks/ExecutionChannels.h"
-#include "Engine/Threading/Threads/Streaming/AssetStreamThread.h"
+#include "Engine/Threading/Threads/Streaming/DocumentStreamThread.h"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
@@ -268,7 +268,7 @@ void RenderVerificationTelemetryPng(
         BarY += 54;
     }
 
-    // Right bottom: Parallel ExecutionChannels & AssetStreamThread Telemetry
+    // Right bottom: Parallel ExecutionChannels & DocumentStreamThread Telemetry
     FillRect(Rgba, W, H, 764, 718, 492, 138, 24, 28, 37);
     StrokeRect(Rgba, W, H, 764, 718, 492, 138, 52, 62, 82);
     StampText(Rgba, W, H, 780, 732, 2, "PARALLEL I/O + MMAP TELEMETRY", 218, 228, 245);
@@ -632,10 +632,10 @@ int main()
     }
 
     //--------------------------------------------------------------------------------------------------------------------
-    // GATE 11: Header-Only Open + Zero-Copy mmap + Parallel ExecutionChannels + AssetStreamThread Streaming
+    // GATE 11: Header-Only Open + Zero-Copy mmap + Parallel ExecutionChannels + DocumentStreamThread Streaming
     //--------------------------------------------------------------------------------------------------------------------
     Frontier::Threading::ExecutionChannels Channels{};
-    Frontier::Threading::AssetStreamThread StreamThread{};
+    Frontier::Threading::DocumentStreamThread StreamThread{};
     uint64_t ParallelTasksExecuted   = 0ull;
     uint64_t StreamedSlicesCompleted = 0ull;
     {
@@ -682,7 +682,7 @@ int main()
                                  MappedDecoded.BinarySections.size() == SectionCount &&
                                  MappedDecoded.BinarySections[7].PayloadBytes == LargeDoc.BinarySections[7].PayloadBytes;
 
-        // 3. Targeted async slice streaming through AssetStreamThread + parallel FNV-1a verification
+        // 3. Targeted async slice streaming through DocumentStreamThread + parallel FNV-1a verification
         const std::array<std::string_view, 3u> RequestedTiles = { "UdimMipTile_1", "UdimMipTile_4", "UdimMipTile_7" };
         std::vector<BinarySectionBlock>        StreamedSections{};
         const bool StreamOk = MapDecodeOk &&

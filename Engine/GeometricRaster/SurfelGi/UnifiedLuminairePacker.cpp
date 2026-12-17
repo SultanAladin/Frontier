@@ -1,11 +1,11 @@
 /*============================================================================================================================================
                                                         UNIFIEDLUMINAIREPACKER.CPP
 ============================================================================================================================================*/
-// Packs AreaQuads, Photometric IES, PointLights, Directional Sun, and top-10 Emissive Clusters + Binary Importance Light Tree.
+// 🧩 Packs AreaQuads, Photometric IES, PointLights, Directional Sun, and top-10 Emissive Clusters + Binary Importance Light Tree.
 
 #include "Engine/GeometricRaster/SurfelGi/UnifiedLuminairePacker.h"
 #include "Engine/Constants/MathConstants.h"
-#include "Engine/MaterialSpace/Scattering/BlackbodyEmission.h"
+#include "Engine/MaterialSpace/Scattering/BlackbodyRadiance.h"
 #include "Engine/Mathematics/AxisCoordinates.h"
 #include "Engine/Mathematics/LinearColors.h"
 

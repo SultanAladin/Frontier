@@ -145,7 +145,7 @@ float LedStripInspector::Construct(
                 char WBuf[24]{}, EmCount[24]{};
                 std::snprintf(WBuf, sizeof(WBuf), "%.1f W", TotalW);
                 std::snprintf(EmCount, sizeof(EmCount), "%d LEDs", Emitters);
-                float SY = LightUi::ConstructStudyTilesAndGroupHeading(
+                float SY = LightUi::ConstructStudyGroupTiles(
                     Surface, BodyX, ImgBox.Bottom() + 24.0f, BodyW,
                     "Source study \xC2\xB7 HTML authoring",
                     "Connected load", WBuf,

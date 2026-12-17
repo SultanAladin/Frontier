@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                    VEHICLEDEFORMABLECOUPLING.CPP
 ============================================================================================================================================*/
-// 🧩 Phase D18 Native 4-wheel VehicleReading -> VehicleTireDeformBridge coupling & world-space wheel surface assembly
+// 🧩 Phase D18 Native 4-wheel VehicleReading -> VehicleTireDeformAdapter coupling & world-space wheel surface assembly
 
 //------------------------------------------------------------------------------------------------------------------------
 //                                                        INCLUDES

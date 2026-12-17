@@ -14,7 +14,7 @@
 
 #include "Engine/GeometricRaster/GlobalIllumination/TieredWorldRenderSequence.h"
 #include "Engine/SimulationSpace/Fluid/FluidGpuSolver.h"
-#include "Engine/SimulationSpace/Fluid/TyreSmokeEmissionLedger.h"
+#include "Engine/SimulationSpace/Fluid/TyreSmokeOutputLedger.h"
 #include "Engine/SimulationSpace/PhysicsSpace/VehicleDynamicsSolver.h"
 
 #include <array>
@@ -207,7 +207,7 @@ private:
     std::array<bool, 4u>                              BurnStreakActive_      { false, false, false, false };
     std::array<bool, 4u>                              ArchEmitStreakActive_  { false, false, false, false };
     uint64_t                                          LastCommittedSteps_    = 0ull;
-    std::array<TyreSmokeEmissionLedger, 4u>           WheelEmission_         {};
+    std::array<TyreSmokeOutputLedger, 4u>           WheelEmission_         {};
     double                                            SimClockSeconds_    = 0.0;
     uint32_t                                          LastGiLightCount_   = 0u;
     bool                                              Initialized_        = false;

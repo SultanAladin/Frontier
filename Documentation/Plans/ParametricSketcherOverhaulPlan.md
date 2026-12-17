@@ -4,7 +4,7 @@
 1. **Replace `ParametricPolygonBridge` with Frontier Interchange / Exchange**
    - Remove `Engine/GeometrySpace/Parametric/ParametricPolygonBridge.{h,cpp}` and its `CMakeLists.txt` entry.
    - Integrate `ModelPartition` / `PolygonComplex` -> `Frontier::GeometrySpace::PolygonNetwork` and `ConstructedSampleAsset` conversion directly into `Frontier::Interchange::GeometryInterchange` (`Engine/Interchange/GeometryInterchange.{h,cpp}`), unifying parametric CAD tessellation with Frontier's `.obj`/`.gltf` interchange pipeline and `FacePartitionRegister`.
-   - Update `Exhibits/ParametricSketcher/SketcherKernelValidation.cpp` to validate parametric-to-interchange conversion through `GeometryInterchange`.
+   - Update `Exhibits/ParametricSketcher/SketcherGeometryValidation.cpp` to validate parametric-to-interchange conversion through `GeometryInterchange`.
 
 2. **Fix `InputExchange`, `PlatformWindowDesktop`, `InputExtension`, `ImGuiInputAdapter`, and `DesktopWorkspaceLaunch` Across All Workspaces**
    - Expand `InputLogicalKey` in `Engine/Input/InputExchange.h` with distinct `Minus`, `Equal`, `LeftBracket`, `RightBracket`, `Backslash`, `Apostrophe`, `GraveAccent`, `CapsLock`, and `Keypad0..9` / `KeypadDecimal` / `KeypadDivide` / `KeypadMultiply` / `KeypadSubtract` / `KeypadAdd` / `KeypadEqual`.
@@ -43,7 +43,7 @@
      - Allow selecting/focusing and `G`/`R`/`S` transforming reference image planes in the viewport.
 
 5. **Comprehensive Parametric Sketcher Test Matrix & Verification**
-   - **`SketcherKernelValidation`**: 2D constraint solver, solid booleans, `GeometryInterchange` parametric -> `PolygonNetwork` & `ConstructedSampleAsset` (replacing `ParametricPolygonBridge`), STEP/STL/OBJ/glTF roundtrips, mass properties, edge fillets/chamfers.
+   - **`SketcherGeometryValidation`**: 2D constraint solver, solid booleans, `GeometryInterchange` parametric -> `PolygonNetwork` & `ConstructedSampleAsset` (replacing `ParametricPolygonBridge`), STEP/STL/OBJ/glTF roundtrips, mass properties, edge fillets/chamfers.
    - **`SketcherDocumentValidation`**: Feature tree rebuild, extrude modes (`Standard`, `AlongNormals`, `Manifold`, `IndividualFaces`, `Symmetric`), `.ImageSpace` encode/decode & `SketcherImagePlane` validation, undo/redo, `.solidarc` save/load.
    - **`SketcherViewportValidation`**: Offscreen Vulkan + SwiftShader rendering, GPU pick buffer, `SketcherSnapFilter` & context-aware snapping (`Ctrl` points, `Alt` curve slide, filter toggles).
    - **`SketcherWorkspaceValidation`**:

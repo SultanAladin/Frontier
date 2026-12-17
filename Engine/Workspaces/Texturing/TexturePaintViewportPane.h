@@ -1,7 +1,7 @@
 /*==========================================================================================================================================
                                                      TEXTUREPAINTVIEWPORTPANE.H
 ==========================================================================================================================================*/
-// 🖼️ Center Texture Paint Viewport: 2-band CardDock header, real 3D mesh & 2D UV raster display, 3D gradient gizmos & Brush Studio modal.
+// 🧩 Center Texture Paint Viewport: 2-band CardDock header, real 3D mesh & 2D UV raster display, 3D gradient gizmos & Brush Studio modal.
 
 #pragma once
 

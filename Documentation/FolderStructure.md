@@ -194,7 +194,7 @@ Frontier/
     │       ├── Network/
     │       │   └── NetworkThread.{h,cpp}          // Non-blocking socket poll, replication & packet transport
     │       └── Streaming/
-    │           └── AssetStreamThread.{h,cpp}      // Asynchronous disk reads & .Space container decoding
+    │           └── DocumentStreamThread.{h,cpp}      // Asynchronous disk reads & .Space container decoding
     │
     ├── Mathematics/                               // Shared algebraic, polynomial, sparse-linear & deterministic math
     │   ├── ScalarFunctions.h                      // Branchless clamp, saturate, smoothstep, remap & fast reciprocal/rsqrt
@@ -218,8 +218,8 @@ Frontier/
     ├── SpatialAcceleration/                       // Broad-phase, cluster LOD pyramid & 4-wide ray acceleration
     │   ├── BoundingVolumeTree.{h,cpp}             // Area-heuristic binary bounding volume split tree
     │   ├── ClusterPyramid.{h,cpp}                 // 128-face PolygonNetwork LOD pyramid with locked seam/crease borders
-    │   ├── CompressedWideTree.{h,cpp}             // 64 B 8-bit quantized 4-Wide BVH4 + bottom-up dynamic refit & instancing
-    │   ├── WideBoundingTree.{h,cpp}               // Compressed 128 B 4-Wide BVH4 + optional VK_KHR_acceleration_structure
+    │   ├── CompressedWideNetwork.{h,cpp}             // 64 B 8-bit quantized 4-Wide BVH4 + bottom-up dynamic refit & instancing
+    │   ├── WideBoundingNetwork.{h,cpp}               // Compressed 128 B 4-Wide BVH4 + optional VK_KHR_acceleration_structure
     │   ├── LooseOctree.{h,cpp}                    // Expanded boundary volumetric spatial tree
     │   ├── DynamicAABBTree.{h,cpp}                // Self-balancing binary tree for dynamic colliders
     │   └── SpatialGridHash.{h,cpp}                // Sparse spatial hashing structure
@@ -253,7 +253,7 @@ Frontier/
     │   │   ├── LinearlyTransformedSheen.h         // Zeltner 2022 LTC multiple-scattering cloth/velvet sheen
     │   │   ├── FiberScattering.h                  // Chiang/Marschner R + TT + TRT hair and fiber BCSDF
     │   │   ├── PorosityScattering.h               // Relative-IOR wetness darkening
-    │   │   └── BlackbodyEmission.h                // Planckian Kelvin luminous flux
+    │   │   └── BlackbodyRadiance.h                // Planckian Kelvin luminous flux
     │   ├── EnergyCompensation/                    // 4 KB & 8 KB pre-integrated hemispheres
     │   │   ├── DirectionalAlbedoIntegral.{h,cpp}  // 32x32 RG16F (4 KB) Turquin multi-scatter energy preservation
     │   │   └── SheenCosineIntegral.{h,cpp}        // 32x32 RGBA16F (8 KB) Zeltner LTC sheen fit coefficients
@@ -369,13 +369,13 @@ Frontier/
     │   │
     │   ├── DirectLighting/                        // First-hit solar/cone shadows, .ies light trees, analytic area lights & chassis AO
     │   │   ├── HybridConeShadowSequence.{h,cpp}   // Order 2 GtxLowEnd local-SDF + capsule cone vs HighEnd 0 MB-SDF BVH4 shadows
-    │   │   ├── PhotometricLightTree.{h,cpp}       // Conty Estevez & Kulla binary .ies importance light tree + unified light register
+    │   │   ├── PhotometricLightNetwork.{h,cpp}       // Conty Estevez & Kulla binary .ies importance light tree + unified light register
     │   │   ├── SolarShadowSequence.{h,cpp}        // RTX deterministic solar frustum + GTX tight 2-cascade contact clip
     │   │   └── LinearCosineLightIntegration.{h,cpp}// Visibility-gated analytic polygonal lights, .ies photometry & 2.2 m chassis AO
     │   │
     │   ├── GlobalIllumination/                    // Three-Order World Rendering: Direct PBR, Real-Time GI & Deterministic Path Tracer
     │   │   ├── DeterministicPathTraceSequence.{h,cpp}// Order 3 Vulkan 1.3 + Slang unified path tracer (GameRealtime & SceneFinalRender)
-    │   │   ├── SpecularReflectionSequence.{h,cpp} // Coherent WideBoundingTree multi-bounce specular & glass refraction
+    │   │   ├── SpecularReflectionSequence.{h,cpp} // Coherent WideBoundingNetwork multi-bounce specular & glass refraction
     │   │   ├── StokesContourIrradianceSequence.{h,cpp}// Order 2 boundary-only Stokes polygonal contour diffuse GI
     │   │   ├── SurfelRadiosityLatticeSequence.{h,cpp}// Order 2 2-cascade sparse spatial-hashed SH1 surfel radiosity lattice GI
     │   │   ├── TieredWorldRenderSequence.{h,cpp}  // Unified router across Order 1 Direct, Order 2 GI & Order 3 Path Tracer

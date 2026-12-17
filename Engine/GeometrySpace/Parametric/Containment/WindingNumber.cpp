@@ -103,7 +103,7 @@ BodyContainment PrepareFaceContainment(const ModelPartition& Partition, const st
     Containment.Faces.reserve(Faces.size());
     for (FaceToken Face : Faces)
     {
-        FaceDomain Domain = DescribeFaceDomain(Partition, Face);
+        FaceParameterScope Domain = DescribeFaceDomain(Partition, Face);
         Containment.BoundsLow  = { std::min(Containment.BoundsLow.X, Domain.BoundsLow.X), std::min(Containment.BoundsLow.Y, Domain.BoundsLow.Y), std::min(Containment.BoundsLow.Z, Domain.BoundsLow.Z) };
         Containment.BoundsHigh = { std::max(Containment.BoundsHigh.X, Domain.BoundsHigh.X), std::max(Containment.BoundsHigh.Y, Domain.BoundsHigh.Y), std::max(Containment.BoundsHigh.Z, Domain.BoundsHigh.Z) };
         Containment.Faces.push_back(std::move(Domain));
@@ -135,7 +135,7 @@ BodyContainment PrepareBodyContainment(const ModelPartition& Partition, BodyToke
     return Containment;
 }
 
-double MeasureFaceSolidAngle(const FaceDomain& Domain, Vector3 Position, const WindingSettings& Settings, WindingTally& Tally)
+double MeasureFaceSolidAngle(const FaceParameterScope& Domain, Vector3 Position, const WindingSettings& Settings, WindingTally& Tally)
 {
     const PlaneSurface* Flat       = std::get_if<PlaneSurface>(&Domain.Surface);
     const double        Reference  = Domain.Window.Low.X;                                    // [-] - 𝑢ref (inside the window)
@@ -249,7 +249,7 @@ double MeasureFaceSolidAngle(const FaceDomain& Domain, Vector3 Position, const W
 double MeasureWindingNumber(const BodyContainment& Containment, Vector3 Position, const WindingSettings& Settings, WindingTally& Tally)
 {
     double Total = 0.0;                                                                      // [sr] - Σ Ω_F
-    for (const FaceDomain& Domain : Containment.Faces) Total += MeasureFaceSolidAngle(Domain, Position, Settings, Tally);
+    for (const FaceParameterScope& Domain : Containment.Faces) Total += MeasureFaceSolidAngle(Domain, Position, Settings, Tally);
     return Total / FullSphere;
 }
 
@@ -269,7 +269,7 @@ SolidPointClass ClassifySolidPoint(const BodyContainment& Containment, Vector3 P
     double NearestSide  = 0.0;                                                               // [len] - (P − S)·N at that foot
     for (size_t Index = 0; Index < Containment.Faces.size(); ++Index)
     {
-        const FaceDomain& Domain = Containment.Faces[Index];
+        const FaceParameterScope& Domain = Containment.Faces[Index];
         if (Position.X < Domain.BoundsLow.X - Slack || Position.X > Domain.BoundsHigh.X + Slack) continue;
         if (Position.Y < Domain.BoundsLow.Y - Slack || Position.Y > Domain.BoundsHigh.Y + Slack) continue;
         if (Position.Z < Domain.BoundsLow.Z - Slack || Position.Z > Domain.BoundsHigh.Z + Slack) continue;

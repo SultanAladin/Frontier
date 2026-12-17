@@ -8,7 +8,7 @@
 //------------------------------------------------------------------------------------------------------------------------
 
 #include "Engine/GeometrySpace/Parametric/Measurement/MinimumDistance.h"
-#include "Engine/GeometrySpace/Parametric/Containment/FaceDomain.h"
+#include "Engine/GeometrySpace/Parametric/Containment/FaceParameterScope.h"
 #include "Engine/GeometrySpace/Parametric/Geometry/CurveGeometry.h"
 #include "Engine/GeometrySpace/Parametric/Geometry/SurfaceGeometry.h"
 
@@ -43,7 +43,7 @@ namespace
     {
         std::optional<Vector3>           Point    = {};                                      // [len] - A vertex
         std::optional<DomainBoundaryCurve> Curve  = {};                                      // [-]   - An edge
-        std::optional<FaceDomain>        Domain   = {};                                      // [-]   - A face
+        std::optional<FaceParameterScope>        Domain   = {};                                      // [-]   - A face
         std::vector<LocusSample>         Samples  = {};                                      // [-]   - Seeds
     };
 
@@ -65,7 +65,7 @@ namespace
     }
 
     // Periodic images of a chart point that may fall inside the window (a projection folds 𝑢 into its own range).
-    [[nodiscard]] std::vector<Vector2> ChartImages(const FaceDomain& Domain, Vector2 Parameter)
+    [[nodiscard]] std::vector<Vector2> ChartImages(const FaceParameterScope& Domain, Vector2 Parameter)
     {
         std::vector<Vector2> Images = { Parameter };
         const SurfacePeriodicity Period = ResolvePeriodicity(Domain.Surface);
@@ -80,7 +80,7 @@ namespace
         return Images;
     }
 
-    [[nodiscard]] LocusSample ClosestOnFace(const FaceDomain& Domain, Vector3 Position, Vector2 Hint)
+    [[nodiscard]] LocusSample ClosestOnFace(const FaceParameterScope& Domain, Vector3 Position, Vector2 Hint)
     {
         const Vector2 Foot = ProjectOntoSurface(Domain.Surface, Position, Hint);
         for (Vector2 Image : ChartImages(Domain, Foot))

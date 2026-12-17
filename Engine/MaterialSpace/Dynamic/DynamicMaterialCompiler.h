@@ -9,7 +9,7 @@
 //                                                        INCLUDES
 //------------------------------------------------------------------------------------------------------------------------
 
-#include "Engine/MaterialSpace/Dynamic/DynamicMaterialRecipe.h"
+#include "Engine/MaterialSpace/Dynamic/DynamicMaterialSpecification.h"
 
 #include <cstdint>
 #include <string>
@@ -45,6 +45,6 @@ struct CompiledMaterialSequence
 //------------------------------------------------------------------------------------------------------------------------
 
 // 📝 Compile any MaterialLayerStack into an immutable flat instruction sequence + Slang dispatch snippet
-[[nodiscard]] CompiledMaterialSequence CompileMaterialLayerStack(const DynamicMaterialRecipe& Recipe);
+[[nodiscard]] CompiledMaterialSequence CompileMaterialLayerStack(const DynamicMaterialSpecification& Recipe);
 
 } // namespace Frontier::MaterialSpace::Dynamic

@@ -135,7 +135,7 @@ float AreaLightInspector::Construct(
 
                 char AreaBuf[24]{};
                 std::snprintf(AreaBuf, sizeof(AreaBuf), "%.2g m\xC2\xB2", AreaM2);
-                float SY = LightUi::ConstructStudyTilesAndGroupHeading(
+                float SY = LightUi::ConstructStudyGroupTiles(
                     Surface, BodyX, ImgBox.Bottom() + 24.0f, BodyW,
                     "Source study \xC2\xB7 HTML authoring",
                     "Aperture", AreaBuf,

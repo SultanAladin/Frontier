@@ -98,7 +98,7 @@ constexpr std::array<SubFormatMappingEntry, 57u> SubFormatRegistry = {{
     { ".ReplicationPolicy",         ".replicationpolicy"         },
     { ".PolygonNetwork",            ".polygonnetwork"            },
     { ".ClusterHierarchy",          ".clusterhierarchy"          },
-    { ".WideBoundingTree",          ".wideboundingtree"          },
+    { ".WideBoundingNetwork",          ".wideboundingtree"          },
     { ".MaterialRegister",          ".materialregister"          },
     { ".BounceSummary",             ".bouncesummary"             },
     { ".ChordRegister",             ".chordregister"             },

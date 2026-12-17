@@ -114,7 +114,7 @@ namespace
 }
 
 void RasterizeTreeIntoOrthographicCascade(
-    const SpatialAcceleration::WideBoundingTree& SceneTree,
+    const SpatialAcceleration::WideBoundingNetwork& SceneTree,
     OrthographicShadowCascade&                   InOutCascade)
 {
     const uint32_t Res = std::max(16u, InOutCascade.ResolutionTexels);
@@ -433,7 +433,7 @@ struct CascadeSampleOutcome
 void SolarShadowSequence::BuildTwoCascadeContactClips(
     const SolarDirectionalSource&               Sun,
     Mathematics::Axis3D                          FocusCenterWorld,
-    const SpatialAcceleration::WideBoundingTree& SceneTree,
+    const SpatialAcceleration::WideBoundingNetwork& SceneTree,
     OrthographicShadowCascade&                   OutFineCascade,
     OrthographicShadowCascade&                   OutCoarseCascade)
 {
@@ -473,7 +473,7 @@ SolarShadowFieldResult SolarShadowSequence::EvaluateSolarShadowFieldWithAlgorith
     uint32_t                                       ViewportWidth,
     uint32_t                                       ViewportHeight,
     std::span<const AnalyticResolvedSurfaceSample> PrimarySamples,
-    const SpatialAcceleration::WideBoundingTree&   SceneTree,
+    const SpatialAcceleration::WideBoundingNetwork&   SceneTree,
     const OrthographicShadowCascade*               OptionalFineClip,
     const OrthographicShadowCascade*               OptionalCoarseClip)
 {
@@ -521,7 +521,7 @@ SolarShadowFieldResult SolarShadowSequence::EvaluateSolarShadowFieldWithAlgorith
 
             if (Algorithm == SolarShadowAlgorithm::WideTreeRayQuery)
             {
-                // Deterministic Vogel Solar Disc Raytrace against 4-Wide WideBoundingTree!
+                // Deterministic Vogel Solar Disc Raytrace against 4-Wide WideBoundingNetwork!
                 const uint32_t RayCount = std::clamp(Sun.RtxSamplesPerPixel, 8u, 32u);
                 const float    RotPhi   = static_cast<float>(Seed & 0xFFFFu) * (Constants::TauFloat / 65536.0f);
                 constexpr float GoldenAngle = Frontier::Constants::GoldenAngleRadiansFloat;
@@ -658,7 +658,7 @@ SolarShadowFieldResult SolarShadowSequence::EvaluateSolarShadowField(
     uint32_t                                       ViewportWidth,
     uint32_t                                       ViewportHeight,
     std::span<const AnalyticResolvedSurfaceSample> PrimarySamples,
-    const SpatialAcceleration::WideBoundingTree&   SceneTree,
+    const SpatialAcceleration::WideBoundingNetwork&   SceneTree,
     const OrthographicShadowCascade*               OptionalFineClip,
     const OrthographicShadowCascade*               OptionalCoarseClip)
 {

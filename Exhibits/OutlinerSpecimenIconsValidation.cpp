@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                     OUTLINERSPECIMENICONSVALIDATION.CPP
 ============================================================================================================================================*/
-// Phase 5 Verification Exhibit:
+// 🧩 Phase 5 Verification Exhibit:
 //   - Boots Vulkan 1.3 + InspectorGpuBaker::AttachDevice (ThumbnailSpecimenCompute.comp.spv)
 //   - Loads AutoSpace Lobby 1 directly from disk-backed native .WorldSpace resources
 //   - Bakes unique 128x128 GPU specimen icons for every geometry, luminaire, and camera Outliner entry

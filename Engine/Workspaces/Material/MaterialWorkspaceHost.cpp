@@ -27,7 +27,7 @@ namespace
     return static_cast<uint8_t>(std::clamp(std::lround(Srgb * 255.0f), 0l, 255l));
 }
 
-[[nodiscard]] ColorRgba BuildRecipeSwatchRgba(const MaterialSpace::Dynamic::DynamicMaterialRecipe& Recipe) noexcept
+[[nodiscard]] ColorRgba BuildRecipeSwatchRgba(const MaterialSpace::Dynamic::DynamicMaterialSpecification& Recipe) noexcept
 {
     const auto& Col = Recipe.Parameters.PrimaryColorRgba;
     return { ChannelByte(Col[0]), ChannelByte(Col[1]), ChannelByte(Col[2]), 255u };

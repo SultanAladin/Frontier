@@ -1,7 +1,7 @@
 /*==========================================================================================================================================
                                                          TEXTUREPAINTSESSION.CPP
 ==========================================================================================================================================*/
-// 🎨 Implementation of TexturePaintSession: 22 OpenPBR 1.1 channels, 8 layer kinds, Brush/Stamp/Text Studio presets, and 100% GPU dispatch.
+// 🧩 Implementation of TexturePaintSession: 22 OpenPBR 1.1 channels, 8 layer kinds, Brush/Stamp/Text Studio presets, and 100% GPU dispatch.
 
 #include "Engine/Workspaces/Texturing/TexturePaintSession.h"
 

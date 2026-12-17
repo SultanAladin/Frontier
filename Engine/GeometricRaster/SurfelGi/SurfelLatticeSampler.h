@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                         SURFELLATTICESAMPLER.H
 ============================================================================================================================================*/
-// Surface-Complete 3D Voxel-Normal Lattice Surfel Sampler (finest LOD level of the adaptive surfel hierarchy).
+// 🧩 Surface-Complete 3D Voxel-Normal Lattice Surfel Sampler (finest LOD level of the adaptive surfel hierarchy).
 // 1:1 C++ port of AutoSpace HTML/WebGPU SurfelLatticeSampler.js + WorldSurfelCompiler.js adaptive spacing rules.
 
 #pragma once

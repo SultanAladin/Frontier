@@ -68,7 +68,7 @@ Every commit and shader across Phases 1–5 MUST satisfy ALL eight rules below w
    - Wire `EvaluateDistanceFieldConeOcclusion` (9-cone DFAO + Bent Normal) cleanly on **BOTH** Low-End GTX and High-End GTX, properly modulating indirect GI, sky fill, studio ambient bounce, and specular occlusion.
    - Wire dynamic transform dirty-AABB brick updates so moving any mesh or character rig updates ONLY overlapping dirty bricks in `< 0.1 ms`.
 5. **Compile, Validate, and Visually Inspect**:
-   - Build & run Vulkan validation exhibits (`DirectPbrWorldValidation`, `AutoSpaceStudioValidation`, `GtxSdfGiShadowValidation`, `SdfEmissivePenumbraValidation`, plus a new `GlobalDistanceFieldValidation` exhibit verifying 0-loop `O(1)` sampling, dirty-AABB moving-object updates, DFAO on both Low-End & High-End GTX, and oval-free emissive penumbrae).
+   - Build & run Vulkan validation exhibits (`DirectPbrWorldValidation`, `AutoSpaceWorkspaceValidation`, `GtxSdfGiShadowValidation`, `SdfEmissivePenumbraValidation`, plus a new `GlobalDistanceFieldValidation` exhibit verifying 0-loop `O(1)` sampling, dirty-AABB moving-object updates, DFAO on both Low-End & High-End GTX, and oval-free emissive penumbrae).
 
 ### Phase 2 — FPS & Stutter Elimination + Build-Time Commit Stamp
 - Remove Edit-mode per-tick full `SynchronizeSceneResources` & CPU triangle scans, eliminate synchronous frame/transform/upload stalls, remove duplicate GI gather in `HalfResIndirectEntry`, add GPU indirect visbuffer culling, cache static emissives, and compute `FRONTIER_GIT_COMMIT_HASH` at build time.

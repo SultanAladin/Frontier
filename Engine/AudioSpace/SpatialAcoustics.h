@@ -22,7 +22,7 @@ struct CameraPosture;
 
 namespace Frontier::SpatialAcceleration
 {
-class WideBoundingTree;
+class WideBoundingNetwork;
 }
 
 namespace Frontier::SimulationSpace::PhysicsSpace
@@ -39,7 +39,7 @@ namespace Frontier::AudioSpace
 
 struct RayAcousticFieldReading
 {
-    float OcclusionFactor         = 0.0f; // [0-1] - WideBoundingTree ray barrier obstruction between receiver and origin
+    float OcclusionFactor         = 0.0f; // [0-1] - WideBoundingNetwork ray barrier obstruction between receiver and origin
     float EnclosureTunnelMix      = 0.0f; // [0-1] - Estimated architectural confinement around receiver
     float EffectiveDiameterMeters = 6.0f; // [m]   - Estimated local corridor diameter from orthogonal ray distances
 };
@@ -117,7 +117,7 @@ public:
         uint32_t                                               CollisionChannelMask = 0xFFFFFFFFu) noexcept;
 
     [[nodiscard]] static RayAcousticFieldReading EvaluateRayAcousticField(
-        const SpatialAcceleration::WideBoundingTree& SceneTree,
+        const SpatialAcceleration::WideBoundingNetwork& SceneTree,
         Mathematics::Axis3D                          ReceiverPositionMeters,
         Mathematics::Axis3D                          OriginPositionMeters) noexcept;
 };

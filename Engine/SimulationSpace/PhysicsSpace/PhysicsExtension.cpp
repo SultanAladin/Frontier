@@ -227,10 +227,10 @@ private:
     uint32_t AllowedMask = 0xFFFFFFFFu;
 };
 
-class IgnoreBodyAndSensorsFilter final : public JPH::BodyFilter
+class ExcludeBodySensorFilter final : public JPH::BodyFilter
 {
 public:
-    explicit IgnoreBodyAndSensorsFilter(JPH::BodyID Ignored = JPH::BodyID(), bool SkipSensors = true) noexcept
+    explicit ExcludeBodySensorFilter(JPH::BodyID Ignored = JPH::BodyID(), bool SkipSensors = true) noexcept
         : IgnoredId(Ignored)
         , IgnoreSensors(SkipSensors)
     {
@@ -2652,7 +2652,7 @@ RayCastHitReading PhysicsExtension::ExecuteRayCastIgnoringBody(
     const JPH::BodyID IgnoredId = AuthenticateBodyToken(IgnoredBody)
         ? Runtime->BodySlots[IgnoredBody.SlotIndex - 1u].JoltId
         : JPH::BodyID();
-    const IgnoreBodyAndSensorsFilter BodyFilter(IgnoredId, true);
+    const ExcludeBodySensorFilter BodyFilter(IgnoredId, true);
     const bool HitFound = Runtime->JoltWorld->GetNarrowPhaseQuery().CastRay(Ray, Hit, BroadFilter, LayerFilter, BodyFilter);
     if (!HitFound)
     {
@@ -2801,7 +2801,7 @@ ShapeCastHitReading PhysicsExtension::ExecuteShapeCastIgnoringBody(
     const JPH::BodyID IgnoredId = AuthenticateBodyToken(IgnoredBody)
         ? Runtime->BodySlots[IgnoredBody.SlotIndex - 1u].JoltId
         : JPH::BodyID();
-    const IgnoreBodyAndSensorsFilter BodyFilter(IgnoredId, true);
+    const ExcludeBodySensorFilter BodyFilter(IgnoredId, true);
 
     Runtime->JoltWorld->GetNarrowPhaseQuery().CastShape(
         ShapeCast,

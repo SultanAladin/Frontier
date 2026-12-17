@@ -11,7 +11,7 @@
 #include "Engine/Constants/MathConstants.h"
 #include "Engine/GeometrySpace/Analysis/CurvatureAnalysis.h"
 #include "Engine/MaterialSpace/EnergyCompensation/DirectionalAlbedoIntegral.h"
-#include "Engine/MaterialSpace/Scattering/BlackbodyEmission.h"
+#include "Engine/MaterialSpace/Scattering/BlackbodyRadiance.h"
 #include "Engine/Mathematics/LinearColors.h"
 #include "Engine/ColourSpace/TransferFunction.h"
 
@@ -108,7 +108,7 @@ Mathematics::LinearRGB LinearCosineLightIntegration::EvaluateVisibilityGatedQuad
     const AnalyticResolvedSurfaceSample&         HitSample,
     const MaterialSpace::SurfaceMaterial&        Mat,
     uint32_t                                     ActiveLobeMask,
-    const SpatialAcceleration::WideBoundingTree& SceneTree) noexcept
+    const SpatialAcceleration::WideBoundingNetwork& SceneTree) noexcept
 {
     const Mathematics::Axis3D QuadNormal = Mathematics::NormalizeAxis(
         Mathematics::EvaluateCross(AreaLight.RightTangent, AreaLight.UpBitangent), { 0.0f, 0.0f, -1.0f });
@@ -313,7 +313,7 @@ struct DirectEmissiveTri
 };
 
 [[nodiscard]] std::vector<DirectEmissiveTri> ExtractDirectEmissiveTriangles(
-    const SpatialAcceleration::WideBoundingTree&  SceneTree,
+    const SpatialAcceleration::WideBoundingNetwork&  SceneTree,
     const MaterialSpace::CompactMaterialRegister& MaterialRegister)
 {
     std::vector<DirectEmissiveTri> Out;
@@ -377,7 +377,7 @@ struct DirectEmissiveTri
     const AnalyticResolvedSurfaceSample&         HitSample,
     const MaterialSpace::SurfaceMaterial&        Mat,
     uint32_t                                     ActiveLobeMask,
-    const SpatialAcceleration::WideBoundingTree& SceneTree) noexcept
+    const SpatialAcceleration::WideBoundingNetwork& SceneTree) noexcept
 {
     const Mathematics::Axis3D Nrm = HitSample.TangentFrame.NormalZ;
     // Reject pixels behind emitter plane or entirely below emitter horizon
@@ -540,7 +540,7 @@ DirectLightingOutput LinearCosineLightIntegration::EvaluateDirectLightingFrame(
     std::span<const RigidClusterInstance>         Instances,
     const VisibilityBufferTargets&                VisibilityTargets,
     const MaterialSpace::CompactMaterialRegister& MaterialRegister,
-    const SpatialAcceleration::WideBoundingTree&  SceneTree,
+    const SpatialAcceleration::WideBoundingNetwork&  SceneTree,
     const SolarDirectionalSource&                 Sun,
     std::span<const PolygonalAreaQuadLight>       AreaLights,
     const OrthographicShadowCascade*              OptionalFineClip,
@@ -570,7 +570,7 @@ DirectLightingOutput LinearCosineLightIntegration::EvaluateDirectLightingFrameWi
     std::span<const RigidClusterInstance>                   Instances,
     const VisibilityBufferTargets&                          VisibilityTargets,
     const MaterialSpace::CompactMaterialRegister&           MaterialRegister,
-    const SpatialAcceleration::WideBoundingTree&            SceneTree,
+    const SpatialAcceleration::WideBoundingNetwork&            SceneTree,
     const SolarDirectionalSource&                           Sun,
     std::span<const PolygonalAreaQuadLight>                 AreaLights,
     const OrthographicShadowCascade*                        OptionalFineClip,

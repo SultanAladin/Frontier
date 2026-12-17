@@ -11,7 +11,7 @@
 
 #include "Engine/GeometricRaster/Compute/ComputeDispatchEncoder.h"
 #include "Engine/GeometricRaster/VulkanInterchange.h"
-#include "Engine/MaterialSpace/Dynamic/DynamicMaterialRecipe.h"
+#include "Engine/MaterialSpace/Dynamic/DynamicMaterialSpecification.h"
 #include "Engine/Mathematics/AxisCoordinates.h"
 
 #include <cstdint>
@@ -82,9 +82,9 @@ public:
 
     [[nodiscard]] bool QueryVulkanReady() const noexcept { return GpuReady; }
 
-    // 📝 Render any modular DynamicMaterialRecipe using Direct Studio OpenPBR (Full 10-lobe BSDF + Studio IBL, NO GI)
+    // 📝 Render any modular DynamicMaterialSpecification using Direct Studio OpenPBR (Full 10-lobe BSDF + Studio IBL, NO GI)
     [[nodiscard]] PreviewRenderResult RenderPreview(
-        const MaterialSpace::Dynamic::DynamicMaterialRecipe& Recipe,
+        const MaterialSpace::Dynamic::DynamicMaterialSpecification& Recipe,
         const MaterialSpace::Dynamic::DynamicParameterBlock& Parameters,
         PreviewSpecimenGeometry                              Specimen,
         PreviewRenderMode                                    RenderMode,
@@ -104,7 +104,7 @@ public:
 
     // 📝 Deterministic CPU Direct Studio OpenPBR renderer exercising exact 10-lobe OpenPbrSurfaceScattering + DynamicSurfaceResolver
     [[nodiscard]] static PreviewRenderResult RenderPreviewCpuReference(
-        const MaterialSpace::Dynamic::DynamicMaterialRecipe& Recipe,
+        const MaterialSpace::Dynamic::DynamicMaterialSpecification& Recipe,
         const MaterialSpace::Dynamic::DynamicParameterBlock& Parameters,
         PreviewSpecimenGeometry                              Specimen,
         const PreviewCameraSetup&                            Camera,

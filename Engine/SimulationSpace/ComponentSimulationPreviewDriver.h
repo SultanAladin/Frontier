@@ -2,7 +2,7 @@
                                                 COMPONENTSIMULATIONPREVIEWDRIVER.H
 ============================================================================================================================================*/
 // 🧩 Phase D32 Live Play/Pause/Resume/Stop/Reset 5-domain simulation preview driver bridging any ComponentClassDefinition
-//    to SimulationCoordinatorExtension inside Lifecycle::LifecycleSequence with on-demand deformable render surface extraction.
+//    to SimulationExtension inside Lifecycle::LifecycleSequence with on-demand deformable render surface extraction.
 // Reference: Documentation/Plans/DeformableFemVatArchitecturePlan.md §4 (D32-D33)
 
 #pragma once
@@ -75,7 +75,7 @@ public:
     [[nodiscard]] bool ResumePreview() noexcept;
 
     /// Finalizes the LifecycleSequence and releases preview allocations.
-    void StopAndResetPreview() noexcept;
+    void ResetStoppedPreview() noexcept;
 
     /// Edit-mode / preview fast-skip toggle (when false, StepPreview returns immediately in 0.00 ms).
     void               SetShouldUpdate(bool shouldUpdate) noexcept;
@@ -99,7 +99,7 @@ public:
     /// Builds current world-space deformed triangle surfaces for all active SoftBody instances in the preview.
     [[nodiscard]] std::vector<PreviewSurfaceSnapshot> ExtractDeformableRenderSurfaces() const;
 
-    [[nodiscard]] const SimulationCoordinatorExtension* InspectCoordinator() const noexcept { return Coordinator_.get(); }
+    [[nodiscard]] const SimulationExtension* InspectCoordinator() const noexcept { return Coordinator_.get(); }
 
 private:
     PreviewRunStatus                                RunStatus_      = PreviewRunStatus::Idle;
@@ -110,7 +110,7 @@ private:
 #endif
     uint64_t                                        BoundRevision_  = 0ull;
     PrefabAssemblyReport                            AssemblyReport_ {};
-    std::unique_ptr<SimulationCoordinatorExtension> Coordinator_    {};
+    std::unique_ptr<SimulationExtension> Coordinator_    {};
     std::unique_ptr<Lifecycle::LifecycleSequence>   Sequence_       {};
 };
 

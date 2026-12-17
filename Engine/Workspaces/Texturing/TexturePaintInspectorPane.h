@@ -1,7 +1,7 @@
 /*==========================================================================================================================================
                                                     TEXTUREPAINTINSPECTORPANE.H
 ==========================================================================================================================================*/
-// 🎛️ Right-docked Layer Inspector: identity block, 3 metric tiles, Layer properties, Gradient points, 5-group ChannelStack & Mask controls.
+// 🧩 Right-docked Layer Inspector: identity block, 3 metric tiles, Layer properties, Gradient points, 5-group ChannelStack & Mask controls.
 
 #pragma once
 

@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                          DOCUMENTCONTAINERCODEC.H
 ============================================================================================================================================*/
-// 🧩 Sectioned Document Container codec (UTF-8 PascalCase TOML header + 64B-aligned binary sections) with mmap, ExecutionChannels & AssetStreamThread
+// 🧩 Sectioned Document Container codec (UTF-8 PascalCase TOML header + 64B-aligned binary sections) with mmap, ExecutionChannels & DocumentStreamThread
 
 #pragma once
 
@@ -12,7 +12,7 @@
 #include "Engine/Serialization/Container/MemoryMappedFileView.h"
 #include "Engine/Serialization/Container/SuffixRegistry.h"
 #include "Engine/Threading/Tasks/ExecutionChannels.h"
-#include "Engine/Threading/Threads/Streaming/AssetStreamThread.h"
+#include "Engine/Threading/Threads/Streaming/DocumentStreamThread.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -160,12 +160,12 @@ public:
         std::string&                  OutDiagnostic,
         Threading::ExecutionChannels* OptionalChannels = nullptr);
 
-    // ③ Async storage-aware slice streaming via AssetStreamThread + parallel FNV-1a verification on ExecutionChannels
+    // ③ Async storage-aware slice streaming via DocumentStreamThread + parallel FNV-1a verification on ExecutionChannels
     [[nodiscard]] static bool StreamSectionsViaAssetThread(
         const std::filesystem::path&       SourcePath,
         const DocumentHeaderSummary&       Header,
         std::span<const std::string_view>  RequestedSectionIdentifiers,
-        Threading::AssetStreamThread&      StreamThread,
+        Threading::DocumentStreamThread&      StreamThread,
         std::vector<BinarySectionBlock>&   OutLoadedSections,
         std::string&                       OutDiagnostic,
         Threading::ExecutionChannels*      OptionalChannels = nullptr);

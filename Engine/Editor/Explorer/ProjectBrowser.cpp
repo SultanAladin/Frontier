@@ -1462,17 +1462,17 @@ void ProjectBrowser::Render(Rectangle2D ViewportBounds, double DeltaSeconds, flo
     const Point2D PhysicalMouse { Io.MousePos.x, Io.MousePos.y };
 
     uint64_t BrowserSig = 14695981039346656037ull;
-    BrowserSig = RetainedCanvasCache::MixHash(BrowserSig, static_cast<uint64_t>(ActiveTheme));
-    BrowserSig = RetainedCanvasCache::MixHash(BrowserSig, static_cast<uint64_t>(ActiveFilter));
-    BrowserSig = RetainedCanvasCache::MixHash(BrowserSig, static_cast<uint64_t>(ActiveInspectorTab));
-    BrowserSig = RetainedCanvasCache::MixHash(BrowserSig, static_cast<uint64_t>(static_cast<uint32_t>(ActiveEntryIndex + 1)));
-    BrowserSig = RetainedCanvasCache::MixHash(BrowserSig, static_cast<uint64_t>(ActiveViewIndex));
-    BrowserSig = RetainedCanvasCache::MixHash(BrowserSig, static_cast<uint64_t>(ActiveRevisionIndex));
-    BrowserSig = RetainedCanvasCache::MixHash(BrowserSig, static_cast<uint64_t>(SortModeIndex));
-    BrowserSig = RetainedCanvasCache::MixHash(BrowserSig, static_cast<uint64_t>(static_cast<int32_t>(ReaderZoomPercent * 10.0f)));
-    BrowserSig = RetainedCanvasCache::MixHash(BrowserSig, static_cast<uint64_t>(static_cast<int32_t>(LibraryScrollY * 4.0f)));
-    BrowserSig = RetainedCanvasCache::MixHash(BrowserSig, Collection.size());
-    BrowserSig = RetainedCanvasCache::MixHash(
+    BrowserSig = RetainedCanvasRepository::MixHash(BrowserSig, static_cast<uint64_t>(ActiveTheme));
+    BrowserSig = RetainedCanvasRepository::MixHash(BrowserSig, static_cast<uint64_t>(ActiveFilter));
+    BrowserSig = RetainedCanvasRepository::MixHash(BrowserSig, static_cast<uint64_t>(ActiveInspectorTab));
+    BrowserSig = RetainedCanvasRepository::MixHash(BrowserSig, static_cast<uint64_t>(static_cast<uint32_t>(ActiveEntryIndex + 1)));
+    BrowserSig = RetainedCanvasRepository::MixHash(BrowserSig, static_cast<uint64_t>(ActiveViewIndex));
+    BrowserSig = RetainedCanvasRepository::MixHash(BrowserSig, static_cast<uint64_t>(ActiveRevisionIndex));
+    BrowserSig = RetainedCanvasRepository::MixHash(BrowserSig, static_cast<uint64_t>(SortModeIndex));
+    BrowserSig = RetainedCanvasRepository::MixHash(BrowserSig, static_cast<uint64_t>(static_cast<int32_t>(ReaderZoomPercent * 10.0f)));
+    BrowserSig = RetainedCanvasRepository::MixHash(BrowserSig, static_cast<uint64_t>(static_cast<int32_t>(LibraryScrollY * 4.0f)));
+    BrowserSig = RetainedCanvasRepository::MixHash(BrowserSig, Collection.size());
+    BrowserSig = RetainedCanvasRepository::MixHash(
         BrowserSig,
         (LeftRailCollapsed ? 1ull : 0ull) |
         (RightPaneCollapsed ? 2ull : 0ull) |
@@ -1484,11 +1484,11 @@ void ProjectBrowser::Render(Rectangle2D ViewportBounds, double DeltaSeconds, flo
         (static_cast<uint64_t>(FormatPreferredApp[2]) << 16u));
     for (std::size_t I = 0u; I < SearchInput.Length; ++I)
     {
-        BrowserSig = RetainedCanvasCache::MixHash(BrowserSig, static_cast<uint8_t>(SearchInput.Text[I]));
+        BrowserSig = RetainedCanvasRepository::MixHash(BrowserSig, static_cast<uint8_t>(SearchInput.Text[I]));
     }
     for (std::size_t I = 0u; I < CommentInput.Length; ++I)
     {
-        BrowserSig = RetainedCanvasCache::MixHash(BrowserSig, static_cast<uint8_t>(CommentInput.Text[I]));
+        BrowserSig = RetainedCanvasRepository::MixHash(BrowserSig, static_cast<uint8_t>(CommentInput.Text[I]));
     }
 
     const bool ForceBrowserRebuild =

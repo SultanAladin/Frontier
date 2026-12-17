@@ -1,6 +1,6 @@
 # SolidArc Parametric B-Rep Commercial Production Equipment & Studio Lobby Integration Report
 
-**Scope**: Genuine parametric SolidArc B-rep CAD authoring (`SketcherDocument` / `FeatureTree` / `Engine/GeometrySpace/Parametric`), unified `.solidarc` container compilation, `'BSDF'` signed distance field verification, and live Vulkan 1.3 Global Illumination studio lobby integration across `Projects/AutoSpace` (`Lobby1CycloramaLevel` and `Lobby2ForestStageLevel`) for commercial automotive photography and motion-control cinematography equipment.
+**Scope**: Genuine parametric SolidArc B-rep CAD authoring (`SketcherDocument` / `FeatureNetwork` / `Engine/GeometrySpace/Parametric`), unified `.solidarc` container compilation, `'BSDF'` signed distance field verification, and live Vulkan 1.3 Global Illumination studio lobby integration across `Projects/AutoSpace` (`Lobby1CycloramaLevel` and `Lobby2ForestSceneLevel`) for commercial automotive photography and motion-control cinematography equipment.
 
 **Date**: 2026-12-02  
 **Repository**: `egoistm1inbox/Frontier` (`arena/8c8b8135-frontier`)  
@@ -15,10 +15,10 @@ Every production equipment asset is constructed strictly through SolidArc's exac
 | Layer | Files | Responsibility |
 | :--- | :--- | :--- |
 | **Parametric B-Rep Equipment Authoring** | `Engine/Workspaces/ParametricSketcher/Document/SolidArcProductionEquipment.{h,cpp}` | Deterministic parametric `SketcherDocument` builders for all 12 commercial studio production assets (`CinemaCamera`, `FluidHeadTripod`, `StraightDollyTrack`, `CurvedDollyTrack`, `TrackDollyCarriage`, `AssembledTrackCameraRig`, `BarnDoorFresnel`, `WheeledLightStand`, `OverheadSoftboxBank`, `OctabankStrobe`, `LedRimPanel`, `ParabolicUmbrella`), complete with `[Appearance.BodyMatcaps]` and `[Captions]`. |
-| **Unified `.solidarc` Codec Enhancement** | `Engine/GeometrySpace/Parametric/Exchange/SolidArcFieldCompiler.h`, `Engine/Codecs/SolidArcContainerCodec.cpp` | Adds `BakeSurfaceDistanceField` control on `SolidArcCompileSettings` (default `true` for 100% compatibility) so validation suites audit exact `'BSDF'` Generalized Winding Number sign accuracy in memory while emitting compact runtime `.solidarc` containers (`TOML FeatureTree + EmbeddedGeometrySpace + EmbeddedParametricCurves`). |
-| **CAD Validation & Vulkan MatCap Renderer** | `Exhibits/ParametricSketcher/SolidArcProductionEquipmentValidation.cpp` | Regenerates all 12 `FeatureTree` documents, verifies `SoundCondition == true`, validates TOML roundtrip parity, audits `'BSDF'` sign agreement (`98.4%–100.0%`), writes `.solidarc` files to `Content/SolidArc/ProductionEquipment/`, and renders 17 GPU MatCap views plus `CommercialProductionSuiteSheet.png`. |
-| **Multi-Material `AutoSpace` Container Loader** | `Projects/AutoSpace/Source/Geometry/StudioProceduralSurface.{h,cpp}` | `ConstructSolidArcEquipmentSurface` decodes and caches `.solidarc` runtime documents, maps per-body `[Appearance.BodyMatcaps]` directly to `StudioMaterialCode` slots, and articulates luminaire/camera pitch exclusively on optical head bodies around the yoke trunnion axis (`PitchPivotZ`) while keeping mounting spigots and stirrup yokes plumb. |
-| **Studio Lobby Scene Wiring & Disk Baking** | `Projects/AutoSpace/Source/Levels/Lobby1CycloramaLevel.cpp`, `Projects/AutoSpace/Source/Levels/Lobby2ForestStageLevel.cpp`, `Exhibits/AutoSpaceStudioValidation.cpp` | Wires all 5 commercial lighting rigs, wheeled junior stands, stationary fluid-head tripods, cinema cameras, and the C1-joined Modular Straight + 45° Curved Cinema Dolly Track Rig into `AutoSpace` Lobbies 1 & 2 and bakes native `.WorldSpace` / `.GeometrySpace` archives. |
+| **Unified `.solidarc` Codec Enhancement** | `Engine/GeometrySpace/Parametric/Exchange/SolidArcFieldCompiler.h`, `Engine/Codecs/SolidArcContainerCodec.cpp` | Adds `BakeSurfaceDistanceField` control on `SolidArcCompileSettings` (default `true` for 100% compatibility) so validation suites audit exact `'BSDF'` Generalized Winding Number sign accuracy in memory while emitting compact runtime `.solidarc` containers (`TOML FeatureNetwork + EmbeddedGeometrySpace + EmbeddedParametricCurves`). |
+| **CAD Validation & Vulkan MatCap Renderer** | `Exhibits/ParametricSketcher/SolidArcProductionEquipmentValidation.cpp` | Regenerates all 12 `FeatureNetwork` documents, verifies `SoundCondition == true`, validates TOML roundtrip parity, audits `'BSDF'` sign agreement (`98.4%–100.0%`), writes `.solidarc` files to `Content/SolidArc/ProductionEquipment/`, and renders 17 GPU MatCap views plus `CommercialProductionSuiteSheet.png`. |
+| **Multi-Material `AutoSpace` Container Loader** | `Projects/AutoSpace/Source/Geometry/WorkspaceProceduralSurface.{h,cpp}` | `ConstructSolidArcEquipmentSurface` decodes and caches `.solidarc` runtime documents, maps per-body `[Appearance.BodyMatcaps]` directly to `StudioMaterialCode` slots, and articulates luminaire/camera pitch exclusively on optical head bodies around the yoke trunnion axis (`PitchPivotZ`) while keeping mounting spigots and stirrup yokes plumb. |
+| **Studio Lobby Scene Wiring & Disk Baking** | `Projects/AutoSpace/Source/Levels/Lobby1CycloramaLevel.cpp`, `Projects/AutoSpace/Source/Levels/Lobby2ForestSceneLevel.cpp`, `Exhibits/AutoSpaceWorkspaceValidation.cpp` | Wires all 5 commercial lighting rigs, wheeled junior stands, stationary fluid-head tripods, cinema cameras, and the C1-joined Modular Straight + 45° Curved Cinema Dolly Track Rig into `AutoSpace` Lobbies 1 & 2 and bakes native `.WorldSpace` / `.GeometrySpace` archives. |
 
 ---
 
@@ -35,7 +35,7 @@ Authoring intricate multi-feature mechanical assemblies through exact General Fu
 
 ## ✅ 3. Validated SolidArc Equipment Metrics (`12 / 12` Passing)
 
-All 12 `.solidarc` documents pass `SolidArcProductionEquipmentValidation` with `SoundCondition == true`, lossless TOML `FeatureTree` roundtrip, watertight `PolygonNetwork` + `ParametricCurves` decode, and audited `'BSDF'` sign agreement:
+All 12 `.solidarc` documents pass `SolidArcProductionEquipmentValidation` with `SoundCondition == true`, lossless TOML `FeatureNetwork` roundtrip, watertight `PolygonNetwork` + `ParametricCurves` decode, and audited `'BSDF'` sign agreement:
 
 | Document Identifier | Container File | Feature Steps | B-Rep Bodies | CAD Faces | CAD Edges | Runtime Tris | `'BSDF'` Sign Match | Container Size |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -66,7 +66,7 @@ All 12 `.solidarc` documents pass `SolidArcProductionEquipmentValidation` with `
 | :--- | :--- | :--- |
 | `SolidArcProductionEquipmentValidation` | **12 / 12 Passed** | All 12 `.solidarc` B-rep documents manifold (`SoundCondition == true`), `'BSDF'` sign `98.4%–100.0%` |
 | `NativeSpaceResourceRoundTripValidation` | **Passed=30, Failed=0** | All 4 `AutoSpace` lobbies baked (`93` `.GeometrySpace` files, `29.65 MB`), Procedural vs Disk-Loaded Vulkan GI **`RMSE = 0.00000`** |
-| `AutoSpaceStudioValidation` | **Passed=36, Failed=0** | Lobby 1 (`53` Outliner rows, `38` surfaces), Lobby 2 (`43` rows, `30` surfaces, `276` occluded dust sprites), Lobby 3 (`43` rows) |
+| `AutoSpaceWorkspaceValidation` | **Passed=36, Failed=0** | Lobby 1 (`53` Outliner rows, `38` surfaces), Lobby 2 (`43` rows, `30` surfaces, `276` occluded dust sprites), Lobby 3 (`43` rows) |
 | `AutoSpace --verify --frames=1` | **Exit 0** | Standalone `AutoSpace` game executable boots and presents cleanly |
 
 ### 4.1 SolidArc GPU MatCap Proof Sheet (`12` Authored CAD Documents)

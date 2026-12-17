@@ -42,7 +42,7 @@ struct SpecularSecondaryGiContext
 {
     const GlobalIllumination::StokesContourIrradianceSequence* StokesIrradiance = nullptr;
     const GlobalIllumination::SurfelRadiosityLatticeSequence*  SurfelLattice    = nullptr;
-    const SpatialAcceleration::CompressedWideTree*             SceneBvh         = nullptr;
+    const SpatialAcceleration::CompressedWideNetwork*             SceneBvh         = nullptr;
     GlobalIllumination::StokesContourTierSettings              StokesSettings   {};
     GlobalIllumination::SurfelLatticeTierSettings              SurfelSettings   {};
 };
@@ -73,7 +73,7 @@ public:
         std::span<const AnalyticResolvedSurfaceSample>  PrimarySamples,
         const MaterialSpace::CompactMaterialRegister&   MaterialRegister,
         std::span<const MaterialSpace::BounceSlabEntry> BounceSummaries,
-        const SpatialAcceleration::WideBoundingTree&    SceneTree,
+        const SpatialAcceleration::WideBoundingNetwork&    SceneTree,
         const SolarDirectionalSource&                   Sun,
         Mathematics::LinearRGB                          SkyRadiance = { 0.16f, 0.22f, 0.34f },
         std::span<const PolygonalAreaQuadLight>         AreaLights  = {},
@@ -87,7 +87,7 @@ public:
         std::span<const AnalyticResolvedSurfaceSample>  PrimarySamples,
         const MaterialSpace::CompactMaterialRegister&   MaterialRegister,
         std::span<const MaterialSpace::BounceSlabEntry> BounceSummaries,
-        const SpatialAcceleration::WideBoundingTree&    SceneTree,
+        const SpatialAcceleration::WideBoundingNetwork&    SceneTree,
         const SolarDirectionalSource&                   Sun,
         Mathematics::LinearRGB                          SkyRadiance = { 0.16f, 0.22f, 0.34f },
         std::span<const PolygonalAreaQuadLight>         AreaLights  = {},

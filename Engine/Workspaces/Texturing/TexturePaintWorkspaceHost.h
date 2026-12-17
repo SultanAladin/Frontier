@@ -1,8 +1,10 @@
+/*========================================================================================================================================
+                                                        TEXTUREPAINTWORKSPACEHOST.H
+========================================================================================================================================*/
+// 🧩 TexturePaintWorkspaceHost — 3-column GPU studio dock (Outliner | 3D & UV Paint Viewport | Layer Inspector) + Brush/Stamp Studio,
+
 #pragma once
-/*==========================================================================================================================================
-                                                   TEXTUREPAINTWORKSPACEHOST.H
-==========================================================================================================================================*/
-// 🏛️ TexturePaintWorkspaceHost — 3-column GPU studio dock (Outliner | 3D & UV Paint Viewport | Layer Inspector) + Brush/Stamp Studio,
+
 //    live Vulkan 1.3 + .slang VulkanTexturePaintRasterizer, ContentBrowser integration, .PaintSpace / .TextureSpace / PBR PNG I/O,
 //    and zero-copy GPU Stamp / Pattern / Baking bridges.
 

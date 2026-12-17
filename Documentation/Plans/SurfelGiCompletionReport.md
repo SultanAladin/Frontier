@@ -31,7 +31,7 @@
 [Gizmo Drag on Dynamic Emissive Orb (fx-emissive-orb, Radius = 0.24 m)]
    │
    ├──► WHILE MOVING (+ 6 Settle Ticks ≈ 50 ms after release):
-   │      SurfelGiRenderPass.cpp:2199  ──► GeomMoved = true, ShadowSettleFramesRemaining = 6
+   │      SurfelGiRasterization.cpp:2199  ──► GeomMoved = true, ShadowSettleFramesRemaining = 6
    │      SurfelDirectLighting.slang:318 ► LockLocalCenter = (GeomMoved || ShadowSettle) == TRUE
    │      ComputeDeterministicShadowXi() ► Returns constant Xi = float2(0.5, 0.5) for EVERY pixel!
    │         • AreaQuad (Cat 0): TargetPos = Center + 0*U + 0*V  (100% exact point light)

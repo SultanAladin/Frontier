@@ -6,10 +6,10 @@
 add_library(AutoSpaceProject STATIC
     Source/Policies/LobbyPolicy.cpp
     Source/Policies/AutoSpacePolicies.cpp
-    Source/Geometry/StudioProceduralSurface.cpp
-    Source/Levels/StudioLobbyWorldBuilder.cpp
+    Source/Geometry/WorkspaceProceduralSurface.cpp
+    Source/Levels/WorkspaceLobbyWorldBuilder.cpp
     Source/Levels/Lobby1CycloramaLevel.cpp
-    Source/Levels/Lobby2ForestStageLevel.cpp
+    Source/Levels/Lobby2ForestSceneLevel.cpp
     Source/Levels/Lobby3RacingGarageLevel.cpp
     Source/Levels/Lobby4TrainingGroundLevel.cpp
     Source/Levels/Lobby5EditorialBtsLevel.cpp
@@ -22,7 +22,7 @@ add_library(AutoSpaceProject STATIC
 if(FRONTIER_PROFILE STREQUAL "Editor")
     target_sources(AutoSpaceProject PRIVATE
         Source/Editor/AutoSpaceEditorSceneAdapter.cpp
-        Source/Serialization/AutoSpaceSpaceResourceArchive.cpp
+        Source/Serialization/AutoSpaceSpaceResourceRepository.cpp
     )
 endif()
 target_include_directories(AutoSpaceProject PUBLIC

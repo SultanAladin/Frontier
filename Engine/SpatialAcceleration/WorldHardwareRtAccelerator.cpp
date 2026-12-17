@@ -1,10 +1,11 @@
 /*============================================================================================================================================
                                                    WORLDHARDWARERTACCELERATOR.CPP
 ============================================================================================================================================*/
+// 🧩 Hardware ray-tracing acceleration structure construction and binding
 
 #include "Engine/SpatialAcceleration/WorldHardwareRtAccelerator.h"
-#include "Engine/Configuration/SystemHardwareProfile.h"
-#include "Engine/SpatialAcceleration/SharedAccelerationBakeCache.h"
+#include "Engine/Configuration/HostHardwareProfile.h"
+#include "Engine/SpatialAcceleration/SharedAccelerationRepository.h"
 
 #include <algorithm>
 #include <cstring>
@@ -37,7 +38,7 @@ bool WorldHardwareRtAccelerator::Initialize(GeometricRaster::VulkanInterchange& 
     }
 
     BoundDevice = &Device;
-    const auto HwProfile = Configuration::SystemHardwareProfile::Detect(&Device);
+    const auto HwProfile = Configuration::HostHardwareProfile::Detect(&Device);
     if (!HwProfile.TrueHardwareRayQuery ||
         vkCreateAccelerationStructureKHR == nullptr ||
         vkDestroyAccelerationStructureKHR == nullptr ||

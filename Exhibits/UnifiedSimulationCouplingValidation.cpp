@@ -7,7 +7,7 @@
 
 #include "Engine/GeometrySpace/Deformation/VertexMotionAtlasExporter.h"
 #include "Engine/Lifecycle/LifecycleSequence.h"
-#include "Engine/SimulationSpace/SimulationCoordinatorExtension.h"
+#include "Engine/SimulationSpace/SimulationExtension.h"
 
 #include <algorithm>
 #include <cmath>
@@ -336,7 +336,7 @@ int main()
           "D21: VehicleReadingConverter accurately transforms Z-up PhysicsSpace::VehicleReading & curb height");
 
     // ---------------------------------------------------------------------------------------------------------
-    // D22: Register SimulationCoordinatorExtension inside Frontier::Lifecycle::LifecycleSequence
+    // D22: Register SimulationExtension inside Frontier::Lifecycle::LifecycleSequence
     // ---------------------------------------------------------------------------------------------------------
     SimulationCoordinatorParameters coordParams {};
     coordParams.FixedStepHz            = 60.0f;
@@ -349,12 +349,12 @@ int main()
     coordParams.DeformableParameters.ShippedVertexAtlasPath = "EngineContent/Simulation/Deformables/SportTireFem.VertexAtlas";
     coordParams.DeformableParameters.EnableVehicleCoupling  = true;
 
-    SimulationCoordinatorExtension coord(coordParams);
+    SimulationExtension coord(coordParams);
     LifecycleSequence seq {};
     Check(seq.RegisterParticipant("SimulationCoordinator", coord) == 0u,
-          "D22: SimulationCoordinatorExtension registers into LifecycleSequence");
+          "D22: SimulationExtension registers into LifecycleSequence");
     Check(seq.Initialize() && coord.QueryInitialized(),
-          "D22: SimulationCoordinatorExtension initializes all 4 domains cleanly");
+          "D22: SimulationExtension initializes all 4 domains cleanly");
 
     // 1. Add shared ForceFields: directional crosswind (+X) + swirling RotationalColumn vortex
     {
@@ -410,7 +410,7 @@ int main()
     const uint32_t fernsId  = coord.AccessDeformables().AccessWorldRegistry().SpawnFromSoftBodyFile(
         "EngineContent/Simulation/Deformables/BotanicalFerns.SoftBody", { 2.35f, 1.78f, -1.35f }, "TrackFerns", &err);
     Check(bannerId != 0u && fernsId != 0u,
-          "D22: Multi-instance trackside .SoftBody assets spawned into SimulationCoordinatorExtension");
+          "D22: Multi-instance trackside .SoftBody assets spawned into SimulationExtension");
 
     coord.SyncVehicleFromPhysicsReading(physVehicle);
     coord.AssignCameraWorldPosition({ 4.10f, 2.35f, 4.95f });
@@ -434,7 +434,7 @@ int main()
     }
 
     const auto& tel = coord.InspectTelemetry();
-    Check(tel.CompletedTicks >= 39ull, "D22: SimulationCoordinatorExtension completes 40 fixed coupled ticks");
+    Check(tel.CompletedTicks >= 39ull, "D22: SimulationExtension completes 40 fixed coupled ticks");
     Check(tel.ActiveForceCount == 2u, "D22: Both shared ForceField nodes published wait-free to all domains");
     Check(tel.FluidStepCount >= 39ull && tel.FluidPeakDensity > 0.15f,
           "D22: 3D Eulerian Fluid solver produces sustained buoyant smoke/fire plume");

@@ -19,7 +19,7 @@
 #include "Engine/SimulationSpace/EditorSimulationAdapter.h"
 #include "Engine/SimulationSpace/WorldPhysicsExchange.h"
 #include "Source/Policies/LobbyPolicy.h"
-#include "Source/Serialization/AutoSpaceSpaceResourceArchive.h"
+#include "Source/Serialization/AutoSpaceSpaceResourceRepository.h"
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
@@ -70,7 +70,7 @@ void CheckCondition(bool Cond, const char* Label, const char* Detail = "")
     std::vector<AutoSpace::LobbyLoadedCameraPreset> Presets {};
     AutoSpace::LobbyArchiveSummary                  Summary {};
     const std::filesystem::path AutoSpaceRoot = RepoRoot / "Projects" / "AutoSpace";
-    return AutoSpace::AutoSpaceSpaceResourceArchive::LoadLobbyFromDisk(
+    return AutoSpace::AutoSpaceSpaceResourceRepository::LoadLobbyFromDisk(
         AutoSpaceRoot, Lobby, 960u, 540u, OutBundle, Presets, Summary, OutErr);
 }
 
@@ -520,7 +520,7 @@ int main()
     std::printf("\n[Section 5] Visual-Only 1,080-Tet 3D Neo-Hookean FEM Tyres & Vulkan SurfelGi Proof Render\n");
     {
         // 5A. Verify 1,080-tet LiveFem3D radial deflection, sidewall bulge & rigid alloy rim preservation
-        Deformable::VehicleTireDeformBridge FemTyreSolver {};
+        Deformable::VehicleTireDeformAdapter FemTyreSolver {};
         Deformable::VehicleTireLodPolicy Policy {};
         Policy.AllowAutoLodSwitch     = false;
         Policy.ReferenceCornerLoadN   = 3850.0f;

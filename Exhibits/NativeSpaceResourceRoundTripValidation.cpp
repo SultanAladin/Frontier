@@ -1,10 +1,10 @@
 /*============================================================================================================================================
                                                 NATIVESPACERESOURCEROUNDTRIPVALIDATION.CPP
 ============================================================================================================================================*/
-// Phase 4 Verification:
+// 🧩 Phase 4 Verification:
 //   1. Bakes all 4 AutoSpace Lobbies into native disk-backed .WorldSpace, .MaterialSpace,
 //      .GeometrySpace (with embedded true-signed LocalSignedDistanceVolume), and .PhotometrySpace files.
-//   2. Loads all 4 Lobbies directly from disk via AutoSpaceSpaceResourceArchive::LoadLobbyFromDisk.
+//   2. Loads all 4 Lobbies directly from disk via AutoSpaceSpaceResourceRepository::LoadLobbyFromDisk.
 //   3. Verifies embedded signed SDF volumes (negative interior samples + direct LocalSdfVolume adoption).
 //   4. Renders Procedural vs Disk-Loaded Lobby 1 side-by-side in Vulkan 1.3 GTX GDF GI proving visual parity.
 
@@ -12,7 +12,7 @@
 #include "Engine/GeometricRaster/GlobalIllumination/VulkanWorldRenderSequence.h"
 #include "Engine/GeometricRaster/VulkanInterchange.h"
 #include "Source/Gameplay/LobbyLifecycle.h"
-#include "Source/Serialization/AutoSpaceSpaceResourceArchive.h"
+#include "Source/Serialization/AutoSpaceSpaceResourceRepository.h"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
@@ -104,7 +104,7 @@ int main()
     {
         LobbyArchiveSummary BakeSummary {};
         std::string         BakeDiag {};
-        const bool BakeOk = AutoSpaceSpaceResourceArchive::BakeLobbyToDisk(
+        const bool BakeOk = AutoSpaceSpaceResourceRepository::BakeLobbyToDisk(
             RepoRoot, ProjectRoot, Lobby, BakeSummary, BakeDiag);
         if (!BakeOk)
         {
@@ -122,7 +122,7 @@ int main()
         std::vector<LobbyLoadedCameraPreset> DiskCameras {};
         LobbyArchiveSummary                  LoadSummary {};
         std::string                          LoadDiag {};
-        const bool LoadOk = AutoSpaceSpaceResourceArchive::LoadLobbyFromDisk(
+        const bool LoadOk = AutoSpaceSpaceResourceRepository::LoadLobbyFromDisk(
             ProjectRoot, Lobby, 320u, 180u, DiskBundle, DiskCameras, LoadSummary, LoadDiag);
         if (!LoadOk)
         {
@@ -149,7 +149,7 @@ int main()
         ProcVerifyPolicy.EnableEngineParticles    = false;
         LobbyLifecycle ProcVerifyLobby {};
         std::string    ProcVerifyDiag {};
-        const bool ProcInitOk = ProcVerifyLobby.InitializeAndBuild(RepoRoot, ProcVerifyPolicy, ProcVerifyDiag);
+        const bool ProcInitOk = ProcVerifyLobby.InitializeSceneLayout(RepoRoot, ProcVerifyPolicy, ProcVerifyDiag);
         bool ProcMoonVisible  = false;
         for (const auto& M : ProcVerifyLobby.InspectWorldScene().Atmosphere.Moons)
         {
@@ -187,7 +187,7 @@ int main()
     std::vector<LobbyLoadedCameraPreset> DiskLobby1Cams {};
     LobbyArchiveSummary                  DiskLobby1Summary {};
     std::string                          Diag {};
-    Tally.Verify(AutoSpaceSpaceResourceArchive::LoadLobbyFromDisk(
+    Tally.Verify(AutoSpaceSpaceResourceRepository::LoadLobbyFromDisk(
                      ProjectRoot, StudioLobbyId::StudioLobby1Cyclorama, RenderW, RenderH,
                      DiskLobby1, DiskLobby1Cams, DiskLobby1Summary, Diag),
                  "Loaded Lobby 1 Cyclorama directly from disk");
@@ -212,7 +212,7 @@ int main()
     ProcPolicy.EnableHeroVehiclePhysics = false;
     ProcPolicy.EnableEngineParticles    = false;
     LobbyLifecycle ProcBuilder {};
-    Tally.Verify(ProcBuilder.InitializeAndBuild(RepoRoot, ProcPolicy, Diag), "Built procedural Lobby 1 baseline");
+    Tally.Verify(ProcBuilder.InitializeSceneLayout(RepoRoot, ProcPolicy, Diag), "Built procedural Lobby 1 baseline");
 
     PerspectiveCameraBasis ProcCam = ProcBuilder.InspectCameraPresets().front().Camera;
     ProcCam.ViewportWidthPx        = RenderW;

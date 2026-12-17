@@ -14,7 +14,7 @@
 #include "Engine/Workspaces/ParametricSketcher/Document/SolidArcModularComponent.h"
 #include "Engine/Workspaces/ParametricSketcher/Document/SketcherReferenceSurface.h"
 #include "Engine/GeometrySpace/Parametric/Drawing/DrawingSheet.h"
-#include "Engine/GeometrySpace/Parametric/Feature/FeatureTree.h"
+#include "Engine/GeometrySpace/Parametric/Feature/FeatureNetwork.h"
 #include "Engine/GeometrySpace/Parametric/Local/FaceOperations.h"
 #include "Engine/GeometrySpace/Parametric/Sketch/SketchConstraining.h"
 #include "Engine/GeometrySpace/Parametric/Sketch/SketchCorner.h"
@@ -332,7 +332,7 @@ struct SketcherDimension
 
 struct SketcherHistoryEntry
 {
-    GeometrySpace::Parametric::FeatureTree              Tree     = {};                                        // [-] - Tree before the command
+    GeometrySpace::Parametric::FeatureNetwork              Tree     = {};                                        // [-] - Tree before the command
     std::map<std::string, std::string> Captions = {};                                        // [-] - Step captions before the command
     std::string                        Label    = {};                                        // [-] - Command caption
     SketcherAppearance                 Appearance = {};                                      // [-] - Matcaps before the command
@@ -396,7 +396,7 @@ struct SketcherDrawingSheetSettings
 struct SketcherDocument
 {
     std::string                                Title        = "Untitled";                    // [-] - Document caption
-    GeometrySpace::Parametric::FeatureTree                      Tree         = {};                            // [-] - Authored feature tree
+    GeometrySpace::Parametric::FeatureNetwork                      Tree         = {};                            // [-] - Authored feature tree
     std::map<std::string, std::string>         Captions     = {};                            // [-] - Step label → caption ("Sketch#1" → "Block1")
     std::unique_ptr<GeometrySpace::Parametric::ModelPartition>  Partition    = {};                            // [-] - Records of the last regeneration
     GeometrySpace::Parametric::RegenerationOutcome              Regeneration = {};                            // [-] - Last replay (body, names, step reports)
@@ -458,7 +458,7 @@ struct VehicleCurveFile;
 [[nodiscard]] SketcherCommandOutcome InsetSketcherSelection(SketcherDocument& Document, double Distance, double Depth);
 [[nodiscard]] SketcherCommandOutcome AssignSketcherParameter(SketcherDocument& Document, const std::string& Name, double Value);
 [[nodiscard]] SketcherCommandOutcome DeleteSketcherStep(SketcherDocument& Document, const std::string& Label);
-[[nodiscard]] SketcherCommandOutcome ReplaceSketcherTree(SketcherDocument& Document, GeometrySpace::Parametric::FeatureTree Tree,
+[[nodiscard]] SketcherCommandOutcome ReplaceSketcherTree(SketcherDocument& Document, GeometrySpace::Parametric::FeatureNetwork Tree,
                                                          std::map<std::string, std::string> Captions, const std::string& Label);
 
 // 💡 Drawing → sketch: the request becomes one Sketch step on its construction plane (caption "Line1", "Curve2", …).

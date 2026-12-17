@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                          FRONTIEROSUI.CPP
 ============================================================================================================================================*/
-// 1:1 C++20 UI widget toolkit, infographics, and Frontier OS shell chrome (Lock / Home / Drawer / Shade / Status / Nav / Overlays)
+// 🧩 1:1 C++20 UI widget toolkit, infographics, and Frontier OS shell chrome (Lock / Home / Drawer / Shade / Status / Nav / Overlays)
 
 #include "Engine/Components/Instrumentation/FrontierOsUi.h"
 

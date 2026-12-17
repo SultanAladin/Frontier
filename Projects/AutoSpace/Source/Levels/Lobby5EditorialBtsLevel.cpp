@@ -7,7 +7,7 @@
 //                                                        INCLUDES
 //------------------------------------------------------------------------------------------------------------------------
 
-#include "Source/Levels/StudioLobbyWorldBuilder.h"
+#include "Source/Levels/WorkspaceLobbyWorldBuilder.h"
 
 #include "Engine/Constants/MathConstants.h"
 

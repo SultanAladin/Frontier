@@ -79,7 +79,7 @@ inline void ConstructOrthonormalBasisLocal(
 }
 
 [[nodiscard]] float EvaluateBvhSegmentVisibilityLocal(
-    const SpatialAcceleration::CompressedWideTree& SceneBvh,
+    const SpatialAcceleration::CompressedWideNetwork& SceneBvh,
     Mathematics::Axis3D                            ShadingPos,
     Mathematics::Axis3D                            ShadingNormal,
     Mathematics::Axis3D                            TargetPos) noexcept
@@ -104,7 +104,7 @@ inline void ConstructOrthonormalBasisLocal(
     Mathematics::Axis3D                            ShadingNormal,
     Mathematics::Axis3D                            TargetPos,
     float                                          /*SourceRadius*/,
-    const SpatialAcceleration::CompressedWideTree* SceneBvh,
+    const SpatialAcceleration::CompressedWideNetwork* SceneBvh,
     const StokesContourTierSettings&               /*Settings*/) noexcept
 {
     if (SceneBvh == nullptr)
@@ -118,7 +118,7 @@ inline void ConstructOrthonormalBasisLocal(
     const EmissiveLuminaireCluster&                Cluster,
     Mathematics::Axis3D                            ShadingPos,
     Mathematics::Axis3D                            ShadingNormal,
-    const SpatialAcceleration::CompressedWideTree* SceneBvh,
+    const SpatialAcceleration::CompressedWideNetwork* SceneBvh,
     const StokesContourTierSettings&               /*Settings*/) noexcept
 {
     if (SceneBvh == nullptr)
@@ -139,7 +139,7 @@ inline void ConstructOrthonormalBasisLocal(
     Mathematics::Axis3D                            PatchPos,
     Mathematics::Axis3D                            PatchNormal,
     std::span<const PolygonalAreaQuadLight>        AreaLights,
-    const SpatialAcceleration::CompressedWideTree* SceneBvh,
+    const SpatialAcceleration::CompressedWideNetwork* SceneBvh,
     const StokesContourTierSettings&               Settings) noexcept
 {
     Mathematics::LinearRGB Total { 0.0f, 0.0f, 0.0f };
@@ -252,7 +252,7 @@ void StokesContourIrradianceSequence::BuildFromScene(
     std::span<const SpatialAcceleration::RayTrianglePrimitive> Primitives,
     std::span<const Mathematics::LinearRGB>                    MaterialDiffuseAlbedos,
     std::span<const Mathematics::LinearRGB>                    MaterialEmissiveRadiance,
-    const SpatialAcceleration::CompressedWideTree*             SceneBvh,
+    const SpatialAcceleration::CompressedWideNetwork*             SceneBvh,
     const StokesContourTierSettings&                           Settings)
 {
     EmissiveTriangles.clear();
@@ -505,7 +505,7 @@ void StokesContourIrradianceSequence::BuildFromScene(
 Mathematics::LinearRGB StokesContourIrradianceSequence::EvaluateDirectEmissiveIrradiance(
     Mathematics::Axis3D                            ShadingPos,
     Mathematics::Axis3D                            ShadingNormal,
-    const SpatialAcceleration::CompressedWideTree* SceneBvh,
+    const SpatialAcceleration::CompressedWideNetwork* SceneBvh,
     const StokesContourTierSettings&               Settings) const noexcept
 {
     if (EmissiveTriangles.empty())
@@ -558,7 +558,7 @@ Mathematics::LinearRGB StokesContourIrradianceSequence::EvaluateDirectEmissiveIr
 Mathematics::LinearRGB StokesContourIrradianceSequence::EvaluateIndirectBounceIrradiance(
     Mathematics::Axis3D                            ShadingPos,
     Mathematics::Axis3D                            ShadingNormal,
-    const SpatialAcceleration::CompressedWideTree* SceneBvh,
+    const SpatialAcceleration::CompressedWideNetwork* SceneBvh,
     const StokesContourTierSettings&               Settings) const noexcept
 {
     Mathematics::LinearRGB BounceIrrad { 0.0f, 0.0f, 0.0f };
@@ -601,7 +601,7 @@ Mathematics::LinearRGB StokesContourIrradianceSequence::EvaluateIndirectBounceIr
 Mathematics::LinearRGB StokesContourIrradianceSequence::EvaluateTotalIrradiance(
     Mathematics::Axis3D                            ShadingPos,
     Mathematics::Axis3D                            ShadingNormal,
-    const SpatialAcceleration::CompressedWideTree* SceneBvh,
+    const SpatialAcceleration::CompressedWideNetwork* SceneBvh,
     const StokesContourTierSettings&               Settings) const noexcept
 {
     return EvaluateDirectEmissiveIrradiance(ShadingPos, ShadingNormal, SceneBvh, Settings)

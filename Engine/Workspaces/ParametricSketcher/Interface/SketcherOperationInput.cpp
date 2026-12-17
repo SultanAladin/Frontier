@@ -1,6 +1,7 @@
 /*============================================================================================================================================
                                                       SKETCHEROPERATIONINPUT.CPP
 ============================================================================================================================================*/
+// 🧩 Modal parametric sketching operation input routing
 
 #include "Engine/Workspaces/ParametricSketcher/Interface/SketcherOperationInput.h"
 

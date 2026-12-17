@@ -11,7 +11,7 @@
 #include "Engine/GeometrySpace/Parametric/Exchange/StepExchange.h"
 #include "Engine/GeometrySpace/Parametric/Exchange/ExchangePath.h"
 
-#include "Engine/GeometrySpace/Parametric/Containment/FaceDomain.h"
+#include "Engine/GeometrySpace/Parametric/Containment/FaceParameterScope.h"
 #include "Engine/GeometrySpace/Parametric/Geometry/CurveGeometry.h"
 #include "Engine/GeometrySpace/Parametric/Geometry/NurbsCarrier.h"
 #include "Engine/GeometrySpace/Parametric/Geometry/SurfaceGeometry.h"
@@ -391,7 +391,7 @@ StepExport WriteStep(const ModelPartition& Partition, const std::vector<BodyToke
                 {
                     const FaceProfile&     FaceRecord = Partition.Faces.Resolve(Face);
                     const SurfaceGeometry& Surface    = Partition.Surfaces.Resolve(FaceRecord.Surface);
-                    const FaceDomain       Domain     = DescribeFaceDomain(Partition, Face);
+                    const FaceParameterScope       Domain     = DescribeFaceDomain(Partition, Face);
                     const std::optional<Vector2> Interior = LocateFaceInterior(Domain);
                     if (!Interior) { Out.Refusal = "STEP: a face has no interior point to orient it"; return Finish(); }
 

@@ -14,7 +14,7 @@
 | `ShowcaseGalleryScene.h` | Default & Blank World Scenes (ControlVehicle default, Ground Plane & Clear Sky blank) with Outliner synchronization & interactive asset placement |
 | `SpecularReflectionSequence.cpp` | BVH4 specular raytracing, analytical sky dome fallback, and chromatic dielectric refraction |
 | `SpecularReflectionSequence.h` | BVH4 specular raytracing, analytical sky dome fallback, and chromatic dielectric refraction |
-| `StokesContourIrradianceSequence.cpp` | Order 2 boundary-only Stokes polygonal contour irradiance with 1-bounce diffuse radiosity & `CompressedWideTree` / local-SDF visibility |
+| `StokesContourIrradianceSequence.cpp` | Order 2 boundary-only Stokes polygonal contour irradiance with 1-bounce diffuse radiosity & `CompressedWideNetwork` / local-SDF visibility |
 | `StokesContourIrradianceSequence.h` | Order 2 zero-bake Stokes contour diffuse GI sequence |
 | `SurfelRadiosityLatticeSequence.cpp` | Order 2 2-cascade sparse spatial-hashed L1 spherical-harmonic surfel radiosity lattice (`16 B` cells) with Chebyshev visibility |
 | `SurfelRadiosityLatticeSequence.h` | Order 2 sparse SH1 surfel radiosity lattice GI sequence |

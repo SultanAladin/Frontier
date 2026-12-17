@@ -67,14 +67,14 @@ using Kind = SketchConstraintCategory;
     return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - Start).count();
 }
 
-[[nodiscard]] double ParameterNamed(const FeatureTree& Tree, const std::string& Name)
+[[nodiscard]] double ParameterNamed(const FeatureNetwork& Tree, const std::string& Name)
 {
     for (const FeatureParameter& Parameter : Tree.Parameters) if (Parameter.Name == Name) return Parameter.Value;
     return 0.0;
 }
 
 // 📝 Labels are unique for the life of the document: the next ordinal follows the largest "#n" already used.
-[[nodiscard]] int NextStepOrdinal(const FeatureTree& Tree)
+[[nodiscard]] int NextStepOrdinal(const FeatureNetwork& Tree)
 {
     int Largest = 0;                                                                         // [-] - Largest ordinal in use
     for (const FeatureStep& Step : Tree.Steps)
@@ -132,7 +132,7 @@ using Kind = SketchConstraintCategory;
 
 struct TileAuthoring
 {
-    FeatureTree&       Tree;
+    FeatureNetwork&       Tree;
     const std::string& Caption;
 
     [[nodiscard]] std::string Named(const std::string& Suffix) const { return Caption + "." + Suffix; }
@@ -175,7 +175,7 @@ struct TileAuthoring
 // ① parameters ② sketch with a fixed origin and every placement bound ③ sweep step. Returns the caption.
 std::string AuthorTile(SketcherDocument& Document, const SketcherConstructRequest& Request, FeatureCombination Combination)
 {
-    FeatureTree&      Tree    = Document.Tree;
+    FeatureNetwork&      Tree    = Document.Tree;
     const char*       Stem    = SketcherConstructLabel(Request.Kind);
     const std::string Caption = NextCaption(Document, Stem);
     const int         Ordinal = NextStepOrdinal(Tree);
@@ -1685,7 +1685,7 @@ SketcherCommandOutcome DeleteSketcherStep(SketcherDocument& Document, const std:
     });
 }
 
-SketcherCommandOutcome ReplaceSketcherTree(SketcherDocument& Document, FeatureTree Tree, std::map<std::string, std::string> Captions,
+SketcherCommandOutcome ReplaceSketcherTree(SketcherDocument& Document, FeatureNetwork Tree, std::map<std::string, std::string> Captions,
                                            const std::string& Label)
 {
     return RunCommand(Document, Label, false, [&]() -> std::string
@@ -4190,7 +4190,7 @@ SketcherCommandOutcome RemoveSketcherBodies(SketcherDocument& Document, const st
 
 namespace
 {
-    [[nodiscard]] OrthonormalBasis ElevatedPlane(const FeatureTree& Tree, const FeatureStep& Step)
+    [[nodiscard]] OrthonormalBasis ElevatedPlane(const FeatureNetwork& Tree, const FeatureStep& Step)
     {
         OrthonormalBasis Plane = Step.Plane;
         Plane.Origin = Plane.Origin + Plane.ZAxis * EvaluateFeatureValue(Tree, Step.Elevation);
@@ -7152,7 +7152,7 @@ namespace
     }
 
     template <typename Visitor>
-    void VisitAllFeatureValues(FeatureTree& Tree, Visitor&& Visit)
+    void VisitAllFeatureValues(FeatureNetwork& Tree, Visitor&& Visit)
     {
         for (FeatureStep& Step : Tree.Steps)
         {

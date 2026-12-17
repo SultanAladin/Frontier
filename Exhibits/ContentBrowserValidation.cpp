@@ -14,7 +14,7 @@
 #include "Engine/Components/Docking/WorkspaceDockContainer.h"
 #include "Engine/Components/Panes/WorkspaceAppearance.h"
 #include "Engine/Lifecycle/EditorLifecycle.h"
-#include "Engine/Threading/Threads/Streaming/AssetStreamThread.h"
+#include "Engine/Threading/Threads/Streaming/DocumentStreamThread.h"
 #include "Exhibits/SoftwareCanvasRasterizer.h"
 
 #include <imgui.h>
@@ -60,7 +60,7 @@ using Frontier::Components::RgbaColor8;
 using Frontier::Components::WorkspaceDockPaneDescriptor;
 using Frontier::Exhibits::ResolveRepositoryRootPath;
 using Frontier::Exhibits::SoftwareRasterCanvas;
-using Frontier::Threading::AssetStreamThread;
+using Frontier::Threading::DocumentStreamThread;
 using Frontier::Threading::StorageHardwareTier;
 using Frontier::Windowing::WindowConfigurationDescriptor;
 
@@ -198,7 +198,7 @@ bool ValidateDualPathStreamingIsolation()
             return false;
         }
 
-        AssetStreamThread HddStreamer{};
+        DocumentStreamThread HddStreamer{};
         (void)HddStreamer.Initialize(SandboxRoot, StorageHardwareTier::RotationalSequentialIo, nullptr);
 
         // Request indices in scrambled reverse order to prove C-SCAN elevator sort + 2 MiB coalescing
@@ -223,7 +223,7 @@ bool ValidateDualPathStreamingIsolation()
         std::string              Diagnostic{};
         (void)SsdRepo.LoadBinaryIndexHeaderOnly(IndexFile, SheetFile, Diagnostic);
 
-        AssetStreamThread SsdStreamer{};
+        DocumentStreamThread SsdStreamer{};
         (void)SsdStreamer.Initialize(SandboxRoot, StorageHardwareTier::FlashStorageRandomIo, nullptr);
 
         std::vector<std::size_t> VisibleIndices = { 5u, 1u, 9u, 3u };

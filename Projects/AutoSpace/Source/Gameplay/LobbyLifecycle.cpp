@@ -138,7 +138,7 @@ void LobbyLifecycle::AttachOutliner(Frontier::OutlinerPanel* Outliner) noexcept
     BoundOutliner = Outliner;
     if (BoundOutliner != nullptr)
     {
-        EditorBridge = std::make_unique<Frontier::Editor::WorldInstanceEditorBridge>();
+        EditorBridge = std::make_unique<Frontier::Editor::WorldInstanceEditorAdapter>();
         EditorBridge->BindOutliner(WorldRegister, *BoundOutliner);
     }
 }
@@ -190,7 +190,7 @@ bool LobbyLifecycle::EnsureSharedAssetsLoaded(
     return true;
 }
 
-bool LobbyLifecycle::InitializeAndBuild(
+bool LobbyLifecycle::InitializeSceneLayout(
     const std::filesystem::path& RepoRoot,
     const LobbyPolicy&           Policy,
     std::string&                 OutDiagnostic)
@@ -210,7 +210,7 @@ bool LobbyLifecycle::InitializeAndBuild(
     {
         if (EditorBridge == nullptr)
         {
-            EditorBridge = std::make_unique<Frontier::Editor::WorldInstanceEditorBridge>();
+            EditorBridge = std::make_unique<Frontier::Editor::WorldInstanceEditorAdapter>();
         }
         EditorBridge->BindOutliner(WorldRegister, *BoundOutliner);
     }

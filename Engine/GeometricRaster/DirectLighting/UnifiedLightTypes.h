@@ -85,7 +85,7 @@ struct LightClipmapScaleConfig
     float                   DefaultErrorGate     = 0.18f;  // [-]   - Static clipmap error promotion threshold
 };
 
-// Canonical light primitive consumed by StaticToroidalLightClipmap, CubeGridPodAtlas, and UnifiedLightHierarchy
+// Canonical light primitive consumed by StaticToroidalLightClipmap, CubeGridPodAtlas, and UnifiedLightContainment
 struct UnifiedLightSource
 {
     uint32_t             SourceId        = 0u;                      // [idx] - Stable source identifier

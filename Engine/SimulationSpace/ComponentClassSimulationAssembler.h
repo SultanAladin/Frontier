@@ -3,7 +3,7 @@
 ============================================================================================================================================*/
 // 🧩 Phase D28 Prefab-to-Simulation bridge assembling ComponentClassDefinition + ComponentWorldPlacementRegister
 //    (including hierarchical transforms & non-destructive InstanceOverrideDelta overrides) into SimulationSceneDocument
-//    and live SimulationCoordinatorExtension instances across all 5 coupled simulation domains.
+//    and live SimulationExtension instances across all 5 coupled simulation domains.
 // Reference: Documentation/Plans/DeformableFemVatArchitecturePlan.md §4 (D27-D29)
 
 #pragma once
@@ -65,12 +65,12 @@ public:
         PrefabAssemblyReport*                                                                outReport = nullptr);
 
     /// Convenience entry assembling a single ComponentClassDefinition across all matching placements and mounting
-    /// directly into an initialized SimulationCoordinatorExtension.
+    /// directly into an initialized SimulationExtension.
     [[nodiscard]] static bool AssembleIntoCoordinator(
         ComponentClass::ComponentClassToken                    classToken,
         const ComponentClass::ComponentClassDefinition&        definition,
         const ComponentClass::ComponentWorldPlacementRegister& placementRegister,
-        SimulationCoordinatorExtension&                        coordinator,
+        SimulationExtension&                        coordinator,
         PrefabAssemblyReport*                                  outReport = nullptr,
         std::string*                                           outError = nullptr);
 };

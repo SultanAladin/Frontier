@@ -11,12 +11,12 @@
 #include "Engine/Codecs/LosslessPngEncoder.h"
 #include "Engine/GeometricRaster/GlobalIllumination/TieredWorldRenderSequence.h"
 #include "Engine/Mathematics/CoordinateSpace.h"
-#include "Engine/SimulationSpace/Deformable/VehicleTireDeformBridge.h"
+#include "Engine/SimulationSpace/Deformable/VehicleTireDeformAdapter.h"
 #include "Engine/SimulationSpace/Fluid/FluidVolumeRenderer.h"
-#include "Engine/SimulationSpace/Fluid/TyreSmokeEmissionLedger.h"
+#include "Engine/SimulationSpace/Fluid/TyreSmokeOutputLedger.h"
 #include "Engine/SimulationSpace/Fluid/VehicleTyreFluidCoupling.h"
 #include "Engine/SimulationSpace/PhysicsSpace/VehicleDynamicsSolver.h"
-#include "Engine/SimulationSpace/SimulationViewportOverlayPass.h"
+#include "Engine/SimulationSpace/SimulationViewportOverlayRasterization.h"
 
 #include <algorithm>
 #include <chrono>
@@ -381,7 +381,7 @@ void VerifyNativeFluidOcclusion(const std::filesystem::path& ShaderDirectory)
           "Repeated solves wrap retired descriptor slots across hundreds of compute dispatches");
     (void)Device.AwaitTimelineTick(Feed.LastSubmittedTimeline);
 
-    SimulationViewportOverlayPass Optics {};
+    SimulationViewportOverlayRasterization Optics {};
     const bool OpticsReady = Optics.InitializeOverlay(&Device, ShaderDirectory);
     Check(OpticsReady && Optics.QueryFluidComputeReady(), "The half-resolution march and HDR stack are native Vulkan compute programs");
     if (!OpticsReady || !Optics.QueryFluidComputeReady()) return;
@@ -1080,14 +1080,14 @@ int main(int ArgumentCount, char** Arguments)
     // -----------------------------------------------------------------------------------------------------------------
     std::cout << "\n[Test 2] Phase 2 3D FEM Softbody Tyres (Live PSI, Shear, Blowout, Sleep Cache, LOD)\n";
     {
-        VehicleTireDeformBridge fem {};
+        VehicleTireDeformAdapter fem {};
         VehicleTireLodPolicy policy {};
         policy.LiveFemMaxDistanceMeters  = 18.0f;
         policy.LiveXpbdMaxDistanceMeters = 45.0f;
         policy.MaxRealtimeSubsteps       = 4u;
         policy.AllowStationarySleepCache = true;
         fem.Initialize(policy, nullptr);
-        Check(fem.Initialized(), "VehicleTireDeformBridge initialized");
+        Check(fem.Initialized(), "VehicleTireDeformAdapter initialized");
 
         std::array<VehicleWheelDeformInput, 4u> inputs {};
         for (uint32_t i = 0u; i < 4u; ++i)
@@ -1543,7 +1543,7 @@ int main(int ArgumentCount, char** Arguments)
         };
         const auto SettledRate = [&](TyreSmokeEmissionInput Input, const TyreRubberCompoundProfile& Compound)
         {
-            TyreSmokeEmissionLedger Ledger {};
+            TyreSmokeOutputLedger Ledger {};
             TyreSmokeEmissionReading Reading {};
             for (uint32_t Step = 0u; Step < 90u; ++Step) Reading = Ledger.Advance(Input, Compound, Tick);
             return Reading;
@@ -1622,7 +1622,7 @@ int main(int ArgumentCount, char** Arguments)
 
         // Fire timing: 3.9 s of 660 K sliding must NOT ignite; past 4 s it must; cool grip kills it within ~1.5 s.
         {
-            TyreSmokeEmissionLedger Ledger {};
+            TyreSmokeOutputLedger Ledger {};
             TyreSmokeEmissionReading Reading {};
             const auto HotSlide = DriftInput(6.0f, 660.0f);
             for (uint32_t Step = 0u; Step < 234u; ++Step) Reading = Ledger.Advance(HotSlide, StreetCompound, Tick);

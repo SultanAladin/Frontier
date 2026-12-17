@@ -10,17 +10,17 @@
 
 | Subsystem | Confirmed Choice | Key Metrics & Guarantees | Rating |
 | :--- | :--- | :--- | :---: |
-| **Streaming & Pre-Baked Icon/Thumbnail Pages** | **🏆 🥇 Option A — Pre-Baked `ThumbnailSheet` Pages + Exact `64 B` `ContentIndexEntry64` + Dual-Path SSD/HDD `AssetStreamThread`** | **🔴 `< 2 ms`** header load · **🔴 `3–7 GB/s`** SSD `4 KiB` scatter · **🔴 `180–220 MB/s`** HDD `2 MiB` C-SCAN sweep (**`0` backward seeks**) · **✔️ `~3.2 MiB` / `50k` entries** | ⭐⭐⭐⭐⭐ |
+| **Streaming & Pre-Baked Icon/Thumbnail Pages** | **🏆 🥇 Option A — Pre-Baked `ThumbnailSheet` Pages + Exact `64 B` `ContentIndexEntry64` + Dual-Path SSD/HDD `DocumentStreamThread`** | **🔴 `< 2 ms`** header load · **🔴 `3–7 GB/s`** SSD `4 KiB` scatter · **🔴 `180–220 MB/s`** HDD `2 MiB` C-SCAN sweep (**`0` backward seeks**) · **✔️ `~3.2 MiB` / `50k` entries** | ⭐⭐⭐⭐⭐ |
 | **OS Drop & `Imported` Directory Policy** | **🏆 🥇 Two-Step Quarantine → User-Selectable Destination**<br>① Quarantine raw drop in `Saved/ImportIntake/`<br>② Convert to canonical `.Space` / `.ColourSwatch` into `Projects/<Project>/Content/Imported/<Category>/` *(auto-falls back to `Projects/_Scratch/Saved/Imported/` when unsaved, or user-toggled **`Import: Temp`** / custom directory; `MigrateScratchImportsToProject` migrates on save)* | **🔴 Never breaks scene links** · **🔴 Corrupt drops purged in quarantine** · **✔️ User-selectable `Import: Project` vs `Import: Temp`** | ⭐⭐⭐⭐⭐ |
 | **Singular Colour Format** | **🏆 🥇 `.ColourSwatch`** *(case-insensitive `.colourswatch` load, canonical PascalCase `.ColourSwatch` write)* | Individual named swatch container (`[ColourSwatch]` `Name`, `Hex`, `RGB`, `CMYK`, `Series`, `FilterGroup`) alongside multi-swatch `.ColourSpace` and `.toml` | ⭐⭐⭐⭐⭐ |
 | **Workspace Category Filtering** | **🏆 🥇 Hard Per-Workspace Mask (`WorkspaceCategory`)** | Incompatible categories are **completely excluded** from the left rail, search results, and external file-drop intake (`🏴` hard-blocked, zero clutter) | ⭐⭐⭐⭐⭐ |
 
 ---
 
-## 2. 🔍 Dual-Path Hardware Streaming (`AssetStreamThread`)
+## 2. 🔍 Dual-Path Hardware Streaming (`DocumentStreamThread`)
 
 ```text
-                  AssetStreamThread::DetectStorageHardwareTier(MountTargetPath)
+                  DocumentStreamThread::DetectStorageHardwareTier(MountTargetPath)
        (Linux: /sys/dev/block/<maj>:<min>/queue/rotational | Win32: SeekPenaltyProperty)
                                               │
                      ┌────────────────────────┴────────────────────────┐
@@ -77,7 +77,7 @@
 | Layer | Files | Status |
 | :--- | :--- | :---: |
 | **HTML Reference (`:8095`)** | `Experimental/ProjectZeroEditor/{ColourCodex.js,AssetPanel.jsx,AssetPanel.css,Editor.jsx,index.html}` | 🟢 Complete (`CheckColourCodex.mjs` green) |
-| **Dual-Path Streaming Thread** | `Engine/Threading/Threads/Streaming/AssetStreamThread.{h,cpp}` | 🟢 Complete (SSD `FlashStorageRandomIo` + HDD `RotationalSequentialIo` `0` backward seeks) |
+| **Dual-Path Streaming Thread** | `Engine/Threading/Threads/Streaming/DocumentStreamThread.{h,cpp}` | 🟢 Complete (SSD `FlashStorageRandomIo` + HDD `RotationalSequentialIo` `0` backward seeks) |
 | **Pre-Baked `ThumbnailSheet` & `64 B` Index** | `Engine/Components/ContentBrowser/ThumbnailSheetRepository.{h,cpp}` | 🟢 Complete (`1024×1024` RGBA32 pages, quarantine intake, scratch migration, workspace masks) |
 | **Singular `.ColourSwatch` + `ColourCodex`** | `Engine/Components/ContentBrowser/ColourCodex.{h,cpp}` | 🟢 Complete (`.ColourSwatch` + `.toml` round-trip, 38 built-ins, `August Beige & Brown` ramp) |
 | **Vector Icons & `ThemeRepository` Styling** | `Engine/Components/VectorIcons/VectorIconRepository.{h,cpp}` · `Engine/Components/ContentBrowser/ContentBrowserPanel.{h,cpp}` · `Experimental/ProjectZeroEditor/AssetPanel.{jsx,css}` | 🟢 Complete (`SearchGlass`, `LayoutGrid`, `LayoutList`, `LayoutColumns`, `LayoutRows`, `PlusAdd`, `LayoutSplit`, `CloseCross`; live `ThemeRepository` / `ControlColorSet` across all 8 themes & 10 accents) |

@@ -423,7 +423,7 @@ ProjectedLensFlareSlice LensFlareSequence::ResolveSolarFlareProjection(
     float                                        TanHalfFovX,
     float                                        TanHalfFovY,
     const WorldAtmosphereConfiguration&          Atmosphere,
-    const SpatialAcceleration::WideBoundingTree* OptionalSceneTree) noexcept
+    const SpatialAcceleration::WideBoundingNetwork* OptionalSceneTree) noexcept
 {
     ProjectedLensFlareSlice Out {};
     if (!Atmosphere.Medium.AtmosphereEnabled || !Atmosphere.Solar.SolarEnabled || !Atmosphere.LensFlare.Enabled)

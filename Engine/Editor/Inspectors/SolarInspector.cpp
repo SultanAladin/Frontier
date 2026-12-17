@@ -1640,7 +1640,7 @@ float SolarInspector::Construct(
             }
 
             // ========================================================================================================
-            // TAB 1: TEMPERATURE ("✨ Temperature", 6500K metric, Colour source select, Planck curve, Kelvin gradient slider, Sun Tint)
+            // TAB 1: TEMPERATURE ("⭐ Temperature", 6500K metric, Colour source select, Planck curve, Kelvin gradient slider, Sun Tint)
             // ========================================================================================================
             if (PageIdx == 1u)
             {

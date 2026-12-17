@@ -24,7 +24,7 @@ namespace Frontier::Workspaces::Sketcher
 struct SketcherDocumentFile
 {
     std::string                        Title    = {};                                        // [-] - Document caption
-    GeometrySpace::Parametric::FeatureTree              Tree     = {};                                        // [-] - Steps + parameters (signatures re-captured on load)
+    GeometrySpace::Parametric::FeatureNetwork              Tree     = {};                                        // [-] - Steps + parameters (signatures re-captured on load)
     std::map<std::string, std::string> Captions = {};                                        // [-] - Step label → caption
     std::vector<SketcherImagePlane>       ImagePlanes       = {};                            // [-] - Blueprint references
     std::vector<SketcherReferenceSurface> ReferenceSurfaces = {};                            // [-] - Embedded compiled reference surfaces

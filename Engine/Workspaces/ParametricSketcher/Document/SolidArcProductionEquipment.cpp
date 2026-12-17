@@ -112,7 +112,7 @@ struct EquipmentBuildRecorder
         return Document.Summary.Bodies.empty() ? std::string{} : Document.Summary.Bodies.back().Key;
     }
 
-    void LabelAndStyleBody(const std::string& BodyKey, const std::string& CaptionText, const std::string& MatcapName)
+    void AssignBodyAppearance(const std::string& BodyKey, const std::string& CaptionText, const std::string& MatcapName)
     {
         if (!HealthyCondition || BodyKey.empty())
         {
@@ -929,7 +929,7 @@ void PopulateCinemaCameraSubassembly(EquipmentBuildRecorder& Rec, Vector3 BaseOf
         BlendProfile::Chamfer,
         0.0025,
         0.040);
-    Rec.LabelAndStyleBody(ChassisKey, "CameraChassis", "GunmetalAnodized");
+    Rec.AssignBodyAppearance(ChassisKey, "CameraChassis", "GunmetalAnodized");
 
     // 2. Swept Tubular Top Carry Handle (Pipe along bent U-arch + Union rear kick-up hook)
     const OrthonormalBasis HandlePlane = ConstructCustomBasis(
@@ -949,7 +949,7 @@ void PopulateCinemaCameraSubassembly(EquipmentBuildRecorder& Rec, Vector3 BaseOf
         FeatureCombination::Separate,
         {},
         "CinemaCamera.TopCarryHandlePipe");
-    Rec.LabelAndStyleBody(HandleKey, "TopCarryHandle", "VulcanRubber");
+    Rec.AssignBodyAppearance(HandleKey, "TopCarryHandle", "VulcanRubber");
 
     // 3. Stainless PL Bayonet Locking Mount Ring (Revolved stepped collar + radial locking tabs)
     const OrthonormalBasis LensMeridianPlane = ConstructCustomBasis(
@@ -983,7 +983,7 @@ void PopulateCinemaCameraSubassembly(EquipmentBuildRecorder& Rec, Vector3 BaseOf
         FeatureCombination::Union,
         PlMountKey,
         "CinemaCamera.PlLockingEars");
-    Rec.LabelAndStyleBody(PlMountKey, "StainlessPlMount", "ClassAChrome");
+    Rec.AssignBodyAppearance(PlMountKey, "StainlessPlMount", "ClassAChrome");
 
     // 4. Master Cinema Prime Lens Barrel: single 12-point revolved stepped solid with deep recessed optical cavity
     std::string LensBarrelKey = Rec.RevolveMeridian(
@@ -1006,7 +1006,7 @@ void PopulateCinemaCameraSubassembly(EquipmentBuildRecorder& Rec, Vector3 BaseOf
         FeatureCombination::Separate,
         {},
         "CinemaCamera.PrimeLensBarrel");
-    Rec.LabelAndStyleBody(LensBarrelKey, "PrimeLensBarrel", "CncAluminium");
+    Rec.AssignBodyAppearance(LensBarrelKey, "PrimeLensBarrel", "CncAluminium");
 
     // 5. Geared 0.8-Mod Focus & Iris Rings: revolved collar + radial gear tooth grooves
     std::string GearRingsKey = Rec.RevolveMeridian(
@@ -1050,8 +1050,8 @@ void PopulateCinemaCameraSubassembly(EquipmentBuildRecorder& Rec, Vector3 BaseOf
             FocusRingKey,
             "CinemaCamera.FocusGearFlute");
     }
-    Rec.LabelAndStyleBody(GearRingsKey, "IrisGearRing", "TurnedBrass");
-    Rec.LabelAndStyleBody(FocusRingKey, "FocusGearRing", "VulcanRubber");
+    Rec.AssignBodyAppearance(GearRingsKey, "IrisGearRing", "TurnedBrass");
+    Rec.AssignBodyAppearance(FocusRingKey, "FocusGearRing", "VulcanRubber");
 
     // 6. Multi-Coated Convex Optical Front Glass Element (Revolved optical meniscus seated in barrel throat)
     std::string OpticGlassKey = Rec.RevolveMeridian(
@@ -1067,7 +1067,7 @@ void PopulateCinemaCameraSubassembly(EquipmentBuildRecorder& Rec, Vector3 BaseOf
         FeatureCombination::Separate,
         {},
         "CinemaCamera.FrontOpticalElement");
-    Rec.LabelAndStyleBody(OpticGlassKey, "FrontGlassOptic", "SteelBlue");
+    Rec.AssignBodyAppearance(OpticGlassKey, "FrontGlassOptic", "SteelBlue");
 
     // 7. Carbon-Fibre Tapered Matte Box Shroud: coplanar-free XZ x YZ draft frustum Intersection minus inner cavity + hinged Top Glare Visor
     std::string MatteBoxKey = Rec.ExtrudeClosedPolyline(
@@ -1142,7 +1142,7 @@ void PopulateCinemaCameraSubassembly(EquipmentBuildRecorder& Rec, Vector3 BaseOf
         FeatureCombination::Difference,
         MatteBoxKey,
         "CinemaCamera.MatteBoxLensPort");
-    Rec.LabelAndStyleBody(MatteBoxKey, "CarbonMatteBox", "CarbonFibre");
+    Rec.AssignBodyAppearance(MatteBoxKey, "CarbonMatteBox", "CarbonFibre");
 
     // Articulated Top Glare Visor mounted along upper front hinge bar (centered symmetrically across X in [-0.134, +0.134])
     const OrthonormalBasis VisorLeafPlane = ConstructCustomBasis(
@@ -1163,7 +1163,7 @@ void PopulateCinemaCameraSubassembly(EquipmentBuildRecorder& Rec, Vector3 BaseOf
         FeatureCombination::Separate,
         {},
         "CinemaCamera.TopGlareVisor");
-    Rec.LabelAndStyleBody(GlareVisorKey, "TopGlareVisor", "CarbonFibre");
+    Rec.AssignBodyAppearance(GlareVisorKey, "TopGlareVisor", "CarbonFibre");
 
     // 8. Rear V-Mount Cinema Battery Pack (ribbed housing + D-Tap counterbore)
     std::string BatteryKey = Rec.ExtrudeCenteredRect(
@@ -1194,7 +1194,7 @@ void PopulateCinemaCameraSubassembly(EquipmentBuildRecorder& Rec, Vector3 BaseOf
             BatteryKey,
             "CinemaCamera.BatteryGripGroove");
     }
-    Rec.LabelAndStyleBody(BatteryKey, "VMountBatteryPack", "SatinPlastic");
+    Rec.AssignBodyAppearance(BatteryKey, "VMountBatteryPack", "SatinPlastic");
 
     // 9. Articulated 5.5" SDI Field Monitor + OLED Screen + Red Tally Optic
     const OrthonormalBasis ArmPlane = ConstructCustomBasis(
@@ -1214,7 +1214,7 @@ void PopulateCinemaCameraSubassembly(EquipmentBuildRecorder& Rec, Vector3 BaseOf
         FeatureCombination::Separate,
         {},
         "CinemaCamera.MonitorSupportArm");
-    Rec.LabelAndStyleBody(MonitorArmKey, "MonitorSupportArm", "ClassAChrome");
+    Rec.AssignBodyAppearance(MonitorArmKey, "MonitorSupportArm", "ClassAChrome");
 
     const OrthonormalBasis MonPlane = ConstructCustomBasis(
         { X0 - 0.128, Y0 - 0.035, Z0 + 0.278 },
@@ -1247,7 +1247,7 @@ void PopulateCinemaCameraSubassembly(EquipmentBuildRecorder& Rec, Vector3 BaseOf
         FeatureCombination::Difference,
         MonitorBodyKey,
         "CinemaCamera.MonitorBezelPocket");
-    Rec.LabelAndStyleBody(MonitorBodyKey, "FieldMonitorHousing", "GunmetalAnodized");
+    Rec.AssignBodyAppearance(MonitorBodyKey, "FieldMonitorHousing", "GunmetalAnodized");
 
     OrthonormalBasis MonPanelPlane = MonPlane;
     MonPanelPlane.Origin           = MonPlane.Origin + MonPlane.ZAxis * 0.003;
@@ -1263,7 +1263,7 @@ void PopulateCinemaCameraSubassembly(EquipmentBuildRecorder& Rec, Vector3 BaseOf
         FeatureCombination::Separate,
         {},
         "CinemaCamera.OledDisplayPanel");
-    Rec.LabelAndStyleBody(MonitorScreenKey, "OledDisplayPanel", "CarFlakeBlue");
+    Rec.AssignBodyAppearance(MonitorScreenKey, "OledDisplayPanel", "CarFlakeBlue");
 
     // Front Ruby Tally Bar on top-left of matte box / chassis
     std::string TallyKey = Rec.ExtrudeCenteredRect(
@@ -1278,7 +1278,7 @@ void PopulateCinemaCameraSubassembly(EquipmentBuildRecorder& Rec, Vector3 BaseOf
         FeatureCombination::Separate,
         {},
         "CinemaCamera.RecordTallyOptic");
-    Rec.LabelAndStyleBody(TallyKey, "RecordTallyOptic", "CarFlakeRuby");
+    Rec.AssignBodyAppearance(TallyKey, "RecordTallyOptic", "CarFlakeRuby");
 }
 
 //------------------------------------------------------------------------------------------------------------------------
@@ -1313,7 +1313,7 @@ void PopulateFluidHeadSubassembly(EquipmentBuildRecorder& Rec, Vector3 BowlOrigi
         FeatureCombination::Separate,
         {},
         "FluidHead.BowlPanDrum");
-    Rec.LabelAndStyleBody(BowlDrumKey, "BowlPanBase", "CncAluminium");
+    Rec.AssignBodyAppearance(BowlDrumKey, "BowlPanBase", "CncAluminium");
 
     // 2. Boolean U-Fork Fluid Head Housing: rounded block minus central tilt cradle cutout + side drag dial recesses
     std::string HeadForkKey = Rec.ExtrudeCenteredRect(
@@ -1352,7 +1352,7 @@ void PopulateFluidHeadSubassembly(EquipmentBuildRecorder& Rec, Vector3 BowlOrigi
         0.010,
         0.0,
         "FluidHead.RightDragDialPocket");
-    Rec.LabelAndStyleBody(HeadForkKey, "FluidHeadHousing", "GunmetalAnodized");
+    Rec.AssignBodyAppearance(HeadForkKey, "FluidHeadHousing", "GunmetalAnodized");
 
     // 3. Brass Fluid-Drag & Tilt Lock Dials on side of fluid head
     const OrthonormalBasis SideDialPlane = ConstructCustomBasis(
@@ -1373,7 +1373,7 @@ void PopulateFluidHeadSubassembly(EquipmentBuildRecorder& Rec, Vector3 BowlOrigi
         FeatureCombination::Separate,
         {},
         "FluidHead.BrassDragDial");
-    Rec.LabelAndStyleBody(DragKnobKey, "FluidDragDial", "TurnedBrass");
+    Rec.AssignBodyAppearance(DragKnobKey, "FluidDragDial", "TurnedBrass");
 
     // 4. Tilt Platform + Machined Dovetail Mounting Plate (top sits at Z0 + 0.140 m!)
     std::string BridgePlateKey = Rec.ExtrudeCenteredRect(
@@ -1398,7 +1398,7 @@ void PopulateFluidHeadSubassembly(EquipmentBuildRecorder& Rec, Vector3 BowlOrigi
         FeatureCombination::Difference,
         BridgePlateKey,
         "FluidHead.BridgeTieSlot");
-    Rec.LabelAndStyleBody(BridgePlateKey, "DovetailBridgePlate", "ClassAChrome");
+    Rec.AssignBodyAppearance(BridgePlateKey, "DovetailBridgePlate", "ClassAChrome");
 
     // 5. Ergonomic Swept Pan Bar Arm + Rubber Operator Grip (extends toward +Y operator side and downward)
     const OrthonormalBasis PanBarPlane = ConstructCustomBasis(
@@ -1418,7 +1418,7 @@ void PopulateFluidHeadSubassembly(EquipmentBuildRecorder& Rec, Vector3 BowlOrigi
         FeatureCombination::Separate,
         {},
         "FluidHead.PanBarPipe");
-    Rec.LabelAndStyleBody(PanBarKey, "PanBarArm", "VulcanRubber");
+    Rec.AssignBodyAppearance(PanBarKey, "PanBarArm", "VulcanRubber");
 }
 
 void ConstructFluidHeadTripodImpl(EquipmentBuildRecorder& Rec)
@@ -1486,7 +1486,7 @@ void ConstructFluidHeadTripodImpl(EquipmentBuildRecorder& Rec)
             SpiderKey,
             "Tripod.LegClevisSlot");
     }
-    Rec.LabelAndStyleBody(SpiderKey, "SpiderBowlCrown", "GunmetalAnodized");
+    Rec.AssignBodyAppearance(SpiderKey, "SpiderBowlCrown", "GunmetalAnodized");
 
     // 2. Three Twin-Tube Carbon Legs + Cam-Lock Clamps + Splayed Rubber Feet on Z = 0
     for (int LegIdx = 0; LegIdx < 3; ++LegIdx)
@@ -1556,7 +1556,7 @@ void ConstructFluidHeadTripodImpl(EquipmentBuildRecorder& Rec)
             FeatureCombination::Union,
             LegBodyKey,
             "Tripod.LowerTelescopicTube");
-        Rec.LabelAndStyleBody(LegBodyKey, "CarbonTwinLeg" + std::to_string(LegIdx + 1), "CarbonFibre");
+        Rec.AssignBodyAppearance(LegBodyKey, "CarbonTwinLeg" + std::to_string(LegIdx + 1), "CarbonFibre");
 
         // Flat vulcanized rubber foot pad sitting flush on studio floor Z = 0
         const Vector3 FootTouchPt = HingePt + LegDir * (UpperLen + LowerLen);
@@ -1578,7 +1578,7 @@ void ConstructFluidHeadTripodImpl(EquipmentBuildRecorder& Rec)
             FeatureCombination::Separate,
             {},
             "Tripod.VulcanRubberFootPad");
-        Rec.LabelAndStyleBody(FootPadKey, "RubberFootPad" + std::to_string(LegIdx + 1), "VulcanRubber");
+        Rec.AssignBodyAppearance(FootPadKey, "RubberFootPad" + std::to_string(LegIdx + 1), "VulcanRubber");
     }
 
     // 3. Mid-Level Telescopic Spreader Star (central hub ring + 3 slotted aluminum arms at Z_mid)
@@ -1642,7 +1642,7 @@ void ConstructFluidHeadTripodImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Difference,
         SpreaderKey,
         "Tripod.SpreaderRingBore");
-    Rec.LabelAndStyleBody(SpreaderKey, "MidLevelSpreader", "CncAluminium");
+    Rec.AssignBodyAppearance(SpreaderKey, "MidLevelSpreader", "CncAluminium");
 
     // 4. Populate 100mm Bowl Fluid Head atop CrownZ (dovetail bridge plate top lands at Z = 1.380 m)
     PopulateFluidHeadSubassembly(Rec, { 0.0, 0.0, CrownZ });
@@ -1688,7 +1688,7 @@ void PopulateStraightDollyTrackSubassembly(EquipmentBuildRecorder& Rec, Vector3 
             FeatureCombination::Separate,
             {},
             "StraightTrack.PrecisionStainlessRail");
-        Rec.LabelAndStyleBody(RailKey, Side == 0 ? "LeftStainlessRail" : "RightStainlessRail", "ClassAChrome");
+        Rec.AssignBodyAppearance(RailKey, Side == 0 ? "LeftStainlessRail" : "RightStainlessRail", "ClassAChrome");
     }
 
     // 2. Five CNC Saddle-Machined Cross-Tie Sleepers + Leveling Foot Pads
@@ -1737,7 +1737,7 @@ void PopulateStraightDollyTrackSubassembly(EquipmentBuildRecorder& Rec, Vector3 
                 TieKey,
                 "StraightTrack.TieLighteningPocket");
         }
-        Rec.LabelAndStyleBody(TieKey, "MachinedCrossTie" + std::to_string(TieIdx + 1), "GunmetalAnodized");
+        Rec.AssignBodyAppearance(TieKey, "MachinedCrossTie" + std::to_string(TieIdx + 1), "GunmetalAnodized");
 
         // Twin vulcanized floor leveling discs under outer ends of each sleeper (flush on Z = Z0)
         for (int FootSide = 0; FootSide < 2; ++FootSide)
@@ -1761,7 +1761,7 @@ void PopulateStraightDollyTrackSubassembly(EquipmentBuildRecorder& Rec, Vector3 
                 FeatureCombination::Separate,
                 {},
                 "StraightTrack.LevelingFootPad");
-            Rec.LabelAndStyleBody(
+            Rec.AssignBodyAppearance(
                 FootKey,
                 "LevelingPad" + std::to_string(TieIdx * 2 + FootSide + 1),
                 "VulcanRubber");
@@ -1810,7 +1810,7 @@ void PopulateCurvedDollyTrackSubassembly(EquipmentBuildRecorder& Rec, Vector3 Ta
             FeatureCombination::Separate,
             {},
             "CurvedTrack.PartialTorusRail");
-        Rec.LabelAndStyleBody(
+        Rec.AssignBodyAppearance(
             CurvedRailKey,
             RailIdx == 0 ? "InnerCurvedStainlessRail" : "OuterCurvedStainlessRail",
             "ClassAChrome");
@@ -1873,7 +1873,7 @@ void PopulateCurvedDollyTrackSubassembly(EquipmentBuildRecorder& Rec, Vector3 Ta
             FeatureCombination::Difference,
             TieKey,
             "CurvedTrack.RadialTiePocket");
-        Rec.LabelAndStyleBody(TieKey, "RadialCrossTie" + std::to_string(TieIdx + 1), "GunmetalAnodized");
+        Rec.AssignBodyAppearance(TieKey, "RadialCrossTie" + std::to_string(TieIdx + 1), "GunmetalAnodized");
 
         // Leveling feet at inner & outer ends of radial sleeper
         for (int FootSide = 0; FootSide < 2; ++FootSide)
@@ -1897,7 +1897,7 @@ void PopulateCurvedDollyTrackSubassembly(EquipmentBuildRecorder& Rec, Vector3 Ta
                 FeatureCombination::Separate,
                 {},
                 "CurvedTrack.LevelingFootPad");
-            Rec.LabelAndStyleBody(
+            Rec.AssignBodyAppearance(
                 FootKey,
                 "CurvedLevelingPad" + std::to_string(TieIdx * 2 + FootSide + 1),
                 "VulcanRubber");
@@ -1996,7 +1996,7 @@ void PopulateTrackDollyCarriageSubassembly(EquipmentBuildRecorder& Rec, Vector3 
             DeckKey,
             "DollyCarriage.SideCarrySlot");
     }
-    Rec.LabelAndStyleBody(DeckKey, "DollyPlatformDeck", "GunmetalAnodized");
+    Rec.AssignBodyAppearance(DeckKey, "DollyPlatformDeck", "GunmetalAnodized");
 
     // 2. Four Dual-Wheel Skate Bogie Trucks + Angled Revolved V-Groove Polyurethane Track Rollers
     // Each bogie sits at (X = ±0.310, Y = ±0.320) straddling the Z = 0.068 rail with 2 angled ±45° skate rollers!
@@ -2027,7 +2027,7 @@ void PopulateTrackDollyCarriageSubassembly(EquipmentBuildRecorder& Rec, Vector3 
                 FeatureCombination::Separate,
                 {},
                 "DollyCarriage.BogieTruckYoke");
-            Rec.LabelAndStyleBody(BogieForkKey, "BogieTruckYoke" + std::to_string(BogieOrdinal), "CncAluminium");
+            Rec.AssignBodyAppearance(BogieForkKey, "BogieTruckYoke" + std::to_string(BogieOrdinal), "CncAluminium");
 
             // Pair of ±45° angled revolved V-groove polyurethane skate wheels riding directly on the Ø38mm rail!
             // Rail surface is at radial distance 0.019 m from (X0 + Bx, Z0 + RailZ); wheel groove root radius = 0.022 m -> axle at 0.042 m!
@@ -2062,7 +2062,7 @@ void PopulateTrackDollyCarriageSubassembly(EquipmentBuildRecorder& Rec, Vector3 
                         FeatureCombination::Separate,
                         {},
                         "DollyCarriage.GroovedSkateRoller");
-                    Rec.LabelAndStyleBody(
+                    Rec.AssignBodyAppearance(
                         WheelKey,
                         "SkateRoller" + std::to_string((BogieOrdinal - 1) * 4 + (RollerSideIdx - 1) * 2 + Tandem + 1),
                         "SteelBlue");
@@ -2116,7 +2116,7 @@ void PopulateTrackDollyCarriageSubassembly(EquipmentBuildRecorder& Rec, Vector3 
             0.0,
             "DollyCarriage.BazookaFlangeBolt");
     }
-    Rec.LabelAndStyleBody(BazookaOuterKey, "BazookaOuterColumn", "GunmetalAnodized");
+    Rec.AssignBodyAppearance(BazookaOuterKey, "BazookaOuterColumn", "GunmetalAnodized");
 
     // Telescopic Chrome Inner Riser + Top 100mm Bowl Crown Receiver (top at Z0 + 0.900 m!)
     std::string BazookaInnerKey = Rec.RevolveMeridian(
@@ -2135,7 +2135,7 @@ void PopulateTrackDollyCarriageSubassembly(EquipmentBuildRecorder& Rec, Vector3 
         FeatureCombination::Separate,
         {},
         "DollyCarriage.BazookaTelescopicCrown");
-    Rec.LabelAndStyleBody(BazookaInnerKey, "BazookaChromeRiser", "ClassAChrome");
+    Rec.AssignBodyAppearance(BazookaInnerKey, "BazookaChromeRiser", "ClassAChrome");
 
     // Turned Brass Bazooka Clamp Ring & Star Knobs
     std::string BazookaCollarKey = Rec.RevolveMeridian(
@@ -2150,7 +2150,7 @@ void PopulateTrackDollyCarriageSubassembly(EquipmentBuildRecorder& Rec, Vector3 
         FeatureCombination::Separate,
         {},
         "DollyCarriage.BazookaBrassCollar");
-    Rec.LabelAndStyleBody(BazookaCollarKey, "BazookaLockingCollar", "TurnedBrass");
+    Rec.AssignBodyAppearance(BazookaCollarKey, "BazookaLockingCollar", "TurnedBrass");
 
     // 4. Swept Rear Operator Push/Pull T-Bar Handle rising from rear (+Y) of deck!
     const OrthonormalBasis PushPlane = ConstructCustomBasis(
@@ -2170,7 +2170,7 @@ void PopulateTrackDollyCarriageSubassembly(EquipmentBuildRecorder& Rec, Vector3 
         FeatureCombination::Separate,
         {},
         "DollyCarriage.OperatorPushBar");
-    Rec.LabelAndStyleBody(PushBarKey, "OperatorPushBar", "ClassAChrome");
+    Rec.AssignBodyAppearance(PushBarKey, "OperatorPushBar", "ClassAChrome");
 
     // Vulcanized rubber foam grip sleeve along top crossbar of push handle
     const Vector3 CrossbarCenter = Vector3{ X0, Y0 + 0.380, Z0 + DeckTopZ - 0.004 } +
@@ -2191,7 +2191,7 @@ void PopulateTrackDollyCarriageSubassembly(EquipmentBuildRecorder& Rec, Vector3 
         FeatureCombination::Separate,
         {},
         "DollyCarriage.PushBarGripSleeve");
-    Rec.LabelAndStyleBody(PushGripKey, "PushBarRubberGrip", "VulcanRubber");
+    Rec.AssignBodyAppearance(PushGripKey, "PushBarRubberGrip", "VulcanRubber");
 }
 
 //------------------------------------------------------------------------------------------------------------------------
@@ -2289,7 +2289,7 @@ void ConstructBarnDoorFresnelImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Union,
         BarrelKey,
         "Fresnel.TrunnionAxleBosses");
-    Rec.LabelAndStyleBody(BarrelKey, "FinnedFresnelHousing", "GunmetalAnodized");
+    Rec.AssignBodyAppearance(BarrelKey, "FinnedFresnelHousing", "GunmetalAnodized");
 
     // 2. Single-Piece Revolved Concentric Stepped Sawtooth Glass Fresnel Lens!
     std::string FresnelOpticKey = Rec.RevolveMeridian(
@@ -2310,7 +2310,7 @@ void ConstructBarnDoorFresnelImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Separate,
         {},
         "Fresnel.SteppedConcentricOptic");
-    Rec.LabelAndStyleBody(FresnelOpticKey, "SteppedFresnelLens", "Ceramic");
+    Rec.AssignBodyAppearance(FresnelOpticKey, "SteppedFresnelLens", "Ceramic");
 
     // 3. Rotating Barn-Door Accessory Ring + 4 Lofted Flared Trapezoidal Barn-Door Leaves!
     std::string BarnRingKey = Rec.RevolveMeridian(
@@ -2325,7 +2325,7 @@ void ConstructBarnDoorFresnelImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Separate,
         {},
         "Fresnel.BarnDoorAccessoryRing");
-    Rec.LabelAndStyleBody(BarnRingKey, "BarnDoorAccessoryRing", "CarbonFibre");
+    Rec.AssignBodyAppearance(BarnRingKey, "BarnDoorAccessoryRing", "CarbonFibre");
 
     // Four flared trapezoidal barn-door leaves at 0°, 90°, 180°, 270° around -Y optical axis (exact planar trapezoidal plates!)
     for (int LeafIdx = 0; LeafIdx < 4; ++LeafIdx)
@@ -2357,7 +2357,7 @@ void ConstructBarnDoorFresnelImpl(EquipmentBuildRecorder& Rec)
             FeatureCombination::Separate,
             {},
             "Fresnel.BarnLeafTrapezoid");
-        Rec.LabelAndStyleBody(LeafKey, "BarnDoorLeaf" + std::to_string(LeafIdx + 1), "CarbonFibre");
+        Rec.AssignBodyAppearance(LeafKey, "BarnDoorLeaf" + std::to_string(LeafIdx + 1), "CarbonFibre");
     }
 
     // 4. Swept Tubular Stirrup U-Yoke + 28mm Junior Spigot (spigot base flush on Z = 0.000 m!) + Brass Rosette Knobs
@@ -2398,7 +2398,7 @@ void ConstructBarnDoorFresnelImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Union,
         YokeKey,
         "Fresnel.JuniorReceiverSpigot");
-    Rec.LabelAndStyleBody(YokeKey, "StirrupYokeBracket", "CncAluminium");
+    Rec.AssignBodyAppearance(YokeKey, "StirrupYokeBracket", "CncAluminium");
 
     // Brass Rosette Tilt-Lock Knobs on left & right yoke trunnions
     for (int Side = 0; Side < 2; ++Side)
@@ -2422,7 +2422,7 @@ void ConstructBarnDoorFresnelImpl(EquipmentBuildRecorder& Rec)
             FeatureCombination::Separate,
             {},
             "Fresnel.BrassTiltLockKnob");
-        Rec.LabelAndStyleBody(KnobKey, Side == 0 ? "LeftTiltLockKnob" : "RightTiltLockKnob", "TurnedBrass");
+        Rec.AssignBodyAppearance(KnobKey, Side == 0 ? "LeftTiltLockKnob" : "RightTiltLockKnob", "TurnedBrass");
     }
 }
 
@@ -2465,7 +2465,7 @@ void ConstructWheeledLightStandImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Separate,
         {},
         "LightStand.TelescopicRiserColumn");
-    Rec.LabelAndStyleBody(MainColumnKey, "TelescopicRiserColumn", "ClassAChrome");
+    Rec.AssignBodyAppearance(MainColumnKey, "TelescopicRiserColumn", "ClassAChrome");
 
     // 2. Folding 3-Leg Roller Base + Diagonal Braces (fused into rigid dark-anodized base structure)
     std::string BaseLegsKey = Rec.RevolveMeridian(
@@ -2556,9 +2556,9 @@ void ConstructWheeledLightStandImpl(EquipmentBuildRecorder& Rec)
             FeatureCombination::Separate,
             {},
             "LightStand.LockingCasterWheel");
-        Rec.LabelAndStyleBody(CasterWheelKey, "LockingCasterWheel" + std::to_string(LegIdx + 1), "VulcanRubber");
+        Rec.AssignBodyAppearance(CasterWheelKey, "LockingCasterWheel" + std::to_string(LegIdx + 1), "VulcanRubber");
     }
-    Rec.LabelAndStyleBody(BaseLegsKey, "FoldingRollerLegBase", "GunmetalAnodized");
+    Rec.AssignBodyAppearance(BaseLegsKey, "FoldingRollerLegBase", "GunmetalAnodized");
 
     // 3. Turned Brass T-Handle Riser Clamp Screws
     for (int ClampIdx = 0; ClampIdx < 3; ++ClampIdx)
@@ -2582,7 +2582,7 @@ void ConstructWheeledLightStandImpl(EquipmentBuildRecorder& Rec)
             FeatureCombination::Separate,
             {},
             "LightStand.BrassClampKnob");
-        Rec.LabelAndStyleBody(ScrewKey, "RiserClampKnob" + std::to_string(ClampIdx + 1), "TurnedBrass");
+        Rec.AssignBodyAppearance(ScrewKey, "RiserClampKnob" + std::to_string(ClampIdx + 1), "TurnedBrass");
     }
 
     // 4. Clamp-On Commercial DMX Ballast Power Supply + Recessed OLED Status Screen (Z = 0.440 .. 0.720 m)
@@ -2612,7 +2612,7 @@ void ConstructWheeledLightStandImpl(EquipmentBuildRecorder& Rec)
             BallastKey,
             "LightStand.BallastCoolingGroove");
     }
-    Rec.LabelAndStyleBody(BallastKey, "DmxPowerBallast", "SatinPlastic");
+    Rec.AssignBodyAppearance(BallastKey, "DmxPowerBallast", "SatinPlastic");
 
     std::string BallastScreenKey = Rec.ExtrudeCenteredRect(
         ConstructBasisYZ({ +0.073, +0.072, 0.615 }),
@@ -2626,7 +2626,7 @@ void ConstructWheeledLightStandImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Separate,
         {},
         "LightStand.BallastOledScreen");
-    Rec.LabelAndStyleBody(BallastScreenKey, "BallastStatusDisplay", "CarFlakeBlue");
+    Rec.AssignBodyAppearance(BallastScreenKey, "BallastStatusDisplay", "CarFlakeBlue");
 }
 
 //------------------------------------------------------------------------------------------------------------------------
@@ -2705,7 +2705,7 @@ void ConstructOverheadSoftboxBankImpl(EquipmentBuildRecorder& Rec)
     (void)Rec.RecordOutcome(
         CombineSketcherBodies(Rec.Document, SkirtKey, { SkirtCavityKey }, FeatureCombination::Difference),
         "OverheadSoftbox.HollowSkirtDifference");
-    Rec.LabelAndStyleBody(SkirtKey, "TaperedSoftboxSkirt", "CarbonFibre");
+    Rec.AssignBodyAppearance(SkirtKey, "TaperedSoftboxSkirt", "CarbonFibre");
 
     // 2. Recessed Tensioned Silk Diffuser Panel set 38 mm inside the lower lip!
     std::string SilkKey = Rec.ExtrudeCenteredRect(
@@ -2720,7 +2720,7 @@ void ConstructOverheadSoftboxBankImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Separate,
         {},
         "OverheadSoftbox.RecessedSilkDiffuser");
-    Rec.LabelAndStyleBody(SilkKey, "RecessedSilkDiffuser", "Ceramic");
+    Rec.AssignBodyAppearance(SilkKey, "RecessedSilkDiffuser", "Ceramic");
 
     // 3. Structural Perimeter Aluminum Truss Grid + Lightening Cutouts atop SkirtTopZ (Z = +0.194 .. +0.310 m)
     std::string TrussKey = Rec.ExtrudeCenteredRect(
@@ -2756,7 +2756,7 @@ void ConstructOverheadSoftboxBankImpl(EquipmentBuildRecorder& Rec)
                 "OverheadSoftbox.TrussBayOpening");
         }
     }
-    Rec.LabelAndStyleBody(TrussKey, "OverheadAluminumTruss", "CncAluminium");
+    Rec.AssignBodyAppearance(TrussKey, "OverheadAluminumTruss", "CncAluminium");
 
     // 4. Six Chromed Ceiling Suspension Drop Rods + Clevis Shackles + Twin Top DMX Driver Packs
     for (const double RodX : { -2.850, 0.000, +2.850 })
@@ -2772,7 +2772,7 @@ void ConstructOverheadSoftboxBankImpl(EquipmentBuildRecorder& Rec)
                 FeatureCombination::Separate,
                 {},
                 "OverheadSoftbox.SuspensionDropRod");
-            Rec.LabelAndStyleBody(DropRodKey, "SuspensionDropRod", "ClassAChrome");
+            Rec.AssignBodyAppearance(DropRodKey, "SuspensionDropRod", "ClassAChrome");
         }
     }
 
@@ -2790,7 +2790,7 @@ void ConstructOverheadSoftboxBankImpl(EquipmentBuildRecorder& Rec)
             FeatureCombination::Separate,
             {},
             "OverheadSoftbox.TopDmxDriver");
-        Rec.LabelAndStyleBody(DriverKey, PackX < 0.0 ? "PortDmxDriverPack" : "StarboardDmxDriverPack", "SatinPlastic");
+        Rec.AssignBodyAppearance(DriverKey, PackX < 0.0 ? "PortDmxDriverPack" : "StarboardDmxDriverPack", "SatinPlastic");
     }
 }
 
@@ -2838,7 +2838,7 @@ void ConstructOctabankStrobeImpl(EquipmentBuildRecorder& Rec)
             StrobeKey,
             "Octabank.MonolightLouverSlot");
     }
-    Rec.LabelAndStyleBody(StrobeKey, "MonolightStrobeHead", "GunmetalAnodized");
+    Rec.AssignBodyAppearance(StrobeKey, "MonolightStrobeHead", "GunmetalAnodized");
 
     // Rear piped carry handle on monolight
     const OrthonormalBasis RearHandlePlane = ConstructCustomBasis(
@@ -2858,7 +2858,7 @@ void ConstructOctabankStrobeImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Separate,
         {},
         "Octabank.MonolightGrabHandle");
-    Rec.LabelAndStyleBody(GrabHandleKey, "MonolightGrabHandle", "ClassAChrome");
+    Rec.AssignBodyAppearance(GrabHandleKey, "MonolightGrabHandle", "ClassAChrome");
 
     // 2. Genuine Hollow 8-Sided Octagonal Modifier Canopy: 8-sided prism intersected with revolved parabolic bell,
     //    hollowed via revolved inner reflector cavity!
@@ -2905,7 +2905,7 @@ void ConstructOctabankStrobeImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Difference,
         CanopyKey,
         "Octabank.InnerReflectorCavity");
-    Rec.LabelAndStyleBody(CanopyKey, "OctabankModifierCanopy", "CarbonFibre");
+    Rec.AssignBodyAppearance(CanopyKey, "OctabankModifierCanopy", "CarbonFibre");
 
     // 3. Recessed 8-Sided Front Silk Diffuser Baffle set inside the octagonal front lip!
     std::string OctaSilkKey = Rec.ExtrudeRegularPolygon(
@@ -2920,7 +2920,7 @@ void ConstructOctabankStrobeImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Separate,
         {},
         "Octabank.FrontSilkDiffuser");
-    Rec.LabelAndStyleBody(OctaSilkKey, "OctabankSilkDiffuser", "Ceramic");
+    Rec.AssignBodyAppearance(OctaSilkKey, "OctabankSilkDiffuser", "Ceramic");
 
     // 4. Ratcheting Tilt Bracket + Junior Mounting Spigot down to Z = 0.000 m!
     const OrthonormalBasis MountRevPlane = ConstructCustomBasis(
@@ -2954,7 +2954,7 @@ void ConstructOctabankStrobeImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Union,
         TiltMountKey,
         "Octabank.TiltRiserArm");
-    Rec.LabelAndStyleBody(TiltMountKey, "SwivelTiltMount", "CncAluminium");
+    Rec.AssignBodyAppearance(TiltMountKey, "SwivelTiltMount", "CncAluminium");
 
     // Brass ratcheting tilt lever knob
     const OrthonormalBasis LeverPlane = ConstructCustomBasis(
@@ -2975,7 +2975,7 @@ void ConstructOctabankStrobeImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Separate,
         {},
         "Octabank.BrassRatchetKnob");
-    Rec.LabelAndStyleBody(LeverKey, "RatchetLockKnob", "TurnedBrass");
+    Rec.AssignBodyAppearance(LeverKey, "RatchetLockKnob", "TurnedBrass");
 }
 
 //------------------------------------------------------------------------------------------------------------------------
@@ -3033,7 +3033,7 @@ void ConstructLedRimPanelImpl(EquipmentBuildRecorder& Rec)
             ChassisKey,
             "LedPanel.RearHeatsinkChannel");
     }
-    Rec.LabelAndStyleBody(ChassisKey, "HeatsinkPanelChassis", "GunmetalAnodized");
+    Rec.AssignBodyAppearance(ChassisKey, "HeatsinkPanelChassis", "GunmetalAnodized");
 
     // 2. Opal RGBWW Diffuser Face seated inside the front cavity
     std::string DiffuserKey = Rec.ExtrudeCenteredRect(
@@ -3048,7 +3048,7 @@ void ConstructLedRimPanelImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Separate,
         {},
         "LedPanel.OpalDiffuserSlab");
-    Rec.LabelAndStyleBody(DiffuserKey, "RgbwwOpalDiffuser", "Ceramic");
+    Rec.AssignBodyAppearance(DiffuserKey, "RgbwwOpalDiffuser", "Ceramic");
 
     // 3. Snap-On 6-Cell Honeycomb Eggcrate Louver Bezel across front aperture!
     std::string LouverKey = Rec.ExtrudeCenteredRect(
@@ -3083,7 +3083,7 @@ void ConstructLedRimPanelImpl(EquipmentBuildRecorder& Rec)
                 "LedPanel.LouverCellOpening");
         }
     }
-    Rec.LabelAndStyleBody(LouverKey, "EggcrateLouverBezel", "CarbonFibre");
+    Rec.AssignBodyAppearance(LouverKey, "EggcrateLouverBezel", "CarbonFibre");
 
     // 4. Swept Tubular Aluminum Stirrup U-Yoke + Junior Spigot on Z = 0.000 m + Brass Locks + Yoke DMX Controller
     const OrthonormalBasis YokePlane = ConstructCustomBasis(
@@ -3122,7 +3122,7 @@ void ConstructLedRimPanelImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Union,
         YokeKey,
         "LedPanel.JuniorSpigot");
-    Rec.LabelAndStyleBody(YokeKey, "PanelStirrupYoke", "CncAluminium");
+    Rec.AssignBodyAppearance(YokeKey, "PanelStirrupYoke", "CncAluminium");
 
     for (int Side = 0; Side < 2; ++Side)
     {
@@ -3145,7 +3145,7 @@ void ConstructLedRimPanelImpl(EquipmentBuildRecorder& Rec)
             FeatureCombination::Separate,
             {},
             "LedPanel.BrassYokeKnob");
-        Rec.LabelAndStyleBody(KnobKey, Side == 0 ? "LeftYokeRosetteKnob" : "RightYokeRosetteKnob", "TurnedBrass");
+        Rec.AssignBodyAppearance(KnobKey, Side == 0 ? "LeftYokeRosetteKnob" : "RightYokeRosetteKnob", "TurnedBrass");
     }
 
     // Yoke-mounted DMX Controller Box on lower right arm
@@ -3161,7 +3161,7 @@ void ConstructLedRimPanelImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Separate,
         {},
         "LedPanel.YokeDmxController");
-    Rec.LabelAndStyleBody(DmxBoxKey, "DmxControllerModule", "SatinPlastic");
+    Rec.AssignBodyAppearance(DmxBoxKey, "DmxControllerModule", "SatinPlastic");
 }
 
 //------------------------------------------------------------------------------------------------------------------------
@@ -3220,7 +3220,7 @@ void ConstructParabolicUmbrellaImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Difference,
         CanopyKey,
         "Parabolic.InnerSilverParabolaCut");
-    Rec.LabelAndStyleBody(CanopyKey, "ParabolicSilverCanopy", "BrushedSteel");
+    Rec.AssignBodyAppearance(CanopyKey, "ParabolicSilverCanopy", "BrushedSteel");
 
     // 2. Turned Stainless Center Shaft + Apex Ferrule + Inward-Facing Bounce Strobe Head!
     const OrthonormalBasis ShaftRevPlane = ConstructCustomBasis(
@@ -3243,7 +3243,7 @@ void ConstructParabolicUmbrellaImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Separate,
         {},
         "Parabolic.CenterShaftFerrule");
-    Rec.LabelAndStyleBody(ShaftKey, "UmbrellaCenterShaft", "ClassAChrome");
+    Rec.AssignBodyAppearance(ShaftKey, "UmbrellaCenterShaft", "ClassAChrome");
 
     // Compact Bounce Strobe Head mounted at focal point (Y = -0.320 m, offset slightly below shaft at ZOptic - 0.068 m)
     // aiming INWARD (+Y) into the silver parabolic dish for authentic commercial specular wrap lighting!
@@ -3267,7 +3267,7 @@ void ConstructParabolicUmbrellaImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Separate,
         {},
         "Parabolic.InwardBounceStrobe");
-    Rec.LabelAndStyleBody(BounceStrobeKey, "InwardBounceStrobe", "GunmetalAnodized");
+    Rec.AssignBodyAppearance(BounceStrobeKey, "InwardBounceStrobe", "GunmetalAnodized");
 
     // Quartz flash-tube dome inside the spill-kill reflector dish
     std::string FlashDomeKey = Rec.RevolveMeridian(
@@ -3282,7 +3282,7 @@ void ConstructParabolicUmbrellaImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Separate,
         {},
         "Parabolic.QuartzFlashDome");
-    Rec.LabelAndStyleBody(FlashDomeKey, "QuartzFlashDome", "Ceramic");
+    Rec.AssignBodyAppearance(FlashDomeKey, "QuartzFlashDome", "Ceramic");
 
     // 3. Offset Focus-Slide Stand Mount rising from Z = 0.000 m junior spigot up to shaft collar at Y = -0.285 m!
     const OrthonormalBasis StandMountPlane = ConstructCustomBasis(
@@ -3316,7 +3316,7 @@ void ConstructParabolicUmbrellaImpl(EquipmentBuildRecorder& Rec)
         FeatureCombination::Union,
         MountKey,
         "Parabolic.FocusBracketArm");
-    Rec.LabelAndStyleBody(MountKey, "ParabolicSwivelBracket", "CncAluminium");
+    Rec.AssignBodyAppearance(MountKey, "ParabolicSwivelBracket", "CncAluminium");
 }
 
 } // namespace

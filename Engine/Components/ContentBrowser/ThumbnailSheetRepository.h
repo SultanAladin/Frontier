@@ -12,7 +12,7 @@
 #include "Engine/ColourSpace/ColourPresetRepository.h"
 #include "Engine/Components/PixelSpace.h"
 #include "Engine/Configuration/EngineConfiguration.h"
-#include "Engine/Threading/Threads/Streaming/AssetStreamThread.h"
+#include "Engine/Threading/Threads/Streaming/DocumentStreamThread.h"
 
 #include <imgui.h>
 
@@ -206,7 +206,7 @@ public:
 
     void RequestVisibleTileStreaming(
         std::span<const std::size_t>   VisibleEntryIndices,
-        Threading::AssetStreamThread&  Streamer);
+        Threading::DocumentStreamThread&  Streamer);
 
     [[nodiscard]] ImportIntakeResult IntakeExternalAssetDrop(
         const std::filesystem::path& DroppedSourceFile,
@@ -284,10 +284,10 @@ public:
     using GpuMeshThumbnailBakerFn = std::function<bool(const ThumbnailMeshSnapshotDesc&, uint32_t, std::vector<uint8_t>&)>;
 
     void        ClearEntries() noexcept;
-    std::size_t BakeAndRegisterSpecimenTile(
+    std::size_t RegisterBakedSpecimenTile(
         std::string_view            DisplayTitle,
         const ThumbnailGpuBakeDesc& SpecimenDesc);
-    std::size_t BakeAndRegisterMeshSnapshotTile(
+    std::size_t RegisterBakedPolygonReadingTile(
         std::string_view                 DisplayTitle,
         const ThumbnailMeshSnapshotDesc& MeshDesc,
         std::vector<uint8_t>*            OutCapturedRgba = nullptr);

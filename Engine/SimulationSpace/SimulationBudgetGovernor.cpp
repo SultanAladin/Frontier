@@ -114,7 +114,7 @@ void SimulationBudgetGovernor::RecordStepDurationMs(float measuredMs) noexcept
     }
 }
 
-void SimulationBudgetGovernor::ApplyToCoordinator(SimulationCoordinatorExtension& coordinator) const noexcept
+void SimulationBudgetGovernor::ApplyToCoordinator(SimulationExtension& coordinator) const noexcept
 {
     coordinator.AccessParameters().FluidSettings.PressureIterations = Telemetry_.RecommendedPressureIters;
 

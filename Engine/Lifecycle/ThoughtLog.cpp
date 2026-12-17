@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                            THOUGHTLOG.CPP
 ============================================================================================================================================*/
-// 🧠 Thought log implementation: MPSC sequence-stamped ring buffer in RAM + background aggregation thread.
+// 🧩 Thought log implementation: MPSC sequence-stamped ring buffer in RAM + background aggregation thread.
 //    Nothing touches the disk until Shutdown() flushes the aggregated report at application close.
 
 #include "Engine/Lifecycle/ThoughtLog.h"

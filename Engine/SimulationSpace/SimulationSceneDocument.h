@@ -11,7 +11,7 @@
 //                                                        INCLUDES
 //------------------------------------------------------------------------------------------------------------------------
 
-#include "Engine/SimulationSpace/SimulationCoordinatorExtension.h"
+#include "Engine/SimulationSpace/SimulationExtension.h"
 
 #include <array>
 #include <cstdint>
@@ -132,10 +132,10 @@ public:
     [[nodiscard]] static SimulationCoordinatorParameters BuildCoordinatorParameters(const SimulationSceneDocument& doc);
 
     /// Mounts all ForceFields, Fluid sources, Particle clouds, .SoftBody instances, and RigidColliderProxies
-    /// from `doc` into an initialized SimulationCoordinatorExtension.
+    /// from `doc` into an initialized SimulationExtension.
     [[nodiscard]] static bool MountIntoCoordinator(
         const SimulationSceneDocument& doc,
-        SimulationCoordinatorExtension& coordinator,
+        SimulationExtension& coordinator,
         std::string* outError = nullptr);
 
     /// Enumerates all shipped .VolumetricSpace scene files in `scenesDirectory` in deterministic sorted order.

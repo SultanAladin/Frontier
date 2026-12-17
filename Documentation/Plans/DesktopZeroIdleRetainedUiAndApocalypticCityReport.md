@@ -38,14 +38,14 @@ Even during continuous 3D camera orbit/flight (`WorldDispatchedThisTick == true`
 
 ## 3. Retained UI Command-Buffer Caching & `0 FPS` Idle Desktop Pacing
 
-### 3.1 `RetainedCanvasCache` (`Engine/Components/RetainedCanvasCache.h/.cpp`)
+### 3.1 `RetainedCanvasRepository` (`Engine/Components/RetainedCanvasRepository.h/.cpp`)
 - Records the exact `ImDrawVert`, local zero-based `ImDrawIdx` (`VtxOffset`-relative, supporting both 16-bit and 32-bit `ImDrawIdx` builds), and `ImDrawCmd` (`ClipRect`, `TexRef`, `ElemCount`) span emitted by any pane during `Render(...)`.
 - Computes a fast deterministic 64-bit `FNV-1a` / splitmix64 visual signature across pane screen bounds, DPI scale, theme surface/ink colors, scroll offset, filter/search text, selection tokens, and visible row metadata.
 - Integrated into:
   1. **`OutlinerPanel`** (`Engine/Components/Panes/OutlinerPanel.h/.cpp`)
   2. **`InspectorPanel`** (`Engine/Components/Panes/InspectorPanel.h/.cpp`)
   3. **`ContentBrowserPanel`** (`Engine/Components/ContentBrowser/ContentBrowserPanel.h/.cpp`)
-- Whenever a pane's signature is unchanged and the pointer/active widget is outside that pane (for example while orbiting the 3D viewport or hovering another panel), `RetainedCanvasCache::ReplayInto` appends the cached GPU vertex/index/command span in microseconds — skipping `100%` of widget layout, string measurement, and vector icon tessellation.
+- Whenever a pane's signature is unchanged and the pointer/active widget is outside that pane (for example while orbiting the 3D viewport or hovering another panel), `RetainedCanvasRepository::ReplayInto` appends the cached GPU vertex/index/command span in microseconds — skipping `100%` of widget layout, string measurement, and vector icon tessellation.
 
 ### 3.2 Event-Driven `0 FPS` Idle Desktop Loop (`DesktopWorkspaceLaunch.cpp` & `EditorLifecycle.cpp`)
 - Added `EditorLifecycle::QueryRequiresContinuousRefresh()` checking active 3D camera flight, `Play`/`Simulate` world execution, solar sky animation, mouse-button drags, text-cursor blink, transient toast banners, and modal progress animations.
@@ -80,6 +80,6 @@ Even during continuous 3D camera orbit/flight (`WorldDispatchedThisTick == true`
 - **`Editor` & `Shipping` Builds**: `Frontier`, `FrontierEngine`, `FrontierEngineRuntimeDll`, and `ApocalypticCityValidation` compiled and linked with exit code `0` and zero warnings on Frontier sources.
 - **`ApocalypticCityValidation` End-to-End Vulkan GPU & Subsystem Verification**:
   - `PASS 1/3`: Verified zero runtime disk writes in `ViewportTimingTelemetry` during frame logging and single-shot shutdown flush via `ReleaseTimingLogOnExit()`.
-  - `PASS 2/3`: Verified `RetainedCanvasCache` capture, signature invalidation, and exact vertex/index parity replay under Dear ImGui `1.92`.
+  - `PASS 2/3`: Verified `RetainedCanvasRepository` capture, signature invalidation, and exact vertex/index parity replay under Dear ImGui `1.92`.
   - `PASS 3/3`: Verified `BuildApocalypticCityRacingScene` (`55` world objects, `4` roaming deer, `3` smashable barriers, `30` dynamic collapse/shatter fragments), `240` simulation steps (`t = 6.0 s`), and `3x 960x540` Vulkan GPU renders (`GTX GDF GI` + `ContactPcss`).
 - **Banned-Word Governance Audit**: `0` violations across all added and modified identifiers against `Documentation/BannedWordsVocabulary.md`.

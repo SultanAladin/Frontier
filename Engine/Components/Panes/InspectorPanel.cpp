@@ -1857,15 +1857,15 @@ void InspectorPanel::PresentInImGuiPane(double Δt, float ScaleFactor)
             Fnv ^= static_cast<uint8_t>(Ch);
             Fnv *= Frontier::Constants::Fnv1a64Prime;
         }
-        return RetainedCanvasCache::MixHash(Seed, Fnv);
+        return RetainedCanvasRepository::MixHash(Seed, Fnv);
     };
     auto MixFloat = [](uint64_t Seed, float Quantity) noexcept -> uint64_t
     {
-        return RetainedCanvasCache::MixHash(Seed, static_cast<uint64_t>(std::llround(Quantity * 1000.0f)));
+        return RetainedCanvasRepository::MixHash(Seed, static_cast<uint64_t>(std::llround(Quantity * 1000.0f)));
     };
     auto MixTransformFloat = [](uint64_t Seed, float Quantity) noexcept -> uint64_t
     {
-        return RetainedCanvasCache::MixHash(Seed, static_cast<uint64_t>(std::llround(Quantity * 100.0f)));
+        return RetainedCanvasRepository::MixHash(Seed, static_cast<uint64_t>(std::llround(Quantity * 100.0f)));
     };
     auto PackRgba = [](ColorRgba C) noexcept -> uint64_t
     {
@@ -1877,9 +1877,9 @@ void InspectorPanel::PresentInImGuiPane(double Δt, float ScaleFactor)
 
     auto ComputeSignature = [&]() -> uint64_t
     {
-        uint64_t OutSig = RetainedCanvasCache::MixBounds(0x8831C0DE71A55E11ull, ScreenBounds, SafeScale);
-        OutSig = RetainedCanvasCache::MixHash(OutSig, PackRgba(WorkspaceSurfaceColors::SectionSurface));
-        OutSig = RetainedCanvasCache::MixHash(OutSig, PackRgba(WorkspaceSurfaceColors::PrimaryInk));
+        uint64_t OutSig = RetainedCanvasRepository::MixBounds(0x8831C0DE71A55E11ull, ScreenBounds, SafeScale);
+        OutSig = RetainedCanvasRepository::MixHash(OutSig, PackRgba(WorkspaceSurfaceColors::SectionSurface));
+        OutSig = RetainedCanvasRepository::MixHash(OutSig, PackRgba(WorkspaceSurfaceColors::PrimaryInk));
         // Geometry cards and the page strip use the active control palette, including theme transitions.
         // Invalidate retained vertices whenever any of those colors changes.
         const auto& Colors = ControlAppearance::Colors();
@@ -1887,32 +1887,32 @@ void InspectorPanel::PresentInImGuiPane(double Δt, float ScaleFactor)
                                       Colors.Field, Colors.Text, Colors.TextDim, Colors.TextFaint,
                                       Colors.Selected, Colors.Raised, Colors.Primary, Colors.PrimaryInk })
         {
-            OutSig = RetainedCanvasCache::MixHash(OutSig, PackRgba(Color.ToRgba8()));
+            OutSig = RetainedCanvasRepository::MixHash(OutSig, PackRgba(Color.ToRgba8()));
         }
-        OutSig = RetainedCanvasCache::MixHash(OutSig, ExternalRevision);
+        OutSig = RetainedCanvasRepository::MixHash(OutSig, ExternalRevision);
         if (OverrideSignatureCallback)
         {
-            OutSig = RetainedCanvasCache::MixHash(OutSig, OverrideSignatureCallback());
+            OutSig = RetainedCanvasRepository::MixHash(OutSig, OverrideSignatureCallback());
         }
         OutSig = MixFloat(OutSig, ScrollView.QueryDisplayOffset());
         OutSig = MixFloat(OutSig, ScrollView.QueryTargetOffset());
         if (ScrollView.QueryAnimating())
         {
             const uint64_t Tick = static_cast<uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count() >> 14);
-            OutSig = RetainedCanvasCache::MixHash(OutSig, Tick);
+            OutSig = RetainedCanvasRepository::MixHash(OutSig, Tick);
         }
-        OutSig = RetainedCanvasCache::MixHash(OutSig, NotesBoxExpanded ? 1ull : 0ull);
-        OutSig = RetainedCanvasCache::MixHash(OutSig, static_cast<uint64_t>(BrowseScope));
-        OutSig = RetainedCanvasCache::MixHash(OutSig, static_cast<uint64_t>(BrowseSort));
-        OutSig = RetainedCanvasCache::MixHash(OutSig, static_cast<uint64_t>(FolderVisibilityFilter));
+        OutSig = RetainedCanvasRepository::MixHash(OutSig, NotesBoxExpanded ? 1ull : 0ull);
+        OutSig = RetainedCanvasRepository::MixHash(OutSig, static_cast<uint64_t>(BrowseScope));
+        OutSig = RetainedCanvasRepository::MixHash(OutSig, static_cast<uint64_t>(BrowseSort));
+        OutSig = RetainedCanvasRepository::MixHash(OutSig, static_cast<uint64_t>(FolderVisibilityFilter));
 
         if (AttachedOutliner != nullptr)
         {
             const auto Selected = AttachedOutliner->QuerySelectedTokens();
-            OutSig = RetainedCanvasCache::MixHash(OutSig, Selected.size());
+            OutSig = RetainedCanvasRepository::MixHash(OutSig, Selected.size());
             for (const OutlinerSlotToken& Tok : Selected)
             {
-                OutSig = RetainedCanvasCache::MixHash(OutSig, Tok.Identifier);
+                OutSig = RetainedCanvasRepository::MixHash(OutSig, Tok.Identifier);
                 if (const OutlinerRecordEntry* Rec = AttachedOutliner->FindEntry(Tok))
                 {
                     OutSig = MixString(OutSig, Rec->Title);
@@ -1940,7 +1940,7 @@ void InspectorPanel::PresentInImGuiPane(double Δt, float ScaleFactor)
                         (Rec->Locked ? 4ull : 0ull) |
                         (Rec->DynamicMotion ? 8ull : 0ull) |
                         (Rec->CastShadows ? 16ull : 0ull);
-                    OutSig = RetainedCanvasCache::MixHash(OutSig, CapBits);
+                    OutSig = RetainedCanvasRepository::MixHash(OutSig, CapBits);
                 }
             }
         }

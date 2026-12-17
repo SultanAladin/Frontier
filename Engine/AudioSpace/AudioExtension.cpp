@@ -412,7 +412,7 @@ float AudioExtension::ApplyPhysicsOcclusionQuery(
 }
 
 RayAcousticFieldReading AudioExtension::ApplyRayAcousticField(
-    const SpatialAcceleration::WideBoundingTree& SceneTree,
+    const SpatialAcceleration::WideBoundingNetwork& SceneTree,
     AcousticVoiceToken                           Token,
     Mathematics::Axis3D                          OriginPositionMeters,
     Mathematics::Axis3D                          OriginVelocityMps) noexcept

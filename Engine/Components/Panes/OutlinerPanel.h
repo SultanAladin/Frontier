@@ -12,7 +12,7 @@
 #include "Engine/Components/Controls/SmoothScrollView.h"
 #include "Engine/Components/Controls/TextInputField.h"
 #include "Engine/Components/Panes/WorkspaceAppearance.h"
-#include "Engine/Components/RetainedCanvasCache.h"
+#include "Engine/Components/RetainedCanvasRepository.h"
 
 #include <cstdint>
 #include <functional>
@@ -293,7 +293,7 @@ private:
     OutlinerSettingsDirective              LastSettingsDirective   = OutlinerSettingsDirective::None;     // [-]   - Most recent settings selection
     Rectangle2D                            LastPhysicalBounds      {};                                    // [px]  - Last rendered Outliner physical bounds
     std::vector<OutlinerRowHitBounds>      LastRenderedRowBounds   {};                                    // [px]  - Last rendered row physical rects
-    RetainedCanvasCache                    RetainedCanvas          {};                                    // [-]   - Cached ImDrawList snapshot for unchanged ticks
+    RetainedCanvasRepository                    RetainedCanvas          {};                                    // [-]   - Cached ImDrawList snapshot for unchanged ticks
 
     std::function<void(OutlinerSlotToken)>                     FocusViewportCallback      {};             // [-]   - Optional viewport focus handler
     std::function<void(std::span<const OutlinerSlotToken>)>    DeleteOverrideCallback     {};             // [-]   - Optional world-aware deletion handler

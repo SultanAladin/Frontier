@@ -8,7 +8,7 @@
 
 ## 🧩 TL;DR
 
-SolidArc previously stored 12 commercial production B-rep builders only inside C++ validation code (`SolidArcProductionEquipment.cpp`), unreachable from the workspace UI and fixed to hardcoded constants, while the remaining studio, garage, and architectural props lived outside SolidArc as raw triangle concatenations (`Projects/AutoSpace/Source/Geometry/StudioProceduralSurface.cpp`). This plan brings every prop into SolidArc as an **exact parametric B-rep modular component**, adds **schema-driven controls with conditional boolean/choice visibility**, adds **per-part RGB + metallic/roughness/emissive colour channels** rendered on GPU in `.slang`, and persists everything natively inside **`.solidarc`** (both reusable component presets and live-editable documents).
+SolidArc previously stored 12 commercial production B-rep builders only inside C++ validation code (`SolidArcProductionEquipment.cpp`), unreachable from the workspace UI and fixed to hardcoded constants, while the remaining studio, garage, and architectural props lived outside SolidArc as raw triangle concatenations (`Projects/AutoSpace/Source/Geometry/WorkspaceProceduralSurface.cpp`). This plan brings every prop into SolidArc as an **exact parametric B-rep modular component**, adds **schema-driven controls with conditional boolean/choice visibility**, adds **per-part RGB + metallic/roughness/emissive colour channels** rendered on GPU in `.slang`, and persists everything natively inside **`.solidarc`** (both reusable component presets and live-editable documents).
 
 ---
 
@@ -16,11 +16,11 @@ SolidArc previously stored 12 commercial production B-rep builders only inside C
 
 | Prop Group | Previous Location | Previous Representation | Reachable in SolidArc UI? |
 | :--- | :--- | :--- | :---: |
-| 12 Commercial Production Equipment | `Document/SolidArcProductionEquipment.cpp` | Exact B-rep `FeatureTree`, hardcoded constants | 🔴 No (validation binary only) |
-| Garage & Workshop Props (`tool-chest`, `tool-cart`, `workbench`, `air-compressor`, `tire-rack`, `diag-cabinet`, `CarLift`, `WindFan`, `Workstation`, `FlightCases`, `CeilingTruss`) | `Projects/AutoSpace/.../StudioProceduralSurface.cpp` | CPU triangle soup (`AddBox` / `AddTube`) | 🔴 No |
-| Architectural Props (`Stair` inside `GarageShell`, `WorldBSunsetDeck` pillars/arch/deck, `TrafficCone`, barriers) | `StudioProceduralSurface.cpp`, `Lobby4TrainingGroundLevel.cpp`, `Content/Geometry/Primitives/` | Triangle soup / static `.GeometrySpace` | 🔴 No |
+| 12 Commercial Production Equipment | `Document/SolidArcProductionEquipment.cpp` | Exact B-rep `FeatureNetwork`, hardcoded constants | 🔴 No (validation binary only) |
+| Garage & Workshop Props (`tool-chest`, `tool-cart`, `workbench`, `air-compressor`, `tire-rack`, `diag-cabinet`, `CarLift`, `WindFan`, `Workstation`, `FlightCases`, `CeilingTruss`) | `Projects/AutoSpace/.../WorkspaceProceduralSurface.cpp` | CPU triangle soup (`AddBox` / `AddTube`) | 🔴 No |
+| Architectural Props (`Stair` inside `GarageShell`, `WorldBSunsetDeck` pillars/arch/deck, `TrafficCone`, barriers) | `WorkspaceProceduralSurface.cpp`, `Lobby4TrainingGroundLevel.cpp`, `Content/Geometry/Primitives/` | Triangle soup / static `.GeometrySpace` | 🔴 No |
 | Colour Channels | `SketcherMatcap.h` / `SketcherSurface.slang` | Matcap name string only; no RGB / metallic / roughness channel | 🔴 No |
-| Modular Component Save | `SolidArcContainerCodec.cpp` | `FeatureTree` + compiled pillars; no component schema or control readings | 🔴 Partial (static tree only) |
+| Modular Component Save | `SolidArcContainerCodec.cpp` | `FeatureNetwork` + compiled pillars; no component schema or control readings | 🔴 Partial (static tree only) |
 
 ---
 
@@ -35,7 +35,7 @@ SolidArc previously stored 12 commercial production B-rep builders only inside C
 | 🥉 | C — Static `.blend` / `.GeometrySpace` imports per prop variant | ✔️ | ✔️ (none) | ✔️ | ✔️ | Rejected: not procedural, combinatorial explosion |
 
 ### Why Option A Wins
-1. Every control edit re-authors a genuine constrained `FeatureTree` (sketches, extrusions, revolutions, lofts, G1 pipe sweeps, General Fuse Booleans, rolling-ball fillets), so the result stays editable face-by-face in SolidArc and exports cleanly to STEP / STL / `.solidarc`.
+1. Every control edit re-authors a genuine constrained `FeatureNetwork` (sketches, extrusions, revolutions, lofts, G1 pipe sweeps, General Fuse Booleans, rolling-ball fillets), so the result stays editable face-by-face in SolidArc and exports cleanly to STEP / STL / `.solidarc`.
 2. Reusing the proven `EquipmentCadAccumulator` (extracted to `SolidArcCadAccumulator.h`) preserves all B-rep kernel mitigations from `SolidArcCommercialEquipmentReport.md` (G1 elbow rounding, analytical carrier intersections, non-coplanar cut margins).
 3. `.solidarc` stays one unified container: Tier 1 TOML gains `[ModularComponent]` + `[Appearance.ColourChannels]`, while Tier 2 keeps `EmbeddedGeometrySpace`, `EmbeddedParametricCurves`, and optional `BSDF`/`VSDF`.
 
@@ -73,9 +73,9 @@ Body assignments persist in `Appearance.BodyColourChannels` (with optional per-f
 
 | Mode | Action in SolidArc | Result |
 | :--- | :--- | :--- |
-| **Component Preset** | `Modular` tab → **Save Modular Preset** → **Save .solidarc** | Writes `Content/SolidArc/ModularComponents/User/<Title>.solidarc` via `SolidArcContainerEncoder` with `[ModularComponent]`, `[Appearance.ColourChannels]`, `FeatureTree`, `GeometrySpace`, `Curves` (no SDF/voxel bakes); immediately listed under **Component Library → Presets** and in Project Browser → **Modular Components** |
+| **Component Preset** | `Modular` tab → **Save Modular Preset** → **Save .solidarc** | Writes `Content/SolidArc/ModularComponents/User/<Title>.solidarc` via `SolidArcContainerEncoder` with `[ModularComponent]`, `[Appearance.ColourChannels]`, `FeatureNetwork`, `GeometrySpace`, `Curves` (no SDF/voxel bakes); immediately listed under **Component Library → Presets** and in Project Browser → **Modular Components** |
 | **Live Document** | `Ctrl+S` / `Ctrl+Shift+S` | Any document with an active modular binding keeps `[ModularComponent]`; reopening restores sliders, toggles, and colour channels |
-| **Capture Custom Component** | `Modular` tab → **Capture Variables** (+ **Save .solidarc**) | Wraps user `FeatureTree` variables (`History → Variables`) as `GeneratorId = "Custom.TreeVariables"` controls + document colour channels as a reusable `.solidarc` component |
+| **Capture Custom Component** | `Modular` tab → **Capture Variables** (+ **Save .solidarc**) | Wraps user `FeatureNetwork` variables (`History → Variables`) as `GeneratorId = "Custom.TreeVariables"` controls + document colour channels as a reusable `.solidarc` component |
 
 ---
 
@@ -116,4 +116,4 @@ Body assignments persist in `Appearance.BodyColourChannels` (with optional per-f
 | C | 6-chip (3×2) Component Library (`Architecture` / `Workshop` / `Factory` / `Cones` / `Production` / `Presets`), 47-template count, `Modular` tab on History when modifiers exist, narrow-pane width budgets (no trailing-label overflow in `DragScalar`/`InputDouble`, clipped variable headers, wrapped hints, ASCII/supported glyphs) | ✅ Done | `SketcherWorkspaceValidation` 10/10 (`Tabs=5 Faces=90 Edges=171`); `ModularCones_Library_UI.png`, `ModularCones_Inspector_UI.png`, `ModifierStack_MarkAsVariable_UI.png`, `DimensionTool_DrivingVariable_UI.png` verified with zero horizontal overflow |
 | D | Mega-factory expansion: schematic research dossier (`SolidArcMegaFactoryResearch.md`) + 10 `Factory.*` exact B-rep generators (`SolidArcFactoryEquipment.{h,cpp}`): CMAA double-girder EOT bridge crane, Gorbel/Spanco pillar jib crane, rail portal gantry crane, EN ISO 14122-3 access stair, crossover stair bridge, EN ISO 14122-4 caged ladder, CEMA troughed conveyor, bulk silo w/ 60° hopper, IEC 61439 MCC lineup, selective pallet rack; shared rolled I-beam / U-channel / DIN 15401 hook / ISO guardrail helpers; 6th `Factory` Library chip | ✅ Done | `SolidArcModularComponentValidation` CPU + GPU (35 generators × 2 variants, 42 presets, Factory gate matrix); 12-tile `ModularFactorySheet.png`; `SketcherWorkspaceValidation` 10/10 (`ModularFactory_Library_UI.png` + `ModularFactory_Inspector_UI.png` gated landing click-through) |
 
-**Scope note on `Production.*` (12 commercial rigs)**: all 12 `SolidArcProductionEquipment` B-rep rigs are registered and constructible from **Component Library → Production** and saveable/capturable as `.solidarc` presets. Their internal subassembly dimensions remain locked to the audited commercial hero specifications (so `SolidArcProductionEquipmentValidation` exhibits stay bit-identical); per-rig dimensional sliders are exposed for the 35 Architecture, Workshop, Factory & Cones generators, while custom production variants can bind FeatureTree user variables via **Capture Variables**.
+**Scope note on `Production.*` (12 commercial rigs)**: all 12 `SolidArcProductionEquipment` B-rep rigs are registered and constructible from **Component Library → Production** and saveable/capturable as `.solidarc` presets. Their internal subassembly dimensions remain locked to the audited commercial hero specifications (so `SolidArcProductionEquipmentValidation` exhibits stay bit-identical); per-rig dimensional sliders are exposed for the 35 Architecture, Workshop, Factory & Cones generators, while custom production variants can bind FeatureNetwork user variables via **Capture Variables**.

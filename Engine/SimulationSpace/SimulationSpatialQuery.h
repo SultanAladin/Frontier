@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include "Engine/SimulationSpace/SimulationCoordinatorExtension.h"
+#include "Engine/SimulationSpace/SimulationExtension.h"
 
 #include <array>
 #include <cstdint>
@@ -55,19 +55,19 @@ class SimulationSpatialQuery
 public:
     /// Samples Fluid volume, wait-free ForceFields, and nearest SoftBody vertex at `worldPosMeters` (0 heap allocations).
     [[nodiscard]] static SimulationPointProbe SampleWorldPoint(
-        const SimulationCoordinatorExtension& coordinator,
+        const SimulationExtension& coordinator,
         const std::array<float, 3>& worldPosMeters,
         const std::array<float, 3>& probeVelocityMps = { 0.0f, 0.0f, 0.0f }) noexcept;
 
     /// Aggregates peak Fluid speed/density, mean temperature, and SoftBody point strain inside a world sphere (0 heap allocations).
     [[nodiscard]] static SimulationSphereSummary QuerySphereInfluence(
-        const SimulationCoordinatorExtension& coordinator,
+        const SimulationExtension& coordinator,
         const std::array<float, 3>& centreMeters,
         float radiusMeters) noexcept;
 
     /// Computes exact axis-aligned world bounds spanning the active Fluid volume and all enabled SoftBody instances (0 heap allocs).
     [[nodiscard]] static SimulationBoundsSnapshot ComputeDomainWorldBounds(
-        const SimulationCoordinatorExtension& coordinator) noexcept;
+        const SimulationExtension& coordinator) noexcept;
 };
 
 } // namespace Frontier::SimulationSpace

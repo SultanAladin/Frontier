@@ -7,7 +7,7 @@
 
 #include "Engine/GeometrySpace/Parametric/Audit/ModelAudit.h"
 
-#include "Engine/GeometrySpace/Parametric/Containment/FaceDomain.h"
+#include "Engine/GeometrySpace/Parametric/Containment/FaceParameterScope.h"
 #include "Engine/GeometrySpace/Parametric/Intersection/SurfaceIntersection.h"
 #include "Engine/GeometrySpace/Parametric/Geometry/RollingBallCarrier.h"
 #include "Engine/GeometrySpace/Parametric/Geometry/ParallelCarrier.h"

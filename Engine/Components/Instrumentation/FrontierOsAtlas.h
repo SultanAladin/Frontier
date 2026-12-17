@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                         FRONTIEROSATLAS.H
 ============================================================================================================================================*/
-// Master 2048x3072 RGBA8 Texture Atlas + Dual-Weight Outfit SDF Font Loader for Frontier OS
+// 🧩 Master 2048x3072 RGBA8 Texture Atlas + Dual-Weight Outfit SDF Font Loader for Frontier OS
 
 #pragma once
 

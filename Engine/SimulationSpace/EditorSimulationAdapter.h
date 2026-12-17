@@ -2,8 +2,8 @@
                                                   EDITORSIMULATIONADAPTER.H
 ============================================================================================================================================*/
 // 🧩 Isolated Editor <-> SimulationSpace adapter keeping EditorLifecycle.cpp merge footprint minimal and conflict-free
-//    with WorldInstanceRegister / WorldSceneSyncBridge / RuntimeWorldHost. Owns Vulkan attachment, Play/Pause/Step/Stop
-//    toolbar synchronization, and live Vulkan SimulationViewportOverlayPass compositing.
+//    with WorldInstanceRegister / WorldSceneSyncAdapter / RuntimeWorldHost. Owns Vulkan attachment, Play/Pause/Step/Stop
+//    toolbar synchronization, and live Vulkan SimulationViewportOverlayRasterization compositing.
 
 #pragma once
 
@@ -11,7 +11,7 @@
 //                                                        INCLUDES
 //------------------------------------------------------------------------------------------------------------------------
 
-#include "Engine/SimulationSpace/SimulationViewportOverlayPass.h"
+#include "Engine/SimulationSpace/SimulationViewportOverlayRasterization.h"
 #include "Engine/SimulationSpace/WorldPhysicsExchange.h"
 #include "Engine/SimulationSpace/WorldSimulationSession.h"
 
@@ -48,7 +48,7 @@ public:
     EditorSimulationAdapter& operator=(const EditorSimulationAdapter&) = delete;
 
 #if FRONTIER_SIM_OVERLAY_HAS_VULKAN
-    /// Attaches a live VulkanInterchange to both `worldSession` and the live `SimulationViewportOverlayPass`.
+    /// Attaches a live VulkanInterchange to both `worldSession` and the live `SimulationViewportOverlayRasterization`.
     [[nodiscard]] bool AttachVulkanDevice(
         WorldSimulationSession&             worldSession,
         GeometricRaster::VulkanInterchange* boundDevice,
@@ -90,13 +90,13 @@ public:
     void Teardown() noexcept;
 
     [[nodiscard]] bool QueryOverlayReady() const noexcept { return OverlayPass_.QueryReady(); }
-    [[nodiscard]] const SimulationViewportOverlayPass& InspectOverlayPass() const noexcept { return OverlayPass_; }
-    [[nodiscard]] SimulationViewportOverlayPass&       AccessOverlayPass() noexcept { return OverlayPass_; }
+    [[nodiscard]] const SimulationViewportOverlayRasterization& InspectOverlayPass() const noexcept { return OverlayPass_; }
+    [[nodiscard]] SimulationViewportOverlayRasterization&       AccessOverlayPass() noexcept { return OverlayPass_; }
     [[nodiscard]] const WorldPhysicsExchange&          InspectWorldExchange() const noexcept { return WorldExchange_; }
     [[nodiscard]] WorldPhysicsExchange&                AccessWorldExchange() noexcept { return WorldExchange_; }
 
 private:
-    SimulationViewportOverlayPass        OverlayPass_              {};
+    SimulationViewportOverlayRasterization        OverlayPass_              {};
     WorldPhysicsExchange                 WorldExchange_            {};
     SimulationGpuRenderFeedPacket        ReusableFeedPacket_       {};
     GeometricRaster::VulkanInterchange*  DeferredDevice_           = nullptr;

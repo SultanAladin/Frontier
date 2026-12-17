@@ -55,7 +55,7 @@
 | **🥈 Option B — Unified `GpuTextureBaker` Containing Both Surface Maps & 3D SDF** | 🚩 **SDF-only callers drag in UV G-buffer rasterizers & 17-channel arrays** | 🚩 **Mixed surface/volume descriptor layouts & lifecycle** | 🔴 **`1,550+` LOC monolith** | ✔️ **Zero `And`, but misleading name (`Texture` hides 3D SDF)** | ⭐⭐⭐ |
 
 **Recommendation — Adopt 🏆 🥇 Option A (`TextureBaker` + `SdfBaker` + shared `GeometryRayAccelerator`):**
-- **Zero Duplicate Acceleration Builds:** `GeometryRayAccelerator.{h,cpp}` uploads a `PolygonNetwork` once into `WideBoundingTree` (GTX `BVH4`) + optional `VkAccelerationStructureKHR` (RTX `BLAS`/`TLAS`). Both `TextureBaker` and `SdfBaker` borrow a `const GeometryRayAccelerator&` at zero extra VRAM.
+- **Zero Duplicate Acceleration Builds:** `GeometryRayAccelerator.{h,cpp}` uploads a `PolygonNetwork` once into `WideBoundingNetwork` (GTX `BVH4`) + optional `VkAccelerationStructureKHR` (RTX `BLAS`/`TLAS`). Both `TextureBaker` and `SdfBaker` borrow a `const GeometryRayAccelerator&` at zero extra VRAM.
 - **Independent Engine Reuse:**
   - `TextureBaker` requires a paired Low-UV `PolygonNetwork` + High `GeometryRayAccelerator` and runs `BakeLowUvRasterization` → `BakeSurfaceTransferCompute` → `BakeChannelResolveCompute` → `BakeDilationCompute`.
   - `SdfBaker` requires **only** a `GeometryRayAccelerator` (no low-poly target, no UVs, no gutter dilation) and outputs either dense `.fvol` grids (Baking Studio) or sparse `8×8×8` narrow-band bricks (`Engine/DistanceFieldSpace/SignedDistanceVolume`) directly consumable by World GI, Particles, Fracture, and the future Asset Import Editor.
@@ -87,7 +87,7 @@
 
 ## 4. 🔍 Hardware Capability Inventory & Starvation-Safe Budgets (`Engine/Configuration/`) *(🟢 Confirmed — Option A)*
 
-`HardwareRayQueryInterchange` should **not** live under `Baking/`. Hardware probing is currently fragmented across 3 places (`VulkanInterchange` for ray-query, `AssetStreamThread::DetectStorageHardwareTier` for SSD/HDD, and `EngineConfiguration::DeriveOptimalChannelLanes` for CPU threads), and **VRAM / System RAM budgets are not probed at all**.
+`HardwareRayQueryInterchange` should **not** live under `Baking/`. Hardware probing is currently fragmented across 3 places (`VulkanInterchange` for ray-query, `DocumentStreamThread::DetectStorageHardwareTier` for SSD/HDD, and `EngineConfiguration::DeriveOptimalChannelLanes` for CPU threads), and **VRAM / System RAM budgets are not probed at all**.
 
 > **Legend:** Cross-Domain Access / Starvation Safety: **🔴 = Highest (Best)** · Layering Violation / Coupling: **✔️ = Lowest (Best)** · Quality: **⭐** (more = better).
 
@@ -104,7 +104,7 @@
 | **GPU Ray Tier** | `SoftwareFallback` (SwiftShader) · `ComputeBvh4` (GTX) · `InlineRayQuery` (`VK_KHR_ray_query`) · `DedicatedRayTracing` (`VK_KHR_ray_tracing_pipeline` + SER) · Subgroup width · Scratch alignment | Queried once via `VulkanInterchange` physical device features2/properties2 and written into `HardwareProfile`. |
 | **GPU VRAM Budget** | `DeviceLocalTotalBytes`, `DeviceLocalBudgetBytes`, `DeviceLocalUsageBytes`, `UnifiedMemoryArchitecture` (iGPU/Android) | `VK_EXT_memory_budget` (`VkPhysicalDeviceMemoryBudgetPropertiesEXT`); fallback to `VkPhysicalDeviceMemoryProperties` × `0.80` safety ceiling + Win32 `IDXGIAdapter3::QueryVideoMemoryInfo`. |
 | **System RAM** | `PhysicalRamTotalBytes`, `PhysicalRamAvailableBytes` | Win32 `GlobalMemoryStatusEx` · Linux `/proc/meminfo` (`MemTotal` / `MemAvailable`) · Android `sysconf` + `/proc/meminfo`. |
-| **Storage Media Tier** | `NvmeFlash` · `SataFlash` · `RotationalDisk` (promoted out of `AssetStreamThread::DetectStorageHardwareTier`) + per-mount lookup (`ProjectRoot` vs `EngineContentRoot` can sit on different drives!) | Linux `/sys/dev/block/<maj>:<min>/queue/rotational` (+ `nvme*` transport check) · Win32 `IOCTL_STORAGE_QUERY_PROPERTY` (`StorageDeviceSeekPenaltyProperty`) · Android flash default. |
+| **Storage Media Tier** | `NvmeFlash` · `SataFlash` · `RotationalDisk` (promoted out of `DocumentStreamThread::DetectStorageHardwareTier`) + per-mount lookup (`ProjectRoot` vs `EngineContentRoot` can sit on different drives!) | Linux `/sys/dev/block/<maj>:<min>/queue/rotational` (+ `nvme*` transport check) · Win32 `IOCTL_STORAGE_QUERY_PROPERTY` (`StorageDeviceSeekPenaltyProperty`) · Android flash default. |
 | **CPU & SIMD Tier** | Physical/logical core count · `Scalar` / `Sse42` / `Avx2` / `NeonArm64` | `std::thread::hardware_concurrency` + compile/CPUID/auxval feature checks. |
 
 ### 4.2 `ResourceBudgetRegister` — Starvation Guards (Preventing Particle / Bake OOM Crashes)
@@ -133,7 +133,7 @@
    - Accepts any `PolygonNetwork` (plus optional bound `SurfaceMaterial` slots & per-face colours) or analytic prop descriptor.
    - Computes tight Right-Hand `+Z Up` bounding extent, positions a calibrated `45 mm` 3/4 studio camera (`ViewOffsetDir = [-0.54, -0.76, 0.37]`, auto-fit distance `1.18 * Radius / tan(Fov/2)`), and renders with 3-point neutral studio lighting onto a **100% transparent background (`Alpha = 0`)**.
    - Runs premultiplied-alpha silhouette tight-crop resampling (`Margin = 6%`, matching `ModelThumbnailRenderer.js::FitSilhouetteRgba`) into exact `128×128` RGBA8 (`ThumbnailSheetRepository::TileDimensionPixels`).
-   - **Dual Execution Path:** Vulkan GPU offscreen rasterization when `VulkanInterchange` is ready, with deterministic CPU `WideBoundingTree` raycast fallback for headless `Exhibits/` tests and zero-GPU CI (`0` excuses per `CLAUDE.md` §2.5).
+   - **Dual Execution Path:** Vulkan GPU offscreen rasterization when `VulkanInterchange` is ready, with deterministic CPU `WideBoundingNetwork` raycast fallback for headless `Exhibits/` tests and zero-GPU CI (`0` excuses per `CLAUDE.md` §2.5).
 2. **Automatic Lazy Bake Trigger in `ThumbnailSheetRepository`:**
    - When registering or indexing any `ContentCategory::Geometry` entry (`.GeometrySpace` or imported `.obj`/`.gltf`/`.stl`), check whether a valid pre-baked `128×128` icon already exists in `ThumbnailSheet.ImageSpace` or inside the `.GeometrySpace` binary icon section.
    - **If missing → auto-bake once** asynchronously on `WorkspaceThread` / `ExecutionChannels`, stamp into `ThumbnailSheetRepository::UpdateEntryThumbnailRgba(...)`, and persist to `ThumbnailSheet.ImageSpace` so future sessions load in `< 2 ms` with zero re-baking.
@@ -196,7 +196,7 @@ Frontier already has a clean foundational `Engine/SpatialAcceleration/ClusterPyr
    | **① Optical Material Tagging** | Tag every `ClusterHeaderEntry` with `SurfaceOpticalCategory` (`OpaqueSolid` · `ThinWalledGlass` · `SolidRefractive` · `AlphaCutout` · `SubsurfaceVolume`) derived from `CompactMaterialRegister::ActiveLobeMask` (`DielectricTransmission`). Never mix glass and opaque faces inside one `128`-triangle cluster. | Zero VisBuffer corruption; clean dispatch separation. |
    | **② Minimum-Thickness Wall Guard** | For `SolidRefractive` volumes (bottles, headlights, thick panes), compute local opposing-wall thickness via short inward ray test; **reject any QEM collapse** that shrinks wall thickness below `t_min` or flips front/back separation. | Zero self-intersecting glass walls or black Beer-Lambert artifacts. |
    | **③ `8×–16×` Curvature & Normal Error Weight** | Multiply QEM normal/curvature deviation cost by `8×–16×` on glass clusters (enforcing angular error `Δθ < 0.25°` and pinning curved optical silhouettes — generalizing `glassSafe` from `cluster-lod-core.js`). | Smooth continuous car windshields & optical reflections at every LOD. |
-   | **④ Dedicated Glass Render Path** | Route `OpaqueSolid` clusters to `64-bit` `VisibilityClusterRasterization`; route `ThinWalledGlass` & `SolidRefractive` clusters automatically to **`DielectricTransmission.h` + `WideBoundingTree` / `VK_KHR_ray_query` deterministic Snell refraction + Abbe dispersion + exact exit-face trace**. | Physically accurate multi-bounce refractive glass alongside Nanite-scale opaque worlds. |
+   | **④ Dedicated Glass Render Path** | Route `OpaqueSolid` clusters to `64-bit` `VisibilityClusterRasterization`; route `ThinWalledGlass` & `SolidRefractive` clusters automatically to **`DielectricTransmission.h` + `WideBoundingNetwork` / `VK_KHR_ray_query` deterministic Snell refraction + Abbe dispersion + exact exit-face trace**. | Physically accurate multi-bounce refractive glass alongside Nanite-scale opaque worlds. |
 
 4. **HTML Validation Gate First:** Before touching C++ `ClusterPyramid`, build **`Experimental/GeometryCompiler/`** (WebGPU, styled with **`Experimental/ProjectZeroEditor/`** UI — see §7!) proving: (a) SDF Dual-Contour extraction → `128`-tri DAG, (b) live UV checkerboard & seam-integrity delta metric, and (c) split-screen **Naive Decimated Glass vs Frontier Glass-Safe Cluster** visual comparison!
 
@@ -280,7 +280,7 @@ Separating **user-facing Workspace UI** from **headless C++ Engine Solvers** sol
    │                                    GeometrySpecimenRasterizer                              │
    │  • Engine/DistanceFieldSpace/      SignedDistanceVolume (Mip0+Mip1) ·                      │
    │                                    DualContourSurfaceExtractor                             │
-   │  • Engine/SpatialAcceleration/     ClusterPyramid · ClusterLodBaker · WideBoundingTree     │
+   │  • Engine/SpatialAcceleration/     ClusterPyramid · ClusterLodBaker · WideBoundingNetwork     │
    │  • Engine/GeometrySpace/Primitives/ SpecimenGeometryLibrary                                │
    │  • Engine/Interchange/             GeometryInterchange (.obj · .gltf · .glb · .stl)        │
    └────────────────────────────────────────────────────────────────────────────────────────────┘
@@ -310,7 +310,7 @@ Separating **user-facing Workspace UI** from **headless C++ Engine Solvers** sol
 | Order | Milestone | Scope (Zero Code Until Approved) | Validation Gate |
 | :---: | :--- | :--- | :--- |
 | **Step 1** | **Fix `TextureStudio` HTML Coherence** | Fix `Serve.py` 404, unify `BakingWorkspace.js` onto `ViewportHeaderKit`, sync `MESH_PRESETS` ↔ `BAKE_STUDY_SHAPES`, scrub UI labels, verify live browser preview across all 5 tabs. | `TextureStudioValidation.mjs` (`27/27+`) + live visual check across all 5 workspaces |
-| **Step 2** | **C++ `HardwareProfile` + `ResourceBudgetRegister`** | Create `Engine/Configuration/HardwareProfile.{h,cpp}` + `ResourceBudgetRegister.{h,cpp}`; promote SSD/HDD probe from `AssetStreamThread`; wire `VK_EXT_memory_budget` + OS RAM + RTX/GTX tier into `VulkanInterchange`. | New `Exhibits/HardwareProfileValidation.cpp` + starvation-guard unit checks |
+| **Step 2** | **C++ `HardwareProfile` + `ResourceBudgetRegister`** | Create `Engine/Configuration/HardwareProfile.{h,cpp}` + `ResourceBudgetRegister.{h,cpp}`; promote SSD/HDD probe from `DocumentStreamThread`; wire `VK_EXT_memory_budget` + OS RAM + RTX/GTX tier into `VulkanInterchange`. | New `Exhibits/HardwareProfileValidation.cpp` + starvation-guard unit checks |
 | **Step 3** | **Refactor `34f384a` Baking Core (Zero `And`, Zero Banned Words)** | Split `GpuTextureAndSdfBaker` → `TextureBaker` + `SdfBaker` + shared `GeometryRayAccelerator`; replace `StudyGeometryBuilder` with `SpecimenGeometryLibrary` + `GeometryInterchange` (`.STL`) + `SurfaceBakeInputPacker`; scrub UI labels & wire `ResourceBudgetRegister`. | `BakingGPUValidation` + `BakingWorkspaceUIValidation` + refreshed `.png` exhibits |
 | **Step 4** | **C++ 3D Object Icon Auto-Baking (Phase 1)** | Implement `GeometrySpecimenRasterizer.{h,cpp}` (transparent 3-point OpenPBR `128×128` auto-fit) and wire auto-bake fallback into `ThumbnailSheetRepository` for `ContentCategory::Geometry`. | `ContentBrowserValidation` + side-by-side HTML vs C++ `.png` proof |
 | **Step 5** | **HTML Prototype: `Experimental/GeometryCompiler/` (`ProjectZeroEditor` UI + WebGPU)** | Build standalone Project Zero UI studio prototyping: Dual-Contour SDF-to-Mesh + Sparse `Mip0`/`Mip1` SDF + 9D UV/seam-locked `128`-tri Cluster LOD DAG + side-by-side Naive vs Glass-Safe refractive comparison + `128×128` Icon Capture before C++ port. | Automated watertight / UV-seam / glass-thickness validation + visual screenshots |

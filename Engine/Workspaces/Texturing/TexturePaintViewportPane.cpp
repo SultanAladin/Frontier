@@ -1,7 +1,7 @@
 /*==========================================================================================================================================
                                                     TEXTUREPAINTVIEWPORTPANE.CPP
 ==========================================================================================================================================*/
-// 🖼️ Implementation of TexturePaintViewportPane: 2-band CardDock header, real 3D/2D PBR viewport & floating Brush Studio modal.
+// 🧩 Implementation of TexturePaintViewportPane: 2-band CardDock header, real 3D/2D PBR viewport & floating Brush Studio modal.
 
 #include "Engine/Workspaces/Texturing/TexturePaintViewportPane.h"
 

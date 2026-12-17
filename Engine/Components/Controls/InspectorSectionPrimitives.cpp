@@ -38,7 +38,7 @@ std::atomic<uint64_t>                         GlobalNextSurfaceId     { 1ull };
 
 struct InspectorCaptureFrameScope
 {
-    RetainedCanvasCache* ActiveCache          = nullptr;
+    RetainedCanvasRepository* ActiveCache          = nullptr;
     Rectangle2D          ScrollClipLogical    {};
     Point2D              SurfaceOriginPhys    {};
     float                ScaleFactor          = 1.0f;
@@ -3629,7 +3629,7 @@ float ConstructInteractiveNotesCard(
             Surface, FontWeightClass::Regular, { ItemBox.X + 15.0f, HeadY + 6.0f }, ItemBox.Width - 84.0f, 12.0f,
             ColorRgba{ 237u, 237u, 237u, 255u }, Note.Title.empty() ? "Note" : Note.Title.c_str());
 
-        // Remove (−) & Settings (⚙) 26x26 circular buttons
+        // Remove (−) & Settings (gear) 26x26 circular buttons
         const Point2D RemCenter  { ItemBox.Right() - 23.0f, HeadY + 13.0f };
         const Point2D GearCenter { RemCenter.X - 31.0f,     HeadY + 13.0f };
         const Rectangle2D RemHit  { RemCenter.X - 13.0f,  RemCenter.Y - 13.0f,  26.0f, 26.0f };
@@ -3766,7 +3766,7 @@ bool QueryAnyCarouselAnimating() noexcept
 }
 
 void BeginInspectorCaptureScope(
-    RetainedCanvasCache* ActiveCache,
+    RetainedCanvasRepository* ActiveCache,
     Rectangle2D          ScrollClipLogical,
     Point2D              SurfaceOriginPhysical,
     float                ScaleFactor) noexcept

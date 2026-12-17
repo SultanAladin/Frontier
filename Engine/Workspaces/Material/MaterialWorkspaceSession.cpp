@@ -39,12 +39,12 @@ MaterialWorkspaceSession::MaterialWorkspaceSession()
     AdvanceSimulationClock(0.0);
 }
 
-MaterialSpace::Dynamic::DynamicMaterialRecipe& MaterialWorkspaceSession::AccessActiveRecipe() noexcept
+MaterialSpace::Dynamic::DynamicMaterialSpecification& MaterialWorkspaceSession::AccessActiveRecipe() noexcept
 {
     return DocumentTabs[ActiveTabIndex].Recipe;
 }
 
-const MaterialSpace::Dynamic::DynamicMaterialRecipe& MaterialWorkspaceSession::InspectActiveRecipe() const noexcept
+const MaterialSpace::Dynamic::DynamicMaterialSpecification& MaterialWorkspaceSession::InspectActiveRecipe() const noexcept
 {
     return DocumentTabs[ActiveTabIndex].Recipe;
 }
@@ -72,7 +72,7 @@ void MaterialWorkspaceSession::SelectPresetIdentity(MaterialSpace::Dynamic::Dyna
 
 bool MaterialWorkspaceSession::SelectPresetIdentifier(std::string_view RecipeId)
 {
-    MaterialSpace::Dynamic::DynamicMaterialRecipe Loaded {};
+    MaterialSpace::Dynamic::DynamicMaterialSpecification Loaded {};
     if (!MaterialSpace::Dynamic::FindDynamicMaterialPreset(RecipeId, Loaded))
     {
         return false;

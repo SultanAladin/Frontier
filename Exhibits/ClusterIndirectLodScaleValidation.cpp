@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                CLUSTERINDIRECTLODSCALEVALIDATION.CPP
 ============================================================================================================================================*/
-// Phase 7A Verification Exhibit:
+// 🧩 Phase 7A Verification Exhibit:
 //   A. Lobby 1 Exact A/B Parity: Legacy Flat GpuShadedTriangle96 vkCmdDraw VisBuffer vs Phase 7A Instanced Compact Cluster
 //      Pools + Two-Phase GPU Hi-Z Occlusion Cull + vkCmdDrawIndexedIndirectCount across MatCap, OpenPBR Direct, and GTX GDF GI
 //      (verifies RMSE < 0.005, active Hi-Z occlusion culling, and zero-pop Phase-2 disocclusion rescue on sudden camera jump).
@@ -205,7 +205,7 @@ int main()
     Policy.EnableHeroVehiclePhysics = false;
     Policy.EnableEngineParticles    = false;
     std::string BuildDiag {};
-    Tally.Verify(Lobby.InitializeAndBuild(RepoRoot, Policy, BuildDiag), "Built Lobby 1 Cyclorama scene");
+    Tally.Verify(Lobby.InitializeSceneLayout(RepoRoot, Policy, BuildDiag), "Built Lobby 1 Cyclorama scene");
     const WorldSceneSpecification& LobbyScene = Lobby.InspectWorldScene();
 
     constexpr uint32_t ParityW = 480u;

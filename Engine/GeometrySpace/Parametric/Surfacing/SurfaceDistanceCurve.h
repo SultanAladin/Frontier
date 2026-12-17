@@ -1,3 +1,8 @@
+/*==========================================================================================================================================
+                                                           SURFACEDISTANCECURVE.H
+==========================================================================================================================================*/
+// 🧩 Declarations for intrinsic geodesic surface-distance curves
+
 #pragma once
 #include "Engine/GeometrySpace/Parametric/Tessellation/BodyTessellation.h"
 #include "Engine/GeometrySpace/Parametric/Geometry/NurbsCarrier.h"

@@ -1226,12 +1226,12 @@ const ThumbnailSheetRepository& ContentBrowserPanel::QueryThumbnailRepository() 
     return ThumbnailRepository;
 }
 
-Threading::AssetStreamThread& ContentBrowserPanel::AccessStreamThread() noexcept
+Threading::DocumentStreamThread& ContentBrowserPanel::AccessStreamThread() noexcept
 {
     return StreamChannelThread;
 }
 
-const Threading::AssetStreamThread& ContentBrowserPanel::QueryStreamThread() const noexcept
+const Threading::DocumentStreamThread& ContentBrowserPanel::QueryStreamThread() const noexcept
 {
     return StreamChannelThread;
 }
@@ -1811,11 +1811,11 @@ void ContentBrowserPanel::RenderNonColoursRepository(
     LastContentHitboxes.clear();
 
     uint64_t FilterSig = 14695981039346656037ull;
-    FilterSig = RetainedCanvasCache::MixHash(FilterSig, static_cast<uint64_t>(ActiveWorkspace));
-    FilterSig = RetainedCanvasCache::MixHash(FilterSig, static_cast<uint64_t>(Category));
-    FilterSig = RetainedCanvasCache::MixHash(FilterSig, static_cast<uint64_t>(OriginScope));
-    FilterSig = RetainedCanvasCache::MixHash(FilterSig, ColourMatCapLocked ? 1ull : 0ull);
-    FilterSig = RetainedCanvasCache::MixHash(FilterSig, ThumbnailRepository.QueryAllEntries().size());
+    FilterSig = RetainedCanvasRepository::MixHash(FilterSig, static_cast<uint64_t>(ActiveWorkspace));
+    FilterSig = RetainedCanvasRepository::MixHash(FilterSig, static_cast<uint64_t>(Category));
+    FilterSig = RetainedCanvasRepository::MixHash(FilterSig, static_cast<uint64_t>(OriginScope));
+    FilterSig = RetainedCanvasRepository::MixHash(FilterSig, ColourMatCapLocked ? 1ull : 0ull);
+    FilterSig = RetainedCanvasRepository::MixHash(FilterSig, ThumbnailRepository.QueryAllEntries().size());
     for (const char Ch : SearchBuffer)
     {
         FilterSig ^= static_cast<uint8_t>(Ch);
@@ -3374,7 +3374,7 @@ void ContentBrowserPanel::RenderWithInput(
         AppearanceColors.TextDim.ToRgba8(),
         StatusMessage.empty() ? DefaultHint : StatusMessage.c_str());
 
-    const std::string RightMeta = std::string(Threading::AssetStreamThread::QueryHardwareTierTitle(StreamChannelThread.QueryResolvedTier())) +
+    const std::string RightMeta = std::string(Threading::DocumentStreamThread::QueryHardwareTierTitle(StreamChannelThread.QueryResolvedTier())) +
                                   " · " + ThumbnailSheetRepository::QueryWorkspaceTitle(ActiveWorkspace) + " Mask";
     Canvas.TextRightAligned(FooterRect, 9.0f, AppearanceColors.TextFaint.ToRgba8(), RightMeta.c_str());
 
@@ -3560,7 +3560,7 @@ void ContentBrowserPanel::Render(Rectangle2D HostBoundsPhysical, double DeltaSec
             Fnv ^= static_cast<uint8_t>(Ch);
             Fnv *= Frontier::Constants::Fnv1a64Prime;
         }
-        return RetainedCanvasCache::MixHash(Seed, Fnv);
+        return RetainedCanvasRepository::MixHash(Seed, Fnv);
     };
     auto PackRgba = [](ColorRgba C) noexcept -> uint64_t
     {
@@ -3569,27 +3569,27 @@ void ContentBrowserPanel::Render(Rectangle2D HostBoundsPhysical, double DeltaSec
                (static_cast<uint64_t>(C.Blue) << 8u) |
                static_cast<uint64_t>(C.Alpha);
     };
-    uint64_t Sig = RetainedCanvasCache::MixBounds(0xC07E17B2035E1109ull, HostBoundsPhysical, SafeScale);
-    Sig = RetainedCanvasCache::MixHash(Sig, PackRgba(WorkspaceSurfaceColors::SectionSurface));
-    Sig = RetainedCanvasCache::MixHash(Sig, PackRgba(WorkspaceSurfaceColors::PrimaryInk));
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(std::llround(ResolveCornerRadius() * 16.0f)));
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(TargetExtent));
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(std::llround(ShelfSpring.Axis(ShelfAxis).Current * 4096.0)));
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(ActiveWorkspace));
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(Category));
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(OriginScope));
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(StandardLayout));
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(ColourLayout));
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(ColourScope));
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(ColourFilter));
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(ColourSort));
-    Sig = RetainedCanvasCache::MixHash(Sig, SelectedColourIndex);
-    Sig = RetainedCanvasCache::MixHash(Sig, SelectedRampIndex);
-    Sig = RetainedCanvasCache::MixHash(Sig, SelectedContentIndex);
-    Sig = RetainedCanvasCache::MixHash(Sig, static_cast<uint64_t>(std::llround(RepositoryScrollY * 4.0f)));
-    Sig = RetainedCanvasCache::MixHash(Sig, ThumbnailRepository.QueryAllEntries().size());
-    Sig = RetainedCanvasCache::MixHash(Sig, ThumbnailRepository.PageCount());
-    Sig = RetainedCanvasCache::MixHash(Sig, ColourMatCapLocked ? 1ull : 0ull);
+    uint64_t Sig = RetainedCanvasRepository::MixBounds(0xC07E17B2035E1109ull, HostBoundsPhysical, SafeScale);
+    Sig = RetainedCanvasRepository::MixHash(Sig, PackRgba(WorkspaceSurfaceColors::SectionSurface));
+    Sig = RetainedCanvasRepository::MixHash(Sig, PackRgba(WorkspaceSurfaceColors::PrimaryInk));
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(std::llround(ResolveCornerRadius() * 16.0f)));
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(TargetExtent));
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(std::llround(ShelfSpring.Axis(ShelfAxis).Current * 4096.0)));
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(ActiveWorkspace));
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(Category));
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(OriginScope));
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(StandardLayout));
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(ColourLayout));
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(ColourScope));
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(ColourFilter));
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(ColourSort));
+    Sig = RetainedCanvasRepository::MixHash(Sig, SelectedColourIndex);
+    Sig = RetainedCanvasRepository::MixHash(Sig, SelectedRampIndex);
+    Sig = RetainedCanvasRepository::MixHash(Sig, SelectedContentIndex);
+    Sig = RetainedCanvasRepository::MixHash(Sig, static_cast<uint64_t>(std::llround(RepositoryScrollY * 4.0f)));
+    Sig = RetainedCanvasRepository::MixHash(Sig, ThumbnailRepository.QueryAllEntries().size());
+    Sig = RetainedCanvasRepository::MixHash(Sig, ThumbnailRepository.PageCount());
+    Sig = RetainedCanvasRepository::MixHash(Sig, ColourMatCapLocked ? 1ull : 0ull);
     Sig = MixString(Sig, SearchBuffer);
     Sig = MixString(Sig, StatusMessage);
 

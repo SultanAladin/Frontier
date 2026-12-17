@@ -10,9 +10,9 @@
 //------------------------------------------------------------------------------------------------------------------------
 
 #include "Engine/Codecs/PhotometricProfile.h"
-#include "Engine/GeometricRaster/DirectLighting/PhotometricLightTree.h"
+#include "Engine/GeometricRaster/DirectLighting/PhotometricLightNetwork.h"
 #include "Engine/GeometricRaster/VulkanInterchange.h"
-#include "Engine/SpatialAcceleration/CompressedWideTree.h"
+#include "Engine/SpatialAcceleration/CompressedWideNetwork.h"
 
 #include <array>
 #include <cstdint>
@@ -276,7 +276,7 @@ public:
 private:
     struct PrototypeVehicleGeometry
     {
-        SpatialAcceleration::CompressedWideTree WideTree       {};
+        SpatialAcceleration::CompressedWideNetwork WideTree       {};
         std::vector<float>                      PositionFloats {}; // 12 floats per reordered triangle: A, EdgeA, EdgeB + slot/thinBit
         std::vector<float>                      NormalFloats   {}; // 12 floats per reordered triangle: Na, Nb, Nc
         std::array<float, 6>                    LocalBounds    {}; // minX,minY,minZ, maxX,maxY,maxZ

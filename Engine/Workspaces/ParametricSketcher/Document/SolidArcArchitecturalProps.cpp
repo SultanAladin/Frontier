@@ -82,7 +82,7 @@ void BuildModularStair(SolidArcCadAccumulator& Rec)
             FeatureCombination::Separate,
             {},
             "Stair.Tread");
-        Rec.LabelAndStyleBody(TreadKey, "Tread" + std::to_string(Step + 1), SketcherStudioMatcap, "Treads");
+        Rec.AssignBodyAppearance(TreadKey, "Tread" + std::to_string(Step + 1), SketcherStudioMatcap, "Treads");
 
         if (ClosedRisers)
         {
@@ -102,7 +102,7 @@ void BuildModularStair(SolidArcCadAccumulator& Rec)
                 FeatureCombination::Separate,
                 {},
                 "Stair.Riser");
-            Rec.LabelAndStyleBody(RiserKey, "Riser" + std::to_string(Step), SketcherStudioMatcap, "Risers");
+            Rec.AssignBodyAppearance(RiserKey, "Riser" + std::to_string(Step), SketcherStudioMatcap, "Risers");
         }
     }
 
@@ -150,7 +150,7 @@ void BuildModularStair(SolidArcCadAccumulator& Rec)
                     FeatureCombination::Separate,
                     {},
                     "Stair.SideStringer");
-                Rec.LabelAndStyleBody(Key, Side == 0 ? "LeftStringer" : "RightStringer", SketcherStudioMatcap, "Stringers");
+                Rec.AssignBodyAppearance(Key, Side == 0 ? "LeftStringer" : "RightStringer", SketcherStudioMatcap, "Stringers");
             }
         }
         else // Mono Spine: inclined parallelogram centred on X = 0
@@ -174,7 +174,7 @@ void BuildModularStair(SolidArcCadAccumulator& Rec)
                 FeatureCombination::Separate,
                 {},
                 "Stair.MonoSpine");
-            Rec.LabelAndStyleBody(Key, "MonoSpineBeam", SketcherStudioMatcap, "Stringers");
+            Rec.AssignBodyAppearance(Key, "MonoSpineBeam", SketcherStudioMatcap, "Stringers");
         }
     }
 
@@ -193,7 +193,7 @@ void BuildModularStair(SolidArcCadAccumulator& Rec)
             FeatureCombination::Separate,
             {},
             "Stair.TopLanding");
-        Rec.LabelAndStyleBody(LandKey, "TopLandingSlab", SketcherStudioMatcap, "Treads");
+        Rec.AssignBodyAppearance(LandKey, "TopLandingSlab", SketcherStudioMatcap, "Treads");
     }
 
     // 4. Railing substructure (posts + G1 pipe handrail + optional mid-rail + balusters)
@@ -227,7 +227,7 @@ void BuildModularStair(SolidArcCadAccumulator& Rec)
                     FeatureCombination::Separate,
                     {},
                     Tag);
-                Rec.LabelAndStyleBody(PostKey, std::string(SideTag) + "Post", SketcherStudioMatcap, "Railing");
+                Rec.AssignBodyAppearance(PostKey, std::string(SideTag) + "Post", SketcherStudioMatcap, "Railing");
             };
 
             // Posts every PostStepPitch steps (plus top newel at TotalRun)
@@ -273,7 +273,7 @@ void BuildModularStair(SolidArcCadAccumulator& Rec)
                 FeatureCombination::Separate,
                 {},
                 "Stair.Handrail");
-            Rec.LabelAndStyleBody(RailKey, std::string(SideTag) + "Handrail", SketcherStudioMatcap, "Railing");
+            Rec.AssignBodyAppearance(RailKey, std::string(SideTag) + "Handrail", SketcherStudioMatcap, "Railing");
 
             if (MidRailEnabled)
             {
@@ -293,7 +293,7 @@ void BuildModularStair(SolidArcCadAccumulator& Rec)
                     FeatureCombination::Separate,
                     {},
                     "Stair.MidRail");
-                Rec.LabelAndStyleBody(MidKey, std::string(SideTag) + "MidRail", SketcherStudioMatcap, "Railing");
+                Rec.AssignBodyAppearance(MidKey, std::string(SideTag) + "MidRail", SketcherStudioMatcap, "Railing");
             }
 
             if (Balusters)
@@ -324,7 +324,7 @@ void BuildModularStair(SolidArcCadAccumulator& Rec)
                             FeatureCombination::Separate,
                             {},
                             "Stair.Baluster");
-                        Rec.LabelAndStyleBody(BalKey, std::string(SideTag) + "Baluster", SketcherStudioMatcap, "Railing");
+                        Rec.AssignBodyAppearance(BalKey, std::string(SideTag) + "Baluster", SketcherStudioMatcap, "Railing");
                     }
                 }
             }
@@ -367,7 +367,7 @@ void BuildModularGuardrail(SolidArcCadAccumulator& Rec)
             Height - 0.5 * RailRadius,
             FeatureCombination::Separate, {},
             "Guardrail.Post");
-        Rec.LabelAndStyleBody(PostKey, "Post" + std::to_string(P + 1), SketcherStudioMatcap, "Posts");
+        Rec.AssignBodyAppearance(PostKey, "Post" + std::to_string(P + 1), SketcherStudioMatcap, "Posts");
 
         if (BasePlates)
         {
@@ -379,7 +379,7 @@ void BuildModularGuardrail(SolidArcCadAccumulator& Rec)
                 0.010,
                 FeatureCombination::Separate, {},
                 "Guardrail.BasePlate");
-            Rec.LabelAndStyleBody(PlateKey, "BasePlate" + std::to_string(P + 1), SketcherStudioMatcap, "Hardware");
+            Rec.AssignBodyAppearance(PlateKey, "BasePlate" + std::to_string(P + 1), SketcherStudioMatcap, "Hardware");
         }
     }
 
@@ -391,7 +391,7 @@ void BuildModularGuardrail(SolidArcCadAccumulator& Rec)
         RailRadius,
         FeatureCombination::Separate, {},
         "Guardrail.TopRail");
-    Rec.LabelAndStyleBody(TopKey, "TopHandrail", SketcherStudioMatcap, "Rails");
+    Rec.AssignBodyAppearance(TopKey, "TopHandrail", SketcherStudioMatcap, "Rails");
 
     if (MidRail)
     {
@@ -402,7 +402,7 @@ void BuildModularGuardrail(SolidArcCadAccumulator& Rec)
             0.75 * RailRadius,
             FeatureCombination::Separate, {},
             "Guardrail.MidRail");
-        Rec.LabelAndStyleBody(MidKey, "MidRail", SketcherStudioMatcap, "Rails");
+        Rec.AssignBodyAppearance(MidKey, "MidRail", SketcherStudioMatcap, "Rails");
     }
 
     if (KickPlate)
@@ -415,7 +415,7 @@ void BuildModularGuardrail(SolidArcCadAccumulator& Rec)
             KickHeight,
             FeatureCombination::Separate, {},
             "Guardrail.KickPlate");
-        Rec.LabelAndStyleBody(KickKey, "ToeKickPlate", SketcherStudioMatcap, "Rails");
+        Rec.AssignBodyAppearance(KickKey, "ToeKickPlate", SketcherStudioMatcap, "Rails");
     }
 
     if (Balusters)
@@ -436,7 +436,7 @@ void BuildModularGuardrail(SolidArcCadAccumulator& Rec)
                 0.0, 0.0, BalRadius, Height - RailRadius - ZLow,
                 FeatureCombination::Separate, {},
                 "Guardrail.Baluster");
-            Rec.LabelAndStyleBody(BalKey, "InfillBaluster", SketcherStudioMatcap, "Rails");
+            Rec.AssignBodyAppearance(BalKey, "InfillBaluster", SketcherStudioMatcap, "Rails");
         }
     }
 }
@@ -498,7 +498,7 @@ void BuildModularPillar(SolidArcCadAccumulator& Rec)
                 "Pillar.FluteCut");
         }
     }
-    Rec.LabelAndStyleBody(ShaftKey, "ColumnShaft", SketcherStudioMatcap, "Shaft");
+    Rec.AssignBodyAppearance(ShaftKey, "ColumnShaft", SketcherStudioMatcap, "Shaft");
 
     if (Plinth)
     {
@@ -509,7 +509,7 @@ void BuildModularPillar(SolidArcCadAccumulator& Rec)
             PlinthH,
             FeatureCombination::Separate, {},
             "Pillar.Plinth");
-        Rec.LabelAndStyleBody(Key, "PlinthBlock", SketcherStudioMatcap, "Trim");
+        Rec.AssignBodyAppearance(Key, "PlinthBlock", SketcherStudioMatcap, "Trim");
     }
     if (Capital)
     {
@@ -520,7 +520,7 @@ void BuildModularPillar(SolidArcCadAccumulator& Rec)
             CapH,
             FeatureCombination::Separate, {},
             "Pillar.Capital");
-        Rec.LabelAndStyleBody(Key, "CapitalAbacus", SketcherStudioMatcap, "Trim");
+        Rec.AssignBodyAppearance(Key, "CapitalAbacus", SketcherStudioMatcap, "Trim");
     }
 }
 
@@ -567,7 +567,7 @@ void BuildModularArchPortal(SolidArcCadAccumulator& Rec)
         SweepAng,
         FeatureCombination::Separate, {},
         "ArchPortal.RevolvedArchRing");
-    Rec.LabelAndStyleBody(ArchKey, "ArchCrownRing", SketcherStudioMatcap, "ArchBody");
+    Rec.AssignBodyAppearance(ArchKey, "ArchCrownRing", SketcherStudioMatcap, "ArchBody");
 
     // Legs: from Z = 0 up to arch spring Z = CenterZ + (RArc - 0.5*Thickness)*sin(StartAng)
     const double InnerR  = RArc - Thickness;
@@ -587,7 +587,7 @@ void BuildModularArchPortal(SolidArcCadAccumulator& Rec)
             std::max(0.10, SpringZ),
             FeatureCombination::Separate, {},
             "ArchPortal.Leg");
-        Rec.LabelAndStyleBody(Key, Side == 0 ? "LeftPier" : "RightPier", SketcherStudioMatcap, "ArchBody");
+        Rec.AssignBodyAppearance(Key, Side == 0 ? "LeftPier" : "RightPier", SketcherStudioMatcap, "ArchBody");
     }
 
     if (Trim)
@@ -609,7 +609,7 @@ void BuildModularArchPortal(SolidArcCadAccumulator& Rec)
             SweepAng,
             FeatureCombination::Separate, {},
             "ArchPortal.FrontTrimBand");
-        Rec.LabelAndStyleBody(TrimKey, "FrontArchitraveBand", SketcherStudioMatcap, "Trim");
+        Rec.AssignBodyAppearance(TrimKey, "FrontArchitraveBand", SketcherStudioMatcap, "Trim");
     }
 }
 
@@ -637,7 +637,7 @@ void BuildModularRaisedDeck(SolidArcCadAccumulator& Rec)
         SlabThick,
         FeatureCombination::Separate, {},
         "RaisedDeck.TopSlab");
-    Rec.LabelAndStyleBody(SlabKey, "DeckSurface", SketcherStudioMatcap, "DeckSurface");
+    Rec.AssignBodyAppearance(SlabKey, "DeckSurface", SketcherStudioMatcap, "DeckSurface");
 
     if (Skirt && Height > SlabThick + 0.04)
     {
@@ -656,7 +656,7 @@ void BuildModularRaisedDeck(SolidArcCadAccumulator& Rec)
             Height,
             FeatureCombination::Difference, SkirtKey,
             "RaisedDeck.SkirtInteriorCut");
-        Rec.LabelAndStyleBody(SkirtKey, "PerimeterSkirtSupport", SketcherStudioMatcap, "Substructure");
+        Rec.AssignBodyAppearance(SkirtKey, "PerimeterSkirtSupport", SketcherStudioMatcap, "Substructure");
     }
 
     if (Legs && Height > SlabThick + 0.05)
@@ -679,7 +679,7 @@ void BuildModularRaisedDeck(SolidArcCadAccumulator& Rec)
                     Height - SlabThick + ContactSink,
                     FeatureCombination::Separate, {},
                     "RaisedDeck.SupportLeg");
-                Rec.LabelAndStyleBody(LegKey, "SupportLeg", SketcherStudioMatcap, "Substructure");
+                Rec.AssignBodyAppearance(LegKey, "SupportLeg", SketcherStudioMatcap, "Substructure");
             }
         }
     }
@@ -700,7 +700,7 @@ void BuildModularRaisedDeck(SolidArcCadAccumulator& Rec)
             0.04,
             FeatureCombination::Difference, TrimKey,
             "RaisedDeck.EdgeNosingCut");
-        Rec.LabelAndStyleBody(TrimKey, "PerimeterEdgeTrim", SketcherStudioMatcap, "Trim");
+        Rec.AssignBodyAppearance(TrimKey, "PerimeterEdgeTrim", SketcherStudioMatcap, "Trim");
     }
 }
 
@@ -739,7 +739,7 @@ void BuildModularTrafficBarrier(SolidArcCadAccumulator& Rec)
             Length,
             FeatureCombination::Separate, {},
             "TrafficBarrier.JerseyProfile");
-        Rec.LabelAndStyleBody(Key, "ConcreteJerseyBarrier", SketcherStudioMatcap, "BarrierBody");
+        Rec.AssignBodyAppearance(Key, "ConcreteJerseyBarrier", SketcherStudioMatcap, "BarrierBody");
     }
     else
     {
@@ -758,7 +758,7 @@ void BuildModularTrafficBarrier(SolidArcCadAccumulator& Rec)
             TubeR,
             FeatureCombination::Separate, {},
             "TrafficBarrier.CrowdChassis");
-        Rec.LabelAndStyleBody(SkirtKey, "BentTubularChassis", SketcherStudioMatcap, "Rails");
+        Rec.AssignBodyAppearance(SkirtKey, "BentTubularChassis", SketcherStudioMatcap, "Rails");
 
         const int Bars = std::clamp(int(BaseWidth / 0.11), 3, 16);
         for (int B = 1; B < Bars; ++B)
@@ -769,7 +769,7 @@ void BuildModularTrafficBarrier(SolidArcCadAccumulator& Rec)
                 0.0, 0.0, 0.45 * TubeR, Height - 0.18 * Height - TubeR,
                 FeatureCombination::Separate, {},
                 "TrafficBarrier.InfillBar");
-            Rec.LabelAndStyleBody(Key, "VerticalInfillBar", SketcherStudioMatcap, "Rails");
+            Rec.AssignBodyAppearance(Key, "VerticalInfillBar", SketcherStudioMatcap, "Rails");
         }
         for (int Side = 0; Side < 2; ++Side)
         {
@@ -779,7 +779,7 @@ void BuildModularTrafficBarrier(SolidArcCadAccumulator& Rec)
                 0.012, SketchCornerShape::Fillet, 0.025,
                 FeatureCombination::Separate, {},
                 "TrafficBarrier.FlatFoot");
-            Rec.LabelAndStyleBody(FootKey, "FootPlate", SketcherStudioMatcap, "Hardware");
+            Rec.AssignBodyAppearance(FootKey, "FootPlate", SketcherStudioMatcap, "Hardware");
         }
     }
 }
@@ -806,7 +806,7 @@ void BuildModularTrafficCone(SolidArcCadAccumulator& Rec)
         BaseThick,
         FeatureCombination::Separate, {},
         "TrafficCone.WeightedBase");
-    Rec.LabelAndStyleBody(BaseKey, "RecycledRubberBase", SketcherStudioMatcap, "BaseRubber");
+    Rec.AssignBodyAppearance(BaseKey, "RecycledRubberBase", SketcherStudioMatcap, "BaseRubber");
 
     auto RadiusAtZ = [&](double Z) noexcept
     {
@@ -828,7 +828,7 @@ void BuildModularTrafficCone(SolidArcCadAccumulator& Rec)
         TwoPiConstant,
         FeatureCombination::Separate, {},
         "TrafficCone.HollowPvcShell");
-    Rec.LabelAndStyleBody(ShellKey, "FlexiblePvcConeBody", SketcherStudioMatcap, "ConeOrange");
+    Rec.AssignBodyAppearance(ShellKey, "FlexiblePvcConeBody", SketcherStudioMatcap, "ConeOrange");
 
     if (Bands)
     {
@@ -851,7 +851,7 @@ void BuildModularTrafficCone(SolidArcCadAccumulator& Rec)
                 TwoPiConstant,
                 FeatureCombination::Separate, {},
                 "TrafficCone.ReflectiveSleeve");
-            Rec.LabelAndStyleBody(BandKey, "RetroReflectiveBand" + std::to_string(B + 1), SketcherStudioMatcap, "ReflectiveWhite");
+            Rec.AssignBodyAppearance(BandKey, "RetroReflectiveBand" + std::to_string(B + 1), SketcherStudioMatcap, "ReflectiveWhite");
         }
     }
 }

@@ -10,7 +10,7 @@
 
 #include "Engine/Workspaces/ParametricSketcher/Interface/SketcherOutliner.h"
 
-#include "Engine/Components/RetainedCanvasCache.h"
+#include "Engine/Components/RetainedCanvasRepository.h"
 #include "Engine/Workspaces/ParametricSketcher/Interface/SketcherInterface.h"
 #include "Engine/Workspaces/ParametricSketcher/Interface/SketcherStyleSheet.h"
 
@@ -319,56 +319,56 @@ std::atomic<uint64_t> GlobalOutlinerCanvasCaptures { 0ull };
         H ^= static_cast<uint64_t>(Ch);
         H *= Frontier::Constants::Fnv1a64Prime;
     }
-    return RetainedCanvasCache::MixHash(Seed, H);
+    return RetainedCanvasRepository::MixHash(Seed, H);
 }
 
 [[nodiscard]] uint64_t HashOutlinerFiguresState(const SketcherWorkspaceStatus& State) noexcept
 {
     const SketcherDocument& Doc = State.Document;
-    uint64_t Sig = RetainedCanvasCache::MixHash(0x5011DAC00711E401ull, reinterpret_cast<uintptr_t>(&State));
-    Sig = RetainedCanvasCache::MixHash(Sig, Doc.Revision);
-    Sig = RetainedCanvasCache::MixHash(Sig, Doc.ReferenceRevision);
-    Sig = RetainedCanvasCache::MixHash(Sig, Doc.Regeneration.Bodies.size());
-    Sig = RetainedCanvasCache::MixHash(Sig, Doc.Tree.Steps.size());
-    Sig = RetainedCanvasCache::MixHash(Sig, Doc.ImagePlanes.size());
-    Sig = RetainedCanvasCache::MixHash(Sig, Doc.ReferenceSurfaces.size());
-    Sig = RetainedCanvasCache::MixHash(Sig, State.ImagePlanesEnabled ? 1ull : 0ull);
+    uint64_t Sig = RetainedCanvasRepository::MixHash(0x5011DAC00711E401ull, reinterpret_cast<uintptr_t>(&State));
+    Sig = RetainedCanvasRepository::MixHash(Sig, Doc.Revision);
+    Sig = RetainedCanvasRepository::MixHash(Sig, Doc.ReferenceRevision);
+    Sig = RetainedCanvasRepository::MixHash(Sig, Doc.Regeneration.Bodies.size());
+    Sig = RetainedCanvasRepository::MixHash(Sig, Doc.Tree.Steps.size());
+    Sig = RetainedCanvasRepository::MixHash(Sig, Doc.ImagePlanes.size());
+    Sig = RetainedCanvasRepository::MixHash(Sig, Doc.ReferenceSurfaces.size());
+    Sig = RetainedCanvasRepository::MixHash(Sig, State.ImagePlanesEnabled ? 1ull : 0ull);
     Sig = MixString(Sig, State.FocusedStep);
     Sig = MixString(Sig, State.FocusedImage);
     Sig = MixString(Sig, State.FocusedReference);
 
     const SketcherSelection& Sel = Doc.Selection;
-    Sig = RetainedCanvasCache::MixHash(Sig, Sel.Bodies.size());
+    Sig = RetainedCanvasRepository::MixHash(Sig, Sel.Bodies.size());
     for (const std::string& S : Sel.Bodies) Sig = MixString(Sig, S);
-    Sig = RetainedCanvasCache::MixHash(Sig, Sel.Faces.size());
+    Sig = RetainedCanvasRepository::MixHash(Sig, Sel.Faces.size());
     for (const std::string& S : Sel.Faces) Sig = MixString(Sig, S);
-    Sig = RetainedCanvasCache::MixHash(Sig, Sel.Edges.size());
+    Sig = RetainedCanvasRepository::MixHash(Sig, Sel.Edges.size());
     for (const std::string& S : Sel.Edges) Sig = MixString(Sig, S);
-    Sig = RetainedCanvasCache::MixHash(Sig, Sel.Curves.size());
+    Sig = RetainedCanvasRepository::MixHash(Sig, Sel.Curves.size());
     for (const std::string& S : Sel.Curves) Sig = MixString(Sig, S);
 
     const SketcherAppearance& App = Doc.Appearance;
-    Sig = RetainedCanvasCache::MixHash(Sig, App.HiddenBodies.size());
+    Sig = RetainedCanvasRepository::MixHash(Sig, App.HiddenBodies.size());
     for (const std::string& S : App.HiddenBodies) Sig = MixString(Sig, S);
-    Sig = RetainedCanvasCache::MixHash(Sig, App.HiddenCurves.size());
+    Sig = RetainedCanvasRepository::MixHash(Sig, App.HiddenCurves.size());
     for (const std::string& S : App.HiddenCurves) Sig = MixString(Sig, S);
-    Sig = RetainedCanvasCache::MixHash(Sig, App.LockedFigures.size());
+    Sig = RetainedCanvasRepository::MixHash(Sig, App.LockedFigures.size());
     for (const std::string& S : App.LockedFigures) Sig = MixString(Sig, S);
-    Sig = RetainedCanvasCache::MixHash(Sig, App.RemovedCurves.size());
+    Sig = RetainedCanvasRepository::MixHash(Sig, App.RemovedCurves.size());
     for (const std::string& S : App.RemovedCurves) Sig = MixString(Sig, S);
-    Sig = RetainedCanvasCache::MixHash(Sig, App.LiveCutters.size());
+    Sig = RetainedCanvasRepository::MixHash(Sig, App.LiveCutters.size());
     for (const std::string& S : App.LiveCutters) Sig = MixString(Sig, S);
-    Sig = RetainedCanvasCache::MixHash(Sig, Doc.Captions.size());
+    Sig = RetainedCanvasRepository::MixHash(Sig, Doc.Captions.size());
     for (const auto& [K, V] : Doc.Captions) { Sig = MixString(Sig, K); Sig = MixString(Sig, V); }
     for (const SketcherImagePlane& P : Doc.ImagePlanes)
     {
         Sig = MixString(Sig, P.Name);
-        Sig = RetainedCanvasCache::MixHash(Sig, (P.VisibleCondition ? 1ull : 0ull) | (P.LockCondition ? 2ull : 0ull));
+        Sig = RetainedCanvasRepository::MixHash(Sig, (P.VisibleCondition ? 1ull : 0ull) | (P.LockCondition ? 2ull : 0ull));
     }
     for (const SketcherReferenceSurface& R : Doc.ReferenceSurfaces)
     {
         Sig = MixString(Sig, R.Name);
-        Sig = RetainedCanvasCache::MixHash(Sig, (R.VisibleCondition ? 1ull : 0ull) | (R.LockedCondition ? 2ull : 0ull));
+        Sig = RetainedCanvasRepository::MixHash(Sig, (R.VisibleCondition ? 1ull : 0ull) | (R.LockedCondition ? 2ull : 0ull));
     }
     return Sig == 0ull ? 1ull : Sig;
 }
@@ -590,9 +590,9 @@ SketcherOutlinerIntent ConstructSketcherOutliner(SketcherWorkspaceStatus& State,
         const float ScrollY = ImGui::GetScrollY();
         ImGui::Dummy(ImVec2(1.0f, TotalRowsHeight));
 
-        // Mirror Frontier Editor's OutlinerPanel RetainedCanvasCache: when the cursor is outside the rows viewport
+        // Mirror Frontier Editor's OutlinerPanel RetainedCanvasRepository: when the cursor is outside the rows viewport
         // and content/scroll/layout haven't changed, replay the cached ImDrawList in ~3 us with zero layout/shaping!
-        thread_local RetainedCanvasCache RowsCanvasCache {};
+        thread_local RetainedCanvasRepository RowsCanvasCache {};
         thread_local float               LastObservedScrollY = -1.0f;
         const Rectangle2D RowsBounds { Left, Y, Width, RowsHeight };
         const ImVec2 MousePos = ImGui::GetIO().MousePos;
@@ -605,11 +605,11 @@ SketcherOutlinerIntent ConstructSketcherOutliner(SketcherWorkspaceStatus& State,
         const bool RowsWindowHovered =
             ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem) &&
             !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel);
-        uint64_t RowsSig = RetainedCanvasCache::MixBounds(0x5011DAC00711E402ull, RowsBounds, 1.0f);
-        RowsSig = RetainedCanvasCache::MixHash(RowsSig, FiguresSig);
-        RowsSig = RetainedCanvasCache::MixHash(RowsSig, static_cast<uint64_t>(Outliner.Filter + 16));
-        RowsSig = RetainedCanvasCache::MixHash(RowsSig, Outliner.CompactEnabled ? 1ull : 0ull);
-        RowsSig = RetainedCanvasCache::MixHash(RowsSig, static_cast<uint64_t>(std::llround(ScrollY * 4.0f)));
+        uint64_t RowsSig = RetainedCanvasRepository::MixBounds(0x5011DAC00711E402ull, RowsBounds, 1.0f);
+        RowsSig = RetainedCanvasRepository::MixHash(RowsSig, FiguresSig);
+        RowsSig = RetainedCanvasRepository::MixHash(RowsSig, static_cast<uint64_t>(Outliner.Filter + 16));
+        RowsSig = RetainedCanvasRepository::MixHash(RowsSig, Outliner.CompactEnabled ? 1ull : 0ull);
+        RowsSig = RetainedCanvasRepository::MixHash(RowsSig, static_cast<uint64_t>(std::llround(ScrollY * 4.0f)));
         RowsSig = MixString(RowsSig, Query);
 
         const bool ForceRowsRebuild = PointerInRows || RowsWindowHovered || ScrollingNow || ImGui::IsAnyMouseDown();

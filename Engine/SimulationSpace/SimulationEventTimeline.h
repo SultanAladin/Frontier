@@ -3,12 +3,12 @@
 ============================================================================================================================================*/
 // 🧩 Phase K01: Zero-allocation deterministic multi-domain event sequencer & binary playback recorder.
 //    Schedules and replays RadialBlast, FluidBrushStroke, SoftBody toggles, ForceField strength updates, and C callbacks
-//    against SimulationCoordinatorExtension at exact simulation timestamps, with FNV-1a binary persistence and instant rewind.
+//    against SimulationExtension at exact simulation timestamps, with FNV-1a binary persistence and instant rewind.
 
 #pragma once
 
-#include "Engine/SimulationSpace/SimulationCoordinatorExtension.h"
-#include "Engine/SimulationSpace/SimulationInteractionBridge.h"
+#include "Engine/SimulationSpace/SimulationExtension.h"
+#include "Engine/SimulationSpace/SimulationInteractionAdapter.h"
 
 #include <array>
 #include <cstdint>
@@ -84,7 +84,7 @@ public:
     /// Returns the number of events executed during this call.
     [[nodiscard]] uint32_t EvaluateUpToTime(
         double simTimeSeconds,
-        SimulationCoordinatorExtension& coordinator) noexcept;
+        SimulationExtension& coordinator) noexcept;
 
     /// Resets execution state of all events with TriggerTimeSeconds > toTimeSeconds so rewind replays bit-identically.
     void Rewind(double toTimeSeconds) noexcept;

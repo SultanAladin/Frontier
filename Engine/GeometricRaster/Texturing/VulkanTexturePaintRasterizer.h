@@ -1,7 +1,10 @@
+/*========================================================================================================================================
+                                                       VULKANTEXTUREPAINTRASTERIZER.H
+========================================================================================================================================*/
+// 🧩 VulkanTexturePaintRasterizer — GPU PBR brush, stamp, fill, and bake rasterization interface
+
 #pragma once
-/*============================================================================================================================================
-                                                    VULKANTEXTUREPAINTRASTERIZER.H
-============================================================================================================================================*/
+
 // 🧩 Pure-GPU Vulkan 1.3 + .slang Texture Paint & Stamp rasterizer: UV G-buffer, incremental GPU stroke/eraser/flood-fill/stamp/text compute,
 //    22-channel OpenPBR 1.1 layer compositor, Reverse-Z 3D spatial visibility + GPU pick, and zero-copy VkImageView presentation.
 

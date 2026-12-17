@@ -10,7 +10,7 @@
 #include "Engine/Components/Controls/ScalarSlider.h"
 #include "Engine/Components/Controls/SimulationTimelineFooter.h"
 #include "Engine/Components/Diagnostics/DiagnosticsOverlay.h"
-#include "Engine/Components/Panes/StudioPaneAppearance.h"
+#include "Engine/Components/Panes/WorkspacePaneAppearance.h"
 #include "Engine/Workspaces/Fracture/FractureIcons.h"
 
 #include <algorithm>
@@ -351,7 +351,7 @@ void FractureViewportHost::Render(
         }
     }
 
-    // Row 2 divider + controls: [Simulate Shift+2] [Frame] [⚡] | [Shading v] [Explode --- 0%] ... [Diag] [Wire] [Seeds] [Grid]
+    // Row 2 divider + controls: [Simulate Shift+2] [Frame] [Sim] | [Shading v] [Explode --- 0%] ... [Diag] [Wire] [Seeds] [Grid]
     Surface.StrokeLine({ Bounds.X + 12.0f, Row2Y - 5.0f }, { Bounds.Right() - 12.0f, Row2Y - 5.0f }, ColorRgba { 255u, 255u, 255u, 10u }, 1.0f);
 
     static constexpr std::array<const char*, 4> ShadingLabels {{

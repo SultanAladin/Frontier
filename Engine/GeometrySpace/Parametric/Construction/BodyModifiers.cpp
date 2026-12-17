@@ -56,7 +56,7 @@ namespace
         const BodyInventory Inventory = Partition.CollectInventory(Body);
         for (FaceToken Face : Inventory.Faces)
         {
-            const FaceDomain Domain = DescribeFaceDomain(Partition, Face);
+            const FaceParameterScope Domain = DescribeFaceDomain(Partition, Face);
             Bounds.Include(Domain.BoundsLow);
             Bounds.Include(Domain.BoundsHigh);
         }
@@ -521,7 +521,7 @@ ModifierBodyOutcome ArrayBodyAlongCurve(ModelPartition& Partition, BodyToken Sou
 }
 
 ModifierBodyOutcome ArrayBodyOnSurface(ModelPartition& Partition, BodyToken Source, const BodyNaming& SourceNaming,
-                                       const std::string& Label, const FaceDomain& Domain,
+                                       const std::string& Label, const FaceParameterScope& Domain,
                                        int CountU, int CountV, double Margin, double NormalOffset,
                                        bool AlignCondition, bool MergeCondition)
 {

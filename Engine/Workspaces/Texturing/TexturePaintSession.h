@@ -1,7 +1,7 @@
 /*==========================================================================================================================================
                                                           TEXTUREPAINTSESSION.H
 ==========================================================================================================================================*/
-// 🎨 Authoring session for Frontier Texture Paint Studio: 22 PBR channels, 8 layer kinds, 3D/2D PBR rasterizer, gradient points & Brush Studio.
+// 🧩 Authoring session for Frontier Texture Paint Studio: 22 PBR channels, 8 layer kinds, 3D/2D PBR rasterizer, gradient points & Brush Studio.
 
 #pragma once
 

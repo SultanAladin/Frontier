@@ -96,7 +96,7 @@ uint64_t SimulationCheckpointBuffer::ComputeCheckpointHash(const SimulationCheck
 }
 
 void SimulationCheckpointBuffer::CaptureIntoSlot(
-    const SimulationCoordinatorExtension& coordinator,
+    const SimulationExtension& coordinator,
     SimulationCheckpointRecord& slot)
 {
     const auto& telemetry = coordinator.InspectTelemetry();
@@ -138,7 +138,7 @@ void SimulationCheckpointBuffer::CaptureIntoSlot(
 
 bool SimulationCheckpointBuffer::RestoreFromSlot(
     const SimulationCheckpointRecord& slot,
-    SimulationCoordinatorExtension& coordinator)
+    SimulationExtension& coordinator)
 {
     if (!slot.Occupied)
     {
@@ -198,7 +198,7 @@ bool SimulationCheckpointBuffer::RestoreFromSlot(
     return true;
 }
 
-void SimulationCheckpointBuffer::PrewarmForCoordinator(const SimulationCoordinatorExtension& coordinator)
+void SimulationCheckpointBuffer::PrewarmForCoordinator(const SimulationExtension& coordinator)
 {
     for (auto& slot : RingSlots_)
     {
@@ -209,7 +209,7 @@ void SimulationCheckpointBuffer::PrewarmForCoordinator(const SimulationCoordinat
     OccupiedCount_ = 0u;
 }
 
-uint64_t SimulationCheckpointBuffer::Capture(const SimulationCoordinatorExtension& coordinator)
+uint64_t SimulationCheckpointBuffer::Capture(const SimulationExtension& coordinator)
 {
     const uint32_t cap = static_cast<uint32_t>(RingSlots_.size());
     SimulationCheckpointRecord& slot = RingSlots_[NextWriteSlot_];
@@ -233,13 +233,13 @@ const SimulationCheckpointRecord* SimulationCheckpointBuffer::InspectByOrdinal(u
 
 bool SimulationCheckpointBuffer::RestoreByOrdinal(
     uint32_t chronologicalOrdinal,
-    SimulationCoordinatorExtension& coordinator) const
+    SimulationExtension& coordinator) const
 {
     const SimulationCheckpointRecord* slot = InspectByOrdinal(chronologicalOrdinal);
     return (slot != nullptr) && RestoreFromSlot(*slot, coordinator);
 }
 
-bool SimulationCheckpointBuffer::RestoreLatest(SimulationCoordinatorExtension& coordinator) const
+bool SimulationCheckpointBuffer::RestoreLatest(SimulationExtension& coordinator) const
 {
     if (OccupiedCount_ == 0u) return false;
     return RestoreByOrdinal(OccupiedCount_ - 1u, coordinator);

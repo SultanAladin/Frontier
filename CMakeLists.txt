@@ -289,7 +289,7 @@ set_target_properties(FrontierZstdDecompress PROPERTIES POSITION_INDEPENDENT_COD
 
 set(FRONTIER_UI_COMPONENT_SOURCES
     Engine/Components/PixelSpace.cpp
-    Engine/Components/RetainedCanvasCache.cpp
+    Engine/Components/RetainedCanvasRepository.cpp
     Engine/Components/VectorIcons/VectorIconRepository.cpp
     Engine/Components/VectorIcons/EditorIconAtlas.cpp
     Engine/Components/Appearance/ThemeRepository.cpp
@@ -336,7 +336,7 @@ set(FRONTIER_UI_COMPONENT_SOURCES
     Engine/Components/ContentBrowser/ThumbnailSheetRepository.cpp
     Engine/Components/ContentBrowser/ContentBrowserPanel.cpp
     Engine/Workspaces/ComponentEditor/ComponentWorkspaceSession.cpp
-    Engine/Workspaces/ComponentEditor/ComponentTreePanel.cpp
+    Engine/Workspaces/ComponentEditor/ComponentDirectoryPanel.cpp
     Engine/Workspaces/ComponentEditor/ComponentContentTray.cpp
     Engine/Workspaces/ComponentEditor/ComponentViewportHost.cpp
     Engine/Workspaces/ComponentEditor/ComponentDrawerPanel.cpp
@@ -372,7 +372,7 @@ set(FRONTIER_UI_COMPONENT_SOURCES
     Engine/Workspaces/ParametricSketcher/Interface/SketcherOptions.cpp
     Engine/Workspaces/ParametricSketcher/Interface/SketcherNavigation.cpp
     Engine/Workspaces/ParametricSketcher/Interface/SketcherFileDialog.cpp
-    Engine/Workspaces/ParametricSketcher/Interface/SketcherScript.cpp
+    Engine/Workspaces/ParametricSketcher/Interface/SketcherAutomation.cpp
     Engine/Workspaces/ParametricSketcher/Interface/SketcherOperationInput.cpp
     Engine/Workspaces/ParametricSketcher/Interface/SketcherInterface.cpp
     Engine/Workspaces/ParametricSketcher/Interface/SketcherWorkspaceHost.cpp
@@ -1214,7 +1214,7 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/MaterialSpace/Baking/MaterialSpecimenRasterizer.cpp
     Engine/GeometricRaster/Baking/GeometrySpecimenRasterizer.cpp
     Engine/MaterialSpace/Dynamic/DynamicParameterBlock.cpp
-    Engine/MaterialSpace/Dynamic/DynamicMaterialRecipe.cpp
+    Engine/MaterialSpace/Dynamic/DynamicMaterialSpecification.cpp
     Engine/MaterialSpace/Dynamic/DynamicMaterialCompiler.cpp
     Engine/MaterialSpace/Dynamic/DynamicMaterialRepository.cpp
     Engine/MaterialSpace/Dynamic/DynamicSurfaceResolver.cpp
@@ -1224,10 +1224,10 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometricRaster/Visibility/VisibilityMaterialResolve.cpp
     Engine/GeometricRaster/DirectLighting/SolarShadowSequence.cpp
     Engine/GeometricRaster/DirectLighting/LinearCosineLightIntegration.cpp
-    Engine/GeometricRaster/DirectLighting/PhotometricLightTree.cpp
+    Engine/GeometricRaster/DirectLighting/PhotometricLightNetwork.cpp
     Engine/GeometricRaster/DirectLighting/CubeGridPodAtlas.cpp
     Engine/GeometricRaster/DirectLighting/StaticToroidalLightClipmap.cpp
-    Engine/GeometricRaster/DirectLighting/UnifiedLightHierarchy.cpp
+    Engine/GeometricRaster/DirectLighting/UnifiedLightContainment.cpp
     Engine/GeometricRaster/GlobalIllumination/SpecularReflectionSequence.cpp
     Engine/GeometricRaster/GlobalIllumination/StokesContourIrradianceSequence.cpp
     Engine/GeometricRaster/GlobalIllumination/SurfelRadiosityLatticeSequence.cpp
@@ -1235,10 +1235,10 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometricRaster/GlobalIllumination/TieredWorldRenderSequence.cpp
     Engine/GeometricRaster/GlobalIllumination/VulkanWorldRenderSequence.cpp
     Engine/GeometricRaster/SurfelGi/SurfelLatticeSampler.cpp
-    Engine/GeometricRaster/SurfelGi/SurfelLodHierarchy.cpp
+    Engine/GeometricRaster/SurfelGi/SurfelLodContainment.cpp
     Engine/GeometricRaster/SurfelGi/ToroidalSurfelClipmap.cpp
     Engine/GeometricRaster/SurfelGi/UnifiedLuminairePacker.cpp
-    Engine/GeometricRaster/SurfelGi/SurfelGiRenderPass.cpp
+    Engine/GeometricRaster/SurfelGi/SurfelGiRasterization.cpp
     Engine/GeometricRaster/Atmosphere/CelestialEphemerisSolver.cpp
     Engine/GeometricRaster/Atmosphere/AtmosphericWindSolver.cpp
     Engine/GeometricRaster/Atmosphere/AtmosphericSkySequence.cpp
@@ -1254,7 +1254,7 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/Components/Instrumentation/FrontierOsUi.cpp
     Engine/Components/Instrumentation/FrontierOs3dScene.cpp
     Engine/Components/Instrumentation/FrontierOsApps_Vehicle.cpp
-    Engine/Components/Instrumentation/FrontierOsApps_System.cpp
+    Engine/Components/Instrumentation/FrontierOsApps_Host.cpp
     Engine/Components/Instrumentation/DashboardWidgetOverlayEncoder.cpp
     Engine/Components/Instrumentation/GraphicalInterfaceWidgets.cpp
     Engine/Components/Instrumentation/InstrumentClusterEncoder.cpp
@@ -1314,7 +1314,7 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Parametric/Construction/BodyModifiers.cpp
     Engine/GeometrySpace/Parametric/Construction/BodyTransform.cpp
     Engine/GeometrySpace/Parametric/Construction/PrimitiveConstruction.cpp
-    Engine/GeometrySpace/Parametric/Containment/FaceDomain.cpp
+    Engine/GeometrySpace/Parametric/Containment/FaceParameterScope.cpp
     Engine/GeometrySpace/Parametric/Containment/WindingNumber.cpp
     Engine/GeometrySpace/Parametric/Diagnostics/OperationTrace.cpp
     Engine/GeometrySpace/Parametric/Drawing/DrawingExport.cpp
@@ -1326,10 +1326,10 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Parametric/Exchange/StlExchange.cpp
     Engine/GeometrySpace/Parametric/Feature/BodyCut.cpp
     Engine/GeometrySpace/Parametric/Feature/FeatureRepository.cpp
-    Engine/GeometrySpace/Parametric/Feature/FeatureTree.cpp
+    Engine/GeometrySpace/Parametric/Feature/FeatureNetwork.cpp
     Engine/GeometrySpace/Parametric/Feature/PathSweep.cpp
     Engine/GeometrySpace/Parametric/Feature/ProfileSweep.cpp
-    Engine/GeometrySpace/Parametric/Feature/ReplayDigest.cpp
+    Engine/GeometrySpace/Parametric/Feature/ReplayFingerprint.cpp
     Engine/GeometrySpace/Parametric/Feature/TopologicalNaming.cpp
     Engine/GeometrySpace/Parametric/Geometry/CurveGeometry.cpp
     Engine/GeometrySpace/Parametric/Geometry/NurbsCarrier.cpp
@@ -1375,7 +1375,7 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Parametric/Surfacing/CarrierApproximation.cpp
     Engine/GeometrySpace/Parametric/Surfacing/CurveFitting.cpp
     Engine/GeometrySpace/Parametric/Surfacing/CurveNetwork.cpp
-    Engine/GeometrySpace/Parametric/Surfacing/LinearSystem.cpp
+    Engine/GeometrySpace/Parametric/Surfacing/LinearEquationSolver.cpp
     Engine/GeometrySpace/Parametric/Surfacing/PanelJoining.cpp
     Engine/GeometrySpace/Parametric/Surfacing/SectionLoft.cpp
     Engine/GeometrySpace/Parametric/Surfacing/SurfaceAlgebra.cpp
@@ -1412,12 +1412,12 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/Workspaces/ParametricSketcher/Document/SketcherSpecimen.cpp
     Engine/DistanceFieldSpace/CompiledSurfaceField.cpp
     Engine/DistanceFieldSpace/LocalSignedDistanceVolume.cpp
-    Engine/Configuration/SystemHardwareProfile.cpp
+    Engine/Configuration/HostHardwareProfile.cpp
     Engine/SpatialAcceleration/ClusterPyramid.cpp
-    Engine/SpatialAcceleration/WideBoundingTree.cpp
-    Engine/SpatialAcceleration/CompressedWideTree.cpp
+    Engine/SpatialAcceleration/WideBoundingNetwork.cpp
+    Engine/SpatialAcceleration/CompressedWideNetwork.cpp
     Engine/SpatialAcceleration/CompressedBvh8Accelerator.cpp
-    Engine/SpatialAcceleration/SharedAccelerationBakeCache.cpp
+    Engine/SpatialAcceleration/SharedAccelerationRepository.cpp
     Engine/SpatialAcceleration/WorldHardwareRtAccelerator.cpp
     Engine/AudioSpace/AudioBusAccumulator.cpp
     Engine/AudioSpace/AudioExtension.cpp
@@ -1433,7 +1433,7 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/ColourSpace/ColourPresetRepository.cpp
     Engine/ColourSpace/ColourAliasRepository.cpp
     Engine/ColourSpace/ColourDocument.cpp
-    Engine/ColourSpace/ColourAssetRegister.cpp
+    Engine/ColourSpace/ColourDocumentRegister.cpp
     Engine/Interchange/ColourInterchange.cpp
     Engine/Interchange/GeometryInterchange.cpp
     Engine/Interchange/IndexedTriangleStreamInterchange.cpp
@@ -1505,8 +1505,8 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/Codecs/GritTyrxCodec.cpp
     Engine/World/WorldInstanceRegister.cpp
     Engine/World/CategoryInstances.cpp
-    Engine/World/WorldSceneSyncBridge.cpp
-    Engine/World/PortalSystem.cpp
+    Engine/World/WorldSceneSyncAdapter.cpp
+    Engine/World/PortalProjection.cpp
     Engine/Tools/DefaultContentGenerator.cpp
     Engine/ComponentClass/ComponentInstanceStorage.cpp
     Engine/ComponentClass/ComponentClassDefinition.cpp
@@ -1534,7 +1534,7 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/SimulationSpace/Fluid/SparseTileBank.cpp
     Engine/SimulationSpace/Fluid/FluidGpuSolver.cpp
     Engine/SimulationSpace/Fluid/VehicleTyreFluidCoupling.cpp
-    Engine/SimulationSpace/Fluid/TyreSmokeEmissionLedger.cpp
+    Engine/SimulationSpace/Fluid/TyreSmokeOutputLedger.cpp
     Engine/SimulationSpace/Fluid/FluidVolumeRenderer.cpp
     Engine/SimulationSpace/Fluid/FluidSimulationPostOverlay.cpp
     Engine/SimulationSpace/Fluid/FluidPresetRegistry.cpp
@@ -1546,34 +1546,34 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/SimulationSpace/Deformable/XpbdConstraintSolver.cpp
     Engine/SimulationSpace/Deformable/DeformablePresetRegistry.cpp
     Engine/SimulationSpace/Deformable/DeformableGpuDispatch.cpp
-    Engine/SimulationSpace/Deformable/VehicleTireDeformBridge.cpp
+    Engine/SimulationSpace/Deformable/VehicleTireDeformAdapter.cpp
     Engine/SimulationSpace/Deformable/DeformableThreadExchange.cpp
     Engine/SimulationSpace/Deformable/DeformableVulkanExecutor.cpp
     Engine/SimulationSpace/Deformable/DeformableWorldRegistry.cpp
     Engine/SimulationSpace/Deformable/VehicleDeformableCoupling.cpp
     Engine/SimulationSpace/Deformable/VehicleReadingConverter.cpp
     Engine/SimulationSpace/Deformable/DeformableExtension.cpp
-    Engine/SimulationSpace/SimulationCoordinatorExtension.cpp
+    Engine/SimulationSpace/SimulationExtension.cpp
     Engine/SimulationSpace/SimulationSceneDocument.cpp
     Engine/SimulationSpace/ComponentClassSimulationAssembler.cpp
     Engine/SimulationSpace/ComponentSimulationPreviewDriver.cpp
     Engine/SimulationSpace/WorldSimulationSession.cpp
     Engine/SimulationSpace/DualLoopSimulationPools.cpp
     Engine/SimulationSpace/SimulationGpuRenderFeed.cpp
-    Engine/SimulationSpace/SimulationViewportOverlayPass.cpp
+    Engine/SimulationSpace/SimulationViewportOverlayRasterization.cpp
     Engine/SimulationSpace/SimulationCheckpointBuffer.cpp
     Engine/SimulationSpace/SimulationBudgetGovernor.cpp
     Engine/SimulationSpace/SimulationTelemetryProfiler.cpp
-    Engine/SimulationSpace/SimulationInteractionBridge.cpp
+    Engine/SimulationSpace/SimulationInteractionAdapter.cpp
     Engine/SimulationSpace/SimulationTriggerRouter.cpp
     Engine/SimulationSpace/SimulationEventTimeline.cpp
     Engine/SimulationSpace/SimulationSpatialQuery.cpp
     Engine/SimulationSpace/SimulationReplayRecorder.cpp
-    Engine/SimulationSpace/SimulationAcousticBridge.cpp
-    Engine/SimulationSpace/SimulationAeroBuoyancyBridge.cpp
-    Engine/SimulationSpace/SimulationParallelDispatcher.cpp
-    Engine/SimulationSpace/SimulationFractureCouplingBridge.cpp
-    Engine/SimulationSpace/Deformable/VertexAtlasFleetTable.cpp
+    Engine/SimulationSpace/SimulationAcousticAdapter.cpp
+    Engine/SimulationSpace/SimulationAeroBuoyancyAdapter.cpp
+    Engine/SimulationSpace/SimulationParallelScheduler.cpp
+    Engine/SimulationSpace/SimulationFractureCouplingAdapter.cpp
+    Engine/SimulationSpace/Deformable/VertexFleetRegister.cpp
     Engine/SimulationSpace/PhysicsSpace/ForceFieldPhysicsCoupling.cpp
     Engine/SimulationSpace/PhysicsSpace/RigidBodyDynamics.cpp
     Engine/SimulationSpace/PhysicsSpace/BroadphaseSolver.cpp
@@ -1631,7 +1631,7 @@ if(FRONTIER_PROFILE STREQUAL "Editor")
         Engine/Editor/Explorer/ContentBrowser.cpp
         Engine/Editor/Explorer/ProjectBrowser.cpp
         Engine/Editor/WorldEnvironmentRegistry.cpp
-        Engine/Editor/WorldInstanceEditorBridge.cpp
+        Engine/Editor/WorldInstanceEditorAdapter.cpp
         Engine/Editor/Inspectors/InspectorInstanceRegister.cpp
         Engine/Editor/Inspectors/AtmosphereInspector.cpp
         Engine/Editor/Inspectors/SolarInspector.cpp
@@ -1693,7 +1693,7 @@ add_library(FrontierThreading STATIC
     Engine/Threading/Tasks/TaskChannel.cpp
     Engine/Threading/Tasks/ExecutionChannels.cpp
     Engine/Threading/Threads/Physics/PhysicsThread.cpp
-    Engine/Threading/Threads/Streaming/AssetStreamThread.cpp
+    Engine/Threading/Threads/Streaming/DocumentStreamThread.cpp
 )
 target_include_directories(FrontierThreading PUBLIC "${CMAKE_SOURCE_DIR}")
 target_link_libraries(FrontierThreading PUBLIC FrontierCompileSettings Threads::Threads)
@@ -1952,7 +1952,7 @@ if(BUILD_TESTING)
     frontier_register_exhibit(ComponentSimulationPreviewValidation      Exhibits/ComponentSimulationPreviewValidation.cpp)
     frontier_register_exhibit(SimulationWorkspaceSessionValidation      Exhibits/SimulationWorkspaceSessionValidation.cpp)
     frontier_register_exhibit(WorldSimulationSessionValidation          Exhibits/WorldSimulationSessionValidation.cpp)
-    frontier_register_exhibit(GpuPipelineMergeReadinessValidation       Exhibits/GpuPipelineMergeReadinessValidation.cpp)
+    frontier_register_exhibit(GpuExecutionMergeReadinessValidation       Exhibits/GpuExecutionMergeReadinessValidation.cpp)
     frontier_register_exhibit(SimulationGpuRenderFeedValidation         Exhibits/SimulationGpuRenderFeedValidation.cpp)
     frontier_register_exhibit(SimulationPhaseHValidation                Exhibits/SimulationPhaseHValidation.cpp)
     frontier_register_exhibit(SimulationPhaseIValidation                Exhibits/SimulationPhaseIValidation.cpp)
@@ -1968,7 +1968,7 @@ if(BUILD_TESTING)
     frontier_register_exhibit(TieredWorldRenderValidation               Exhibits/TieredWorldRenderValidation.cpp)
     frontier_register_exhibit(AudioSpaceValidation                      Exhibits/AudioSpaceValidation.cpp)
     frontier_register_exhibit(CelestialCloudsValidation                 Exhibits/CelestialCloudsValidation.cpp)
-    frontier_register_exhibit(AtmosphereAuditProof                      Exhibits/AtmosphereAuditProof.cpp)
+    frontier_register_exhibit(AtmosphereAuditVerification                      Exhibits/AtmosphereAuditVerification.cpp)
     frontier_register_exhibit(LensFlareValidation                       Exhibits/LensFlareValidation.cpp)
     if(FRONTIER_PROFILE STREQUAL "Editor")
         frontier_register_exhibit(DrawerGestureWorldValidation          Exhibits/DrawerGestureWorldValidation.cpp)
@@ -1982,9 +1982,9 @@ if(BUILD_TESTING)
     frontier_register_exhibit(ApocalypticCityValidation                 Exhibits/ApocalypticCityValidation.cpp)
     frontier_register_exhibit(WindCloudsFogValidation                   Exhibits/WindCloudsFogValidation.cpp)
     if(FRONTIER_PROFILE STREQUAL "Editor")
-        frontier_register_exhibit(CameraEffectsAndAtmosphereValidation  Exhibits/CameraEffectsAndAtmosphereValidation.cpp)
+        frontier_register_exhibit(CameraAtmosphereValidation  Exhibits/CameraAtmosphereValidation.cpp)
     endif()
-    frontier_register_exhibit(SketcherKernelValidation                  Exhibits/ParametricSketcher/SketcherKernelValidation.cpp)
+    frontier_register_exhibit(SketcherGeometryValidation                  Exhibits/ParametricSketcher/SketcherGeometryValidation.cpp)
     frontier_register_exhibit(SketcherDocumentValidation                Exhibits/ParametricSketcher/SketcherDocumentValidation.cpp)
     frontier_register_exhibit(SketcherViewportValidation                Exhibits/ParametricSketcher/SketcherViewportValidation.cpp)
     frontier_register_exhibit(SolidArcUnifiedContainerValidation        Exhibits/ParametricSketcher/SolidArcUnifiedContainerValidation.cpp)
@@ -1997,14 +1997,14 @@ if(BUILD_TESTING)
     add_test(NAME SerializationValidation COMMAND SerializationValidation)
 
     frontier_register_exhibit(SketcherBlendImportValidation             Exhibits/ParametricSketcher/SketcherBlendImportValidation.cpp)
-    frontier_register_exhibit(DataDrivenSpaceContentValidation          Exhibits/DataDrivenSpaceContentValidation.cpp)
+    frontier_register_exhibit(StructuredSpaceContentValidation          Exhibits/StructuredSpaceContentValidation.cpp)
     frontier_register_exhibit(WorldInstanceValidation                   Exhibits/WorldInstanceValidation.cpp)
     frontier_register_exhibit(RuntimeWorldHostValidation                Exhibits/RuntimeWorldHostValidation.cpp)
     if(FRONTIER_PROFILE STREQUAL "Editor")
         frontier_register_exhibit(SketcherWorkspaceValidation           Exhibits/ParametricSketcher/SketcherWorkspaceValidation.cpp)
         frontier_register_exhibit(TexturePaintWorkspaceUIValidation     Exhibits/TexturePaintWorkspaceUIValidation.cpp)
         frontier_register_exhibit(PatternStampWorkspaceUIValidation     Exhibits/PatternStampWorkspaceUIValidation.cpp)
-        frontier_register_exhibit(WorldInstanceEditorBridgeValidation   Exhibits/WorldInstanceEditorBridgeValidation.cpp)
+        frontier_register_exhibit(WorldInstanceEditorAdapterValidation   Exhibits/WorldInstanceEditorAdapterValidation.cpp)
         frontier_register_exhibit(OutlinerWorldLifecycleValidation      Exhibits/OutlinerWorldLifecycleValidation.cpp)
     endif()
 endif()
@@ -2028,23 +2028,23 @@ if(BUILD_TESTING)
         COMMAND Untitled --headless --ticks=12 --verify-policy
     )
 
-    add_executable(AutoSpaceStudioValidation Exhibits/AutoSpaceStudioValidation.cpp)
-    target_include_directories(AutoSpaceStudioValidation PRIVATE
+    add_executable(AutoSpaceWorkspaceValidation Exhibits/AutoSpaceWorkspaceValidation.cpp)
+    target_include_directories(AutoSpaceWorkspaceValidation PRIVATE
         "${CMAKE_SOURCE_DIR}"
         "${CMAKE_SOURCE_DIR}/Projects/AutoSpace"
         "${CMAKE_SOURCE_DIR}/ExternalPackages/stb")
-    target_compile_definitions(AutoSpaceStudioValidation PRIVATE "FRONTIER_REPO_ROOT_DIR=\"${CMAKE_SOURCE_DIR}\"")
-    target_link_libraries(AutoSpaceStudioValidation PRIVATE AutoSpaceProject)
-    add_test(NAME AutoSpaceStudioValidation COMMAND AutoSpaceStudioValidation)
+    target_compile_definitions(AutoSpaceWorkspaceValidation PRIVATE "FRONTIER_REPO_ROOT_DIR=\"${CMAKE_SOURCE_DIR}\"")
+    target_link_libraries(AutoSpaceWorkspaceValidation PRIVATE AutoSpaceProject)
+    add_test(NAME AutoSpaceWorkspaceValidation COMMAND AutoSpaceWorkspaceValidation)
 
-    add_executable(GtxShadowAndSwitchValidation Exhibits/GtxShadowAndSwitchValidation.cpp)
-    target_include_directories(GtxShadowAndSwitchValidation PRIVATE
+    add_executable(GtxShadowSwitchValidation Exhibits/GtxShadowSwitchValidation.cpp)
+    target_include_directories(GtxShadowSwitchValidation PRIVATE
         "${CMAKE_SOURCE_DIR}"
         "${CMAKE_SOURCE_DIR}/Projects/AutoSpace"
         "${CMAKE_SOURCE_DIR}/ExternalPackages/stb")
-    target_compile_definitions(GtxShadowAndSwitchValidation PRIVATE "FRONTIER_REPO_ROOT_DIR=\"${CMAKE_SOURCE_DIR}\"")
-    target_link_libraries(GtxShadowAndSwitchValidation PRIVATE AutoSpaceProject)
-    add_test(NAME GtxShadowAndSwitchValidation COMMAND GtxShadowAndSwitchValidation)
+    target_compile_definitions(GtxShadowSwitchValidation PRIVATE "FRONTIER_REPO_ROOT_DIR=\"${CMAKE_SOURCE_DIR}\"")
+    target_link_libraries(GtxShadowSwitchValidation PRIVATE AutoSpaceProject)
+    add_test(NAME GtxShadowSwitchValidation COMMAND GtxShadowSwitchValidation)
 
     add_executable(LiveLightingSynchronizationValidation Exhibits/LiveLightingSynchronizationValidation.cpp)
     target_include_directories(LiveLightingSynchronizationValidation PRIVATE
@@ -2091,14 +2091,14 @@ if(BUILD_TESTING)
     target_link_libraries(ClusterIndirectLodScaleValidation PRIVATE AutoSpaceProject)
     add_test(NAME ClusterIndirectLodScaleValidation COMMAND ClusterIndirectLodScaleValidation)
 
-    add_executable(SvgfAndSphericalShadowValidation Exhibits/SvgfAndSphericalShadowValidation.cpp)
-    target_include_directories(SvgfAndSphericalShadowValidation PRIVATE
+    add_executable(SvgfSphericalShadowValidation Exhibits/SvgfSphericalShadowValidation.cpp)
+    target_include_directories(SvgfSphericalShadowValidation PRIVATE
         "${CMAKE_SOURCE_DIR}"
         "${CMAKE_SOURCE_DIR}/Projects/AutoSpace"
         "${CMAKE_SOURCE_DIR}/ExternalPackages/stb")
-    target_compile_definitions(SvgfAndSphericalShadowValidation PRIVATE "FRONTIER_REPO_ROOT_DIR=\"${CMAKE_SOURCE_DIR}\"")
-    target_link_libraries(SvgfAndSphericalShadowValidation PRIVATE AutoSpaceProject)
-    add_test(NAME SvgfAndSphericalShadowValidation COMMAND SvgfAndSphericalShadowValidation)
+    target_compile_definitions(SvgfSphericalShadowValidation PRIVATE "FRONTIER_REPO_ROOT_DIR=\"${CMAKE_SOURCE_DIR}\"")
+    target_link_libraries(SvgfSphericalShadowValidation PRIVATE AutoSpaceProject)
+    add_test(NAME SvgfSphericalShadowValidation COMMAND SvgfSphericalShadowValidation)
 
     add_executable(SurfelGiValidation Exhibits/SurfelGiValidation.cpp)
     target_include_directories(SurfelGiValidation PRIVATE
@@ -2116,14 +2116,14 @@ if(BUILD_TESTING)
     add_test(NAME VehicleInstrumentationValidation COMMAND VehicleInstrumentationValidation)
 
     if(FRONTIER_PROFILE STREQUAL "Editor")
-        add_executable(ObjectPickingAndOutlineValidation Exhibits/ObjectPickingAndOutlineValidation.cpp)
-        target_include_directories(ObjectPickingAndOutlineValidation PRIVATE
+        add_executable(ViewportPickingOutlineValidation Exhibits/ViewportPickingOutlineValidation.cpp)
+        target_include_directories(ViewportPickingOutlineValidation PRIVATE
             "${CMAKE_SOURCE_DIR}"
             "${CMAKE_SOURCE_DIR}/Projects/AutoSpace"
             "${CMAKE_SOURCE_DIR}/ExternalPackages/stb")
-        target_compile_definitions(ObjectPickingAndOutlineValidation PRIVATE "FRONTIER_REPO_ROOT_DIR=\"${CMAKE_SOURCE_DIR}\"")
-        target_link_libraries(ObjectPickingAndOutlineValidation PRIVATE AutoSpaceProject)
-        add_test(NAME ObjectPickingAndOutlineValidation COMMAND ObjectPickingAndOutlineValidation)
+        target_compile_definitions(ViewportPickingOutlineValidation PRIVATE "FRONTIER_REPO_ROOT_DIR=\"${CMAKE_SOURCE_DIR}\"")
+        target_link_libraries(ViewportPickingOutlineValidation PRIVATE AutoSpaceProject)
+        add_test(NAME ViewportPickingOutlineValidation COMMAND ViewportPickingOutlineValidation)
     endif()
 
     add_executable(PortalVehicleVerification Exhibits/PortalVehicleVerification.cpp)

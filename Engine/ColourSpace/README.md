@@ -12,8 +12,8 @@
 | `ChromaticitySpace.h` | Colorimetric transforms between CIE XYZ, Linear Rec.709/sRGB, ACEScg, Rec.2020, Display P3, Oklab/Oklch, HSL, CMYK & Hex strings |
 | `ColourAliasRepository.cpp` | Implementation of Frontier::ColourSpace::ColourAliasRepository — unified named alias resolution across solid pigments, ramps, blackbody & all colour spaces |
 | `ColourAliasRepository.h` | Engine-wide ColourSpace alias codex resolving named colours, gradients, blackbody illuminants & modular ColourSourceProfiles into any colour space |
-| `ColourAssetRegister.cpp` | Implementation of ColourAssetRegister lifecycle participant, contiguous GPU LUT cache & WorkspaceExchange live publication |
-| `ColourAssetRegister.h` | Designated ColourSpace lifecycle participant managing engine-wide ramp/swatch repository, GPU LUT sheet & WorkspaceExchange publication |
+| `ColourDocumentRegister.cpp` | Implementation of ColourDocumentRegister lifecycle participant, contiguous GPU LUT cache & WorkspaceExchange live publication |
+| `ColourDocumentRegister.h` | Designated ColourSpace lifecycle participant managing engine-wide ramp/swatch repository, GPU LUT sheet & WorkspaceExchange publication |
 | `ColourDocument.cpp` | Implementation of ColourDocument ramp/swatch indexing and deterministic LUT baking |
 | `ColourDocument.h` | Authoritative in-memory .ColourSpace document holding primaries, white point, swatches, modular colour ramps, spectra & baked LUTs |
 | `ColourPresetRepository.cpp` | Implementation of built-in Studio/Scientific/Utility ramp presets & runtime ColourPresetRepository |
@@ -34,14 +34,14 @@
 ## Namespaces & Primary Types
 
 - **Namespaces**: `Frontier::ColourSpace`
-- **Primary Types**: `ColourAliasEntry`, `ColourAliasRepository`, `ColourAssetRegisterMetrics`, `ColourAssetRegister`, `AuthoredColourRamp`, `ColourDocument`, `ColourRampPresetEntry`, `NamedColourSwatchEntry`, `ColourPresetRepository`, `SpatialColourSampleInput`, `ColourSourceCategory`, `ColourWrapBehaviour`, `ColourBlendCurve`, `ColourInterpolationSpace`, `ColourStop`, `SolidPigmentSource`, `LinearFillSource`, `MultiStopGradientSource` (+20 more)
+- **Primary Types**: `ColourAliasEntry`, `ColourAliasRepository`, `ColourAssetRegisterMetrics`, `ColourDocumentRegister`, `AuthoredColourRamp`, `ColourDocument`, `ColourRampPresetEntry`, `NamedColourSwatchEntry`, `ColourPresetRepository`, `SpatialColourSampleInput`, `ColourSourceCategory`, `ColourWrapBehaviour`, `ColourBlendCurve`, `ColourInterpolationSpace`, `ColourStop`, `SolidPigmentSource`, `LinearFillSource`, `MultiStopGradientSource` (+20 more)
 
 ## Usage
 
 ```cpp
 #include "Engine/ColourSpace/ChromaticitySpace.h"
 #include "Engine/ColourSpace/ColourAliasRepository.h"
-#include "Engine/ColourSpace/ColourAssetRegister.h"
+#include "Engine/ColourSpace/ColourDocumentRegister.h"
 
 using namespace Frontier::ColourSpace;
 ColourAliasEntry Instance {};

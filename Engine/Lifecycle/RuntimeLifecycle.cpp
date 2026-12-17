@@ -125,10 +125,10 @@ bool RuntimeLifecycle::InitializeWithPolicy(
         }
     }
 
-    // Spin up opt-in AssetStreamThread only if explicitly requested by policy
+    // Spin up opt-in DocumentStreamThread only if explicitly requested by policy
     if (QueryDomainEnabled(ActivePolicy.EnabledDomains, RuntimeDomainMask::AssetStreaming))
     {
-        auto Streamer = std::make_unique<Threading::AssetStreamThread>();
+        auto Streamer = std::make_unique<Threading::DocumentStreamThread>();
         if (Streamer->Initialize(StorageMountRoot, Threading::StorageHardwareTier::AutoDetect))
         {
             StreamWorker = std::move(Streamer);

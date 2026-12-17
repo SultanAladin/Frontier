@@ -16,7 +16,7 @@
 #include "Engine/NetworkingSpace/NetworkingExtension.h"
 #include "Engine/Serialization/Configuration/BootConfigurationLoader.h"
 #include "Engine/Threading/Tasks/ExecutionChannels.h"
-#include "Engine/Threading/Threads/Streaming/AssetStreamThread.h"
+#include "Engine/Threading/Threads/Streaming/DocumentStreamThread.h"
 #include "Engine/Windowing/PlatformWindow.h"
 
 #include <cstdint>
@@ -53,7 +53,7 @@ struct FixedCadenceMetrics
     double   AccumulatorSeconds   = 0.0;  // [s]     - Residual unconsumed simulation time carried forward
     double   InterpolationAlpha   = 0.0;  // [-]     - Normalized [0..1) presentation blend factor
     bool     WorkerChannelsActive = false;// [-]     - True when opt-in ExecutionChannels are running
-    bool     AssetStreamActive    = false;// [-]     - True when opt-in AssetStreamThread is running
+    bool     AssetStreamActive    = false;// [-]     - True when opt-in DocumentStreamThread is running
     bool     NetworkingActive     = false;// [-]     - True when opt-in NetworkingExtension has an active unsuspended transport
 };
 
@@ -132,7 +132,7 @@ public:
     [[nodiscard]] Windowing::DesktopPlatformWindow*                  AccessDesktopWindow() noexcept;
 #endif
     [[nodiscard]] Threading::ExecutionChannels*                      AccessExecutionChannels() noexcept;
-    [[nodiscard]] Threading::AssetStreamThread*                      AccessAssetStreamThread() noexcept;
+    [[nodiscard]] Threading::DocumentStreamThread*                      AccessAssetStreamThread() noexcept;
     [[nodiscard]] NetworkingSpace::NetworkingExtension*              AccessNetworking() noexcept;
     [[nodiscard]] const NetworkingSpace::NetworkingExtension*        InspectNetworking() const noexcept;
 
@@ -147,7 +147,7 @@ private:
     Input::InputExtension                        InputParticipant      {};     // [-]     - Bi-directional hardware input & feedback participant
     LifecycleSequence                            DomainSequence        {};     // [-]     - Registered Simulation/Audio/Raster participants
     std::unique_ptr<Threading::ExecutionChannels>         WorkerCluster      {};     // [-]     - Opt-in parallel task execution channels (allocated only if enabled)
-    std::unique_ptr<Threading::AssetStreamThread>         StreamWorker       {};     // [-]     - Opt-in storage-aware slice streaming thread (allocated only if enabled)
+    std::unique_ptr<Threading::DocumentStreamThread>         StreamWorker       {};     // [-]     - Opt-in storage-aware slice streaming thread (allocated only if enabled)
     std::unique_ptr<NetworkingSpace::NetworkingExtension> NetworkParticipant {};     // [-]     - Opt-in EOS + Photon + UDP + Loopback orchestrator (allocated only if enabled)
     uint64_t                                     PolledTicksCounter    = 0u;   // [count] - Total OS poll iterations
     uint64_t                                     DrainedSignalsCounter = 0u;   // [count] - Cumulative drained input packets
@@ -213,7 +213,7 @@ inline Threading::ExecutionChannels* RuntimeLifecycle::AccessExecutionChannels()
     return WorkerCluster.get();
 }
 
-inline Threading::AssetStreamThread* RuntimeLifecycle::AccessAssetStreamThread() noexcept
+inline Threading::DocumentStreamThread* RuntimeLifecycle::AccessAssetStreamThread() noexcept
 {
     return StreamWorker.get();
 }

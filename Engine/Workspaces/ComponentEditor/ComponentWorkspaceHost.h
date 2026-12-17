@@ -17,7 +17,7 @@
 #include "Engine/Workspaces/ComponentEditor/ComponentContentTray.h"
 #include "Engine/Workspaces/ComponentEditor/ComponentDetailsPanel.h"
 #include "Engine/Workspaces/ComponentEditor/ComponentDrawerPanel.h"
-#include "Engine/Workspaces/ComponentEditor/ComponentTreePanel.h"
+#include "Engine/Workspaces/ComponentEditor/ComponentDirectoryPanel.h"
 #include "Engine/Workspaces/ComponentEditor/ComponentViewportHost.h"
 #include "Engine/Workspaces/ComponentEditor/ComponentWorkspaceSession.h"
 
@@ -52,7 +52,7 @@ public:
 private:
     ComponentWorkspaceSession                                    Session {};
     GeometricRaster::ComponentEditor::ComponentViewportRenderer  Renderer {};
-    ComponentTreePanel                                           TreePanel {};
+    ComponentDirectoryPanel                                           TreePanel {};
     ComponentContentTray                                         ContentTray {};
     ComponentViewportHost                                        ViewportHost {};
     ComponentDrawerPanel                                         DrawerPanel {};

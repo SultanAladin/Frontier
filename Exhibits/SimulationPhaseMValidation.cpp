@@ -2,19 +2,19 @@
                                                 SIMULATIONPHASEMVALIDATION.CPP
 ============================================================================================================================================*/
 // 🧩 Phase M (M01-M04) Verification Suite proving:
-//    1. M01: Zero-allocation SimulationParallelDispatcher fanning 4 DualLoopSimulationPools (256 ForceFields, 256 Physics,
+//    1. M01: Zero-allocation SimulationParallelScheduler fanning 4 DualLoopSimulationPools (256 ForceFields, 256 Physics,
 //            64 Triggers, 128 Deformables) across live Frontier::Threading::ExecutionChannels (DeterministicTick tier),
 //            producing 64/64-bit identical FNV-1a pool state vs. single-thread serial execution with 0 heap allocations.
-//    2. M02: Zero-allocation VertexAtlasFleetTable loading both shipped .VertexAtlas assets (SportTireFem + SportTirePneumatic),
+//    2. M02: Zero-allocation VertexFleetRegister loading both shipped .VertexAtlas assets (SportTireFem + SportTirePneumatic),
 //            spawning 64 world instances across Full/Half/Culled LOD tiers, stepping with 0 heap allocations, exporting
 //            contiguous 64-byte GPU upload span, and sampling interpolated world vertex positions & strain.
-//    3. M03: Zero-allocation SimulationFractureCouplingBridge dispatching a structural shatter impact into simultaneous
+//    3. M03: Zero-allocation SimulationFractureCouplingAdapter dispatching a structural shatter impact into simultaneous
 //            3D Fluid dust plume, SoftBody radial shock, deterministic PhysicsDomainPool golden-angle ballistic shards,
-//            and SimulationAcousticBridge shockwave cues.
+//            and SimulationAcousticAdapter shockwave cues.
 
-#include "Engine/SimulationSpace/Deformable/VertexAtlasFleetTable.h"
-#include "Engine/SimulationSpace/SimulationFractureCouplingBridge.h"
-#include "Engine/SimulationSpace/SimulationParallelDispatcher.h"
+#include "Engine/SimulationSpace/Deformable/VertexFleetRegister.h"
+#include "Engine/SimulationSpace/SimulationFractureCouplingAdapter.h"
+#include "Engine/SimulationSpace/SimulationParallelScheduler.h"
 #include "Engine/SimulationSpace/WorldSimulationSession.h"
 #include "Engine/Threading/Tasks/ExecutionChannels.h"
 
@@ -113,26 +113,26 @@ int main()
     (void)ExecutePhysicsLoop(phSerial, lp);
     (void)ExecuteTriggerLoop(trSerial, phSerial, lp);
     (void)ExecuteDeformableLoop(dfSerial, lp);
-    const uint64_t serialHash = SimulationParallelDispatcher::ComputePoolsStateChecksum(
+    const uint64_t serialHash = SimulationParallelScheduler::ComputePoolsStateChecksum(
         ffSerial, phSerial, trSerial, dfSerial);
 
     Frontier::Threading::ExecutionChannels cluster {};
     Check(cluster.Initialize(4u), "M01: ExecutionChannels initializes 4 cooperative worker lanes");
 
-    SimulationParallelDispatcher dispatcher {};
+    SimulationParallelScheduler dispatcher {};
     gAllocCount.store(0ull);
     gCountAllocs.store(true);
     const ParallelDispatchReport parRep = dispatcher.DispatchAllPools(
         &cluster, ffParallel, phParallel, trParallel, dfParallel, lp);
     gCountAllocs.store(false);
 
-    const uint64_t parallelHash = SimulationParallelDispatcher::ComputePoolsStateChecksum(
+    const uint64_t parallelHash = SimulationParallelScheduler::ComputePoolsStateChecksum(
         ffParallel, phParallel, trParallel, dfParallel);
 
     Check(parRep.UsedParallelLanes && parRep.BatchesSubmitted >= 8u &&
           parRep.ForceFieldEvaluated == 256u && parRep.PhysicsStepped == 256u &&
           parRep.TriggersEvaluated == 64u && parRep.DeformablesUpdated == 128u,
-          "M01: SimulationParallelDispatcher slices & executes all 4 pools across multi-thread lanes");
+          "M01: SimulationParallelScheduler slices & executes all 4 pools across multi-thread lanes");
 
     Check(parallelHash == serialHash && gAllocCount.load() == 0ull,
           "M01: Parallel ExecutionChannels dispatch matches 64/64-bit serial FNV-1a checksum with 0 heap allocations");
@@ -142,12 +142,12 @@ int main()
     // ---------------------------------------------------------------------------------------------------------
     // 2. M02: Zero-Allocation .VertexAtlas Fleet Instancing Table (Real Shipped .VertexAtlas Clips + LOD)
     // ---------------------------------------------------------------------------------------------------------
-    Deformable::VertexAtlasFleetTable fleet {};
+    Deformable::VertexFleetRegister fleet {};
     std::string clipErr;
     const uint32_t femClip = fleet.RegisterClipFromFile("EngineContent/Simulation/Deformables/SportTireFem.VertexAtlas", &clipErr);
     const uint32_t pneClip = fleet.RegisterClipFromFile("EngineContent/Simulation/Deformables/SportTirePneumatic.VertexAtlas", &clipErr);
     Check(femClip == 0u && pneClip == 1u && fleet.QueryClipCount() == 2u,
-          "M02: VertexAtlasFleetTable loads both shipped SportTireFem & SportTirePneumatic .VertexAtlas clips");
+          "M02: VertexFleetRegister loads both shipped SportTireFem & SportTirePneumatic .VertexAtlas clips");
 
     // Spawn 64 world wheel instances distributed across Full (<30m), Half (30..60m) & Culled (>60m) tiers
     gAllocCount.store(0ull);

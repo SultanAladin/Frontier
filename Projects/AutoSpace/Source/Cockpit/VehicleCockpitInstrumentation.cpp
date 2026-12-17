@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                 VEHICLECOCKPITINSTRUMENTATION.CPP
 ============================================================================================================================================*/
-// 🚘 Native automotive cockpit displays, 2nd-render-engine HMI compositor, optical windshield HUD, and 3D ray-plane picking
+// 🧩 Native automotive cockpit displays, 2nd-render-engine HMI compositor, optical windshield HUD, and 3D ray-plane picking
 
 //------------------------------------------------------------------------------------------------------------------------
 //                                                        INCLUDES

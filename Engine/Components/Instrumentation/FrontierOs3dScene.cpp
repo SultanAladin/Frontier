@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                        FRONTIEROS3DSCENE.CPP
 ============================================================================================================================================*/
-// 3D ControlVehicle Studio / X-Ray / Night-Lighting Renderer + 8-Scene FrontierOS Screensaver Renderer
+// 🧩 3D ControlVehicle Studio / X-Ray / Night-Lighting Renderer + 8-Scene FrontierOS Screensaver Renderer
 
 #include "Engine/Components/Instrumentation/FrontierOs3dScene.h"
 

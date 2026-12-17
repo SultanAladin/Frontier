@@ -27,7 +27,7 @@ enum class RuntimeDomainMask : uint32_t
 {
     None           = 0u,
     WorkerChannels = 1u << 0u, // [-] - Opt-in parallel ExecutionChannels task workers
-    AssetStreaming = 1u << 1u, // [-] - Opt-in storage-aware AssetStreamThread slice reader
+    AssetStreaming = 1u << 1u, // [-] - Opt-in storage-aware DocumentStreamThread slice reader
     Physics        = 1u << 2u, // [-] - Opt-in rigid-body & vehicle dynamics stepping
     Audio          = 1u << 3u, // [-] - Opt-in spatial audio bus & mixer thread
     Networking     = 1u << 4u, // [-] - Opt-in NetworkingSpace transports & policy replication

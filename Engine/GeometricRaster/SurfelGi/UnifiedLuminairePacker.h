@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                         UNIFIEDLUMINAIREPACKER.H
 ============================================================================================================================================*/
-// Packs Frontier WorldSceneSpecification lights across the 4-Tier Deterministic Direct Lighting Hierarchy:
+// 🧩 Packs Frontier WorldSceneSpecification lights across the 4-Tier Deterministic Direct Lighting Hierarchy:
 //   Tier 0: Directional Sun (dedicated uniform + instant-reset SunVis)
 //   Tier 1: Near-Field Hero Local Lights (LTC Area Quads, Photometric IES, PointLights, Emissive Clusters)
 //   Tier 2: Mid/Far IES & Point Fixture Rigs (CubeGridPodAtlas baked RGBA32F octahedral pods, LOD 1..3)

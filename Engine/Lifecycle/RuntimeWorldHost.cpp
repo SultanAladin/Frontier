@@ -411,7 +411,7 @@ RuntimeWorldStepReport RuntimeWorldHost::StepRuntimeWorld(float Δt) noexcept
     Report.LoopMetrics = World::ExecuteWorldSimulationSequence(WorldRegister, Δt, true);
 
     // 3. Synchronize evaluated Solar, Lunar, Atmosphere & Cloud registers into ActiveScene.Atmosphere
-    Report.AtmosphereMutated = World::WorldSceneSyncBridge::SynchronizeAtmosphereToScene(
+    Report.AtmosphereMutated = World::WorldSceneSyncAdapter::SynchronizeAtmosphereToScene(
         WorldRegister,
         Report.LoopMetrics,
         ActiveScene,

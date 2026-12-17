@@ -6,7 +6,7 @@
 **Target Modules:** `Engine/GeometricRaster/`, `Engine/Shaders/`, `Engine/Components/Panes/`, `Engine/Lifecycle/`, `Engine/Workspaces/Material/`, `Exhibits/`  
 **Reference Proof:** `Experimental/SdfLightingDemoCpp/` (5-engine verification committed at `a6f5eca`) + `Experimental/ShadowAlgorithmLab/` + `Experimental/DeterministicPathTracer/`  
 **Hard Invariants:**
-- **Zero SDF Shadows & Zero SDF Reflections** — remove `TraceSdfConeVisibility` from solar shadow penumbras and reflections; use Shadow Algorithm Lab (`ContactPcss`, `Pcss`, `Smrt`, `Pcf`, `WideTreeRayQuery`) + `WideBoundingTree` (BVH4) / Sky Reflections everywhere.
+- **Zero SDF Shadows & Zero SDF Reflections** — remove `TraceSdfConeVisibility` from solar shadow penumbras and reflections; use Shadow Algorithm Lab (`ContactPcss`, `Pcss`, `Smrt`, `Pcf`, `WideTreeRayQuery`) + `WideBoundingNetwork` (BVH4) / Sky Reflections everywhere.
 - **SDF Strictly for GI Only** — `SignedDistanceVolume` + 3D Radiosity Mip-Volume is used exclusively by the `SdfGlobalIllumination` engine.
 - **Strict Slang (`.slang`) Shaders + Zero-`And` + Zero Banned Vocabulary** on all newly introduced symbols, shaders, and files.
 - **Non-Degrading Quality Gate:** Zero checkerboarding or half-pixel skipping (`<= 5%` pixel delta against reference, verified via `Exhibits/Images/WorldRenderEngines/*.png`).

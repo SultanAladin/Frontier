@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                     FRONTIEROSAPPS_VEHICLE.CPP
 ============================================================================================================================================*/
-// 1:1 C++20 Vehicle Application Suite: Tune (Configurator), Paint, Lighting, Telemetry, Cockpit, Energy
+// 🧩 1:1 C++20 Vehicle Application Suite: Tune (Configurator), Paint, Lighting, Telemetry, Cockpit, Energy
 
 #include "Engine/Components/Instrumentation/FrontierOsApps.h"
 

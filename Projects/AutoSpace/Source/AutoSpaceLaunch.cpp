@@ -16,7 +16,7 @@
 #include "Engine/GeometricRaster/GlobalIllumination/VulkanWorldRenderSequence.h"
 #include "Engine/GeometricRaster/Rasterization/ViewportSwapchainPresenter.h"
 #include "Engine/GeometricRaster/VulkanInterchange.h"
-#include "Engine/SimulationSpace/SimulationViewportOverlayPass.h"
+#include "Engine/SimulationSpace/SimulationViewportOverlayRasterization.h"
 
 #include <algorithm>
 #include <chrono>
@@ -510,7 +510,7 @@ int main(int ArgumentCount, char** ArgumentVector)
     Frontier::GeometricRaster::VulkanInterchange            VulkanDevice {};
     Frontier::GeometricRaster::VulkanWorldRenderSequence    GpuRenderer {};
     Frontier::GeometricRaster::ViewportSwapchainPresenter   SwapchainPresenter {};
-    Frontier::SimulationSpace::SimulationViewportOverlayPass SimOverlayPass {};
+    Frontier::SimulationSpace::SimulationViewportOverlayRasterization SimOverlayPass {};
     Frontier::GeometricRaster::TieredWorldRenderSequence    CpuRenderer {};
 
     bool GpuWorldReady   = false;

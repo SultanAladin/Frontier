@@ -142,7 +142,7 @@ float PointLightInspector::Construct(
                 char LuxBuf[24]{}, ReachBuf[24]{};
                 std::snprintf(LuxBuf, sizeof(LuxBuf), "%.2f lx", Lux5m);
                 std::snprintf(ReachBuf, sizeof(ReachBuf), "%.0f m", Instance.ReachMeters);
-                float SY = LightUi::ConstructStudyTilesAndGroupHeading(
+                float SY = LightUi::ConstructStudyGroupTiles(
                     Surface, BodyX, ImgBox.Bottom() + 24.0f, BodyW,
                     "Source study \xC2\xB7 HTML authoring",
                     "At 5 m \xC2\xB7 estimate", LuxBuf,

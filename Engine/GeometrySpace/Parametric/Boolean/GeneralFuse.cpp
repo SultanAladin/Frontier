@@ -279,7 +279,7 @@ namespace
     {
         int              Argument = 0;                                                       // [-] - 0 / 1
         FaceToken        Token    = {};                                                      // [-] - Source face
-        FaceDomain       Domain   = {};                                                      // [-] - Chart domain
+        FaceParameterScope       Domain   = {};                                                      // [-] - Chart domain
         SpatialBounds    Bounds   = {};                                                      // [-] - Pruning box
         std::vector<int> Sections = {};                                                      // [-] - Imprinted pave blocks
         std::set<int>    Boundary = {};                                                      // [-] - Pave blocks on its loops
@@ -517,7 +517,7 @@ namespace
             Outcome.Statistics.InterferenceVertices += Outcome.Vertices.size() > Before ? 1 : 0;
         }
 
-        [[nodiscard]] ParameterBox WindowBox(const FaceDomain& Domain) const { return { Domain.Window.Low, Domain.Window.High }; }
+        [[nodiscard]] ParameterBox WindowBox(const FaceParameterScope& Domain) const { return { Domain.Window.Low, Domain.Window.High }; }
 
         bool IntersectFacesWithFaces()
         {
@@ -1037,7 +1037,7 @@ namespace
                 double OwnerArea = std::numeric_limits<double>::max();
                 for (size_t Outer = 0; Outer < Outers.size(); ++Outer)
                 {
-                    FaceDomain Single;
+                    FaceParameterScope Single;
                     Single.Surface = Face.Domain.Surface;
                     Single.Loops   = { Outers[Outer].Segments };
                     if (std::fabs(MeasureParameterWinding(Single, Witness)) > 0.5 && Outers[Outer].Area < OwnerArea)
@@ -1118,7 +1118,7 @@ namespace
                     ++Outcome.Statistics.PropagatedStates;
                     continue;
                 }
-                FaceDomain Domain;
+                FaceParameterScope Domain;
                 Domain.Surface = Fragment.Surface;
                 Domain.Sense   = Fragment.Sense;
                 for (const auto& Loop : Fragment.Loops)
@@ -1153,7 +1153,7 @@ namespace
                 else if (Class.Membership == PointMembership::Outside) Fragment.State = FragmentCondition::Outside;
                 else
                 {
-                    const FaceDomain& Touched = Other.Faces[Class.BoundaryFace];
+                    const FaceParameterScope& Touched = Other.Faces[Class.BoundaryFace];
                     const Vector2 Foot = ProjectOntoSurface(Touched.Surface, Fragment.Probe, (Touched.Window.Low + Touched.Window.High) * 0.5);
                     const Vector3 OwnNormal   = EvaluateSurfaceNormal(Fragment.Surface, *Interior) * (Fragment.Sense == Orientation::Forward ? 1.0 : -1.0);
                     const Vector3 OtherNormal = EvaluateSurfaceNormal(Touched.Surface, Foot) * (Touched.Sense == Orientation::Forward ? 1.0 : -1.0);

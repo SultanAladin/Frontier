@@ -7,10 +7,10 @@
 //                                                        INCLUDES
 //------------------------------------------------------------------------------------------------------------------------
 
-#include "Source/Levels/StudioLobbyWorldBuilder.h"
+#include "Source/Levels/WorkspaceLobbyWorldBuilder.h"
 
 #include "Engine/Constants/MathConstants.h"
-#include "Engine/World/PortalSystem.h"
+#include "Engine/World/PortalProjection.h"
 
 #include <cmath>
 

@@ -160,7 +160,7 @@ void CarryModularUserState(const SketcherDocument& Source, SketcherDocument& Fre
     SketcherDocument&              Document,
     const std::string&             ChannelName);
 
-// Wraps an arbitrary hand-built document (exposing its user FeatureTree variables + colour channels) as a modular component.
+// Wraps an arbitrary hand-built document (exposing its user FeatureNetwork variables + colour channels) as a modular component.
 [[nodiscard]] SolidArcModularInstance CaptureDocumentAsModularComponent(
     const SketcherDocument& Document,
     const std::string&      PresetName);

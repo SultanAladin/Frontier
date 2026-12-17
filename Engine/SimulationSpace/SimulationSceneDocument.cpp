@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                   SIMULATIONSCENEDOCUMENT.CPP
 ============================================================================================================================================*/
-// 🧩 Phase D25 Pure-TOML multi-domain simulation scene serializer, parser & SimulationCoordinatorExtension mounter
+// 🧩 Phase D25 Pure-TOML multi-domain simulation scene serializer, parser & SimulationExtension mounter
 
 //------------------------------------------------------------------------------------------------------------------------
 //                                                        INCLUDES
@@ -374,12 +374,12 @@ SimulationCoordinatorParameters SimulationSceneCodec::BuildCoordinatorParameters
 
 bool SimulationSceneCodec::MountIntoCoordinator(
     const SimulationSceneDocument& doc,
-    SimulationCoordinatorExtension& coordinator,
+    SimulationExtension& coordinator,
     std::string* outError)
 {
     if (!coordinator.QueryInitialized())
     {
-        if (outError != nullptr) *outError = "SimulationCoordinatorExtension must be initialized before mounting a scene.";
+        if (outError != nullptr) *outError = "SimulationExtension must be initialized before mounting a scene.";
         return false;
     }
 

@@ -1,7 +1,7 @@
 /*==========================================================================================================================================
                                                      TEXTUREPAINTLAYERSTACKPANE.H
 ==========================================================================================================================================*/
-// 🗂️ Left-docked Texture Paint Layer Outliner: Add Layer sheet, stat tiles, search/filter, mesh parts, layer thumbnails, gradient points & footer bar.
+// 🧩 Left-docked Texture Paint Layer Outliner: Add Layer sheet, stat tiles, search/filter, mesh parts, layer thumbnails, gradient points & footer bar.
 
 #pragma once
 

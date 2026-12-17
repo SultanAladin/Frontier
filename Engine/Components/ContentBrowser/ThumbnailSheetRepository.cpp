@@ -990,7 +990,7 @@ void ThumbnailSheetRepository::ClearEntries() noexcept
     }
 }
 
-std::size_t ThumbnailSheetRepository::BakeAndRegisterSpecimenTile(
+std::size_t ThumbnailSheetRepository::RegisterBakedSpecimenTile(
     std::string_view            DisplayTitle,
     const ThumbnailGpuBakeDesc& SpecimenDesc)
 {
@@ -1089,7 +1089,7 @@ std::size_t ThumbnailSheetRepository::RegisterPrebakedTileRgba(
     return Entries.size() - 1u;
 }
 
-std::size_t ThumbnailSheetRepository::BakeAndRegisterMeshSnapshotTile(
+std::size_t ThumbnailSheetRepository::RegisterBakedPolygonReadingTile(
     std::string_view                 DisplayTitle,
     const ThumbnailMeshSnapshotDesc& MeshDesc,
     std::vector<uint8_t>*            OutCapturedRgba)
@@ -1130,7 +1130,7 @@ std::size_t ThumbnailSheetRepository::BakeAndRegisterMeshSnapshotTile(
         Fallback.Transmission = MeshDesc.Materials[0].Transmission;
         Fallback.Emission     = MeshDesc.Materials[0].EmissionNits;
     }
-    const std::size_t FallbackIdx = BakeAndRegisterSpecimenTile(DisplayTitle, Fallback);
+    const std::size_t FallbackIdx = RegisterBakedSpecimenTile(DisplayTitle, Fallback);
     if (OutCapturedRgba != nullptr)
     {
         (void)QueryTileRgbaPixels(FallbackIdx, *OutCapturedRgba);
@@ -1615,7 +1615,7 @@ bool ThumbnailSheetRepository::LoadBinaryIndexHeaderOnly(
 
 void ThumbnailSheetRepository::RequestVisibleTileStreaming(
     std::span<const std::size_t>  VisibleEntryIndices,
-    Threading::AssetStreamThread& Streamer)
+    Threading::DocumentStreamThread& Streamer)
 {
     if (BoundSheetFile.empty())
     {

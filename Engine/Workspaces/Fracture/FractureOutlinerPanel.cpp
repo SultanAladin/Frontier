@@ -7,7 +7,7 @@
 
 #include "Engine/Components/Controls/DropdownSelector.h"
 #include "Engine/Components/Controls/TextInputField.h"
-#include "Engine/Components/Panes/StudioPaneAppearance.h"
+#include "Engine/Components/Panes/WorkspacePaneAppearance.h"
 #include "Engine/Workspaces/Fracture/FractureIcons.h"
 #include "Engine/ColourSpace/TransferFunction.h"
 

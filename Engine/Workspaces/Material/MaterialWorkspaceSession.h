@@ -10,7 +10,7 @@
 //------------------------------------------------------------------------------------------------------------------------
 
 #include "Engine/MaterialSpace/Dynamic/DynamicMaterialCompiler.h"
-#include "Engine/MaterialSpace/Dynamic/DynamicMaterialRecipe.h"
+#include "Engine/MaterialSpace/Dynamic/DynamicMaterialSpecification.h"
 #include "Engine/MaterialSpace/Dynamic/DynamicMaterialRepository.h"
 #include "Engine/Workspaces/Material/MaterialPreviewRenderer.h"
 
@@ -29,13 +29,13 @@ namespace Frontier::Workspaces
 struct MaterialDocumentTab
 {
     std::string                                   TabTitle {};
-    MaterialSpace::Dynamic::DynamicMaterialRecipe Recipe   {};
+    MaterialSpace::Dynamic::DynamicMaterialSpecification Recipe   {};
     std::size_t                                   SelectedLayerIndex = 0u;
 };
 
 struct MaterialWorkspaceSession
 {
-    std::vector<MaterialSpace::Dynamic::DynamicMaterialRecipe> PresetRepository {};
+    std::vector<MaterialSpace::Dynamic::DynamicMaterialSpecification> PresetRepository {};
     std::vector<MaterialDocumentTab>                           DocumentTabs     {};
     std::size_t                                                ActiveTabIndex   = 0u;
     std::string                                                CategoryFilter   { "All" };
@@ -60,8 +60,8 @@ struct MaterialWorkspaceSession
 
     MaterialWorkspaceSession();
 
-    [[nodiscard]] MaterialSpace::Dynamic::DynamicMaterialRecipe&       AccessActiveRecipe() noexcept;
-    [[nodiscard]] const MaterialSpace::Dynamic::DynamicMaterialRecipe& InspectActiveRecipe() const noexcept;
+    [[nodiscard]] MaterialSpace::Dynamic::DynamicMaterialSpecification&       AccessActiveRecipe() noexcept;
+    [[nodiscard]] const MaterialSpace::Dynamic::DynamicMaterialSpecification& InspectActiveRecipe() const noexcept;
     [[nodiscard]] std::size_t                                          QuerySelectedLayerIndex() const noexcept;
 
     void SelectPresetIdentity(MaterialSpace::Dynamic::DynamicPresetIdentity Identity);

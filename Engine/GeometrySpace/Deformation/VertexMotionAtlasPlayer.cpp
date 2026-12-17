@@ -36,7 +36,7 @@ void VertexMotionAtlasPlayer::ScrubToSlice(float sliceOrdinal) noexcept
     CursorSlice_ = std::fmod(std::fmod(sliceOrdinal, F) + F, F);
 }
 
-AtlasPlaybackReading VertexMotionAtlasPlayer::AdvanceAndSamplePose(float dtSeconds) noexcept
+AtlasPlaybackReading VertexMotionAtlasPlayer::SampleAdvancedPose(float dtSeconds) noexcept
 {
     AtlasPlaybackReading out {};
     if (Atlas_ == nullptr || !Atlas_->Ready())
