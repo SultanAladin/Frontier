@@ -1,0 +1,10 @@
+{
+  "name": "frontier-train-yard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Frontier Procedural SolidArc Train & Apocalypse Scatter WebGL Studio",
+  "scripts": {
+    "start": "node LaunchTrainYard.mjs"
+  }
+}

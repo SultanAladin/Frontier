@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Frontier Air Wing — SolidArc Military &amp; WWII Aviation Studio</title>
+<style>
+  :root {
+    --bg: #0c121b;
+    --panel: rgba(13, 19, 29, 0.86);
+    --border: rgba(148, 174, 210, 0.20);
+    --text: #eaf1fb;
+    --muted: #93a6c0;
+    --accent: #38bdf8;
+    --accent2: #f59e0b;
+    --green: #22c55e;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 13px; -webkit-font-smoothing: antialiased;
+  }
+  #Viewport { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+  /* Top header strip */
+  .TopBar {
+    position: fixed; top: 14px; left: 16px; right: 342px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    pointer-events: none; z-index: 10;
+  }
+  .BrandBadge {
+    pointer-events: auto;
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); border-radius: 12px;
+    padding: 10px 14px; display: flex; flex-direction: column; gap: 2px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  .BrandTitle { font-size: 15px; font-weight: 700; letter-spacing: 0.02em; display: flex; align-items: center; gap: 8px; }
+  .BrandPill {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.38);
+  }
+  .BrandSub { font-size: 11.5px; color: var(--muted); }
+
+  .QuickCamBar {
+    pointer-events: auto; display: flex; flex-wrap: wrap; gap: 6px;
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); border-radius: 12px; padding: 6px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  .CamBtn {
+    border: 1px solid transparent; background: rgba(255, 255, 255, 0.04); color: var(--text);
+    padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .CamBtn:hover { background: rgba(255, 255, 255, 0.10); }
+  .CamBtn.Active { background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.60); color: #fff; }
+  .CamBtn.Highlight {
+    background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.50); color: #bbf7d0;
+  }
+  .CamBtn.Highlight.Active {
+    background: rgba(34, 197, 94, 0.34); border-color: #4ade80; color: #fff;
+  }
+
+  /* Bottom HUD spec bar */
+  .SpecDock {
+    position: fixed; left: 16px; bottom: 14px; right: 342px;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+    pointer-events: none; z-index: 10;
+  }
+  .SpecCard {
+    pointer-events: auto;
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); border-radius: 12px;
+    padding: 10px 14px; max-width: 680px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  .SpecHeader { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .SpecName { font-size: 14px; font-weight: 700; }
+  .SpecTag {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 2px 7px; border-radius: 999px; background: rgba(245, 158, 11, 0.18); color: #fcd34d;
+  }
+  .SpecDesc { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-bottom: 7px; }
+  .SpecMetrics { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: #cbd5e1; }
+  .SpecMetrics span b { color: #fff; font-weight: 600; }
+
+  /* Right control sidebar */
+  .SidePanel {
+    position: fixed; top: 14px; right: 14px; bottom: 14px; width: 314px;
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(14px); border-radius: 14px;
+    padding: 12px; overflow-y: auto; z-index: 12;
+    display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  }
+  .SidePanel::-webkit-scrollbar { width: 5px; }
+  .SidePanel::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 4px; }
+
+  .Section {
+    border: 1px solid rgba(148, 174, 210, 0.14);
+    background: rgba(255, 255, 255, 0.025);
+    border-radius: 10px; padding: 10px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .Section.RampBox {
+    border-color: rgba(245, 158, 11, 0.42);
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.10), rgba(15, 23, 42, 0.35));
+  }
+  .SectionTitle {
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.09em; color: var(--muted);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .Section.RampBox .SectionTitle { color: #fcd34d; }
+
+  .BtnGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .BtnGrid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .AircraftList { display: flex; flex-direction: column; gap: 4px; }
+
+  .CtrlBtn {
+    border: 1px solid rgba(148, 174, 210, 0.18);
+    background: rgba(255, 255, 255, 0.04); color: var(--text);
+    padding: 7px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; text-align: left; transition: all 0.14s ease;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .CtrlBtn.Center { justify-content: center; text-align: center; }
+  .CtrlBtn:hover { background: rgba(255, 255, 255, 0.10); border-color: rgba(148, 174, 210, 0.36); }
+  .CtrlBtn.Active {
+    background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.68); color: #fff;
+  }
+  .CtrlBtn.WarnActive {
+    background: rgba(245, 158, 11, 0.26); border-color: rgba(251, 191, 36, 0.78); color: #fff;
+  }
+  .CtrlBtn .SubBadge {
+    font-size: 9.5px; padding: 1px 5px; border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08); color: var(--muted); white-space: nowrap;
+  }
+  .CtrlBtn.Active .SubBadge { background: rgba(56, 189, 248, 0.32); color: #e0f2fe; }
+
+  .SliderRow { display: flex; flex-direction: column; gap: 4px; }
+  .SliderLabel { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .SliderLabel b { color: var(--text); font-weight: 600; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--accent); cursor: pointer; height: 5px;
+  }
+  .RampBox input[type="range"] { accent-color: var(--accent2); }
+
+  .SwatchRow { display: flex; flex-wrap: wrap; gap: 6px; }
+  .Swatch {
+    width: 28px; height: 22px; border-radius: 6px; cursor: pointer;
+    border: 2px solid rgba(255, 255, 255, 0.18); transition: transform 0.12s, border-color 0.12s;
+  }
+  .Swatch:hover { transform: scale(1.1); }
+  .Swatch.Active { border-color: #fff; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.75); }
+
+  .BeaconRow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .BeaconBtn {
+    border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 8px; padding: 6px 8px;
+    font-size: 11px; font-weight: 700; cursor: pointer; color: #fff; opacity: 0.55;
+    transition: all 0.14s;
+  }
+  .BeaconBtn.Red { background: rgba(239, 68, 68, 0.28); border-color: rgba(239, 68, 68, 0.55); }
+  .BeaconBtn.Green { background: rgba(34, 197, 94, 0.28); border-color: rgba(34, 197, 94, 0.55); }
+  .BeaconBtn.Active { opacity: 1; box-shadow: 0 0 12px currentColor; }
+
+  .DownloadRow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .DlLink {
+    text-decoration: none; text-align: center; padding: 6px 4px; border-radius: 7px;
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.36);
+    color: #bae6fd; font-size: 11px; font-weight: 700; transition: all 0.14s;
+  }
+  .DlLink:hover { background: rgba(56, 189, 248, 0.28); color: #fff; }
+
+  #StatusBanner {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: rgba(10, 15, 24, 0.92); border: 1px solid rgba(56, 189, 248, 0.45);
+    padding: 14px 22px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    z-index: 50; pointer-events: none; transition: opacity 0.25s;
+  }
+  #StatusBanner.Hidden { opacity: 0; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/vendor/three/build/three.module.js",
+    "three/addons/": "/vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+  <canvas id="Viewport"></canvas>
+  <div id="StatusBanner">Loading Frontier SolidArc Air Wing (7 aircraft)…</div>
+
+  <div class="TopBar">
+    <div class="BrandBadge">
+      <div class="BrandTitle">
+        FRONTIER AIR WING
+        <span class="BrandPill">SolidArc CAD · 7 Planes</span>
+      </div>
+      <div class="BrandSub">Flat-Colour AAA WWII Fighters &amp; Modern Sky-Drop Vehicle Transports</div>
+    </div>
+
+    <div class="QuickCamBar" id="CameraBar">
+      <button class="CamBtn Active" data-cam="hero">Hero 3/4</button>
+      <button class="CamBtn" data-cam="rear">Rear Ramp</button>
+      <button class="CamBtn Highlight" data-cam="interior">Inside Cargo Bay</button>
+      <button class="CamBtn" data-cam="side">Side Profile</button>
+      <button class="CamBtn" data-cam="top">Top Plan</button>
+      <button class="CamBtn" data-cam="nose">Nose Low</button>
+    </div>
+  </div>
+
+  <div class="SpecDock">
+    <div class="SpecCard">
+      <div class="SpecHeader">
+        <span class="SpecName" id="SpecTitle">Tactical Jet Sky-Drop Transport</span>
+        <span class="SpecTag" id="SpecCategory">Modern Transport</span>
+      </div>
+      <div class="SpecDesc" id="SpecDesc">Loading manifest…</div>
+      <div class="SpecMetrics" id="SpecMetrics"></div>
+    </div>
+  </div>
+
+  <aside class="SidePanel">
+    <!-- Environment -->
+    <div class="Section">
+      <div class="SectionTitle"><span>Environment</span></div>
+      <div class="BtnGrid3" id="EnvBar">
+        <button class="CtrlBtn Center Active" data-env="skydrop">Sky-Drop</button>
+        <button class="CtrlBtn Center" data-env="runway">Airbase</button>
+        <button class="CtrlBtn Center" data-env="hangar">CAD Hangar</button>
+      </div>
+    </div>
+
+    <!-- Rear Cargo Ramp & Sky-Drop Controls -->
+    <div class="Section RampBox" id="RampSection">
+      <div class="SectionTitle">
+        <span>Rear Cargo Ramp &amp; Sky-Drop</span>
+        <span id="RampAngleReadout">AIR-DROP 20°</span>
+      </div>
+      <div class="BtnGrid" id="RampModeBar">
+        <button class="CtrlBtn Center" data-ramp="closed">Closed (Cruise)</button>
+        <button class="CtrlBtn Center WarnActive" data-ramp="airdrop">Air-Drop Level</button>
+        <button class="CtrlBtn Center" data-ramp="ground">Ground Drive-In</button>
+        <button class="CtrlBtn Center" data-ramp="auto">Auto Open/Close</button>
+      </div>
+      <div class="SliderRow">
+        <div class="SliderLabel"><span>Manual Ramp Open / Close</span><b id="RampPctLabel">53%</b></div>
+        <input type="range" id="RampSlider" min="0" max="100" value="53" />
+      </div>
+      <div class="BeaconRow">
+        <button class="BeaconBtn Red" id="BeaconRedBtn">RED · STANDBY</button>
+        <button class="BeaconBtn Green Active" id="BeaconGreenBtn">GREEN · DROP!</button>
+      </div>
+    </div>
+
+    <!-- Modern Military Planes -->
+    <div class="Section">
+      <div class="SectionTitle"><span>Modern Military Planes</span><span>3</span></div>
+      <div class="AircraftList" id="ModernList"></div>
+    </div>
+
+    <!-- Sleek WWII Fighter Planes -->
+    <div class="Section">
+      <div class="SectionTitle"><span>Sleek WWII Fighters</span><span>4</span></div>
+      <div class="AircraftList" id="WwiiList"></div>
+    </div>
+
+    <!-- Squadron Formation Toggle -->
+    <div class="Section">
+      <div class="SectionTitle"><span>Squadron View</span></div>
+      <div class="BtnGrid" id="ViewModeBar">
+        <button class="CtrlBtn Center Active" data-view="solo">Solo Aircraft</button>
+        <button class="CtrlBtn Center" data-view="squadron">Sky-Drop Escort</button>
+      </div>
+    </div>
+
+    <!-- Flight Controls & Special Rigs -->
+    <div class="Section">
+      <div class="SectionTitle"><span>Propulsion &amp; Airframe Rigs</span></div>
+      <div class="SliderRow">
+        <div class="SliderLabel"><span>Props / Turbofan RPM</span><b id="RpmLabel">75%</b></div>
+        <input type="range" id="RpmSlider" min="0" max="100" value="75" />
+      </div>
+      <div class="BtnGrid">
+        <button class="CtrlBtn Center" id="SpecialRigBtn">Toggle Bay / Fold</button>
+        <button class="CtrlBtn Center" id="WireframeBtn">CAD Wireframe</button>
+      </div>
+    </div>
+
+    <!-- Flat-Colour Military Liveries -->
+    <div class="Section">
+      <div class="SectionTitle"><span>Flat-Colour Livery</span><span id="LiveryLabel">Factory</span></div>
+      <div class="SwatchRow" id="LiverySwatches"></div>
+    </div>
+
+    <!-- CAD Exports -->
+    <div class="Section">
+      <div class="SectionTitle"><span>Download SolidArc Assets</span></div>
+      <div class="DownloadRow">
+        <a class="DlLink" id="DlGlb" download>.GLB</a>
+        <a class="DlLink" id="DlObj" download>.OBJ</a>
+        <a class="DlLink" id="DlSolidArc" download>.SOLIDARC</a>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module" src="/Source/AirWingApp.js?v=2"></script>
+</body>
+</html>

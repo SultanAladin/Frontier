@@ -1,0 +1,2993 @@
+{
+  "Kit": "Frontier Procedural Train & Rolling Stock Kit",
+  "GaugeMetres": 1.435,
+  "Units": "metres",
+  "UpAxis": "Z",
+  "RailHeadHeightMetres": 0.36,
+  "Generator": "Automation/StudioKit/BuildTrainKit.py",
+  "Parts": [
+    {
+      "Name": "DieselFreightLocomotive",
+      "Title": "Heavy Diesel-Electric Freight Locomotive (Co-Co)",
+      "Description": "Standard-gauge 4,300 hp Co-Co heavy-haul diesel-electric freight locomotive (EMD SD70ACe / GE ES44AC class, 22.6 m over couplers) with recessed-web 42-inch wheelsets, HTCR-II bogies seated flush to main sill, wide safety cab with wipers & bracketed mirrors, corner stairwells, 4,900-gal tank, flared radiator wings & 3 cooling fans.",
+      "Summary": "22.6 m Co-Co heavy diesel locomotive \u2014 zero-defect bogies, stairwells, wipers & spinning fans.",
+      "Document": "Content/SolidArc/Trains/DieselFreightLocomotive.solidarc",
+      "Mesh": "Content/Geometry/Trains/DieselFreightLocomotive.glb",
+      "Wavefront": "Content/Geometry/Trains/DieselFreightLocomotive.obj",
+      "Bodies": 359,
+      "Steps": 718,
+      "Triangles": 32716,
+      "Vertices": 35025,
+      "Links": [
+        {
+          "Name": "FrontBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            5.11,
+            0.0,
+            0.559
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating 42-inch Co-Co locomotive driving axle"
+        },
+        {
+          "Name": "FrontBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            7.15,
+            0.0,
+            0.559
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating 42-inch Co-Co locomotive driving axle"
+        },
+        {
+          "Name": "FrontBogieAxle3",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            9.19,
+            0.0,
+            0.559
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating 42-inch Co-Co locomotive driving axle"
+        },
+        {
+          "Name": "RearBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -9.19,
+            0.0,
+            0.559
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating 42-inch Co-Co locomotive driving axle"
+        },
+        {
+          "Name": "RearBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -7.15,
+            0.0,
+            0.559
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating 42-inch Co-Co locomotive driving axle"
+        },
+        {
+          "Name": "RearBogieAxle3",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -5.11,
+            0.0,
+            0.559
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating 42-inch Co-Co locomotive driving axle"
+        },
+        {
+          "Name": "RadiatorFans",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -7.35,
+            0.0,
+            4.68
+          ],
+          "Axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Roof radiator cooling fans"
+        }
+      ],
+      "Clips": [
+        {
+          "Name": "FreightRun",
+          "Duration": 4.0,
+          "Loop": true,
+          "Note": "Rolling diesel locomotive \u2014 6 driving axles & roof fan spin",
+          "Tracks": {
+            "FrontBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle3": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle3": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RadiatorFans": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                1440.0
+              ]
+            ]
+          },
+          "Interpolation": "Linear"
+        }
+      ],
+      "ExtentMetres": [
+        22.52,
+        3.46,
+        4.9
+      ],
+      "Minimum": [
+        -11.26,
+        -1.73,
+        0.0
+      ],
+      "Maximum": [
+        11.26,
+        1.73,
+        4.9
+      ]
+    },
+    {
+      "Name": "EuroElectricFreightLoco",
+      "Title": "Dual-Cab Beveled Electric Freight Locomotive (Vectron Class)",
+      "Description": "Standard-gauge 19.6 m heavy European dual-cab electric freight locomotive (Siemens Vectron / EuroDual class) with symmetric multi-faceted chamfered Loft crash noses at BOTH ends, European spring buffers, deeply louvered side machine bays, 45\u00b0-beveled roof shoulders, ceramic insulators, DUAL articulated pantographs & grounded bogies.",
+      "Summary": "19.6 m dual-cab beveled crimson electric freight locomotive with dual roof pantographs.",
+      "Document": "Content/SolidArc/Trains/EuroElectricFreightLoco.solidarc",
+      "Mesh": "Content/Geometry/Trains/EuroElectricFreightLoco.glb",
+      "Wavefront": "Content/Geometry/Trains/EuroElectricFreightLoco.obj",
+      "Bodies": 243,
+      "Steps": 551,
+      "Triangles": 18696,
+      "Vertices": 20371,
+      "Links": [
+        {
+          "Name": "FrontBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            4.17,
+            0.0,
+            0.559
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "FrontBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            6.73,
+            0.0,
+            0.559
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -6.73,
+            0.0,
+            0.559
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -4.17,
+            0.0,
+            0.559
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "Pantograph",
+          "Parent": null,
+          "Kind": "Prismatic",
+          "Origin": [
+            4.0,
+            0.0,
+            4.44
+          ],
+          "Axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "Limits": [
+            -0.38,
+            0.34
+          ],
+          "Note": "Front Vectron overhead catenary pantograph collector lift"
+        }
+      ],
+      "Clips": [
+        {
+          "Name": "VectronRun",
+          "Duration": 4.0,
+          "Loop": true,
+          "Note": "Dual-cab Vectron freight wheels & pantograph",
+          "Tracks": {
+            "FrontBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "Pantograph": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                2.0,
+                0.24
+              ],
+              [
+                4.0,
+                0.0
+              ]
+            ]
+          },
+          "Interpolation": "Linear"
+        }
+      ],
+      "ExtentMetres": [
+        19.54,
+        3.18,
+        5.28
+      ],
+      "Minimum": [
+        -9.77,
+        -1.59,
+        0.0
+      ],
+      "Maximum": [
+        9.77,
+        1.59,
+        5.28
+      ]
+    },
+    {
+      "Name": "ArmoredDieselFreightLoco",
+      "Title": "Armored Cowl-Body Heavy Co-Co Freight Locomotive",
+      "Description": "Standard-gauge 21.8 m full-width chamfered cowl-body Co-Co heavy diesel freight locomotive (EMD F45 / 2TE25A / desert-apocalypse hauler class) with 6-axle HTCR-II bogies, 4-station beveled armored prow nose, 45\u00b0-chamfered full-width engine cowl, beveled intake blisters, 3 roof radiator fans, armored brow visor & snowplow.",
+      "Summary": "21.8 m olive/ochre full-width beveled cowl-body Co-Co heavy freight locomotive.",
+      "Document": "Content/SolidArc/Trains/ArmoredDieselFreightLoco.solidarc",
+      "Mesh": "Content/Geometry/Trains/ArmoredDieselFreightLoco.glb",
+      "Wavefront": "Content/Geometry/Trains/ArmoredDieselFreightLoco.obj",
+      "Bodies": 272,
+      "Steps": 595,
+      "Triangles": 23856,
+      "Vertices": 25359,
+      "Links": [
+        {
+          "Name": "FrontBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            4.91,
+            0.0,
+            0.559
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating 42-inch Co-Co locomotive driving axle"
+        },
+        {
+          "Name": "FrontBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            6.95,
+            0.0,
+            0.559
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating 42-inch Co-Co locomotive driving axle"
+        },
+        {
+          "Name": "FrontBogieAxle3",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            8.99,
+            0.0,
+            0.559
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating 42-inch Co-Co locomotive driving axle"
+        },
+        {
+          "Name": "RearBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -8.99,
+            0.0,
+            0.559
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating 42-inch Co-Co locomotive driving axle"
+        },
+        {
+          "Name": "RearBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -6.95,
+            0.0,
+            0.559
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating 42-inch Co-Co locomotive driving axle"
+        },
+        {
+          "Name": "RearBogieAxle3",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -4.91,
+            0.0,
+            0.559
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating 42-inch Co-Co locomotive driving axle"
+        },
+        {
+          "Name": "RadiatorFans",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -7.0,
+            0.0,
+            4.68
+          ],
+          "Axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Armored cowl roof radiator cooling fans"
+        }
+      ],
+      "Clips": [
+        {
+          "Name": "ArmoredRun",
+          "Duration": 4.0,
+          "Loop": true,
+          "Note": "Armored Co-Co freight locomotive wheels & fan spin",
+          "Tracks": {
+            "FrontBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle3": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle3": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RadiatorFans": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                1440.0
+              ]
+            ]
+          },
+          "Interpolation": "Linear"
+        }
+      ],
+      "ExtentMetres": [
+        21.86,
+        3.4,
+        4.9
+      ],
+      "Minimum": [
+        -10.93,
+        -1.7,
+        0.0
+      ],
+      "Maximum": [
+        10.93,
+        1.7,
+        4.9
+      ]
+    },
+    {
+      "Name": "MetroElectricTrain",
+      "Title": "Modern Rapid-Transit Electric Metro EMU (Lead Car)",
+      "Description": "Standard-gauge 20.6 m streamlined electric metro EMU lead car with grounded Bo-Bo air-spring bogies, TRUE open passenger doorway portals with rigged bi-parting sliding doors, visible interior seats & grab poles, underbody inverter fins, and a grounded articulated single-arm roof pantograph.",
+      "Summary": "20.6 m electric metro lead car \u2014 true open door portals, visible interior & grounded pantograph.",
+      "Document": "Content/SolidArc/Trains/MetroElectricTrain.solidarc",
+      "Mesh": "Content/Geometry/Trains/MetroElectricTrain.glb",
+      "Wavefront": "Content/Geometry/Trains/MetroElectricTrain.obj",
+      "Bodies": 268,
+      "Steps": 536,
+      "Triangles": 24256,
+      "Vertices": 25766,
+      "Links": [
+        {
+          "Name": "FrontBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            5.23,
+            0.0,
+            0.456
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating metro/passenger disc-braked wheelset"
+        },
+        {
+          "Name": "FrontBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            7.47,
+            0.0,
+            0.456
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating metro/passenger disc-braked wheelset"
+        },
+        {
+          "Name": "RearBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -7.47,
+            0.0,
+            0.456
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating metro/passenger disc-braked wheelset"
+        },
+        {
+          "Name": "RearBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -5.23,
+            0.0,
+            0.456
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating metro/passenger disc-braked wheelset"
+        },
+        {
+          "Name": "DoorsFore",
+          "Parent": null,
+          "Kind": "Prismatic",
+          "Origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "Limits": [
+            0.0,
+            0.62
+          ],
+          "Note": "Forward-sliding leaves of metro bi-parting doors"
+        },
+        {
+          "Name": "DoorsAft",
+          "Parent": null,
+          "Kind": "Prismatic",
+          "Origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Axis": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "Limits": [
+            0.0,
+            0.62
+          ],
+          "Note": "Aft-sliding leaves of metro bi-parting doors"
+        },
+        {
+          "Name": "Pantograph",
+          "Parent": null,
+          "Kind": "Prismatic",
+          "Origin": [
+            -1.0,
+            0.0,
+            4.06
+          ],
+          "Axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "Limits": [
+            -0.38,
+            0.34
+          ],
+          "Note": "Articulated overhead catenary pantograph collector lift"
+        }
+      ],
+      "Clips": [
+        {
+          "Name": "MetroService",
+          "Duration": 6.0,
+          "Loop": true,
+          "Note": "Rolling metro wheels, door cycle & pantograph action",
+          "Tracks": {
+            "FrontBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.0,
+                720.0
+              ]
+            ],
+            "DoorsFore": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.2,
+                0.56
+              ],
+              [
+                3.4,
+                0.56
+              ],
+              [
+                4.6,
+                0.0
+              ],
+              [
+                6.0,
+                0.0
+              ]
+            ],
+            "DoorsAft": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.2,
+                0.56
+              ],
+              [
+                3.4,
+                0.56
+              ],
+              [
+                4.6,
+                0.0
+              ],
+              [
+                6.0,
+                0.0
+              ]
+            ],
+            "Pantograph": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                3.0,
+                0.24
+              ],
+              [
+                6.0,
+                0.0
+              ]
+            ]
+          }
+        }
+      ],
+      "ExtentMetres": [
+        20.57,
+        3.11,
+        4.86
+      ],
+      "Minimum": [
+        -10.35,
+        -1.555,
+        0.0
+      ],
+      "Maximum": [
+        10.22,
+        1.555,
+        4.86
+      ]
+    },
+    {
+      "Name": "MetroBulletLeadCar",
+      "Title": "Express Wedge-Nose Beveled Metro EMU (Lead Car)",
+      "Description": "Standard-gauge 21.4 m high-speed express metro lead car featuring a sculptural 5-station chamfered/beveled Loft aerodynamic wedge nose, 45\u00b0-chamfered body skirts and roof fairings, chalk-cream & crimson livery, 3 true open doorway portals with rigged bi-parting sliding doors, interior seats & grounded Bo-Bo bogies.",
+      "Summary": "21.4 m express beveled wedge-nose metro lead car \u2014 lofted chamfered prow & sliding doors.",
+      "Document": "Content/SolidArc/Trains/MetroBulletLeadCar.solidarc",
+      "Mesh": "Content/Geometry/Trains/MetroBulletLeadCar.glb",
+      "Wavefront": "Content/Geometry/Trains/MetroBulletLeadCar.obj",
+      "Bodies": 209,
+      "Steps": 467,
+      "Triangles": 17472,
+      "Vertices": 18760,
+      "Links": [
+        {
+          "Name": "FrontBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            5.33,
+            0.0,
+            0.456
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating metro/passenger disc-braked wheelset"
+        },
+        {
+          "Name": "FrontBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            7.57,
+            0.0,
+            0.456
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating metro/passenger disc-braked wheelset"
+        },
+        {
+          "Name": "RearBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -7.57,
+            0.0,
+            0.456
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating metro/passenger disc-braked wheelset"
+        },
+        {
+          "Name": "RearBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -5.33,
+            0.0,
+            0.456
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating metro/passenger disc-braked wheelset"
+        },
+        {
+          "Name": "DoorsFore",
+          "Parent": null,
+          "Kind": "Prismatic",
+          "Origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "Limits": [
+            0.0,
+            0.62
+          ],
+          "Note": "Forward-sliding leaves of express metro doors"
+        },
+        {
+          "Name": "DoorsAft",
+          "Parent": null,
+          "Kind": "Prismatic",
+          "Origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Axis": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "Limits": [
+            0.0,
+            0.62
+          ],
+          "Note": "Aft-sliding leaves of express metro doors"
+        }
+      ],
+      "Clips": [
+        {
+          "Name": "BulletMetroRun",
+          "Duration": 6.0,
+          "Loop": true,
+          "Note": "Express beveled metro wheels & doors",
+          "Tracks": {
+            "FrontBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.0,
+                720.0
+              ]
+            ],
+            "DoorsFore": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.2,
+                0.56
+              ],
+              [
+                3.4,
+                0.56
+              ],
+              [
+                4.6,
+                0.0
+              ],
+              [
+                6.0,
+                0.0
+              ]
+            ],
+            "DoorsAft": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.2,
+                0.56
+              ],
+              [
+                3.4,
+                0.56
+              ],
+              [
+                4.6,
+                0.0
+              ],
+              [
+                6.0,
+                0.0
+              ]
+            ]
+          }
+        }
+      ],
+      "ExtentMetres": [
+        21.23,
+        3.1,
+        4.24
+      ],
+      "Minimum": [
+        -10.35,
+        -1.55,
+        0.0
+      ],
+      "Maximum": [
+        10.88,
+        1.55,
+        4.24
+      ]
+    },
+    {
+      "Name": "MetroBrutalistLeadCar",
+      "Title": "Chiseled Angular Heavy Subway Lead Car",
+      "Description": "Standard-gauge 20.2 m faceted brutalist heavy-subway EMU lead car (NYC R211 / urban armored transit style) with 45\u00b0-chamfered armored front cab face, beveled corner pillars, recessed emergency nose door, quad LED headlamps, corrugated stainless lower flanks, 4 open doorway portals with rigged doors & grounded Bo-Bo bogies.",
+      "Summary": "20.2 m chiseled angular subway lead car \u2014 45\u00b0 beveled armor mask, stainless flanks & rigged doors.",
+      "Document": "Content/SolidArc/Trains/MetroBrutalistLeadCar.solidarc",
+      "Mesh": "Content/Geometry/Trains/MetroBrutalistLeadCar.glb",
+      "Wavefront": "Content/Geometry/Trains/MetroBrutalistLeadCar.obj",
+      "Bodies": 273,
+      "Steps": 588,
+      "Triangles": 19932,
+      "Vertices": 21808,
+      "Links": [
+        {
+          "Name": "FrontBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            5.18,
+            0.0,
+            0.456
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating metro/passenger disc-braked wheelset"
+        },
+        {
+          "Name": "FrontBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            7.42,
+            0.0,
+            0.456
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating metro/passenger disc-braked wheelset"
+        },
+        {
+          "Name": "RearBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -7.42,
+            0.0,
+            0.456
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating metro/passenger disc-braked wheelset"
+        },
+        {
+          "Name": "RearBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -5.18,
+            0.0,
+            0.456
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating metro/passenger disc-braked wheelset"
+        },
+        {
+          "Name": "DoorsFore",
+          "Parent": null,
+          "Kind": "Prismatic",
+          "Origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "Limits": [
+            0.0,
+            0.62
+          ],
+          "Note": "Forward-sliding leaves of angular subway doors"
+        },
+        {
+          "Name": "DoorsAft",
+          "Parent": null,
+          "Kind": "Prismatic",
+          "Origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Axis": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "Limits": [
+            0.0,
+            0.62
+          ],
+          "Note": "Aft-sliding leaves of angular subway doors"
+        }
+      ],
+      "Clips": [
+        {
+          "Name": "SubwayService",
+          "Duration": 6.0,
+          "Loop": true,
+          "Note": "Heavy angular subway wheels & sliding doors",
+          "Tracks": {
+            "FrontBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.0,
+                720.0
+              ]
+            ],
+            "DoorsFore": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.2,
+                0.56
+              ],
+              [
+                3.4,
+                0.56
+              ],
+              [
+                4.6,
+                0.0
+              ],
+              [
+                6.0,
+                0.0
+              ]
+            ],
+            "DoorsAft": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.2,
+                0.56
+              ],
+              [
+                3.4,
+                0.56
+              ],
+              [
+                4.6,
+                0.0
+              ],
+              [
+                6.0,
+                0.0
+              ]
+            ]
+          }
+        }
+      ],
+      "ExtentMetres": [
+        20.71,
+        3.112,
+        4.21
+      ],
+      "Minimum": [
+        -10.25,
+        -1.556,
+        0.0
+      ],
+      "Maximum": [
+        10.46,
+        1.556,
+        4.21
+      ]
+    },
+    {
+      "Name": "FreightBoxcar50ft",
+      "Title": "AAR 50ft High-Cube Freight Boxcar (Plate F)",
+      "Description": "Standard-gauge 17.6 m exterior-post corrugated 50-foot boxcar with grounded Barber S-2 bogies, hollow timber-floored interior, rigged 12-ft sliding plug doors with door stops & cam bars, bracketed hand-brake platform, sloped standing-seam roof, stirrup steps, and underbody ABDX air-brake gear.",
+      "Summary": "17.6 m oxide-red high-cube boxcar \u2014 grounded bogies, ABDX brake gear & sliding plug doors.",
+      "Document": "Content/SolidArc/Trains/FreightBoxcar50ft.solidarc",
+      "Mesh": "Content/Geometry/Trains/FreightBoxcar50ft.glb",
+      "Wavefront": "Content/Geometry/Trains/FreightBoxcar50ft.obj",
+      "Bodies": 281,
+      "Steps": 562,
+      "Triangles": 24164,
+      "Vertices": 26241,
+      "Links": [
+        {
+          "Name": "FrontBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            4.96,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "FrontBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            6.74,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -6.74,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -4.96,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "CargoDoor",
+          "Parent": null,
+          "Kind": "Prismatic",
+          "Origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "Limits": [
+            0.0,
+            3.2
+          ],
+          "Note": "Sliding 12-foot corrugated steel freight plug doors"
+        }
+      ],
+      "Clips": [
+        {
+          "Name": "CargoLoading",
+          "Duration": 5.0,
+          "Loop": true,
+          "Note": "Freight rolling + sliding cargo door cycle",
+          "Tracks": {
+            "FrontBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                5.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                5.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                5.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                5.0,
+                720.0
+              ]
+            ],
+            "CargoDoor": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                1.4,
+                2.95
+              ],
+              [
+                3.2,
+                2.95
+              ],
+              [
+                4.6,
+                0.0
+              ],
+              [
+                5.0,
+                0.0
+              ]
+            ]
+          }
+        }
+      ],
+      "ExtentMetres": [
+        17.54,
+        3.46,
+        5.0
+      ],
+      "Minimum": [
+        -8.77,
+        -1.73,
+        0.0
+      ],
+      "Maximum": [
+        8.77,
+        1.73,
+        5.0
+      ]
+    },
+    {
+      "Name": "IndustrialTankCar",
+      "Title": "DOT-111 29,000-Gallon Industrial Tank Car",
+      "Description": "Standard-gauge 18.0 m pressurized matte-black hazardous-cargo tank car with grounded Barber S-2 bogies, strutted crash head shields, ellipsoidal lofted heads, bolted manway dome, rollover shroud, top grating catwalk, anchored curved ladders, bottom unloading skid & hazard placards.",
+      "Summary": "18.0 m DOT-111 pressurized tank car \u2014 strutted head shields, bolted dome & grounded bogies.",
+      "Document": "Content/SolidArc/Trains/IndustrialTankCar.solidarc",
+      "Mesh": "Content/Geometry/Trains/IndustrialTankCar.glb",
+      "Wavefront": "Content/Geometry/Trains/IndustrialTankCar.obj",
+      "Bodies": 192,
+      "Steps": 398,
+      "Triangles": 18184,
+      "Vertices": 19219,
+      "Links": [
+        {
+          "Name": "FrontBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            5.31,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "FrontBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            7.09,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -7.09,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -5.31,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        }
+      ],
+      "Clips": [
+        {
+          "Name": "TankRoll",
+          "Duration": 4.0,
+          "Loop": true,
+          "Note": "Rolling DOT-111 tank car wheelsets",
+          "Tracks": {
+            "FrontBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ]
+          },
+          "Interpolation": "Linear"
+        }
+      ],
+      "ExtentMetres": [
+        17.88,
+        3.196,
+        4.818
+      ],
+      "Minimum": [
+        -8.94,
+        -1.5979,
+        0.0
+      ],
+      "Maximum": [
+        8.94,
+        1.5979,
+        4.8177
+      ]
+    },
+    {
+      "Name": "IntermodalWellCar",
+      "Title": "53ft Intermodal Well Flatcar with 40ft ISO Container",
+      "Description": "Standard-gauge 18.6 m low-slung heavy steel intermodal well car with grounded Barber S-2 bogies, gusseted drop-well side girders, corner grab cages, grounded knuckle couplers, and a loaded 40-foot corrugated olive ISO shipping container with corner twist-locks & cam rods.",
+      "Summary": "18.6 m intermodal drop-well car + 40ft corrugated ISO container \u2014 grounded bogies & couplers.",
+      "Document": "Content/SolidArc/Trains/IntermodalWellCar.solidarc",
+      "Mesh": "Content/Geometry/Trains/IntermodalWellCar.glb",
+      "Wavefront": "Content/Geometry/Trains/IntermodalWellCar.obj",
+      "Bodies": 231,
+      "Steps": 462,
+      "Triangles": 23640,
+      "Vertices": 24913,
+      "Links": [
+        {
+          "Name": "FrontBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            5.76,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "FrontBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            7.54,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -7.54,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -5.76,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        }
+      ],
+      "Clips": [
+        {
+          "Name": "IntermodalRoll",
+          "Duration": 4.0,
+          "Loop": true,
+          "Note": "Rolling intermodal well car wheelsets",
+          "Tracks": {
+            "FrontBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ]
+          },
+          "Interpolation": "Linear"
+        }
+      ],
+      "ExtentMetres": [
+        18.42,
+        3.1,
+        3.325
+      ],
+      "Minimum": [
+        -9.21,
+        -1.55,
+        0.0
+      ],
+      "Maximum": [
+        9.21,
+        1.55,
+        3.325
+      ]
+    },
+    {
+      "Name": "CommuterPassengerCoach",
+      "Title": "Intercity Commuter Passenger Coach",
+      "Description": "Standard-gauge 21.3 m regional passenger coach with grounded Bo-Bo air-spring bogies, fluted stainless lower skirt, TRUE pierced panoramic passenger windows showing 9 interior crimson seat rows, enclosed boarding stairwells, dual roof HVAC pods, and accordion inter-car gangways.",
+      "Summary": "21.3 m two-tone intercity passenger coach \u2014 pierced windows, visible seats & grounded bogies.",
+      "Document": "Content/SolidArc/Trains/CommuterPassengerCoach.solidarc",
+      "Mesh": "Content/Geometry/Trains/CommuterPassengerCoach.glb",
+      "Wavefront": "Content/Geometry/Trains/CommuterPassengerCoach.obj",
+      "Bodies": 241,
+      "Steps": 482,
+      "Triangles": 19156,
+      "Vertices": 20661,
+      "Links": [
+        {
+          "Name": "FrontBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            6.2,
+            0.0,
+            0.456
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating metro/passenger disc-braked wheelset"
+        },
+        {
+          "Name": "FrontBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            8.5,
+            0.0,
+            0.456
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating metro/passenger disc-braked wheelset"
+        },
+        {
+          "Name": "RearBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -8.5,
+            0.0,
+            0.456
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating metro/passenger disc-braked wheelset"
+        },
+        {
+          "Name": "RearBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -6.2,
+            0.0,
+            0.456
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating metro/passenger disc-braked wheelset"
+        }
+      ],
+      "Clips": [
+        {
+          "Name": "CoachRoll",
+          "Duration": 4.0,
+          "Loop": true,
+          "Note": "Rolling intercity passenger coach wheelsets",
+          "Tracks": {
+            "FrontBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ]
+          },
+          "Interpolation": "Linear"
+        }
+      ],
+      "ExtentMetres": [
+        21.3,
+        3.08,
+        4.26
+      ],
+      "Minimum": [
+        -10.65,
+        -1.54,
+        0.0
+      ],
+      "Maximum": [
+        10.65,
+        1.54,
+        4.26
+      ]
+    },
+    {
+      "Name": "CoalHopperCar",
+      "Title": "AAR 100-Ton 3-Bay Open-Top Coal Hopper Car",
+      "Description": "Standard-gauge 16.8 m open-top bulk coal/ore hopper car with 3 tapered V-shaped bottom discharge chutes, 13 exterior vertical steel rib stakes per side, rolled top chord rails, sloped end bulkheads, faceted bulk coal heap inside the hollow cargo tub, end ladders, hand brake & grounded Barber S-2 bogies.",
+      "Summary": "16.8 m 3-bay open-top coal/ore hopper with sloped discharge chutes & exterior ribs.",
+      "Document": "Content/SolidArc/Trains/CoalHopperCar.solidarc",
+      "Mesh": "Content/Geometry/Trains/CoalHopperCar.glb",
+      "Wavefront": "Content/Geometry/Trains/CoalHopperCar.obj",
+      "Bodies": 204,
+      "Steps": 408,
+      "Triangles": 15720,
+      "Vertices": 17289,
+      "Links": [
+        {
+          "Name": "FrontBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            4.76,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "FrontBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            6.54,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -6.54,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -4.76,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        }
+      ],
+      "Clips": [
+        {
+          "Name": "HopperRoll",
+          "Duration": 4.0,
+          "Loop": true,
+          "Note": "Rolling 3-bay coal hopper wheelsets",
+          "Tracks": {
+            "FrontBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ]
+          },
+          "Interpolation": "Linear"
+        }
+      ],
+      "ExtentMetres": [
+        16.82,
+        3.14,
+        3.919
+      ],
+      "Minimum": [
+        -8.41,
+        -1.57,
+        0.0
+      ],
+      "Maximum": [
+        8.41,
+        1.57,
+        3.9191
+      ]
+    },
+    {
+      "Name": "CoveredGrainHopper",
+      "Title": "4,750 cu.ft. Covered Grain & Cement Hopper",
+      "Description": "Standard-gauge 18.2 m curved-side 3-bay covered bulk hopper in flat sand-beige livery with external curved body ribs, 3 underbelly discharge gates, full-length rooftop steel running board catwalk, 4 circular bolted roof loading hatches, end shear frames, ladders & grounded Barber S-2 bogies.",
+      "Summary": "18.2 m 3-bay covered grain hopper with curved ribbed shell, roof catwalk & loading hatches.",
+      "Document": "Content/SolidArc/Trains/CoveredGrainHopper.solidarc",
+      "Mesh": "Content/Geometry/Trains/CoveredGrainHopper.glb",
+      "Wavefront": "Content/Geometry/Trains/CoveredGrainHopper.obj",
+      "Bodies": 205,
+      "Steps": 410,
+      "Triangles": 17352,
+      "Vertices": 18845,
+      "Links": [
+        {
+          "Name": "FrontBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            5.41,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "FrontBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            7.19,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -7.19,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -5.41,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        }
+      ],
+      "Clips": [
+        {
+          "Name": "GrainRoll",
+          "Duration": 4.0,
+          "Loop": true,
+          "Note": "Rolling covered grain hopper wheelsets",
+          "Tracks": {
+            "FrontBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ]
+          },
+          "Interpolation": "Linear"
+        }
+      ],
+      "ExtentMetres": [
+        18.18,
+        3.179,
+        4.74
+      ],
+      "Minimum": [
+        -9.09,
+        -1.5897,
+        0.0
+      ],
+      "Maximum": [
+        9.09,
+        1.5897,
+        4.74
+      ]
+    },
+    {
+      "Name": "SteelMillGondola",
+      "Title": "52ft Heavy Steel Mill & Scrap Gondola Car",
+      "Description": "Standard-gauge 17.4 m low-walled open-top steel mill gondola in slate-blue livery with 14 heavy exterior rib gussets per side, thick rolled top rail, corrugated drop-ends, grounded Barber S-2 bogies, and heavy industrial cargo of stacked structural steel I-beams & rusted pipeline coils.",
+      "Summary": "17.4 m heavy steel mill gondola loaded with industrial steel I-beams & pipe coils.",
+      "Document": "Content/SolidArc/Trains/SteelMillGondola.solidarc",
+      "Mesh": "Content/Geometry/Trains/SteelMillGondola.glb",
+      "Wavefront": "Content/Geometry/Trains/SteelMillGondola.obj",
+      "Bodies": 210,
+      "Steps": 420,
+      "Triangles": 19416,
+      "Vertices": 20637,
+      "Links": [
+        {
+          "Name": "FrontBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            4.91,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "FrontBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            6.69,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -6.69,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -4.91,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        }
+      ],
+      "Clips": [
+        {
+          "Name": "GondolaRoll",
+          "Duration": 4.0,
+          "Loop": true,
+          "Note": "Rolling steel mill gondola wheelsets",
+          "Tracks": {
+            "FrontBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ]
+          },
+          "Interpolation": "Linear"
+        }
+      ],
+      "ExtentMetres": [
+        17.38,
+        3.17,
+        2.78
+      ],
+      "Minimum": [
+        -8.69,
+        -1.585,
+        0.0
+      ],
+      "Maximum": [
+        8.69,
+        1.585,
+        2.78
+      ]
+    },
+    {
+      "Name": "HeavyBulkheadFlatcar",
+      "Title": "60ft Heavy Bulkhead Flatcar with Timber Cargo",
+      "Description": "Standard-gauge 19.6 m heavy fishbelly bulkhead flatcar with planked timber deck, gusseted 3.4 m steel end bulkheads, side stake pockets, grounded Barber S-2 bogies, and strapped bundles of structural pine timber beams secured by steel tie-down bands.",
+      "Summary": "19.6 m heavy bulkhead flatcar carrying banded stacks of structural pine timber.",
+      "Document": "Content/SolidArc/Trains/HeavyBulkheadFlatcar.solidarc",
+      "Mesh": "Content/Geometry/Trains/HeavyBulkheadFlatcar.glb",
+      "Wavefront": "Content/Geometry/Trains/HeavyBulkheadFlatcar.obj",
+      "Bodies": 235,
+      "Steps": 470,
+      "Triangles": 17240,
+      "Vertices": 18925,
+      "Links": [
+        {
+          "Name": "FrontBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            5.96,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "FrontBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            7.74,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -7.74,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -5.96,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        }
+      ],
+      "Clips": [
+        {
+          "Name": "FlatcarRoll",
+          "Duration": 4.0,
+          "Loop": true,
+          "Note": "Rolling bulkhead flatcar wheelsets",
+          "Tracks": {
+            "FrontBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ]
+          },
+          "Interpolation": "Linear"
+        }
+      ],
+      "ExtentMetres": [
+        19.62,
+        3.19,
+        4.58
+      ],
+      "Minimum": [
+        -9.81,
+        -1.595,
+        0.0
+      ],
+      "Maximum": [
+        9.81,
+        1.595,
+        4.58
+      ]
+    },
+    {
+      "Name": "CupolaCaboose",
+      "Title": "Classic Steel Cupola Freight Caboose",
+      "Description": "Standard-gauge 12.8 m heavy steel crew caboose in railway crimson with yellow safety handrails, covered open front & rear observation porches, enclosed porch steps, raised rooftop observation cupola with panoramic lookout windows, galvanized stove smokestack chimney, underframe tool lockers & Barber S-2 bogies.",
+      "Summary": "12.8 m steel crimson freight caboose with raised observation cupola, porches & stove chimney.",
+      "Document": "Content/SolidArc/Trains/CupolaCaboose.solidarc",
+      "Mesh": "Content/Geometry/Trains/CupolaCaboose.glb",
+      "Wavefront": "Content/Geometry/Trains/CupolaCaboose.obj",
+      "Bodies": 204,
+      "Steps": 408,
+      "Triangles": 20000,
+      "Vertices": 20997,
+      "Links": [
+        {
+          "Name": "FrontBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            2.81,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "FrontBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            4.59,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle1",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -4.59,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        },
+        {
+          "Name": "RearBogieAxle2",
+          "Parent": null,
+          "Kind": "Revolute",
+          "Origin": [
+            -2.81,
+            0.0,
+            0.483
+          ],
+          "Axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Limits": [
+            -3600.0,
+            3600.0
+          ],
+          "Note": "Rotating standard-gauge 36-inch freight wheelset"
+        }
+      ],
+      "Clips": [
+        {
+          "Name": "CabooseRoll",
+          "Duration": 4.0,
+          "Loop": true,
+          "Note": "Rolling cupola caboose wheelsets",
+          "Tracks": {
+            "FrontBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "FrontBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle1": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ],
+            "RearBogieAxle2": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                4.0,
+                720.0
+              ]
+            ]
+          },
+          "Interpolation": "Linear"
+        }
+      ],
+      "ExtentMetres": [
+        12.82,
+        3.055,
+        5.04
+      ],
+      "Minimum": [
+        -6.41,
+        -1.5276,
+        0.0
+      ],
+      "Maximum": [
+        6.41,
+        1.5276,
+        5.0399
+      ]
+    },
+    {
+      "Name": "StandardGaugeTrack",
+      "Title": "Standard-Gauge Ballasted Railway Track (12 m)",
+      "Description": "Modular 12.0 m international 1,435 mm standard-gauge ballasted track section with sloped crushed-granite embankment, 20 prestressed concrete sleepers at 600 mm pitch, cast tie-plates with Pandrol rail clips, and twin Vignoles I-profile steel rails (railhead crown at exact Z = 0.360 m).",
+      "Summary": "12.0 m modular 1,435 mm standard-gauge track with ballast, sleepers, Pandrol clips & rails.",
+      "Document": "Content/SolidArc/Trains/StandardGaugeTrack.solidarc",
+      "Mesh": "Content/Geometry/Trains/StandardGaugeTrack.glb",
+      "Wavefront": "Content/Geometry/Trains/StandardGaugeTrack.obj",
+      "Bodies": 145,
+      "Steps": 290,
+      "Triangles": 15012,
+      "Vertices": 15960,
+      "Links": [],
+      "Clips": [],
+      "ExtentMetres": [
+        12.0,
+        3.624,
+        0.36
+      ],
+      "Minimum": [
+        -6.0,
+        -1.8119,
+        0.0
+      ],
+      "Maximum": [
+        6.0,
+        1.8119,
+        0.36
+      ]
+    }
+  ]
+}

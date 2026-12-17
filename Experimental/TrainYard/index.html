@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Frontier · Procedural SolidArc Train &amp; Apocalypse Scatter Studio</title>
+    <link rel="stylesheet" href="/TrainYard.css?v=1" />
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "/vendor/three/build/three.module.js",
+            "three/addons/": "/vendor/three/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- LEFT STRUCTURED NATIVE INSPECTOR PANE -->
+        <aside class="inspector-pane">
+            <header class="brand-bar">
+                <div class="brand-mark">
+                    <span class="brand-dot"></span>
+                    <div>
+                        <h1>FRONTIER RAIL</h1>
+                        <p>SolidArc Parametric · 1,435 mm Standard Gauge</p>
+                    </div>
+                </div>
+                <span class="badge">AAA FLAT PBR</span>
+            </header>
+
+            <div class="inspector-scroll">
+                <!-- 1. SCENE MODE -->
+                <section class="panel-group">
+                    <div class="group-label">Operating Mode</div>
+                    <div class="seg-grid seg-3" id="mode-buttons">
+                        <button class="seg-btn active" data-mode="apocalypse">Apocalypse</button>
+                        <button class="seg-btn" data-mode="functional">Functional</button>
+                        <button class="seg-btn" data-mode="solo">Solo CAD</button>
+                    </div>
+                </section>
+
+                <!-- 2. ENVIRONMENT BIOME -->
+                <section class="panel-group">
+                    <div class="group-label">Environment Biome</div>
+                    <div class="seg-grid seg-2" id="biome-buttons">
+                        <button class="seg-btn active" data-biome="city">Ruined City</button>
+                        <button class="seg-btn" data-biome="desert">Desert Badlands</button>
+                        <button class="seg-btn" data-biome="forest">Overgrown Forest</button>
+                        <button class="seg-btn" data-biome="studio">CAD Studio</button>
+                    </div>
+                </section>
+
+                <!-- 3. CONSIST OR SOLO ROLLING STOCK -->
+                <section class="panel-group" id="consist-section">
+                    <div class="group-label">Procedural Consist Preset (6 Fleets)</div>
+                    <div class="list-stack" id="consist-buttons">
+                        <button class="list-btn active" data-consist="freight">
+                            <span>SD70 Heavy Freight (7 Cars)</span>
+                            <small>SD70 + Box + Coal + Tank + Gondola + Flat + Caboose</small>
+                        </button>
+                        <button class="list-btn" data-consist="euro">
+                            <span>Vectron Electric Freight (6 Cars)</span>
+                            <small>EuroDual Beveled + Grain + Well + Gondola + Tank</small>
+                        </button>
+                        <button class="list-btn" data-consist="armored">
+                            <span>Armored Cowl Freight (6 Cars)</span>
+                            <small>Armored Co-Co + Coal + Timber Flat + Box + Caboose</small>
+                        </button>
+                        <button class="list-btn" data-consist="bullet">
+                            <span>Express Bullet Metro (3 Cars)</span>
+                            <small>Beveled Wedge EMU + Coach + Rear Wedge EMU</small>
+                        </button>
+                        <button class="list-btn" data-consist="subway">
+                            <span>Chiseled Heavy Subway (3 Cars)</span>
+                            <small>Angular Brutalist EMU + Coach + Rear Subway EMU</small>
+                        </button>
+                        <button class="list-btn" data-consist="metro">
+                            <span>Classic Rapid Transit (3 Cars)</span>
+                            <small>Silver/Teal EMU + Coach + Rear EMU</small>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="panel-group hidden" id="solo-section">
+                    <div class="group-label">SolidArc Train Catalogue (16 Assets)</div>
+                    <div class="list-stack" id="solo-buttons"></div>
+                </section>
+
+                <!-- 4. FLAT-COLOUR LIVERY PALETTE -->
+                <section class="panel-group">
+                    <div class="group-label">Flat-Colour Livery Palette</div>
+                    <div class="swatch-grid" id="livery-buttons"></div>
+                </section>
+
+                <!-- 5. APOCALYPSE SCATTER & WEATHERING -->
+                <section class="panel-group" id="apocalypse-controls">
+                    <div class="group-row">
+                        <span class="group-label">Apocalypse Scatter Engine</span>
+                        <span class="mono-tag" id="seed-label">SEED #42</span>
+                    </div>
+                    <button class="action-primary" id="btn-reroll">Re-Roll Procedural Derailment</button>
+
+                    <div class="slider-row">
+                        <div class="slider-head"><span>Derailment Chaos</span><span id="val-chaos">68%</span></div>
+                        <input type="range" id="rng-chaos" min="0" max="100" value="68" />
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span>Weathering &amp; Rust Oxidation</span><span id="val-rust">45%</span></div>
+                        <input type="range" id="rng-rust" min="0" max="100" value="45" />
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span>Overgrowth / Sand Burial</span><span id="val-overgrowth">65%</span></div>
+                        <input type="range" id="rng-overgrowth" min="0" max="100" value="65" />
+                    </div>
+                </section>
+
+                <!-- 6. FUNCTIONAL RIG CONTROLS -->
+                <section class="panel-group">
+                    <div class="group-label">Functional Rig &amp; Animation</div>
+                    <div class="slider-row" id="speed-row">
+                        <div class="slider-head"><span>Track Speed</span><span id="val-speed">36 km/h</span></div>
+                        <input type="range" id="rng-speed" min="0" max="110" value="36" />
+                    </div>
+                    <div class="toggle-grid">
+                        <button class="toggle-btn" id="btn-doors">Doors: Closed</button>
+                        <button class="toggle-btn active" id="btn-panto">Pantograph: Up</button>
+                        <button class="toggle-btn active" id="btn-lights">Headlamps: Auto</button>
+                        <button class="toggle-btn active" id="btn-exhaust">Exhaust: Active</button>
+                    </div>
+                </section>
+
+                <!-- 7. ATMOSPHERE / LIGHTING -->
+                <section class="panel-group">
+                    <div class="group-label">Atmosphere &amp; Sun</div>
+                    <div class="seg-grid seg-2" id="lighting-buttons">
+                        <button class="seg-btn active" data-light="golden">Golden Dusk</button>
+                        <button class="seg-btn" data-light="overcast">Overcast Ash</button>
+                        <button class="seg-btn" data-light="noon">Harsh Sun</button>
+                        <button class="seg-btn" data-light="dusk">Twilight Beam</button>
+                    </div>
+                </section>
+
+                <!-- 8. SOLIDARC / BLENDER ASSET EXPORT -->
+                <section class="panel-group">
+                    <div class="group-label">SolidArc &amp; Blender Export</div>
+                    <div class="spec-card" id="asset-specs">
+                        <div class="spec-title" id="spec-title">DieselFreightLocomotive</div>
+                        <div class="spec-grid">
+                            <div><small>CAD Bodies</small><strong id="spec-bodies">317</strong></div>
+                            <div><small>Triangles</small><strong id="spec-tris">26,968</strong></div>
+                            <div><small>Length</small><strong id="spec-len">22.52 m</strong></div>
+                            <div><small>Gauge</small><strong>1,435 mm</strong></div>
+                        </div>
+                        <div class="export-row">
+                            <a class="exp-btn" id="dl-glb" href="#" download>.GLB</a>
+                            <a class="exp-btn" id="dl-obj" href="#" download>.OBJ</a>
+                            <a class="exp-btn" id="dl-solidarc" href="#" download>.SOLIDARC</a>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </aside>
+
+        <!-- RIGHT UNOBSTRUCTED 3D VIEWPORT PANE -->
+        <main class="viewport-pane">
+            <header class="viewport-topbar">
+                <div class="vp-title-group">
+                    <span class="vp-eyebrow" id="vp-eyebrow">APOCALYPSE SCATTER · RUINED CITY</span>
+                    <strong id="vp-headline">Heavy Freight Derailment · 5 Cars</strong>
+                </div>
+                <div class="vp-actions">
+                    <button class="vp-btn" data-cam="overview">Overview</button>
+                    <button class="vp-btn" data-cam="hero">Cab Hero</button>
+                    <button class="vp-btn" data-cam="bogie">Bogie Detail</button>
+                    <button class="vp-btn" data-cam="aerial">Aerial</button>
+                    <span class="vp-sep"></span>
+                    <button class="vp-btn" id="btn-wireframe">Wireframe</button>
+                    <span class="vp-stat" id="vp-stat">Loading SolidArc GLBs…</span>
+                </div>
+            </header>
+
+            <div class="stage-wrap">
+                <div id="webgl-stage"></div>
+                <div class="loading-overlay" id="loading-overlay">
+                    <div class="loader-box">
+                        <div class="spinner"></div>
+                        <div id="loading-text">Loading 16 SolidArc Parametric Train Meshes…</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="/Source/TrainYardApp.js?v=5"></script>
+</body>
+</html>
