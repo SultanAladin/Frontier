@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Frontier // Scrap Basin — Vibrant Shack &amp; Container Variations (T76)</title>
+<title>Frontier // Scrap Basin — Architecture Variations (T76–T77)</title>
 <style>
   :root {
     --bg: #0f0e0c;
@@ -194,18 +194,20 @@
 <header>
   <div>
     <div class="kicker">FRONTIER // EXPERIMENTAL / SCRAP BASIN LOOKDEV</div>
-    <h1>Vibrant Shack &amp; Container Variations (T76)</h1>
+    <h1>Scrap Basin Architecture Variations (T76–T77)</h1>
   </div>
   <div class="badges">
     <div class="badge">ENGINE <strong>Blender 5.0.1 Cycles CPU · AgX</strong></div>
     <div class="badge">SET DRESSING <strong>None · architecture studies</strong></div>
     <div class="badge">T76 LINEUP <strong>5 Variants · 366 obj · 138k verts</strong></div>
-    <div class="badge">SCANS <strong>7 × 4K Quixel Megascans</strong></div>
+    <div class="badge">T77 ADDED <strong>3 Builds · Dome / Lean-to / Lookout</strong></div>
+    <div class="badge">T76 SCANS <strong>7 × 4K Quixel Megascans</strong></div>
   </div>
 </header>
 
 <nav class="tabs">
   <button class="active" data-tab="t76-vars">Vibrant Variations (T76)</button>
+  <button data-tab="t77-vars">New Architecture Variants (T77)</button>
   <button data-tab="t75-vars">Bare Variations (T75)</button>
   <button data-tab="t74-bare">Bare Shack v2 (T74)</button>
   <button data-tab="t73-shacks">Shacks &amp; Hero AC (T73)</button>
@@ -292,6 +294,80 @@
         </div>
       </div>
       <p style="margin:14px 0 0;color:var(--muted);font-size:12px;">Standalone scene: <code>shack_variants_t76.blend</code> · 5 architectural variants · 366 scene objects · 138,055 mesh vertices · summary in <code>stats_t76.json</code>.</p>
+    </section>
+  </div>
+
+  <!-- TAB: T77 DOME, LEAN-TO AND LOOKOUT VARIANTS -->
+  <div id="t77-vars" class="tab-pane">
+    <section>
+      <h2>T77 Architecture Variants <span>Three new silhouettes · dome compound · monopitch lean-to · elevated lookout</span></h2>
+      <figure onclick="openLB(this)">
+        <img src="shack_t77_lineup.png?v=77" alt="T77 lineup of a three-pod dome compound, open lean-to shelter and elevated steel lookout tower" />
+        <figcaption><strong>shack_t77_lineup.png</strong><span>Left → right: linked dome pods · open-front lean-to with side canopy · cross-braced lookout tower</span></figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Individual T77 Studies <span>Click any image to zoom · all three variants are built into the standalone scene</span></h2>
+      <div class="grid-2">
+        <figure onclick="openLB(this)">
+          <img src="shack_t77_dome_compound.png?v=77" alt="Three connected corrugated half-dome shelters with painted ribs, separate entries and a shared access walkway" />
+          <figcaption><strong>shack_t77_dome_compound.png</strong><span>Three raised pods · curved segmented shells · meridian ribs and shared transfer walk</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t77_lean_to.png?v=77" alt="Open-front monopitch lean-to shelter with a lower attached canopy, corrugated metal roof and weathered frame" />
+          <figcaption><strong>shack_t77_lean_to.png</strong><span>Single-slope roof · partially screened main bay · attached lower canopy</span></figcaption>
+        </figure>
+        <figure onclick="openLB(this)">
+          <img src="shack_t77_lookout.png?v=77" alt="Elevated colorful lookout cabin on a cross-braced steel tower with an access stair and rooftop observation deck" />
+          <figcaption><strong>shack_t77_lookout.png</strong><span>X-braced steel legs · external access stair · railed observation roof deck</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>Form &amp; Construction Breakdown <span>New T77 studies built on the restored T76 source</span></h2>
+      <table>
+        <thead>
+          <tr><th>Study</th><th>Building form</th><th>Access</th><th>Envelope / structure</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>DomeCompound</code></td><td>Three connected half-dome pods with different diameters and eave heights</td><td>Separate flush entries open onto a continuous front transfer walk</td><td>Curved segmented metal skins, crown vents, circumferential hoops and radial ribs</td></tr>
+          <tr><td><code>LeanTo</code></td><td>Open-front monopitch workshop plus an attached lower canopy bay</td><td>Raised plank deck, front service opening and shared inter-bay landing</td><td>Single-slope corrugated roofs, screened rear/side walls and exposed salvaged framing</td></tr>
+          <tr><td><code>LookoutTower</code></td><td>Compact raised cabin on a four-leg steel tower</td><td>External stair reaches the cabin entry landing; a railed deck crowns the roof</td><td>Cross-braced steel frame, corrugated cabin panels, barred lookout windows and safety-yellow rails</td></tr>
+        </tbody>
+      </table>
+      <p style="margin:14px 0 0;color:var(--muted);font-size:12px;">Standalone scene: <code>shack_variants_t77.blend</code> · 3 architectural variants · 275 scene objects · 89,455 mesh vertices · summary in <code>stats_t77.json</code>.</p>
+    </section>
+
+    <section>
+      <h2>Rebuild &amp; Material Note <span>Restored T76 renders and gallery sections remain unchanged</span></h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>What T77 Adds</h3>
+          <ul>
+            <li>Curved, rib-supported dome modules joined as a three-pod compound.</li>
+            <li>A large open lean-to with a lower side canopy and clear monopitch roof silhouette.</li>
+            <li>A steel-legged lookout cabin with an external stair and roof observation platform.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Offline Materials</h3>
+          <ul>
+            <li>The external <code>/tmp/quixel_4k</code> archive was not mounted in this rebuild.</li>
+            <li>T77 uses local procedural weathered-metal and timber shaders so its blend and renders are self-contained.</li>
+            <li>The restored T76 Quixel renders, source script and blend were preserved.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Source &amp; Output</h3>
+          <ul>
+            <li>Builder: <code>shack_variants_t77.py</code> · modes: lineup, dome, lean-to, lookout or all.</li>
+            <li>Cycles CPU renders: lineup 1720×900; dome 1380×900; lean-to and lookout 1360×880.</li>
+            <li>Metrics are recorded in <code>stats_t77.json</code>.</li>
+          </ul>
+        </div>
+      </div>
     </section>
   </div>
 

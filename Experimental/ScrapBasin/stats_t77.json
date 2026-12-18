@@ -1,0 +1,26 @@
+{
+  "revision": "T77",
+  "variants": 3,
+  "objects": 275,
+  "verts": 89455,
+  "faces": 90450,
+  "material_source": "Procedural offline weathered-metal fallback; T76 source assets are preserved.",
+  "renders": {
+    "shack_t77_lineup.png": [
+      1720,
+      900
+    ],
+    "shack_t77_dome_compound.png": [
+      1380,
+      900
+    ],
+    "shack_t77_lean_to.png": [
+      1360,
+      880
+    ],
+    "shack_t77_lookout.png": [
+      1360,
+      880
+    ]
+  }
+}
