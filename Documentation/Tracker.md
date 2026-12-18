@@ -434,3 +434,35 @@ The new appearance files use Allman braces, flat namespace indentation, and desc
     unattended full-library pass (risk of silently regressing 100+ shipped pattern designs without
     per-pattern visual verification).
 
+
+## Parametric aircraft modelling: A6M2 Zero + F-22 Raptor (2026-12-18, branch arena/f4f79e4b-frontier)
+
+- Request: AAA-oriented realistic modelling of a WW2 (Mitsubishi) and a modern (F-22) aircraft using
+  Blender or SolidArc, driven by internet reference data. Modelled as parametric procedural builds:
+  Mitsubishi A6M2 Model 21 Zero (WW2 piston baseline) and Lockheed Martin F-22A Raptor (modern baseline).
+- Prototype code under `Experimental/Aircraft/` (per `Documentation/FolderStructure.md`):
+  `AircraftGeometry.py` (superellipse fuselage lofts, NACA 4-digit wing/fin lofts with aileron, flap,
+  elevator and rudder control surfaces, cylinders, cones, wheels, missiles), `AircraftTextures.py`
+  (procedural PBR: IJN Ame-iro top coat + light underside + hinomaru, RAM grey two-tone with stencils
+  and bay outlines, panel lines, rivet rows, weathering, roughness and normal derivation), and
+  `AircraftParametricGenerator.py` (assembly, OBJ+MTL and GLB export, software proof renders,
+  dimensional validation driver).
+- Reference data (fetched 2026-12-18): Wikipedia A6M Zero page, Lockheed Martin F-22 product card,
+  GlobalSecurity and AerospaceWeb F-22 spec pages. A6M2: 9.06 m × 12.00 m × 3.05 m, 22.44 m² wing,
+  Sakae-12 radial, 3-blade 2.90 m prop. F-22A: 18.90 m × 13.56 m × 5.08 m, 78.04 m² wing,
+  2× F119-PW-100, 42° swept diamond wing, canted twin fins, DSI intakes, thrust-vectoring nozzles.
+- Archives: `EngineContent/AircraftArchives/Zero/A6M2Zero.{obj,mtl,glb}` and
+  `EngineContent/AircraftArchives/F22/F22Raptor.{obj,mtl,glb}` with per-part PBR texture sets
+  (base colour, roughness, normal) under each `Textures/` directory.
+- Evidence: `Exhibits/AircraftValidation/Images/` (four perspective proof renders + three-view
+  dimension drawings per aircraft) and `Exhibits/AircraftValidation/Results/Validation.json`.
+  Measured vs published: Zero 9.06 / 12.00 / 3.06 m (spec 9.06 / 12.00 / 3.05), F-22
+  18.90 / 13.56 / 5.06 m (spec 18.90 / 13.56 / 5.08) — all within 2 cm.
+- SolidArc (`Editor/AuthoringTools/Modelling/SolidArc/`) is referenced by the upstream baseline brief
+  but absent from this checkout; the Blender path is scripted instead:
+  `Experimental/Aircraft/BuildAircraftBlender.py` imports the OBJ archive, rebuilds Principled BSDF
+  graphs from the PBR sets, and sets up studio lighting + turntable cameras (run inside Blender
+  3.x/4.x; Blender is not installable in this environment, so the script ships unexecuted here).
+- Status: prototype delivered with validated dimensions and exported archives; cockpit, wheel-well,
+  gear-retraction and bay mechanisms remain simplified. Not a clean naming/formatting certification
+  for the prototype code; audited entry points documented in `Experimental/Aircraft/README.md`.
