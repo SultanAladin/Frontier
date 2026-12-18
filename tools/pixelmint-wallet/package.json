@@ -1,0 +1,30 @@
+{
+  "name": "pixelmint-wallet",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PIXELMINT — standalone interactive 3D game-finance wallet for Pixel Coin: cards, vault, mints, gemstones, garage and match entries.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "smoke": "tsx scripts/ssr-smoke.tsx && tsx scripts/logic-smoke.ts",
+    "test:render": "tsx scripts/ssr-smoke.tsx",
+    "test:logic": "tsx scripts/logic-smoke.ts"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.0",
+    "vite": "^8.0.0"
+  }
+}
