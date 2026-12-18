@@ -1,0 +1,44 @@
+newmtl RamCoat
+Kd 0.5412 0.5608 0.5804
+Pr 0.4200
+Pm 0.0800
+map_Kd Textures/F22FuselageBase.png
+
+newmtl WingCoat
+Kd 0.5412 0.5608 0.5804
+Pr 0.4200
+Pm 0.0800
+map_Kd Textures/F22WingBase.png
+
+newmtl CanopyTint
+Kd 0.2039 0.2431 0.2902
+Pr 0.1000
+Pm 0.0000
+map_Kd Textures/CanopyBase.png
+
+newmtl NozzleMetal
+Kd 0.2275 0.2196 0.2118
+Pr 0.3800
+Pm 0.8500
+map_Kd Textures/DarkMetalBase.png
+
+newmtl TireCoat
+Kd 0.1020 0.1020 0.1020
+Pr 0.9000
+Pm 0.0000
+
+newmtl HubMetal
+Kd 0.5882 0.5961 0.6039
+Pr 0.3000
+Pm 0.9000
+
+newmtl BayInterior
+Kd 0.1569 0.1647 0.1725
+Pr 0.6000
+Pm 0.4000
+
+newmtl FanFace
+Kd 0.0863 0.0863 0.0941
+Pr 0.5000
+Pm 0.6000
+map_Kd Textures/FanFaceBase.png

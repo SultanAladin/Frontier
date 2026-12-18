@@ -1,0 +1,33 @@
+newmtl FuselageCoat
+Kd 0.4784 0.5412 0.4118
+Pr 0.5200
+Pm 0.0500
+map_Kd Textures/ZeroFuselageBase.png
+
+newmtl WingCoat
+Kd 0.4784 0.5412 0.4118
+Pr 0.5200
+Pm 0.0500
+map_Kd Textures/ZeroWingBase.png
+
+newmtl CanopyTint
+Kd 0.1490 0.2039 0.2275
+Pr 0.1200
+Pm 0.0000
+map_Kd Textures/CanopyBase.png
+
+newmtl DarkMetal
+Kd 0.2745 0.2824 0.2902
+Pr 0.3800
+Pm 0.8500
+map_Kd Textures/DarkMetalBase.png
+
+newmtl TireCoat
+Kd 0.1098 0.1098 0.1098
+Pr 0.9000
+Pm 0.0000
+
+newmtl HubMetal
+Kd 0.5882 0.5961 0.6039
+Pr 0.3000
+Pm 0.9000

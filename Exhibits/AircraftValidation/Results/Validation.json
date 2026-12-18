@@ -1,0 +1,40 @@
+[
+  {
+    "PartName": "A6M2Zero",
+    "Vertices": 2254,
+    "Faces": 3832,
+    "UniqueEdges": 6026,
+    "Bounds": {
+      "Length": 9.06,
+      "Span": 12.0,
+      "Height": 3.0644870555933603
+    },
+    "Specification": {
+      "Length": 9.06,
+      "Span": 12.0,
+      "Height": 3.05
+    },
+    "LengthError": 0.0,
+    "SpanError": 0.0,
+    "HeightError": 0.014487055593360498
+  },
+  {
+    "PartName": "F22Raptor",
+    "Vertices": 3802,
+    "Faces": 5676,
+    "UniqueEdges": 9209,
+    "Bounds": {
+      "Length": 18.9,
+      "Span": 13.56,
+      "Height": 5.05841740376738
+    },
+    "Specification": {
+      "Length": 18.9,
+      "Span": 13.56,
+      "Height": 5.08
+    },
+    "LengthError": 0.0,
+    "SpanError": 0.0,
+    "HeightError": -0.021582596232620155
+  }
+]
