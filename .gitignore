@@ -14,8 +14,6 @@ EngineContent/*
 !EngineContent/PatternArchives/
 !EngineContent/EnvironmentArchives/
 !EngineContent/AircraftArchives/
-# Wavefront aircraft meshes (not MSVC object files) ship with the archive.
-!EngineContent/AircraftArchives/**/*.obj
 
 # Agent scratch space.
 _ClaudeScratch/
@@ -46,6 +44,8 @@ _AgentScratch/
 *.local.*
 .env
 *.obj
+# Wavefront aircraft meshes (not MSVC object files) ship with the archive.
+!EngineContent/AircraftArchives/**/*.obj
 *.pdb
 *.exe
 *.dll
