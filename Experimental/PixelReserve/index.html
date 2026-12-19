@@ -5315,8 +5315,9 @@ const HOME_ITEMS=[
     name:c.name,
     light:c.light,
     mid:c.mid,
-    assetId:HOME_REPLACEMENTS[i]?HOME_REPLACEMENTS[i].assetId:null,
-    replaceSource:HOME_REPLACEMENTS[i]?HOME_REPLACEMENTS[i].source:null,
+    assetId:HOME_REPLACEMENTS[i]?HOME_REPLACEMENTS[i].assetId:"pixel-coin-3d",
+    replaceSource:HOME_REPLACEMENTS[i]?HOME_REPLACEMENTS[i].source:"3D PBR",
+    coinMeta:HOME_REPLACEMENTS[i]?null:c,
     barToggle:false
   })),
   ...HOME_EXTRA_COINS.map(x=>({
@@ -5328,6 +5329,7 @@ const HOME_ITEMS=[
     source:x.source,
     kind:x.kind,
     assetId:x.assetId,
+    coinMeta:null,
     barToggle:Boolean(x.barToggle)
   }))
 ];
@@ -5385,7 +5387,9 @@ async function mountHome3DIfNeeded(slotEl,item){
   if(token!==homeMountToken||currentPage!=="home"||!document.body.contains(host))return;
 
   try{
-    homeStage=mod.mountReserveStage(host,item.assetId,{transparent:true,interactive:false,idleMode:"sway"});
+    const mountOpts={transparent:true,interactive:false,idleMode:"sway"};
+    if(item.coinMeta)mountOpts.coinMeta=item.coinMeta;
+    homeStage=mod.mountReserveStage(host,item.assetId,mountOpts);
     if(item.barToggle&&homePlatinumBar){
       homeStage.setBarMode(true);
     }
@@ -8833,7 +8837,7 @@ let assetVerticalGold=false;
 
 async function ensureReserveModule(){
   if(reserveModule)return reserveModule;
-  reserveModule=await import("./assets3d/reserve-stage.js?v=10");
+  reserveModule=await import("./assets3d/reserve-stage.js?v=11");
   return reserveModule;
 }
 
