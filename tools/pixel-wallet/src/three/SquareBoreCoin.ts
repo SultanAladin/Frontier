@@ -1,54 +1,56 @@
 import * as THREE from 'three';
+import { drawPixelLogo } from './pixelLogo';
 
 /**
  * Builds the classical Chinese brass square-bore cash coin from Reference Image 1 (9a64b8ea94c737b412413a04b0f7a5df.jpg)
- * Obverse: 雍正通寶 (Yongzheng Tongbao), stippled pebbled ground, raised rims.
- * Reverse: Twin coiled imperial dragons chasing the flaming pearl.
+ * Enhanced with deep tactile micro-relief, dentil borders, twin imperial dragons,
+ * and the cool minimal ergonomic Pixel Logo!
  */
-export function createSquareBoreCoin(radius = 1.0, thickness = 0.12): THREE.Group {
+export function createSquareBoreCoin(radius = 1.05, thickness = 0.12): THREE.Group {
   const group = new THREE.Group();
-  const holeSize = radius * 0.32;
+  const holeHalf = radius * 0.28;
 
-  // Outer circle with central square hole
+  // Outer circle with square hole
   const shape = new THREE.Shape();
   shape.absarc(0, 0, radius, 0, Math.PI * 2, false);
 
   const hole = new THREE.Path();
-  hole.moveTo(-holeSize, -holeSize);
-  hole.lineTo(holeSize, -holeSize);
-  hole.lineTo(holeSize, holeSize);
-  hole.lineTo(-holeSize, holeSize);
+  hole.moveTo(-holeHalf, -holeHalf);
+  hole.lineTo(holeHalf, -holeHalf);
+  hole.lineTo(holeHalf, holeHalf);
+  hole.lineTo(-holeHalf, holeHalf);
   hole.closePath();
   shape.holes.push(hole);
 
-  const bevel = thickness * 0.2;
-  const extrudeDepth = thickness - bevel * 2;
+  const bevel = thickness * 0.18;
+  const extrudeDepth = Math.max(0.01, thickness - bevel * 2);
   const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: Math.max(0.01, extrudeDepth),
+    depth: extrudeDepth,
     bevelEnabled: true,
     bevelThickness: bevel,
     bevelSize: bevel * 0.8,
     bevelSegments: 3,
-    curveSegments: 48,
+    curveSegments: 64,
   });
   geo.translate(0, 0, -extrudeDepth / 2);
+  geo.computeVertexNormals();
 
-  // Rim material: cast antique brass
-  const brassMat = new THREE.MeshPhysicalMaterial({
+  // Antique brass edge rim material
+  const rimMat = new THREE.MeshPhysicalMaterial({
     color: 0xd4af37,
-    metalness: 0.88,
-    roughness: 0.35,
-    clearcoat: 0.2,
+    metalness: 0.92,
+    roughness: 0.28,
+    clearcoat: 0.35,
   });
-  const bodyMesh = new THREE.Mesh(geo, brassMat);
+  const bodyMesh = new THREE.Mesh(geo, rimMat);
   bodyMesh.rotation.x = -Math.PI / 2;
   group.add(bodyMesh);
 
-  // Generate Obverse & Reverse procedural canvas textures
-  const { obverseTex, obverseBump, reverseTex, reverseBump } = generateCoinTextures();
+  // High-res obverse and reverse canvas textures
+  const { obverseTex, obverseBump, obverseRough, reverseTex, reverseBump, reverseRough } = generateCoinTextures();
 
-  const faceGeoF = new THREE.ShapeGeometry(shape, 48);
-  // Compute planar UVs
+  // Face Geometry with explicit planar UVs
+  const faceGeoF = new THREE.ShapeGeometry(shape, 64);
   const pos = faceGeoF.attributes.position;
   const uvs = new Float32Array(pos.count * 2);
   for (let i = 0; i < pos.count; i++) {
@@ -56,35 +58,43 @@ export function createSquareBoreCoin(radius = 1.0, thickness = 0.12): THREE.Grou
     uvs[i * 2 + 1] = (pos.getY(i) + radius) / (radius * 2);
   }
   faceGeoF.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  faceGeoF.computeVertexNormals();
 
   const faceGeoB = faceGeoF.clone();
   faceGeoB.rotateY(Math.PI);
+  faceGeoB.computeVertexNormals();
 
   const obverseMat = new THREE.MeshPhysicalMaterial({
     map: obverseTex,
     bumpMap: obverseBump,
-    bumpScale: 0.035,
-    metalness: 0.86,
-    roughness: 0.38,
+    bumpScale: 0.045,
+    roughnessMap: obverseRough,
+    metalness: 0.92,
+    roughness: 0.32,
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.15,
   });
 
   const reverseMat = new THREE.MeshPhysicalMaterial({
     map: reverseTex,
     bumpMap: reverseBump,
-    bumpScale: 0.035,
-    metalness: 0.86,
-    roughness: 0.38,
+    bumpScale: 0.045,
+    roughnessMap: reverseRough,
+    metalness: 0.92,
+    roughness: 0.32,
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.15,
   });
 
-  const frontFace = new THREE.Mesh(faceGeoF, obverseMat);
-  frontFace.rotation.x = -Math.PI / 2;
-  frontFace.position.y = thickness / 2 + 0.002;
-  group.add(frontFace);
+  const frontMesh = new THREE.Mesh(faceGeoF, obverseMat);
+  frontMesh.rotation.x = -Math.PI / 2;
+  frontMesh.position.y = thickness / 2 + 0.003;
+  group.add(frontMesh);
 
-  const backFace = new THREE.Mesh(faceGeoB, reverseMat);
-  backFace.rotation.x = -Math.PI / 2;
-  backFace.position.y = -thickness / 2 - 0.002;
-  group.add(backFace);
+  const backMesh = new THREE.Mesh(faceGeoB, reverseMat);
+  backMesh.rotation.x = -Math.PI / 2;
+  backMesh.position.y = -thickness / 2 - 0.003;
+  group.add(backMesh);
 
   return group;
 }
@@ -94,7 +104,7 @@ function generateCoinTextures() {
   const cx = S / 2;
   const cy = S / 2;
 
-  // 1. Obverse Canvas
+  // 1. OBVERSE CANVAS
   const cF = document.createElement('canvas');
   cF.width = S;
   cF.height = S;
@@ -105,21 +115,28 @@ function generateCoinTextures() {
   bF.height = S;
   const bctxF = bF.getContext('2d')!;
 
-  // Dark brass background
-  ctxF.fillStyle = '#6a521a';
-  ctxF.fillRect(0, 0, S, S);
-  bctxF.fillStyle = '#202020';
-  bctxF.fillRect(0, 0, S, S);
+  const rF = document.createElement('canvas');
+  rF.width = S;
+  rF.height = S;
+  const rctxF = rF.getContext('2d')!;
 
-  // Stippled pebbled ground (thousands of brass dots like the authentic coin in Image 1!)
-  ctxF.fillStyle = '#94782b';
-  bctxF.fillStyle = '#666666';
-  for (let i = 0; i < 4200; i++) {
-    const r = Math.random() * (cx * 0.82 - 170) + 170;
+  // Deep antique brass patina field
+  ctxF.fillStyle = '#6b531b';
+  ctxF.fillRect(0, 0, S, S);
+  bctxF.fillStyle = '#1c1c1c';
+  bctxF.fillRect(0, 0, S, S);
+  rctxF.fillStyle = '#8c8c8c';
+  rctxF.fillRect(0, 0, S, S);
+
+  // Stippled pebbled ground (thousands of brass dots from Image 1)
+  ctxF.fillStyle = '#a68832';
+  bctxF.fillStyle = '#7a7a7a';
+  for (let i = 0; i < 4800; i++) {
+    const r = Math.random() * (cx * 0.82 - 160) + 160;
     const a = Math.random() * Math.PI * 2;
     const dotX = cx + Math.cos(a) * r;
     const dotY = cy + Math.sin(a) * r;
-    const dotRad = Math.random() * 2.5 + 1.2;
+    const dotRad = Math.random() * 2.8 + 1.2;
     ctxF.beginPath();
     ctxF.arc(dotX, dotY, dotRad, 0, Math.PI * 2);
     ctxF.fill();
@@ -128,37 +145,50 @@ function generateCoinTextures() {
     bctxF.fill();
   }
 
+  // Numismatic Dentil Border (fine teeth along outer rim)
+  const dentilR = cx - 52;
+  const numDentils = 120;
+  for (let i = 0; i < numDentils; i++) {
+    const a = (i / numDentils) * Math.PI * 2;
+    const dx = cx + Math.cos(a) * dentilR;
+    const dy = cy + Math.sin(a) * dentilR;
+    ctxF.fillStyle = '#ffd868';
+    ctxF.fillRect(dx - 3, dy - 3, 6, 6);
+    bctxF.fillStyle = '#ffffff';
+    bctxF.fillRect(dx - 3, dy - 3, 6, 6);
+  }
+
   // Raised Circular Outer Rim
-  ctxF.strokeStyle = '#e6be58';
-  ctxF.lineWidth = 52;
+  ctxF.strokeStyle = '#eec85a';
+  ctxF.lineWidth = 44;
   ctxF.beginPath();
-  ctxF.arc(cx, cy, cx - 42, 0, Math.PI * 2);
+  ctxF.arc(cx, cy, cx - 28, 0, Math.PI * 2);
   ctxF.stroke();
 
   bctxF.strokeStyle = '#ffffff';
-  bctxF.lineWidth = 52;
+  bctxF.lineWidth = 44;
   bctxF.beginPath();
-  bctxF.arc(cx, cy, cx - 42, 0, Math.PI * 2);
+  bctxF.arc(cx, cy, cx - 28, 0, Math.PI * 2);
   bctxF.stroke();
 
   // Raised Square Inner Aperture Rim
-  const sq = 328;
-  ctxF.strokeStyle = '#ebd16e';
-  ctxF.lineWidth = 36;
+  const sq = 300;
+  ctxF.strokeStyle = '#fae178';
+  ctxF.lineWidth = 32;
   ctxF.strokeRect(cx - sq / 2, cy - sq / 2, sq, sq);
 
   bctxF.strokeStyle = '#ffffff';
-  bctxF.lineWidth = 36;
+  bctxF.lineWidth = 32;
   bctxF.strokeRect(cx - sq / 2, cy - sq / 2, sq, sq);
 
-  // Four Authentic Classical Characters: 雍 (Top), 正 (Bottom), 通 (Right), 寶 (Left)
+  // Classical Characters: 雍 (Top), 正 (Bottom), 通 (Right), 寶 (Left)
   const drawChar = (char: string, x: number, y: number) => {
     ctxF.font = '900 132px "Noto Serif SC", "Songti SC", "SimSun", serif';
     ctxF.textAlign = 'center';
     ctxF.textBaseline = 'middle';
-    ctxF.fillStyle = '#1c1404'; // Drop shadow
-    ctxF.fillText(char, x + 3, y + 3);
-    ctxF.fillStyle = '#fce28a'; // Polished brass high relief
+    ctxF.fillStyle = '#181203';
+    ctxF.fillText(char, x + 3, y + 4);
+    ctxF.fillStyle = '#fce28a';
     ctxF.fillText(char, x, y);
 
     bctxF.font = '900 132px "Noto Serif SC", "Songti SC", "SimSun", serif';
@@ -166,6 +196,9 @@ function generateCoinTextures() {
     bctxF.textBaseline = 'middle';
     bctxF.fillStyle = '#ffffff';
     bctxF.fillText(char, x, y);
+
+    rctxF.fillStyle = '#3a3a3a';
+    rctxF.fillText(char, x, y);
   };
 
   drawChar('雍', cx, cy - 280);
@@ -173,7 +206,16 @@ function generateCoinTextures() {
   drawChar('通', cx + 280, cy);
   drawChar('寶', cx - 280, cy);
 
-  // 2. Reverse Canvas: Twin Coiled Dragons chasing Flaming Pearl
+  // Cool Minimal Ergonomic Pixel Logos stamped at 4 diagonal corners!
+  const logoRadius = 240;
+  [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75].forEach((a) => {
+    const lx = cx + Math.cos(a) * logoRadius;
+    const ly = cy + Math.sin(a) * logoRadius;
+    drawPixelLogo(ctxF, lx, ly, 46, { color: '#fae18a', shadowColor: 'rgba(24, 18, 4, 0.7)' });
+    drawPixelLogo(bctxF, lx, ly, 46, { isBump: true });
+  });
+
+  // 2. REVERSE CANVAS: Coiled Twin Dragons & Large Center Pixel Emblem
   const cB = document.createElement('canvas');
   cB.width = S;
   cB.height = S;
@@ -184,59 +226,71 @@ function generateCoinTextures() {
   bB.height = S;
   const bctxB = bB.getContext('2d')!;
 
-  ctxB.fillStyle = '#6a521a';
-  ctxB.fillRect(0, 0, S, S);
-  bctxB.fillStyle = '#202020';
-  bctxB.fillRect(0, 0, S, S);
+  const rB = document.createElement('canvas');
+  rB.width = S;
+  rB.height = S;
+  const rctxB = rB.getContext('2d')!;
 
-  // Stippled ground on reverse
-  ctxB.fillStyle = '#94782b';
-  bctxB.fillStyle = '#666666';
-  for (let i = 0; i < 3500; i++) {
-    const r = Math.random() * (cx * 0.82 - 170) + 170;
+  ctxB.fillStyle = '#6b531b';
+  ctxB.fillRect(0, 0, S, S);
+  bctxB.fillStyle = '#1c1c1c';
+  bctxB.fillRect(0, 0, S, S);
+  rctxB.fillStyle = '#8c8c8c';
+  rctxB.fillRect(0, 0, S, S);
+
+  // Stippled ground
+  ctxB.fillStyle = '#a68832';
+  bctxB.fillStyle = '#7a7a7a';
+  for (let i = 0; i < 4000; i++) {
+    const r = Math.random() * (cx * 0.82 - 160) + 160;
     const a = Math.random() * Math.PI * 2;
     const dotX = cx + Math.cos(a) * r;
     const dotY = cy + Math.sin(a) * r;
     ctxB.beginPath();
-    ctxB.arc(dotX, dotY, 2, 0, Math.PI * 2);
+    ctxB.arc(dotX, dotY, 2.4, 0, Math.PI * 2);
     ctxB.fill();
     bctxB.beginPath();
-    bctxB.arc(dotX, dotY, 2, 0, Math.PI * 2);
+    bctxB.arc(dotX, dotY, 2.4, 0, Math.PI * 2);
     bctxB.fill();
   }
 
-  // Raised Outer Rim & Square Rim on back
-  ctxB.strokeStyle = '#e6be58';
-  ctxB.lineWidth = 52;
+  // Rims on back
+  ctxB.strokeStyle = '#eec85a';
+  ctxB.lineWidth = 44;
   ctxB.beginPath();
-  ctxB.arc(cx, cy, cx - 42, 0, Math.PI * 2);
+  ctxB.arc(cx, cy, cx - 28, 0, Math.PI * 2);
   ctxB.stroke();
-
   bctxB.strokeStyle = '#ffffff';
-  bctxB.lineWidth = 52;
+  bctxB.lineWidth = 44;
   bctxB.beginPath();
-  bctxB.arc(cx, cy, cx - 42, 0, Math.PI * 2);
+  bctxB.arc(cx, cy, cx - 28, 0, Math.PI * 2);
   bctxB.stroke();
 
-  ctxB.strokeStyle = '#ebd16e';
-  ctxB.lineWidth = 36;
+  ctxB.strokeStyle = '#fae178';
+  ctxB.lineWidth = 32;
   ctxB.strokeRect(cx - sq / 2, cy - sq / 2, sq, sq);
   bctxB.strokeStyle = '#ffffff';
-  bctxB.lineWidth = 36;
+  bctxB.lineWidth = 32;
   bctxB.strokeRect(cx - sq / 2, cy - sq / 2, sq, sq);
 
-  // Dragon Relief Arcs and Flaming Pearl
-  const drawDragon = (baseAngle: number) => {
+  // Twin Coiled Imperial Dragons (from Image 1)
+  const drawDragon = (baseA: number) => {
     ctxB.save();
     ctxB.translate(cx, cy);
-    ctxB.rotate(baseAngle);
+    ctxB.rotate(baseA);
 
     bctxB.save();
     bctxB.translate(cx, cy);
-    bctxB.rotate(baseAngle);
+    bctxB.rotate(baseA);
 
-    // Body spine
-    ctxB.strokeStyle = '#fce28a';
+    // Spine with drop shadow
+    ctxB.strokeStyle = '#181203';
+    ctxB.lineWidth = 32;
+    ctxB.beginPath();
+    ctxB.arc(0, 3, 275, -0.9, 0.9);
+    ctxB.stroke();
+
+    ctxB.strokeStyle = '#fae178';
     ctxB.lineWidth = 28;
     ctxB.lineCap = 'round';
     ctxB.beginPath();
@@ -250,17 +304,18 @@ function generateCoinTextures() {
     bctxB.arc(0, 0, 275, -0.9, 0.9);
     bctxB.stroke();
 
-    // Dragon claws & head crest
-    for (let k = -0.7; k <= 0.7; k += 0.35) {
+    // Scales & Claws
+    for (let k = -0.8; k <= 0.8; k += 0.25) {
       const px = Math.cos(k) * 275;
       const py = Math.sin(k) * 275;
       ctxB.fillStyle = '#fce28a';
       ctxB.beginPath();
-      ctxB.arc(px + 14, py, 14, 0, Math.PI * 2);
+      ctxB.arc(px + 14, py, 15, 0, Math.PI * 2);
       ctxB.fill();
+
       bctxB.fillStyle = '#ffffff';
       bctxB.beginPath();
-      bctxB.arc(px + 14, py, 14, 0, Math.PI * 2);
+      bctxB.arc(px + 14, py, 15, 0, Math.PI * 2);
       bctxB.fill();
     }
 
@@ -271,24 +326,32 @@ function generateCoinTextures() {
   drawDragon(0);
   drawDragon(Math.PI);
 
-  // Central Flaming Pearl
-  ctxF.beginPath();
-  ctxB.fillStyle = '#ffeaa7';
-  ctxB.beginPath();
-  ctxB.arc(cx - 260, cy, 22, 0, Math.PI * 2);
-  ctxB.fill();
-  bctxB.fillStyle = '#ffffff';
-  bctxB.beginPath();
-  bctxB.arc(cx - 260, cy, 22, 0, Math.PI * 2);
-  bctxB.fill();
+  // Large Cool Ergonomic Pixel Logo over the Flaming Pearl on top!
+  drawPixelLogo(ctxB, cx, cy - 275, 78, { color: '#fff0a8', shadowColor: 'rgba(24, 18, 4, 0.8)' });
+  drawPixelLogo(bctxB, cx, cy - 275, 78, { isBump: true });
+
+  drawPixelLogo(ctxB, cx, cy + 275, 78, { color: '#fff0a8', shadowColor: 'rgba(24, 18, 4, 0.8)' });
+  drawPixelLogo(bctxB, cx, cy + 275, 78, { isBump: true });
 
   const obverseTex = new THREE.CanvasTexture(cF);
   obverseTex.colorSpace = THREE.SRGBColorSpace;
+  obverseTex.needsUpdate = true;
+
   const obverseBump = new THREE.CanvasTexture(bF);
+  obverseBump.needsUpdate = true;
+
+  const obverseRough = new THREE.CanvasTexture(rF);
+  obverseRough.needsUpdate = true;
 
   const reverseTex = new THREE.CanvasTexture(cB);
   reverseTex.colorSpace = THREE.SRGBColorSpace;
-  const reverseBump = new THREE.CanvasTexture(bB);
+  reverseTex.needsUpdate = true;
 
-  return { obverseTex, obverseBump, reverseTex, reverseBump };
+  const reverseBump = new THREE.CanvasTexture(bB);
+  reverseBump.needsUpdate = true;
+
+  const reverseRough = new THREE.CanvasTexture(rB);
+  reverseRough.needsUpdate = true;
+
+  return { obverseTex, obverseBump, obverseRough, reverseTex, reverseBump, reverseRough };
 }

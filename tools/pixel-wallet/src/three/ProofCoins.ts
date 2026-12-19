@@ -1,16 +1,18 @@
 import * as THREE from 'three';
+import { drawPixelLogo } from './pixelLogo';
 
 /**
  * Builds the Mirror Proof Coins:
  * 1. AzerGold 999.9 20g 2025 Proof Coin from Reference Image 8 (e8308d0328788c65f2fa1edf3a5c10be.jpg)
  * 2. Holographic Iridescent Proof Coin from Reference Image 5 (5127115f74fa18c6e2e237a191210acf.jpg)
+ * Enhanced with the cool minimal ergonomic Pixel Logo!
  */
 export function createProofCoinShowcase(variant: 'azergold' | 'holographic' = 'azergold'): THREE.Group {
   const group = new THREE.Group();
-  const radius = 1.0;
+  const radius = 1.05;
   const thickness = 0.16;
 
-  // 1. Reeded Edge Cylinder
+  // 1. Reeded Edge Cylinder (Image 5 & 8)
   const cylGeo = new THREE.CylinderGeometry(radius, radius, thickness, 72, 1, true);
   const reedingCanvas = document.createElement('canvas');
   reedingCanvas.width = 512;
@@ -24,14 +26,15 @@ export function createProofCoinShowcase(variant: 'azergold' | 'holographic' = 'a
   }
   const reedingBump = new THREE.CanvasTexture(reedingCanvas);
   reedingBump.wrapS = THREE.RepeatWrapping;
-  reedingBump.repeat.set(12, 1);
+  reedingBump.repeat.set(16, 1);
+  reedingBump.needsUpdate = true;
 
   const edgeMat = new THREE.MeshPhysicalMaterial({
     color: 0xf5c542,
     metalness: 0.98,
     roughness: 0.22,
     bumpMap: reedingBump,
-    bumpScale: 0.02,
+    bumpScale: 0.024,
   });
   group.add(new THREE.Mesh(cylGeo, edgeMat));
 
@@ -55,17 +58,17 @@ export function createProofCoinShowcase(variant: 'azergold' | 'holographic' = 'a
   const discGeo = new THREE.CircleGeometry(radius - 0.01, 72);
 
   if (variant === 'azergold') {
-    // AzerGold 999.9 Proof Canvas (from Image 8!)
+    // AzerGold 999.9 Proof Canvas (from Image 8)
     const { faceTex, bumpTex } = generateAzerGoldTextures();
     const faceMat = new THREE.MeshPhysicalMaterial({
       color: 0xf3cc56,
       map: faceTex,
       bumpMap: bumpTex,
-      bumpScale: 0.025,
+      bumpScale: 0.03,
       metalness: 0.98,
       roughness: 0.12, // Deep mirror field!
       clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
+      clearcoatRoughness: 0.03,
     });
 
     const top = new THREE.Mesh(discGeo, faceMat);
@@ -78,18 +81,18 @@ export function createProofCoinShowcase(variant: 'azergold' | 'holographic' = 'a
     bot.position.y = -thickness / 2 - 0.001;
     group.add(bot);
   } else {
-    // Holographic Rainbow Proof (from Image 5!)
+    // Holographic Rainbow Proof (from Image 5)
     const holoTex = generateHolographicTexture();
     const faceMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       map: holoTex,
-      metalness: 0.92,
-      roughness: 0.14,
+      metalness: 0.94,
+      roughness: 0.12,
       clearcoat: 1.0,
       clearcoatRoughness: 0.02,
       iridescence: 1.0,
-      iridescenceIOR: 1.45,
-      iridescenceThicknessRange: [200, 750],
+      iridescenceIOR: 1.48,
+      iridescenceThicknessRange: [200, 780],
     });
 
     const top = new THREE.Mesh(discGeo, faceMat);
@@ -124,33 +127,33 @@ function generateAzerGoldTextures() {
   // Mirror gold field
   ctx.fillStyle = '#d4a82b';
   ctx.fillRect(0, 0, S, S);
-  bctx.fillStyle = '#202020';
+  bctx.fillStyle = '#1a1a1a';
   bctx.fillRect(0, 0, S, S);
 
-  // Stepped concentric inset ring (from Image 8!)
+  // Stepped concentric inset ring (from Image 8)
   ctx.strokeStyle = '#f8de84';
-  ctx.lineWidth = 12;
+  ctx.lineWidth = 14;
   ctx.beginPath();
   ctx.arc(cx, cy, cx - 110, 0, Math.PI * 2);
   ctx.stroke();
 
   bctx.strokeStyle = '#ffffff';
-  bctx.lineWidth = 12;
+  bctx.lineWidth = 14;
   bctx.beginPath();
   bctx.arc(cx, cy, cx - 110, 0, Math.PI * 2);
   bctx.stroke();
 
-  // Top Arc Inscription: "AZERBAIJAN FINE GOLD 999.9"
+  // Top Arc Inscription: "AZERBAIJAN FINE GOLD 999.9" (Image 8)
   ctx.save();
   ctx.translate(cx, cy);
   bctx.save();
   bctx.translate(cx, cy);
 
-  ctx.font = '700 38px Inter, sans-serif';
+  ctx.font = '800 38px Inter, sans-serif';
   ctx.fillStyle = '#fae492';
   ctx.textAlign = 'center';
 
-  bctx.font = '700 38px Inter, sans-serif';
+  bctx.font = '800 38px Inter, sans-serif';
   bctx.fillStyle = '#ffffff';
   bctx.textAlign = 'center';
 
@@ -173,33 +176,24 @@ function generateAzerGoldTextures() {
     bctx.restore();
   }
 
-  // Central Frosted Geometric Logo (from Image 8!)
-  ctx.fillStyle = '#fae492';
-  bctx.fillStyle = '#ffffff';
+  // Central Frosted Geometric Logo + Cool Minimal Pixel Logo (from Image 8 & user prompt!)
+  drawPixelLogo(ctx, 0, -85, 110, { color: '#fae492', shadowColor: 'rgba(28, 20, 4, 0.7)' });
+  drawPixelLogo(bctx, 0, -85, 110, { isBump: true });
 
-  // Stylized chevron blocks
-  ctx.fillRect(-65, -90, 48, 48);
-  ctx.fillRect(15, -90, 48, 48);
-  ctx.fillRect(-25, -130, 48, 48);
-
-  bctx.fillRect(-65, -90, 48, 48);
-  bctx.fillRect(15, -90, 48, 48);
-  bctx.fillRect(-25, -130, 48, 48);
-
-  // Brand and Denominations (from Image 8!)
+  // Brand and Denominations (Image 8)
   ctx.font = '800 52px Inter, sans-serif';
-  ctx.fillText('AzerGold', 0, 10);
+  ctx.fillText('AzerGold', 0, 15);
   ctx.font = '600 24px Inter, sans-serif';
-  ctx.fillText('№ AG0001', 0, 52);
+  ctx.fillText('№ AG0001', 0, 56);
   ctx.font = '800 62px Inter, sans-serif';
-  ctx.fillText('20g', 0, 128);
+  ctx.fillText('20g', 0, 130);
 
   bctx.font = '800 52px Inter, sans-serif';
-  bctx.fillText('AzerGold', 0, 10);
+  bctx.fillText('AzerGold', 0, 15);
   bctx.font = '600 24px Inter, sans-serif';
-  bctx.fillText('№ AG0001', 0, 52);
+  bctx.fillText('№ AG0001', 0, 56);
   bctx.font = '800 62px Inter, sans-serif';
-  bctx.fillText('20g', 0, 128);
+  bctx.fillText('20g', 0, 130);
 
   // Year at bottom: 2025
   ctx.font = '800 48px Inter, sans-serif';
@@ -212,7 +206,10 @@ function generateAzerGoldTextures() {
 
   const faceTex = new THREE.CanvasTexture(canvas);
   faceTex.colorSpace = THREE.SRGBColorSpace;
+  faceTex.needsUpdate = true;
+
   const bumpTex = new THREE.CanvasTexture(bcanvas);
+  bumpTex.needsUpdate = true;
 
   return { faceTex, bumpTex };
 }
@@ -227,7 +224,7 @@ function generateHolographicTexture(): THREE.Texture {
   const cx = S / 2;
   const cy = S / 2;
 
-  // Spectral rainbow thin-film gradient (from Image 5!)
+  // Spectral rainbow thin-film gradient (Image 5)
   const rainbow = ctx.createConicGradient(0.2, cx, cy);
   rainbow.addColorStop(0.0, '#e879f9');
   rainbow.addColorStop(0.2, '#38bdf8');
@@ -239,7 +236,7 @@ function generateHolographicTexture(): THREE.Texture {
   ctx.fillStyle = rainbow;
   ctx.fillRect(0, 0, S, S);
 
-  // Center gold emblem & typography ("PORTO Cartier Bank")
+  // Center gold emblem & typography ("PORTO Cartier Bank", Image 5)
   ctx.strokeStyle = '#f3cf68';
   ctx.lineWidth = 18;
   ctx.beginPath();
@@ -251,18 +248,16 @@ function generateHolographicTexture(): THREE.Texture {
   ctx.font = '800 46px Inter, sans-serif';
   ctx.fillText('P O R T O', cx, 140);
 
-  // Stylized hexagonal faceted 'C' logo in center
-  ctx.lineWidth = 26;
-  ctx.beginPath();
-  ctx.arc(cx, cy - 20, 120, -Math.PI * 0.75, Math.PI * 0.75);
-  ctx.stroke();
+  // Prominent Cool Ergonomic Pixel Logo in Center of Rainbow Ring!
+  drawPixelLogo(ctx, cx, cy - 10, 160, { color: '#fce28a', shadowColor: 'rgba(0, 0, 0, 0.4)' });
 
   ctx.font = 'italic 700 58px "Playfair Display", serif';
-  ctx.fillText('Cartier', cx, cy + 170);
+  ctx.fillText('Cartier', cx, cy + 175);
   ctx.font = '700 32px Inter, sans-serif';
-  ctx.fillText('B A N K', cx, cy + 220);
+  ctx.fillText('B A N K', cx, cy + 225);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
   return tex;
 }

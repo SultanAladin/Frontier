@@ -6,6 +6,7 @@ import { createGoldFoilNote } from './GoldFoilNote';
 import { createHexIngotStack } from './HexIngotStack';
 import { createProofCoinShowcase } from './ProofCoins';
 import { createSquareBoreCoin } from './SquareBoreCoin';
+import { createStudioEnvironment } from './studioEnv';
 import { createVerticalCardShowcase } from './VerticalCards';
 
 interface SceneViewerProps {
@@ -22,35 +23,59 @@ export const SceneViewer: React.FC<SceneViewerProps> = ({ target, onSelectTarget
     const container = mountRef.current;
     if (!container) return;
 
-    // Renderer setup
+    // Renderer setup with ACESFilmic tone mapping
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.25;
     renderer.shadowMap.enabled = true;
     container.appendChild(renderer.domElement);
 
     // Scene & Camera
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 50);
-    camera.position.set(0, 0.4, 3.8);
+    const camera = new THREE.PerspectiveCamera(38, container.clientWidth / container.clientHeight, 0.1, 50);
+    camera.position.set(0, 0.35, 3.8);
 
-    // Studio 3-Point Lighting
-    const keyLight = new THREE.DirectionalLight(0xfff6e6, 2.4);
-    keyLight.position.set(3, 4, 3.5);
+    // Apply Procedural Studio Environment Map (Enables true PBR reflections!)
+    const studioEnv = createStudioEnvironment(renderer);
+    scene.environment = studioEnv;
+
+    // Studio Directional & Rim Lighting
+    const keyLight = new THREE.DirectionalLight(0xfff6e6, 2.8);
+    keyLight.position.set(3.5, 4.5, 4.0);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xaad4ff, 1.2);
-    fillLight.position.set(-3, 2, 2.5);
+    const fillLight = new THREE.DirectionalLight(0xaad4ff, 1.4);
+    fillLight.position.set(-3.5, 2.5, 3.0);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0xffdf99, 1.8);
-    rimLight.position.set(0, 4, -4);
+    const rimLight = new THREE.DirectionalLight(0xffe099, 2.2);
+    rimLight.position.set(0, 4.5, -4.5);
     scene.add(rimLight);
 
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
     scene.add(ambientLight);
+
+    // Soft Luxury Contact Shadow Ground Plane
+    const shadowCanvas = document.createElement('canvas');
+    shadowCanvas.width = 256;
+    shadowCanvas.height = 256;
+    const sctx = shadowCanvas.getContext('2d')!;
+    const shadowGrad = sctx.createRadialGradient(128, 128, 10, 128, 128, 120);
+    shadowGrad.addColorStop(0, 'rgba(0, 0, 0, 0.65)');
+    shadowGrad.addColorStop(0.5, 'rgba(0, 0, 0, 0.25)');
+    shadowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    sctx.fillStyle = shadowGrad;
+    sctx.fillRect(0, 0, 256, 256);
+    const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+
+    const floorGeo = new THREE.PlaneGeometry(3.8, 3.8);
+    const floorMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.8 });
+    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.position.y = -1.05;
+    scene.add(floorMesh);
 
     // Dynamic Model Pivot
     const pivot = new THREE.Group();
@@ -111,7 +136,7 @@ export const SceneViewer: React.FC<SceneViewerProps> = ({ target, onSelectTarget
       const delta = clock.getDelta();
 
       if (isRotating && !isDragging) {
-        pivot.rotation.y += delta * 0.45;
+        pivot.rotation.y += delta * 0.42;
       }
 
       renderer.render(scene, camera);
@@ -138,6 +163,7 @@ export const SceneViewer: React.FC<SceneViewerProps> = ({ target, onSelectTarget
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
+      studioEnv.dispose();
       renderer.dispose();
     };
   }, [target, proofSubVariant, isRotating]);
