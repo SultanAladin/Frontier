@@ -1,0 +1,9052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width,initial-scale=1,
+               viewport-fit=cover">
+
+<meta name="theme-color" content="#080809">
+
+<title>Pixel — Reserve</title>
+
+<style>
+/* =========================================================
+   PIXEL RESERVE
+   ========================================================= */
+
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+:root{
+  color-scheme:dark;
+  --bg:#080809;
+  --surface:#161618;
+  --panel:#1d1d20;
+  --line:#28282c;
+  --text:#f4f4f5;
+  --muted:#8e8e96;
+  --accent:#e5cd9d;
+  --positive:#9bcfae;
+}
+
+body{
+  margin:0;
+  min-height:100dvh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,
+    "Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior-x:none;
+}
+
+button,input,select{
+  font:inherit;
+}
+
+button{
+  color:inherit;
+  background:none;
+  border:0;
+  padding:0;
+  cursor:pointer;
+}
+
+button:active{
+  transform:scale(.975);
+}
+
+button:disabled{
+  opacity:.34;
+  cursor:not-allowed;
+}
+
+button:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:5px;
+}
+
+svg{
+  width:21px;
+  height:21px;
+  stroke:currentColor;
+  stroke-width:1.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  fill:none;
+}
+
+h1,h2,h3,p{
+  margin:0;
+}
+
+h1{
+  font-size:32px;
+  letter-spacing:-1.5px;
+  font-weight:500;
+}
+
+h2{
+  font-size:19px;
+  font-weight:500;
+  letter-spacing:-.65px;
+}
+
+h3{
+  font-size:15px;
+  font-weight:500;
+  letter-spacing:-.3px;
+}
+
+small{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+}
+
+.muted{
+  color:var(--muted);
+}
+
+.positive{
+  color:var(--positive);
+}
+
+.gold-text{
+  color:#e6cb98;
+}
+
+.mono{
+  font-family:"SFMono-Regular",Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+}
+
+.app{
+  width:min(100%,610px);
+  margin:auto;
+  padding:
+    max(24px,env(safe-area-inset-top))
+    22px
+    125px;
+  overflow:hidden;
+}
+
+.page{
+  animation:arrive .26s ease;
+}
+
+@keyframes arrive{
+  from{
+    opacity:0;
+    transform:translateY(6px);
+  }
+}
+
+.top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:42px;
+  margin-bottom:24px;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:21px;
+  font-weight:600;
+  letter-spacing:-1px;
+}
+
+.brand svg,
+.pixel-mark{
+  fill:currentColor;
+  stroke:none;
+  width:31px;
+  height:31px;
+}
+
+.tools{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+
+.round{
+  width:40px;
+  height:40px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:#1a1a1d;
+}
+
+.round svg{
+  width:19px;
+  height:19px;
+}
+
+.back{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:14px;
+  color:#c2c2c8;
+}
+
+.balance-pill{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  border:1px solid #29292d;
+  background:#19191c;
+  padding:11px 14px;
+  border-radius:24px;
+  font-size:12px;
+}
+
+.balance-pill i{
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#fff0c3,#987138);
+}
+
+.page-heading{
+  margin-bottom:23px;
+}
+
+.page-heading p{
+  color:var(--muted);
+  margin-top:8px;
+  font-size:13px;
+  line-height:1.6;
+}
+
+.section{
+  margin-top:31px;
+}
+
+.section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:15px;
+  gap:10px;
+}
+
+.link{
+  color:#92929b;
+  font-size:13px;
+}
+
+.label{
+  color:#85858d;
+  text-transform:uppercase;
+  font-size:10px;
+  font-weight:500;
+  letter-spacing:1.4px;
+  margin:24px 0 13px;
+}
+
+/* =========================================================
+   HOME
+   ========================================================= */
+
+.balance{
+  text-align:center;
+  margin-top:33px;
+}
+
+.balance-note{
+  font-size:13px;
+  color:var(--muted);
+}
+
+.balance-number{
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:9px;
+  margin:8px 0;
+}
+
+.balance-number strong{
+  font-size:clamp(41px,11vw,58px);
+  font-weight:500;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-3px;
+}
+
+.balance-number span{
+  color:#99999f;
+  font-size:16px;
+}
+
+.stage{
+  position:relative;
+  height:clamp(246px,68vw,334px);
+  margin:12px -22px 0;
+  overflow:hidden;
+  user-select:none;
+  touch-action:pan-y;
+  perspective:1000px;
+}
+
+.stage::before{
+  content:"";
+  position:absolute;
+  inset:10% 12%;
+  background:radial-gradient(
+    ellipse,
+    var(--glow,#cb9d5c46),
+    transparent 69%
+  );
+  filter:blur(32px);
+  opacity:.38;
+}
+
+.stage::after{
+  content:"";
+  position:absolute;
+  bottom:8%;
+  left:27%;
+  width:46%;
+  height:8%;
+  border-radius:50%;
+  background:#000;
+  filter:blur(14px);
+}
+
+.hero-coin{
+  position:absolute;
+  top:48%;
+  left:50%;
+  width:min(66vw,310px);
+  aspect-ratio:1;
+  transition:transform .5s cubic-bezier(.2,.8,.2,1);
+  transform-style:preserve-3d;
+}
+
+.hero-coin img{
+  width:100%;
+  display:block;
+  pointer-events:none;
+  filter:drop-shadow(0 16px 13px #000b);
+}
+
+.hero-coin.center{
+  z-index:5;
+}
+
+.hero-coin.center img{
+  animation:float 5.2s ease-in-out infinite;
+}
+
+@keyframes float{
+  50%{
+    translate:0 -5px;
+    rotate:1deg;
+  }
+}
+
+.hero-coin.center::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(
+    112deg,
+    transparent 36%,
+    #ffffff06 42%,
+    #ffffff3d 48%,
+    #ffffff13 52%,
+    transparent 61%
+  );
+  background-size:340% 100%;
+  mix-blend-mode:screen;
+  mask-image:var(--mask);
+  -webkit-mask-image:var(--mask);
+  mask-size:100% 100%;
+  -webkit-mask-size:100% 100%;
+  animation:
+    coinLight 7s ease-in-out infinite,
+    float 5.2s ease-in-out infinite;
+  pointer-events:none;
+}
+
+@keyframes coinLight{
+  0%,18%{background-position:100% 0}
+  58%,100%{background-position:0 0}
+}
+
+.coin-description{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.coin-description h2{
+  font-size:24px;
+  letter-spacing:-.9px;
+  margin-bottom:7px;
+}
+
+.coin-description small{
+  font-size:13px;
+}
+
+.coin-description em{
+  color:var(--accent);
+  font-style:normal;
+}
+
+.chevron{
+  color:#818189;
+  padding:13px;
+}
+
+.dots{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:6px;
+  max-width:340px;
+  margin:18px auto 24px;
+}
+
+.dot{
+  width:5px;
+  height:5px;
+  background:#38383d;
+  border-radius:20px;
+  transition:width .22s ease,background .22s ease;
+}
+
+.dot.is-extra{
+  background:#4a4332;
+}
+
+.dot.is-sep{
+  margin-left:8px;
+}
+
+.dot.active{
+  width:17px;
+  background:var(--accent);
+}
+
+.hero-slot{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  will-change:transform,opacity;
+}
+
+.hero-slot .hero-coin{
+  position:relative;
+  inset:auto;
+  top:auto;
+  left:auto;
+  margin:0;
+  transform:none;
+}
+
+.hero-slot:not(.is-3d) .hero-coin.center{
+  animation:heroUniformSway 5.4s ease-in-out infinite;
+}
+
+.hero-slot:not(.is-3d) .hero-coin.center img{
+  animation:none;
+}
+
+.hero-slot:not(.is-3d) .hero-coin.center::after{
+  animation:coinLight 7s ease-in-out infinite;
+}
+
+@keyframes heroUniformSway{
+  0%,100%{transform:translateY(0px) rotateY(0deg) rotateX(0deg);}
+  25%{transform:translateY(-6px) rotateY(11.5deg) rotateX(2deg);}
+  50%{transform:translateY(0px) rotateY(0deg) rotateX(0deg);}
+  75%{transform:translateY(6px) rotateY(-11.5deg) rotateX(-2deg);}
+}
+
+.hero-slot.is-3d .hero-coin{
+  width:100%;
+  height:100%;
+  max-width:none;
+  aspect-ratio:auto;
+  background:transparent;
+}
+
+.hero-slot.is-3d .hero-coin::after{
+  display:none;
+}
+
+.home-3d-canvas{
+  width:100%;
+  height:100%;
+  background:transparent;
+  pointer-events:none;
+}
+
+.home-3d-canvas canvas{
+  display:block;
+  width:100%;
+  height:100%;
+  background:transparent!important;
+  pointer-events:none;
+}
+
+.home-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:2px 8px;
+  border-radius:999px;
+  background:#1f1c16;
+  border:1px solid #e5cd9d44;
+  color:var(--accent);
+  font-size:10px;
+  letter-spacing:.4px;
+  vertical-align:middle;
+  margin-left:6px;
+}
+
+.home-bar-toggle{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin:0 auto 14px;
+  padding:6px 14px;
+  border-radius:999px;
+  background:#161618;
+  border:1px solid #2e2e33;
+  color:var(--accent);
+  font-size:11px;
+  letter-spacing:.2px;
+}
+
+@keyframes coinSlideOutLeft{
+  from{opacity:1;transform:translateX(0) rotateY(0deg) scale(1);}
+  to{opacity:0;transform:translateX(-48%) rotateY(-22deg) scale(.86);}
+}
+
+@keyframes coinSlideOutRight{
+  from{opacity:1;transform:translateX(0) rotateY(0deg) scale(1);}
+  to{opacity:0;transform:translateX(48%) rotateY(22deg) scale(.86);}
+}
+
+@keyframes coinSlideInRight{
+  from{opacity:0;transform:translateX(48%) rotateY(22deg) scale(.86);}
+  to{opacity:1;transform:translateX(0) rotateY(0deg) scale(1);}
+}
+
+@keyframes coinSlideInLeft{
+  from{opacity:0;transform:translateX(-48%) rotateY(-22deg) scale(.86);}
+  to{opacity:1;transform:translateX(0) rotateY(0deg) scale(1);}
+}
+
+.hero-slot.out-left{animation:coinSlideOutLeft .32s cubic-bezier(.32,0,.67,0) forwards;}
+.hero-slot.out-right{animation:coinSlideOutRight .32s cubic-bezier(.32,0,.67,0) forwards;}
+.hero-slot.in-right{animation:coinSlideInRight .42s cubic-bezier(.22,1,.36,1) forwards;}
+.hero-slot.in-left{animation:coinSlideInLeft .42s cubic-bezier(.22,1,.36,1) forwards;}
+
+.actions{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+}
+
+.action{
+  min-height:53px;
+  border-radius:17px;
+  background:#1b1b1e;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  font-size:14px;
+}
+
+.action svg{
+  width:18px;
+  height:18px;
+}
+
+.primary,
+.secondary{
+  display:block;
+  width:100%;
+  min-height:53px;
+  padding:15px;
+  border-radius:17px;
+  margin-top:12px;
+  font-size:14px;
+  font-weight:500;
+}
+
+.action.primary,
+.primary{
+  background:#f2f2f3;
+  color:#101012;
+}
+
+.action.primary{
+  margin:0;
+  display:flex;
+}
+
+.secondary{
+  background:#222225;
+  color:#ededee;
+}
+
+/* =========================================================
+   MEMBERSHIP CARDS
+   ========================================================= */
+
+.card-stage{
+  position:relative;
+  perspective:1100px;
+  margin:0 auto;
+  width:100%;
+}
+
+.member-card{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  display:block;
+  width:100%;
+  aspect-ratio:1.586;
+  border-radius:24px;
+  padding:6%;
+  text-align:left;
+  transform-style:preserve-3d;
+  transform:
+    rotateX(var(--rx,0deg))
+    rotateY(var(--ry,0deg));
+  transition:transform .28s ease-out;
+  container-type:inline-size;
+  box-shadow:
+    0 18px 34px #0006,
+    inset 0 1px 1px #ffffff38,
+    inset 0 -1px 1px #0008;
+}
+
+.member-card.plastic{
+  color:#e2e6ee;
+  border:1px solid #60646e;
+  background:
+    radial-gradient(
+      ellipse at 80% 5%,
+      #7b89975c,
+      transparent 60%
+    ),
+    linear-gradient(
+      125deg,
+      #383e47,
+      #242934 47%,
+      #161b22
+    );
+}
+
+.member-card.gold{
+  color:#44301a;
+  border:1px solid #ebd9ad;
+  background:
+    repeating-linear-gradient(
+      97deg,
+      transparent 0 1px,
+      #fff2 1px 1.3px,
+      transparent 1.3px 3px
+    ),
+    linear-gradient(
+      115deg,
+      #9b743c,
+      #e7cf9c 26%,
+      #fae7bd 43%,
+      #c6a069 69%,
+      #e9d3a1
+    );
+}
+
+.member-card.carbon{
+  color:#e8eaed;
+  border:1px solid #4c5056;
+  background:
+    linear-gradient(
+      130deg,
+      #ffffff0e,
+      transparent 42%,
+      #0004
+    ),
+    repeating-conic-gradient(
+      #2a2c30 0 25%,
+      #181a1e 0 50%
+    ) 0 0 / 8px 8px;
+}
+
+.member-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:
+    radial-gradient(
+      circle at var(--mx,32%) var(--my,15%),
+      #ffffff23,
+      transparent 50%
+    ),
+    linear-gradient(
+      115deg,
+      transparent 35%,
+      #ffffff06 41%,
+      #ffffff34 47%,
+      #ffffff0a 55%,
+      transparent 65%
+    );
+  background-size:100% 100%,300% 100%;
+  animation:cardLight 8s ease-in-out infinite;
+  pointer-events:none;
+}
+
+@keyframes cardLight{
+  0%,17%{
+    background-position:0 0,110% 0;
+  }
+  65%,100%{
+    background-position:0 0,-10% 0;
+  }
+}
+
+.member-card::after{
+  content:"";
+  position:absolute;
+  inset:4px;
+  border-radius:20px;
+  border:1px solid #ffffff0c;
+  pointer-events:none;
+}
+
+.card-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.card-brand{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-weight:600;
+  font-size:5.5cqw;
+  letter-spacing:-.35cqw;
+}
+
+.card-brand svg{
+  width:7.5cqw;
+  height:7.5cqw;
+  fill:currentColor;
+  stroke:none;
+}
+
+.card-tier{
+  text-transform:uppercase;
+  font-size:3cqw;
+  letter-spacing:.65cqw;
+  font-weight:500;
+}
+
+.card-chip{
+  position:absolute;
+  top:36%;
+  left:6%;
+  width:13%;
+  aspect-ratio:1.25;
+  border:1px solid #0004;
+  border-radius:18%;
+  overflow:hidden;
+  background:linear-gradient(
+    125deg,
+    #a58c59,
+    #f2dfa9,
+    #c2a66b,
+    #e9d4a3
+  );
+  box-shadow:
+    inset 0 1px 2px #fff8,
+    0 1px 1px #0003;
+}
+
+.card-chip::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 30%,
+      #49391c85 30% 32%,
+      transparent 32% 68%,
+      #49391c85 68% 70%,
+      transparent 70%
+    ),
+    linear-gradient(
+      transparent 32%,
+      #49391c85 32% 34%,
+      transparent 34% 66%,
+      #49391c85 66% 68%,
+      transparent 68%
+    );
+}
+
+.card-chip::after{
+  content:"";
+  position:absolute;
+  inset:23% 27%;
+  border:1px solid #64523090;
+  border-radius:25%;
+  background:#c6ad75;
+}
+
+.card-insignia{
+  position:absolute;
+  right:8%;
+  top:23%;
+  width:32%;
+  opacity:.08;
+  transform:rotate(-12deg);
+}
+
+.card-insignia svg{
+  width:100%;
+  height:auto;
+  stroke:none;
+  fill:currentColor;
+}
+
+.card-security{
+  position:absolute;
+  width:9%;
+  height:54%;
+  right:6%;
+  top:24%;
+  border-radius:5px;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      #ffffff15 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(
+      160deg,
+      #c6a5ef,
+      #86e2d2,
+      #f5d6a0,
+      #a5a3e9,
+      #ea9cc4
+    );
+  background-size:100% 100%,100% 300%;
+  animation:hologram 5s ease-in-out infinite;
+  opacity:.77;
+}
+
+@keyframes hologram{
+  50%{
+    background-position:0 0,0 100%;
+  }
+}
+
+.card-number{
+  position:absolute;
+  left:6%;
+  bottom:23%;
+  font-family:"SFMono-Regular",Consolas,monospace;
+  font-size:4.3cqw;
+  letter-spacing:.45cqw;
+  font-weight:400;
+}
+
+.card-bottom{
+  position:absolute;
+  bottom:8%;
+  left:6%;
+  right:6%;
+  display:flex;
+  justify-content:space-between;
+  font-size:2.7cqw;
+  letter-spacing:.35cqw;
+  text-transform:uppercase;
+}
+
+.card-footer{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:15px 2px 0;
+  gap:12px;
+}
+
+.card-footer h3{
+  margin-bottom:5px;
+}
+
+.card-footer strong{
+  font-size:16px;
+  font-weight:500;
+}
+
+.home-pass{
+  background:#151517;
+  border:1px solid #232326;
+  width:100%;
+  text-align:left;
+  display:flex;
+  gap:14px;
+  align-items:center;
+  border-radius:23px;
+  padding:13px;
+}
+
+.home-pass .card-stage{
+  width:37%;
+  flex-shrink:0;
+}
+
+.home-pass .member-card{
+  border-radius:10px;
+  box-shadow:0 5px 9px #0005;
+}
+
+.home-pass .member-card::after{
+  border-radius:8px;
+}
+
+.home-pass .summary{
+  flex:1;
+  min-width:0;
+}
+
+.home-pass h3{
+  margin-bottom:5px;
+}
+
+.home-pass .arrow{
+  color:#73737b;
+}
+
+.home-pass .arrow svg{
+  width:16px;
+}
+
+.progress{
+  height:5px;
+  background:#303034;
+  border-radius:10px;
+  overflow:hidden;
+  margin:12px 0 6px;
+}
+
+.progress i{
+  display:block;
+  height:100%;
+  background:var(--accent);
+  border-radius:10px;
+  transition:width .4s;
+}
+
+.progress.danger i{
+  background:#e1a379;
+}
+
+.pass-price{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  margin:24px 0 12px;
+}
+
+.pass-price strong{
+  font-size:27px;
+  font-weight:500;
+  letter-spacing:-1px;
+}
+
+/* =========================================================
+   STORAGE TRAYS
+   ========================================================= */
+
+.tray{
+  position:relative;
+  padding:15px;
+  border:1px solid #323236;
+  border-radius:27px;
+  background:
+    linear-gradient(
+      145deg,
+      #27272b,
+      #171719 60%,
+      #202023
+    );
+  box-shadow:
+    inset 0 1px 1px #ffffff0c,
+    0 8px 20px #0004;
+}
+
+.tray-inner{
+  background:
+    radial-gradient(
+      ellipse at 30% 0,
+      #222329,
+      #121316 70%
+    );
+  padding:11px;
+  border-radius:18px;
+  box-shadow:
+    inset 0 3px 8px #0009,
+    inset 0 0 0 1px #0006;
+}
+
+.tray-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:3px 3px 15px;
+}
+
+.tray-head span{
+  color:#a2a4aa;
+  font-size:10px;
+  letter-spacing:1.4px;
+  text-transform:uppercase;
+}
+
+.tray-head small{
+  font-size:10px;
+}
+
+.coin-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+}
+
+.tray-slot{
+  display:block;
+  position:relative;
+  border-radius:15px;
+  padding:9px 3px 12px;
+  min-width:0;
+  text-align:center;
+  background:
+    radial-gradient(
+      ellipse at 50% 33%,
+      #1d1e23,
+      #0d0e11 83%
+    );
+  box-shadow:
+    inset 0 3px 8px #000d,
+    0 1px 1px #ffffff0b;
+}
+
+.tray-slot.empty-slot{
+  opacity:.34;
+}
+
+.coin-pile{
+  aspect-ratio:1;
+  position:relative;
+  width:96%;
+  margin:auto;
+  perspective:450px;
+  filter:drop-shadow(0 8px 5px #0009);
+}
+
+.coin-pile img{
+  position:absolute;
+  width:100%;
+  left:0;
+  top:0;
+  pointer-events:none;
+  transform:
+    translateY(var(--offset))
+    rotateX(25deg)
+    rotateZ(-8deg);
+}
+
+.tray-slot h3{
+  font-size:11px;
+  margin:5px 0;
+  overflow-wrap:anywhere;
+}
+
+.tray-slot small{
+  font-size:10px;
+  font-variant-numeric:tabular-nums;
+}
+
+.tray-slot strong{
+  display:block;
+  font-size:13px;
+  font-weight:500;
+  margin-top:3px;
+}
+
+.tray-foot{
+  display:flex;
+  justify-content:space-between;
+  margin:15px 3px 2px;
+  color:#8b8b94;
+  font-size:11px;
+}
+
+.storage-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+
+.storage-item{
+  min-width:0;
+  background:#111215;
+  border-radius:17px;
+  box-shadow:inset 0 3px 9px #000b;
+  padding:8px 10px 15px;
+  text-align:left;
+}
+
+.storage-item img{
+  width:100%;
+  display:block;
+  filter:drop-shadow(0 8px 7px #000a);
+}
+
+.storage-item h3{
+  font-size:13px;
+  margin:3px 0 5px;
+}
+
+.storage-item strong{
+  font-size:14px;
+  font-weight:500;
+}
+
+.capacity{
+  margin-top:14px;
+  background:#151517;
+  border:1px solid #222226;
+  border-radius:19px;
+  padding:15px;
+}
+
+.capacity-line{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:13px;
+  gap:10px;
+}
+
+.capacity-line small{
+  font-variant-numeric:tabular-nums;
+}
+
+/* =========================================================
+   GENERAL PRODUCT UI
+   ========================================================= */
+
+.tabs{
+  display:flex;
+  gap:3px;
+  padding:4px;
+  border-radius:15px;
+  background:#19191c;
+  margin:15px 0 19px;
+}
+
+.tabs button{
+  flex:1;
+  border-radius:11px;
+  padding:12px 3px;
+  color:#92929b;
+  font-size:12px;
+  white-space:nowrap;
+}
+
+.tabs button.active{
+  background:#343438;
+  color:#fff;
+}
+
+.filters{
+  display:flex;
+  gap:8px;
+  overflow:auto;
+  scrollbar-width:none;
+  margin-bottom:18px;
+}
+
+.filters::-webkit-scrollbar{
+  display:none;
+}
+
+.filter{
+  flex-shrink:0;
+  border-radius:30px;
+  border:1px solid #29292e;
+  padding:9px 14px;
+  font-size:12px;
+  color:#9898a0;
+}
+
+.filter.active{
+  background:#efeff1;
+  border-color:#efeff1;
+  color:#111;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+}
+
+.product{
+  min-width:0;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(
+      ellipse at 50% 30%,
+      #27272c,
+      #151517 72%
+    );
+  border:1px solid #232327;
+  padding:8px 12px 15px;
+  border-radius:22px;
+  text-align:left;
+}
+
+.product img{
+  display:block;
+  width:100%;
+  aspect-ratio:1;
+  object-fit:contain;
+  transition:transform .35s ease;
+  filter:drop-shadow(0 9px 8px #0007);
+}
+
+.product:hover img{
+  transform:translateY(-3px) scale(1.035);
+}
+
+.product h3{
+  font-size:14px;
+  margin:2px 0 6px;
+  overflow-wrap:anywhere;
+}
+
+.product .desc{
+  color:#85858e;
+  min-height:31px;
+  font-size:11px;
+  line-height:1.45;
+}
+
+.price{
+  margin-top:13px;
+  font-size:13px;
+  font-weight:500;
+}
+
+.price small{
+  font-size:10px;
+}
+
+.badge{
+  position:absolute;
+  z-index:2;
+  top:12px;
+  right:12px;
+  background:#09090bba;
+  border:1px solid #ffffff12;
+  padding:6px 9px;
+  border-radius:20px;
+  font-size:10px;
+  color:#bfc0c8;
+}
+
+.object-preview{
+  position:relative;
+  width:100%;
+  height:clamp(250px,67vw,340px);
+  border-radius:30px;
+  display:grid;
+  place-items:center;
+  perspective:950px;
+  background:radial-gradient(
+    ellipse at 50% 45%,
+    #28282d,
+    transparent 69%
+  );
+  overflow:hidden;
+  touch-action:pan-y;
+}
+
+.object-preview img{
+  width:min(81%,310px);
+  object-fit:contain;
+  filter:drop-shadow(0 20px 16px #000a);
+  animation:objectFloat 5s ease-in-out infinite;
+  pointer-events:none;
+}
+
+@keyframes objectFloat{
+  50%{
+    translate:0 -6px;
+    rotate:1.5deg;
+  }
+}
+
+.detail-title{
+  text-align:center;
+  margin:7px 0 24px;
+}
+
+.detail-title h1{
+  font-size:27px;
+  letter-spacing:-1px;
+}
+
+.detail-title p{
+  color:var(--muted);
+  font-size:13px;
+  margin-top:9px;
+}
+
+.specs{
+  background:#171719;
+  border-radius:19px;
+  border:1px solid #222225;
+  padding:3px 15px;
+}
+
+.spec{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  padding:13px 0;
+  min-height:45px;
+  border-bottom:1px solid #27272b;
+  font-size:12px;
+}
+
+.spec:last-child{
+  border-bottom:none;
+}
+
+.spec span:first-child{
+  color:var(--muted);
+  flex-shrink:0;
+}
+
+.spec span:last-child{
+  text-align:right;
+  line-height:1.5;
+}
+
+input,select{
+  width:100%;
+  border:1px solid #303034;
+  background:#202023;
+  color:white;
+  border-radius:16px;
+  padding:17px;
+  min-width:0;
+  outline:none;
+}
+
+input:focus,select:focus{
+  border-color:#777780;
+}
+
+.field{
+  margin:15px 0;
+}
+
+.field label{
+  display:block;
+  margin:0 0 8px 4px;
+  color:#92929b;
+  font-size:12px;
+}
+
+.quantity{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:12px 0;
+}
+
+.quantity button{
+  width:52px;
+  height:55px;
+  background:#222225;
+  border-radius:16px;
+  font-size:24px;
+  flex-shrink:0;
+}
+
+.quantity input{
+  text-align:center;
+  font-size:20px;
+  height:55px;
+  appearance:textfield;
+}
+
+input::-webkit-inner-spin-button{
+  appearance:none;
+}
+
+.presets{
+  display:flex;
+  gap:8px;
+  margin:12px 0 20px;
+}
+
+.presets button{
+  flex:1;
+  background:#1d1d20;
+  border-radius:12px;
+  padding:11px 3px;
+  font-size:12px;
+  color:#c4c4cb;
+}
+
+.list-row{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  border-bottom:1px solid #212124;
+  min-height:68px;
+  padding:10px 0;
+  width:100%;
+  text-align:left;
+}
+
+.list-row img{
+  width:50px;
+  height:50px;
+  object-fit:contain;
+}
+
+.list-body{
+  flex:1;
+  min-width:0;
+}
+
+.list-body h3{
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+
+.list-body small{
+  font-size:11px;
+  display:block;
+  margin-top:5px;
+}
+
+.list-value{
+  font-size:13px;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+
+/* =========================================================
+   GARAGE
+   ========================================================= */
+
+.vehicle{
+  background:#151517;
+  border:1px solid #242427;
+  padding:17px;
+  border-radius:25px;
+  margin-bottom:16px;
+}
+
+.vehicle-art{
+  display:grid;
+  place-items:center;
+  min-height:160px;
+  margin:10px 0;
+  background:radial-gradient(
+    ellipse at 50% 60%,
+    #303036,
+    transparent 70%
+  );
+}
+
+.vehicle-art svg{
+  width:100%;
+  height:auto;
+  stroke:none;
+}
+
+.vehicle-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+
+/* =========================================================
+   ARCADE
+   ========================================================= */
+
+.session-overview{
+  background:#151517;
+  border:1px solid #252529;
+  padding:18px;
+  border-radius:22px;
+  margin:18px 0;
+}
+
+.session-number{
+  display:flex;
+  align-items:baseline;
+  gap:9px;
+  margin:9px 0 15px;
+}
+
+.session-number strong{
+  font-weight:500;
+  font-size:39px;
+  letter-spacing:-2px;
+}
+
+.session-meter{
+  display:flex;
+  gap:4px;
+  margin:16px 0;
+}
+
+.session-meter i{
+  flex:1;
+  height:7px;
+  border-radius:5px;
+  background:#303035;
+}
+
+.session-meter i.free{
+  background:#e4d0a3;
+}
+
+.session-meter i.used{
+  background:#49494f;
+}
+
+.session-meter i.paid{
+  background:#747f90;
+}
+
+.server{
+  display:block;
+  width:100%;
+  position:relative;
+  overflow:hidden;
+  padding:19px;
+  min-height:148px;
+  border:1px solid #2b2b2f;
+  background:#161619;
+  border-radius:24px;
+  margin-bottom:13px;
+  text-align:left;
+}
+
+.server.gold{
+  background:linear-gradient(125deg,#282216,#181614);
+  border-color:#433925;
+}
+
+.server.carbon{
+  background:
+    linear-gradient(125deg,#25272cbd,#0d0f13e8),
+    repeating-conic-gradient(
+      #383a3e 0 25%,
+      #141518 0 50%
+    ) 0 0 / 8px 8px;
+}
+
+.server h2{
+  font-size:22px;
+  margin:8px 0;
+}
+
+.server p{
+  color:#92929a;
+  font-size:12px;
+  line-height:1.6;
+  max-width:70%;
+}
+
+.server-bottom{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:20px;
+  font-size:13px;
+}
+
+.server .track{
+  position:absolute;
+  width:38%;
+  height:75%;
+  right:4%;
+  top:12%;
+  opacity:.16;
+  transform:rotate(-16deg);
+}
+
+.server.locked{
+  opacity:.55;
+}
+
+.arcade-game{
+  width:100%;
+  position:relative;
+  border:1px solid #34343a;
+  background:#101215;
+  border-radius:24px;
+  overflow:hidden;
+}
+
+#gameCanvas{
+  display:block;
+  width:100%;
+  aspect-ratio:4/5;
+  touch-action:none;
+}
+
+.controls{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:16px;
+}
+
+.controls button{
+  height:65px;
+  border-radius:19px;
+  background:#222225;
+  display:grid;
+  place-items:center;
+  touch-action:manipulation;
+}
+
+.controls svg{
+  width:26px;
+  height:26px;
+}
+
+.game-stats{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:15px;
+  gap:8px;
+}
+
+.game-stats span{
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+
+.navigation{
+  position:fixed;
+  left:50%;
+  transform:translateX(-50%);
+  bottom:0;
+  width:min(100%,610px);
+  z-index:50;
+  background:linear-gradient(transparent,#080809 29%);
+  padding:
+    25px 17px
+    max(16px,env(safe-area-inset-bottom));
+}
+
+.nav-inner{
+  display:flex;
+  padding:6px;
+  border-radius:24px;
+  background:#1a1a1dee;
+  border:1px solid #2b2b2f;
+  backdrop-filter:blur(24px);
+}
+
+.nav-item{
+  flex:1;
+  min-height:51px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  border-radius:17px;
+  font-size:10px;
+  color:#86868e;
+}
+
+.nav-item.active{
+  color:#f3f3f5;
+  background:#343438;
+}
+
+.nav-item svg{
+  width:20px;
+  height:20px;
+}
+
+dialog{
+  background:#161618;
+  border:1px solid #303034;
+  color:white;
+  border-radius:30px 30px 0 0;
+  padding:13px 23px max(32px,env(safe-area-inset-bottom));
+  width:min(100%,520px);
+  max-height:89dvh;
+  overflow-y:auto;
+  margin:auto auto 0;
+}
+
+dialog::backdrop{
+  background:#000a;
+  backdrop-filter:blur(8px);
+}
+
+.handle{
+  width:38px;
+  height:4px;
+  background:#46464b;
+  border-radius:10px;
+  margin:0 auto 24px;
+}
+
+.dialog-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:20px;
+}
+
+.dialog-title h2{
+  font-size:22px;
+}
+
+.note{
+  color:#8e8e97;
+  font-size:12px;
+  line-height:1.7;
+  margin:15px 0;
+}
+
+.error{
+  color:#ed9d98;
+  font-size:12px;
+  line-height:1.6;
+  text-align:center;
+  margin:12px 0;
+}
+
+.empty{
+  text-align:center;
+  color:#8a8a93;
+  line-height:1.8;
+  font-size:14px;
+  padding:46px 15px;
+}
+
+.demo{
+  font-size:11px;
+  color:#6d6d74;
+  line-height:1.6;
+  text-align:center;
+  margin:25px 0;
+}
+
+#toast{
+  position:fixed;
+  z-index:100;
+  left:50%;
+  bottom:110px;
+  padding:14px 21px;
+  border-radius:28px;
+  background:#f2f2f3;
+  color:#111;
+  font-size:13px;
+  white-space:nowrap;
+  transform:translate(-50%,15px);
+  opacity:0;
+  pointer-events:none;
+  transition:.28s;
+}
+
+#toast.show{
+  opacity:1;
+  transform:translate(-50%,0);
+}
+
+@media(min-width:530px){
+  .grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+
+  .storage-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+
+/* =========================================================
+   UNASSIGNED 3D ASSET LIBRARY (AUREX + PixelCoinVault)
+   ========================================================= */
+
+.assets-status{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 10px;
+  border-radius:999px;
+  background:#1a1a1d;
+  border:1px solid #2b2b2f;
+  color:var(--accent);
+  font-size:11px;
+  letter-spacing:.2px;
+  white-space:nowrap;
+}
+
+.assets-status::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--accent);
+}
+
+.assets-stage-wrap{
+  position:relative;
+  height:min(48dvh,420px);
+  min-height:290px;
+  border-radius:26px;
+  overflow:hidden;
+  background:#0b0b0d;
+  border:1px solid #28282c;
+  margin-top:16px;
+}
+
+.assets-canvas{
+  width:100%;
+  height:100%;
+}
+
+.assets-stage-hud{
+  position:absolute;
+  left:14px;
+  right:14px;
+  bottom:14px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:10px;
+  pointer-events:none;
+}
+
+.assets-stage-meta{
+  background:#0d0d10cc;
+  border:1px solid #2c2c31;
+  backdrop-filter:blur(12px);
+  padding:9px 13px;
+  border-radius:14px;
+  max-width:85%;
+}
+
+.assets-stage-meta .eyebrow{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.9px;
+  color:var(--accent);
+}
+
+.assets-stage-meta h3{
+  font-size:16px;
+  font-weight:500;
+  margin-top:2px;
+}
+
+.assets-stage-meta small{
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  margin-top:2px;
+  line-height:1.35;
+}
+
+.assets-stage-hint{
+  background:#0d0d10b8;
+  border:1px solid #26262a;
+  color:#8f8f99;
+  font-size:10px;
+  padding:5px 9px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+
+.assets-stage-fallback{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  height:100%;
+  padding:24px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  gap:12px;
+}
+
+.assets-swatch-lg{
+  width:104px;
+  height:104px;
+  border-radius:26px;
+  border:1px solid #ffffff22;
+}
+
+.assets-controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+
+.assets-ctrl{
+  flex:1;
+  min-width:74px;
+  padding:10px 12px;
+  border-radius:14px;
+  background:#161618;
+  border:1px solid #28282c;
+  font-size:12px;
+  color:#d6d6dc;
+  transition:background .15s,border-color .15s,color .15s;
+}
+
+.assets-ctrl.active{
+  background:#28251e;
+  border-color:#e5cd9d66;
+  color:var(--accent);
+}
+
+.assets-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(132px,1fr));
+  gap:10px;
+  margin-top:14px;
+}
+
+.asset-tile{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  text-align:left;
+  padding:11px;
+  border-radius:18px;
+  background:#141417;
+  border:1px solid #252529;
+  gap:9px;
+  transition:border-color .15s,background .15s;
+}
+
+.asset-tile.active{
+  background:#1d1c19;
+  border-color:var(--accent);
+}
+
+.asset-swatch{
+  width:100%;
+  aspect-ratio:16/10;
+  border-radius:11px;
+  border:1px solid #ffffff1a;
+  position:relative;
+  overflow:hidden;
+}
+
+.asset-swatch.is-coin{
+  aspect-ratio:1/1;
+  border-radius:50%;
+  width:62%;
+  margin:0 auto;
+}
+
+.asset-swatch.is-bar{
+  aspect-ratio:1/1.38;
+  width:50%;
+  margin:0 auto;
+  border-radius:8px;
+}
+
+.asset-tile-head{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+}
+
+.asset-src{
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:.7px;
+  color:#9c9ca6;
+}
+
+.asset-kind{
+  font-size:9px;
+  padding:2px 6px;
+  border-radius:999px;
+  background:#232327;
+  color:#c6c6ce;
+}
+
+.asset-tile strong{
+  font-size:12.5px;
+  font-weight:500;
+  line-height:1.2;
+}
+
+.asset-unassigned{
+  font-size:9.5px;
+  color:var(--accent);
+  opacity:.82;
+}
+
+.member-card.cobalt{
+  background:conic-gradient(from 30deg,#0a2468,#2d8cff,#071949,#54b8ff,#0a2468);
+  border-color:#54b8ff55;
+}
+
+.member-card.amber{
+  background:radial-gradient(circle at 22% 20%,#ff7b24 0%,#631904 52%,#0c0705 84%,#ff520d 100%);
+  border-color:#ff7b2466;
+}
+
+.member-card.jade{
+  background:radial-gradient(circle at 30% 30%,#6aeab0 0%,#1d7a50 52%,#0b3522 100%);
+  border-color:#7cf5bf55;
+}
+
+.member-card.bismuth{
+  background:linear-gradient(135deg,#27d3c3 0%,#7d5cff 38%,#e855a8 70%,#f5c962 100%);
+  border-color:#c8a6ff66;
+}
+
+.member-card.black-opal{
+  background:radial-gradient(circle at 30% 35%,#20ffc8 0%,#0b151e 44%,#8338ec 76%,#07090d 100%);
+  border-color:#5ce8c666;
+}
+
+.member-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  padding:2px 0 12px;
+  margin-bottom:4px;
+}
+
+.member-tabs button{
+  flex:0 0 auto;
+  padding:7px 12px;
+  border-radius:999px;
+  background:#17171a;
+  border:1px solid #29292e;
+  color:#a2a2ac;
+  font-size:12px;
+  white-space:nowrap;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+
+.member-tabs button i{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  display:inline-block;
+}
+
+.member-tabs button.active{
+  background:#f2f2f3;
+  border-color:#f2f2f3;
+  color:#101012;
+  font-weight:500;
+}
+
+.member-3d-wrap{
+  position:relative;
+  width:100%;
+  aspect-ratio:1.586;
+  border-radius:24px;
+  background:transparent;
+  border:none;
+  overflow:hidden;
+  margin:0 auto;
+  box-shadow:0 18px 34px #0006;
+}
+
+.member-3d-canvas{
+  width:100%;
+  height:100%;
+}
+
+.member-3d-canvas canvas{
+  display:block;
+  width:100%;
+  height:100%;
+  background:transparent!important;
+}
+
+.member-3d-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:8px 0 4px;
+}
+
+.member-3d-actions{
+  display:flex;
+  gap:6px;
+}
+
+.member-3d-btn{
+  padding:5px 11px;
+  border-radius:999px;
+  background:#17171b;
+  border:1px solid #303037;
+  color:#e4e4ea;
+  font-size:11px;
+}
+
+.member-3d-hint{
+  font-size:11px;
+  color:#8e8e98;
+}
+
+.member-tier-banner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:11px 14px;
+  border-radius:16px;
+  background:#141417;
+  border:1px solid #26262b;
+  margin:10px 0 4px;
+}
+
+.member-tier-banner small{
+  color:var(--muted);
+  font-size:11.5px;
+}
+
+.member-tier-badge{
+  padding:3px 9px;
+  border-radius:999px;
+  background:#23201a;
+  border:1px solid #e5cd9d44;
+  color:var(--accent);
+  font-size:10px;
+  white-space:nowrap;
+}
+
+@media(max-width:365px){
+
+  .app{
+    padding-inline:16px;
+  }
+
+  .action{
+    font-size:12px;
+    gap:4px;
+  }
+
+  .stage{
+    margin-inline:-16px;
+  }
+
+  .tray{
+    padding:10px;
+  }
+
+  .tray-inner{
+    padding:8px;
+  }
+
+  .coin-grid{
+    gap:7px;
+  }
+
+  .product{
+    padding-inline:10px;
+  }
+
+  .tabs button{
+    font-size:11px;
+  }
+
+  .nav-item{
+    font-size:9px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation:none!important;
+    transition:none!important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="app" id="app"></main>
+
+<nav class="navigation" id="navigation">
+  <div class="nav-inner" id="nav"></div>
+</nav>
+
+<dialog id="sheet">
+
+  <div class="handle"></div>
+
+  <div class="dialog-title">
+    <h2 id="sheetTitle"></h2>
+    <button class="round" id="closeSheet">×</button>
+  </div>
+
+  <div id="sheetContent"></div>
+
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   CONFIGURATION
+   ========================================================= */
+
+const $=id=>document.getElementById(id);
+
+const PI=Math.PI;
+const TAU=PI*2;
+
+const fmt=n=>Number(n).toLocaleString("en-US",{
+  maximumFractionDigits:2
+});
+
+const escapeHTML=s=>String(s).replace(
+  /[&<>"']/g,
+  c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]
+);
+
+const logo=`
+  <svg viewBox="0 0 28 28" class="pixel-mark">
+    <path d="
+      M3 2H17L23 8V14L17 20H11V14
+      H15L17 12V10L15 8H9V26H3Z
+      M13 22H19V26H13Z
+    "/>
+  </svg>
+`;
+
+const icons={
+  home:`<path d="M3 11L12 3L21 11V20H15V14H9V20H3Z"/>`,
+
+  vault:`<rect x="3" y="3" width="18" height="18" rx="4"/>
+         <circle cx="12" cy="12" r="4"/>
+         <path d="M12 8V6M12 16V18M8 12H6M16 12H18"/>`,
+
+  market:`<path d="M4 9L6 4H18L20 9M5 12V20H19V12"/>
+          <path d="M4 9A2.7 2.7 0 0 0 9.3 9
+          A2.7 2.7 0 0 0 14.7 9A2.7 2.7 0 0 0 20 9"/>`,
+
+  garage:`<path d="M3 12L6 6H18L21 12V18H3Z"/>
+          <path d="M3 12H21M6 15H8M16 15H18M5 18V20M19 18V20"/>`,
+
+  arcade:`<path d="M6 6H18Q21 6 22 16Q22 20 18 18L15 15H9L6 18Q2 20 2 16Q3 6 6 6Z"/>
+          <path d="M7 9V13M5 11H9M16 10H16.1M18 12H18.1"/>`,
+
+  assets:`<path d="M6 3H18L22 9L12 21L2 9Z"/>
+          <path d="M2 9H22M12 21L8.5 9L12 3L15.5 9Z"/>`,
+
+  eye:`<path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
+       <circle cx="12" cy="12" r="3"/>`,
+
+  hide:`<path d="M3 3L21 21M2 12Q6 19 12 19M8 6Q16 2 22 12M2 12L5 7"/>`,
+
+  left:`<path d="M15 5L8 12L15 19"/>`,
+
+  right:`<path d="M9 5L16 12L9 19"/>`,
+
+  plus:`<path d="M12 5V19M5 12H19"/>`,
+
+  exchange:`<path d="M4 7H20L16 3M20 17H4L8 21"/>`,
+
+  send:`<path d="M5 19L19 5M5 5H19V19"/>`,
+
+  more:`<circle cx="5" cy="12" r=".9"/>
+        <circle cx="12" cy="12" r=".9"/>
+        <circle cx="19" cy="12" r=".9"/>`,
+
+  lock:`<rect x="5" y="10" width="14" height="11" rx="3"/>
+        <path d="M8 10V7A4 4 0 0 1 16 7V10"/>`
+};
+
+const icon=name=>`
+  <svg viewBox="0 0 24 24">
+    ${icons[name]||""}
+  </svg>
+`;
+
+/* All subscription rules are defined here. */
+
+const TIERS=[
+
+  {
+    id:"plastic",
+    name:"Plastic",
+    price:0,
+    currency:50000,
+    kg:1000,
+    area:30,
+    paint:15,
+    kits:3,
+    cars:1,
+    free:5,
+    max:5,
+    allowance:50,
+    rank:0,
+    purchase:false,
+    finish:"Frosted polycarbonate",
+    dot:"#b8bdc7",
+    serverLabel:"Standard",
+    asset3d:null
+  },
+
+  {
+    id:"gold",
+    name:"Gold",
+    price:7.99,
+    currency:500000,
+    kg:10000,
+    area:300,
+    paint:150,
+    kits:30,
+    cars:8,
+    free:8,
+    max:20,
+    allowance:250,
+    rank:1,
+    purchase:true,
+    finish:"AUREX Radial Metal · Solar Gold",
+    dot:"#e5c365",
+    serverLabel:"Standard + Gold",
+    asset3d:"aurex-gold-card"
+  },
+
+  {
+    id:"carbon",
+    name:"Carbon",
+    price:12.99,
+    currency:1500000,
+    kg:35000,
+    area:900,
+    paint:450,
+    kits:90,
+    cars:18,
+    free:10,
+    max:28,
+    allowance:400,
+    rank:2,
+    purchase:true,
+    finish:"Carbon weave · Titanium",
+    dot:"#767d8a",
+    serverLabel:"All circuits",
+    asset3d:null
+  },
+
+  {
+    id:"cobalt",
+    name:"Cobalt",
+    price:16.99,
+    currency:3000000,
+    kg:60000,
+    area:1800,
+    paint:900,
+    kits:160,
+    cars:26,
+    free:12,
+    max:34,
+    allowance:550,
+    rank:3,
+    purchase:true,
+    finish:"Element 27 · Conical radial sunburst",
+    dot:"#2f8cff",
+    serverLabel:"All circuits",
+    asset3d:"vault-cobalt"
+  },
+
+  {
+    id:"amber",
+    name:"Amber",
+    price:21.99,
+    currency:5000000,
+    kg:100000,
+    area:3000,
+    paint:1500,
+    kits:300,
+    cars:38,
+    free:15,
+    max:40,
+    allowance:750,
+    rank:4,
+    purchase:true,
+    finish:"Volumetric GLSL fire · Ember core",
+    dot:"#ff6a1a",
+    serverLabel:"All circuits",
+    asset3d:"vault-amber"
+  },
+
+  {
+    id:"jade",
+    name:"Jade",
+    price:24.99,
+    currency:8000000,
+    kg:160000,
+    area:4500,
+    paint:2200,
+    kits:420,
+    cars:50,
+    free:18,
+    max:48,
+    allowance:1000,
+    rank:5,
+    purchase:true,
+    finish:"Imperial nephrite · 24K gold bevel",
+    dot:"#47e39c",
+    serverLabel:"All + Priority",
+    asset3d:"vault-jade-card"
+  },
+
+  {
+    id:"bismuth",
+    name:"Bismuth",
+    price:29.99,
+    currency:14000000,
+    kg:250000,
+    area:7500,
+    paint:3600,
+    kits:650,
+    cars:75,
+    free:22,
+    max:60,
+    allowance:1500,
+    rank:6,
+    purchase:true,
+    finish:"Element 83 · Stepped hopper thin-film",
+    dot:"#b48bff",
+    serverLabel:"All + Priority",
+    asset3d:"vault-bismuth"
+  },
+
+  {
+    id:"black-opal",
+    name:"Black Opal",
+    price:39.99,
+    currency:25000000,
+    kg:500000,
+    area:14000,
+    paint:6500,
+    kits:1000,
+    cars:120,
+    free:30,
+    max:80,
+    allowance:2500,
+    rank:7,
+    purchase:true,
+    finish:"Sovereign silica · Play-of-color fire",
+    dot:"#28f5d6",
+    serverLabel:"All + Founder",
+    asset3d:"vault-black-opal"
+  }
+
+];
+
+const SERVERS=[
+
+  {
+    name:"Standard",
+    map:"Harbour Circuit",
+    description:"Wide lanes and introductory traffic.",
+    rank:0,
+    entry:25,
+    speed:175,
+    interval:1.5,
+    duration:25,
+    color:"#98aec5"
+  },
+
+  {
+    name:"Gold",
+    map:"Midnight Boulevard",
+    description:"Faster traffic and tighter timing.",
+    rank:1,
+    entry:100,
+    speed:235,
+    interval:1.05,
+    duration:35,
+    color:"#d7b77c"
+  },
+
+  {
+    name:"Carbon",
+    map:"Apex International",
+    description:"High-speed competition circuit.",
+    rank:2,
+    entry:250,
+    speed:300,
+    interval:.83,
+    duration:45,
+    color:"#9b91cd"
+  }
+
+];
+
+/* =========================================================
+   COINS
+   ========================================================= */
+
+const COINS=[
+
+  ["Copper",1,"hex",
+    "#422019","#ac6651","#ffd8c6","#ce8d78",
+    "Cu 999","29.60 g","14 JAN 2025","CU-2501-A04"],
+
+  ["Silver",10,"hex",
+    "#292d35","#939ba6","#ffffff","#cbd1d9",
+    "Ag 999","31.10 g","22 FEB 2025","AG-2502-B12"],
+
+  ["Jade",50,"jade",
+    "#042c21","#21815a","#b9e9c4","#57ae86",
+    "Nephrite · Silver collar","24.80 g",
+    "08 MAR 2025","JD-2503-C06"],
+
+  ["Gold",100,"round",
+    "#42240c","#b38443","#fff1bb","#e8c477",
+    "Au 999.9","31.103 g","17 APR 2025","AU-2504-D01"],
+
+  ["Sapphire",250,"gem",
+    "#071b40","#255498","#c3e4ff","#5791d8",
+    "Sapphire · Ag 925","27.40 g",
+    "06 MAY 2025","SA-2505-E09"],
+
+  ["Ruby",500,"gem",
+    "#330714","#9d2542","#ffd2cc","#d95670",
+    "Ruby · Ag 925","27.70 g",
+    "19 JUN 2025","RB-2506-F02"],
+
+  ["Rhodium",1000,"hex",
+    "#282e35","#a3afb8","#ffffff","#d4dce5",
+    "Rhodium-plated silver","38.00 g",
+    "11 JUL 2025","RH-2507-G03"],
+
+  ["Iridium",2500,"holo",
+    "#282336","#857a9c","#f1dcff","#9fc0c3",
+    "Interference PVD","26.70 g",
+    "24 AUG 2025","IR-2508-H11"],
+
+  ["Osmium",5000,"hex",
+    "#142333","#57738d","#e6f5ff","#91b0c4",
+    "Crystalline insert","41.20 g",
+    "09 SEP 2025","OS-2509-J07"],
+
+  ["Diamond",10000,"gem",
+    "#354051","#a5bbce","#ffffff","#d3e8f5",
+    "Diamond · Pt 950","42.30 g",
+    "16 OCT 2025","DI-2510-K01"],
+
+  ["Black Opal",25000,"opal",
+    "#070d17","#24394c","#a8ecd6","#51798e",
+    "Opal · Pt 950","35.90 g",
+    "21 NOV 2025","OP-2511-L04"],
+
+  ["Imperial Jade",50000,"jade",
+    "#021b13","#095d3f","#f9e3a9","#39a179",
+    "Jadeite · Au 999.9","40.50 g",
+    "12 DEC 2025","IJ-2512-M01"]
+
+].map((a,i)=>({
+
+  index:i,
+  name:a[0],
+  value:a[1],
+  shape:a[2],
+  dark:a[3],
+  mid:a[4],
+  light:a[5],
+  metal:a[6],
+  composition:a[7],
+  mass:a[8],
+  date:a[9],
+  lot:a[10],
+
+  facility:[
+    "PX–01 / Sheffield",
+    "PX–02 / Zürich",
+    "PX–03 / Osaka",
+    "PX–04 / Munich"
+  ][i%4]
+
+}));
+
+/* =========================================================
+   MATERIALS & FINISHES
+   ========================================================= */
+
+const MATERIALS=[
+
+  ["hsla","HSLA 420","High-strength steel",
+    4,"kg","beam","#8997a5","Metals"],
+
+  ["steel","42CrMo4","Alloyed steel",
+    9,"kg","rods","#929ba7","Metals"],
+
+  ["stainless","AISI 304","Stainless sheet",
+    12,"kg","sheet","#cbd1d8","Metals"],
+
+  ["aluminium","Aluminium 6061","Structural T6 alloy",
+    8,"kg","billet","#d0d7de","Metals"],
+
+  ["al7075","Aluminium 7075","High-strength alloy",
+    18,"kg","rods","#bbc6ce","Metals"],
+
+  ["titanium","Titanium Grade 5","Ti-6Al-4V",
+    65,"kg","billet","#b1a9b7","Metals"],
+
+  ["magnesium","Magnesium AZ91D","Lightweight castings",
+    19,"kg","billet","#c5d0d5","Metals"],
+
+  ["copper","Copper C11000","Electrical conductor",
+    14,"kg","wire","#cf8053","Metals"],
+
+  ["carbon","Carbon Fibre T700","2 × 2 twill weave",
+    80,"kg","carbon","#33363c","Composites"],
+
+  ["resin","Epoxy Resin","Composite matrix",
+    16,"kg","drum","#b78850","Composites"],
+
+  ["ceramic","Carbon Ceramic","C/SiC brake material",
+    120,"kg","disc","#66696f","Composites"],
+
+  ["glass","Laminated Glass","Automotive safety glass",
+    48,"m²","glass","#94cbd0","Other"],
+
+  ["rubber","Natural Rubber","NR tyre compound",
+    7,"kg","rubber","#25272b","Other"],
+
+  ["synthetic","Synthetic Rubber","SBR compound",
+    10,"kg","rubber","#383a40","Other"],
+
+  ["polymer","ABS Polymer","Interior thermoplastic",
+    5,"kg","pellets","#d2d0c8","Other"],
+
+  ["leather","Automotive Leather","Full-grain upholstery",
+    54,"m²","leather","#89573c","Other"]
+
+].map(a=>({
+
+  id:a[0],
+  name:a[1],
+  desc:a[2],
+  price:a[3],
+  unit:a[4],
+  type:a[5],
+  color:a[6],
+  category:a[7],
+  group:0
+
+}));
+
+const PAINTS=[
+
+  ["obsidian","Obsidian","Solid gloss",85,"#24262b"],
+
+  ["glacier","Glacier White","Pearlescent",120,"#e6ebef"],
+
+  ["rosso","Rosso Corsa","High-gloss red",110,"#b71c2e"],
+
+  ["sapphireBlue","Atlantic Blue","Fine metallic",135,"#21569d"],
+
+  ["british","Racing Green","Emerald metallic",145,"#115339"],
+
+  ["champagne","Champagne","Satin metallic",165,"#c2a172"],
+
+  ["titaniumGrey","Titanium Grey","Satin graphite",125,"#757c86"],
+
+  ["aurora","Aurora Shift","Colour-shifting",325,"#805ba5"]
+
+].map((a,i)=>({
+
+  id:a[0],
+  name:a[1],
+  desc:a[2],
+  price:a[3],
+  color:a[4],
+  code:"PX–"+String(i+1).padStart(3,"0"),
+  unit:"L",
+  type:"paint",
+  group:1
+
+}));
+
+const SKINS=[
+
+  ["heritage","Heritage 01","Ivory twin stripes",
+    1800,"#164737","#e9dfbd"],
+
+  ["endurance","Endurance 24","Race livery",
+    3200,"#e1e4e7","#c62735"],
+
+  ["stealth","Stealth Carbon","Carbon wrap",
+    4800,"#25262a","#626770"],
+
+  ["pulse","Pulse Concept","Iridescent graphics",
+    6500,"#594087","#5edbc4"]
+
+].map(a=>({
+
+  id:a[0],
+  name:a[1],
+  desc:a[2],
+  price:a[3],
+  color:a[4],
+  stripe:a[5],
+  unit:"kit",
+  type:"skin",
+  group:2
+
+}));
+
+const GROUPS=[MATERIALS,PAINTS,SKINS];
+
+const PRODUCTS=[...MATERIALS,...PAINTS,...SKINS];
+
+const product=id=>PRODUCTS.find(p=>p.id===id);
+
+/* =========================================================
+   VEHICLES
+   ========================================================= */
+
+const VEHICLES=[
+
+  {
+    id:"p1",
+    name:"Pixel One",
+    category:"Standard · Urban",
+    price:8500,
+    paint:3,
+    color:"#a5b2be",
+    tier:0,
+    recipe:{
+      hsla:320,
+      steel:85,
+      aluminium:150,
+      glass:4,
+      rubber:22,
+      synthetic:18,
+      copper:35,
+      polymer:66
+    }
+  },
+
+  {
+    id:"p2",
+    name:"Pixel GT",
+    category:"Gold · Touring",
+    price:32000,
+    paint:4,
+    color:"#a82b37",
+    tier:1,
+    recipe:{
+      hsla:290,
+      steel:135,
+      stainless:35,
+      aluminium:220,
+      al7075:48,
+      titanium:12,
+      glass:5,
+      rubber:28,
+      synthetic:24,
+      copper:26,
+      polymer:75,
+      leather:8
+    }
+  },
+
+  {
+    id:"p3",
+    name:"Pixel R",
+    category:"Carbon · Competition",
+    price:95000,
+    paint:5,
+    color:"#bba176",
+    tier:2,
+    recipe:{
+      steel:100,
+      aluminium:165,
+      al7075:85,
+      titanium:36,
+      magnesium:30,
+      carbon:130,
+      resin:45,
+      ceramic:28,
+      glass:4,
+      rubber:30,
+      synthetic:28,
+      copper:24,
+      polymer:48
+    }
+  }
+
+];
+
+/* =========================================================
+   PERSISTENCE AND ENTITLEMENTS
+   ========================================================= */
+
+const STORAGE_KEY="pixel-reserve-v4";
+
+const today=()=>new Date().toISOString().slice(0,10);
+
+function initialState(){
+
+  return {
+
+    counts:[85,32,12,48,8,5,3,2,1,1,0,0],
+
+    stock:{},
+
+    cars:[
+      {
+        model:"p1",
+        issued:true,
+        finish:null,
+        created:Date.now()
+      }
+    ],
+
+    membership:"plastic",
+
+    expires:0,
+
+    day:today(),
+
+    sessions:0,
+
+    claimed:0,
+
+    best:0,
+
+    history:[
+      {
+        title:"Standard vehicle issued",
+        amount:0,
+        date:new Date().toLocaleDateString(),
+        asset:3
+      }
+    ]
+  };
+}
+
+let state;
+
+try{
+
+  state=JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+  if(!state){
+
+    const previous=JSON.parse(
+      localStorage.getItem("pixel-vault-1")
+    );
+
+    state=initialState();
+
+    if(previous&&Array.isArray(previous.counts)){
+
+      state.counts=previous.counts;
+
+      state.stock=previous.stock||{};
+
+      state.history=previous.history||[];
+
+      if(Array.isArray(previous.cars)){
+
+        state.cars.push(...previous.cars);
+      }
+    }
+  }
+
+}catch{
+
+  state=initialState();
+}
+
+function normalize(){
+
+  state.stock=state.stock||{};
+
+  state.counts=COINS.map((c,i)=>{
+
+    const n=state.counts?.[i];
+
+    return Number.isSafeInteger(n)&&n>=0?n:0;
+  });
+
+  PRODUCTS.forEach(p=>{
+
+    const n=state.stock[p.id];
+
+    if(!Number.isSafeInteger(n)||n<0){
+      state.stock[p.id]=0;
+    }
+  });
+
+  if(!Array.isArray(state.history))state.history=[];
+
+  if(!Array.isArray(state.cars))state.cars=[];
+
+  if(!state.cars.some(c=>c.issued)){
+
+    state.cars.unshift({
+      model:"p1",
+      issued:true,
+      finish:null,
+      created:Date.now()
+    });
+  }
+
+  if(!TIERS.some(t=>t.id===state.membership)){
+    state.membership="plastic";
+  }
+
+  for(const key of ["sessions","claimed","best"]){
+
+    if(!Number.isSafeInteger(state[key])||state[key]<0){
+      state[key]=0;
+    }
+  }
+}
+
+normalize();
+
+let selected=3;
+let hidden=false;
+let currentPage="home";
+let marketTab=0;
+let marketFilter="All";
+let vaultTab=0;
+let toastTimer;
+
+function save(){
+
+  try{
+
+    localStorage.setItem(
+      STORAGE_KEY,JSON.stringify(state)
+    );
+
+  }catch{
+
+    toast("Local storage unavailable");
+  }
+}
+
+function refreshEntitlements(){
+
+  const date=today();
+
+  if(state.day!==date){
+
+    state.day=date;
+    state.sessions=0;
+    state.claimed=0;
+
+    save();
+  }
+
+  if(
+    state.membership!=="plastic"&&
+    Date.now()>=state.expires
+  ){
+
+    state.membership="plastic";
+    state.expires=0;
+
+    save();
+  }
+}
+
+function tier(){
+
+  refreshEntitlements();
+
+  return TIERS.find(
+    t=>t.id===state.membership
+  )||TIERS[0];
+}
+
+const total=()=>COINS.reduce(
+  (sum,c,i)=>sum+c.value*state.counts[i],0
+);
+
+const money=n=>hidden?"••••":fmt(n)+" PXC";
+
+const owned=id=>state.stock[id]||0;
+
+function used(unit){
+
+  return PRODUCTS
+    .filter(p=>p.unit===unit)
+    .reduce((sum,p)=>sum+owned(p.id),0);
+}
+
+function limit(unit){
+
+  const t=tier();
+
+  return {
+
+    "kg":t.kg,
+    "m²":t.area,
+    "L":t.paint,
+    "kit":t.kits
+
+  }[unit]||0;
+}
+
+function hasRoom(p,q){
+
+  return used(p.unit)+q<=limit(p.unit);
+}
+
+function credit(amount){
+
+  if(
+    !Number.isSafeInteger(amount)||
+    amount<=0||
+    total()+amount>tier().currency
+  )return false;
+
+  for(let i=COINS.length-1;i>=0;i--){
+
+    const count=Math.floor(
+      amount/COINS[i].value
+    );
+
+    state.counts[i]+=count;
+
+    amount-=count*COINS[i].value;
+  }
+
+  return true;
+}
+
+function debit(cost){
+
+  if(
+    !Number.isSafeInteger(cost)||
+    cost<0||
+    cost>total()
+  )return false;
+
+  const next=state.counts.slice();
+
+  let rest=cost;
+
+  for(let i=COINS.length-1;i>=0;i--){
+
+    const count=Math.min(
+      next[i],
+      Math.floor(rest/COINS[i].value)
+    );
+
+    next[i]-=count;
+    rest-=count*COINS[i].value;
+  }
+
+  if(rest>0){
+
+    const larger=COINS.findIndex(
+      (c,i)=>next[i]>0&&c.value>rest
+    );
+
+    if(larger<0)return false;
+
+    next[larger]--;
+
+    let change=COINS[larger].value-rest;
+
+    for(let i=COINS.length-1;i>=0;i--){
+
+      const count=Math.floor(
+        change/COINS[i].value
+      );
+
+      next[i]+=count;
+
+      change-=count*COINS[i].value;
+    }
+  }
+
+  state.counts=next;
+
+  return true;
+}
+
+function log(title,amount=0,item=null,asset=selected){
+
+  state.history.unshift({
+
+    title,
+    amount,
+    item,
+    asset,
+
+    date:new Date().toLocaleString([],{
+
+      month:"short",
+      day:"numeric",
+      hour:"2-digit",
+      minute:"2-digit"
+    })
+  });
+
+  state.history=state.history.slice(0,500);
+
+  save();
+}
+
+function freeRemaining(){
+
+  return Math.max(
+    0,tier().free-state.sessions
+  );
+}
+
+function remaining(){
+
+  return Math.max(
+    0,tier().max-state.sessions
+  );
+}
+
+function nextMonth(){
+
+  const date=new Date();
+
+  const day=date.getUTCDate();
+
+  date.setUTCDate(1);
+
+  date.setUTCMonth(date.getUTCMonth()+1);
+
+  const lastDay=new Date(Date.UTC(
+    date.getUTCFullYear(),
+    date.getUTCMonth()+1,
+    0
+  )).getUTCDate();
+
+  date.setUTCDate(Math.min(day,lastDay));
+
+  return date.getTime();
+}
+
+refreshEntitlements();
+save();
+
+/* =========================================================
+   PROCEDURAL MINT ARTWORK
+   ========================================================= */
+
+const artCache=new Map();
+
+function coinArt(index,back=false){
+
+  const key="coin"+index+back;
+
+  if(artCache.has(key))return artCache.get(key);
+
+  const c=COINS[index];
+
+  const canvas=document.createElement("canvas");
+
+  canvas.width=canvas.height=720;
+
+  const g=canvas.getContext("2d");
+
+  g.scale(2,2);
+  g.translate(180,174);
+
+  let seed=4907+index*391;
+
+  function random(){
+
+    seed=seed*16807%2147483647;
+
+    return seed/2147483647;
+  }
+
+  const hex=c.shape==="hex";
+
+  const jade=c.shape==="jade";
+
+  const gem=c.shape==="gem";
+
+  const opal=c.shape==="opal";
+
+  const dark=c.dark;
+  const mid=c.mid;
+  const light=c.light;
+  const metal=c.metal;
+
+  function linear(colors,x1=-125,y1=-135,x2=110,y2=145){
+
+    const grad=g.createLinearGradient(x1,y1,x2,y2);
+
+    colors.forEach((color,i)=>{
+
+      grad.addColorStop(i/(colors.length-1),color);
+    });
+
+    return grad;
+  }
+
+  function reflect(){
+
+    const colors=c.shape==="holo"
+      ? [
+          "#e5b6eb","#cfddbe","#83d7d9",
+          "#9a82c8","#efbf93","#c5d7f1",
+          "#e5b6eb"
+        ]
+      : [
+          light,metal,mid,dark,mid,
+          metal,light,mid,dark,metal,light
+        ];
+
+    if(!g.createConicGradient)return linear(colors);
+
+    const gr=g.createConicGradient(-.8,0,0);
+
+    colors.forEach((color,i)=>{
+
+      gr.addColorStop(i/(colors.length-1),color);
+    });
+
+    return gr;
+  }
+
+  function shape(r){
+
+    g.beginPath();
+
+    if(!hex){
+
+      g.arc(0,0,r,0,TAU);
+
+    }else{
+
+      const p=[
+        [0,-r],
+        [.739*r,-.68*r],
+        [.739*r,.68*r],
+        [0,r],
+        [-.739*r,.68*r],
+        [-.739*r,-.68*r]
+      ];
+
+      g.moveTo(
+        (p[5][0]+p[0][0])/2,
+        (p[5][1]+p[0][1])/2
+      );
+
+      for(let i=0;i<6;i++){
+
+        const a=p[i];
+        const b=p[(i+1)%6];
+
+        g.arcTo(a[0],a[1],b[0],b[1],r*.073);
+      }
+    }
+
+    g.closePath();
+  }
+
+  function fill(r,color){
+
+    shape(r);
+
+    g.fillStyle=color;
+
+    g.fill();
+  }
+
+  function stroke(r,color,w=1){
+
+    shape(r);
+
+    g.strokeStyle=color;
+    g.lineWidth=w;
+    g.stroke();
+  }
+
+  function text(value,x,y,size,color=light){
+
+    g.font=`500 ${size}px Arial`;
+
+    g.textAlign="center";
+    g.textBaseline="middle";
+
+    g.fillStyle="#0009";
+
+    g.fillText(value,x+.75,y+1.1);
+
+    g.fillStyle=color;
+
+    g.fillText(value,x,y);
+  }
+
+  function arcText(value,r,center,span,bottom=false){
+
+    [...value].forEach((ch,i)=>{
+
+      const t=(i/(value.length-1)-.5)*span;
+
+      g.save();
+
+      g.rotate(center+(bottom?-t:t));
+      g.translate(0,-r);
+
+      if(bottom)g.rotate(PI);
+
+      text(ch,0,0,11.6);
+
+      g.restore();
+    });
+  }
+
+  const rim=jade
+    ? index===11
+      ? linear([
+          "#855d23","#ffedb4",
+          "#c89d4c","#f5d88f"
+        ])
+      : linear([
+          "#646c72","#edf4ef",
+          "#929c9b","#e2e8e4"
+        ])
+    : reflect();
+
+  for(let y=12;y>0;y--){
+
+    g.save();
+
+    g.translate(-y*.16,y);
+
+    fill(
+      157,
+      linear([dark,mid,dark,mid,dark],-150,0,150,0)
+    );
+
+    stroke(
+      157,
+      y%3===0?"#ffffff28":"#00000028",
+      .65
+    );
+
+    g.restore();
+  }
+
+  if(!hex){
+
+    for(let i=0;i<190;i++){
+
+      const a=i*TAU/190;
+
+      if(Math.sin(a)<0)continue;
+
+      const x=Math.cos(a)*156;
+      const y=Math.sin(a)*156;
+
+      g.beginPath();
+
+      g.moveTo(x,y);
+      g.lineTo(x-2,y+10);
+
+      g.strokeStyle=i%2?"#ffffff60":"#00000080";
+
+      g.lineWidth=1.1;
+
+      g.stroke();
+    }
+  }
+
+  fill(158,rim);
+
+  stroke(158,light,1);
+
+  stroke(155,dark,1.4);
+
+  stroke(153,rim,3);
+
+  stroke(150,"#ffffff90",.6);
+
+  fill(
+    148,
+    linear([light,metal,mid,dark,mid,metal])
+  );
+
+  g.save();
+
+  shape(147);
+
+  g.clip();
+
+  g.globalAlpha=.32;
+
+  g.fillStyle=reflect();
+
+  g.fillRect(-160,-160,320,320);
+
+  g.globalAlpha=1;
+
+  if(jade){
+
+    const bg=g.createRadialGradient(
+      -40,-60,8,0,0,157
+    );
+
+    bg.addColorStop(0,metal);
+    bg.addColorStop(.43,mid);
+    bg.addColorStop(.84,dark);
+    bg.addColorStop(1,metal);
+
+    g.fillStyle=bg;
+
+    g.fillRect(-160,-160,320,320);
+
+    for(let i=0;i<115;i++){
+
+      const x=random()*300-150;
+      const y=random()*300-150;
+      const radius=8+random()*55;
+
+      const fog=g.createRadialGradient(
+        x,y,0,x,y,radius
+      );
+
+      fog.addColorStop(
+        0,
+        random()>.5?"#b7ffca22":"#00170f30"
+      );
+
+      fog.addColorStop(1,"#ffffff00");
+
+      g.fillStyle=fog;
+
+      g.fillRect(
+        x-radius,y-radius,
+        radius*2,radius*2
+      );
+    }
+
+    for(let i=0;i<65;i++){
+
+      let x=random()*300-150;
+      let y=random()*300-150;
+
+      g.beginPath();
+
+      g.moveTo(x,y);
+
+      for(let j=0;j<12;j++){
+
+        x+=random()*30-10;
+        y+=random()*27-12;
+
+        g.lineTo(x,y);
+      }
+
+      g.strokeStyle=random()>.5
+        ? "#bcffda24":"#001b132a";
+
+      g.lineWidth=random()*3.5;
+
+      g.stroke();
+    }
+  }
+
+  if(gem||opal){
+
+    const palette=opal
+      ? [
+          "#4ce0b1","#864caf","#4785b9",
+          "#c76d9c","#d7ac55","#154951"
+        ]
+      : [dark,mid,metal,light,mid];
+
+    for(let layer=0;layer<4;layer++){
+
+      const r1=120-layer*30;
+      const r2=r1-30;
+
+      const segments=32;
+
+      for(let j=0;j<segments;j++){
+
+        const a=j*TAU/segments;
+
+        const step=TAU/segments;
+
+        const point=(r,t)=>[
+          Math.cos(t)*r,
+          Math.sin(t)*r
+        ];
+
+        const p1=point(r1,a);
+        const p2=point(r1,a+step);
+        const p3=point(r2,a+step/2);
+        const p4=point(r2,a-step/2);
+
+        for(const points of [
+          [p1,p2,p3],
+          [p1,p3,p4]
+        ]){
+
+          g.beginPath();
+
+          points.forEach(([x,y],i)=>{
+
+            if(!i)g.moveTo(x,y);
+            else g.lineTo(x,y);
+          });
+
+          g.closePath();
+
+          const grad=g.createLinearGradient(
+            p1[0],p1[1],p3[0],p3[1]
+          );
+
+          grad.addColorStop(
+            0,palette[Math.floor(random()*palette.length)]
+          );
+
+          grad.addColorStop(
+            1,palette[Math.floor(random()*palette.length)]
+          );
+
+          g.globalAlpha=.45+random()*.48;
+
+          g.fillStyle=grad;
+
+          g.fill();
+
+          g.strokeStyle="#ffffff38";
+
+          g.lineWidth=.45;
+
+          g.stroke();
+        }
+      }
+    }
+
+    g.globalAlpha=1;
+  }
+
+  if(c.shape==="holo"){
+
+    g.fillStyle=linear([
+      "#ffcc9d",
+      "#c4b5e9",
+      "#8cdbdd",
+      "#eee2a9",
+      "#9d83c6",
+      "#acdaca"
+    ]);
+
+    g.globalAlpha=.43;
+
+    g.fillRect(-160,-160,320,320);
+
+    g.globalAlpha=1;
+  }
+
+  for(let i=0;i<15000;i++){
+
+    const x=random()*310-155;
+
+    const y=random()*310-155;
+
+    g.fillStyle=random()>.5
+      ? "#ffffff13":"#00000011";
+
+    g.fillRect(x,y,random()*2,.32);
+  }
+
+  if(!jade){
+
+    for(let r=4;r<148;r+=.9){
+
+      g.beginPath();
+
+      g.arc(0,0,r,random()*TAU,random()*TAU);
+
+      g.strokeStyle=random()>.5
+        ? "#ffffff0c":"#0000000c";
+
+      g.lineWidth=.33;
+
+      g.stroke();
+    }
+  }
+
+  g.restore();
+
+  const inner=hex?137:120;
+
+  stroke(inner+2,dark,1.6);
+
+  stroke(inner,rim,1.2);
+
+  stroke(inner-2,light,.5);
+
+  if(hex){
+
+    text("P I X E L",0,-112,12);
+
+    text("S E R I E S   0 1",0,111,8);
+
+    g.save();
+
+    g.translate(87,0);
+
+    g.rotate(PI/2);
+
+    text(c.lot,0,0,8.5);
+
+    g.restore();
+
+  }else{
+
+    arcText("P I X E L   R E S E R V E",
+      134,0,2.54);
+
+    arcText("S E R I E S   •   2 0 2 5",
+      134,PI,2.48,true);
+  }
+
+  if(jade){
+
+    /* Through-aperture: transparent centre with inner wall. */
+
+    const collar=linear([
+      "#52432b","#e8d8ad",
+      "#a8956c","#f9efd0"
+    ]);
+
+    const holeRadius=43;
+
+    g.beginPath();
+
+    g.arc(0,0,holeRadius+9,0,TAU);
+
+    g.fillStyle=collar;
+
+    g.fill();
+
+    g.beginPath();
+
+    g.arc(0,0,holeRadius+5,0,TAU);
+
+    g.fillStyle=linear(
+      [dark,"#061b13",mid],
+      0,-45,0,45
+    );
+
+    g.fill();
+
+    g.beginPath();
+
+    g.arc(0,0,holeRadius+6,0,TAU);
+
+    g.strokeStyle=light;
+
+    g.lineWidth=1.1;
+
+    g.stroke();
+
+    g.save();
+
+    g.globalCompositeOperation="destination-out";
+
+    g.beginPath();
+
+    g.arc(0,3,holeRadius,0,TAU);
+
+    g.fill();
+
+    g.restore();
+
+    if(!back){
+
+      text(
+        index===11?"JADEITE":"NEPHRITE",
+        0,-82,11
+      );
+
+      text(fmt(c.value)+" PXC",0,83,17);
+
+    }else{
+
+      text(c.lot,0,-82,10);
+
+      text(c.mass,0,83,14);
+    }
+
+    for(let i=0;i<4;i++){
+
+      const a=PI/4+i*PI/2;
+
+      g.save();
+
+      g.translate(
+        Math.cos(a)*88,
+        Math.sin(a)*88
+      );
+
+      g.rotate(a);
+
+      g.fillStyle=rim;
+
+      g.fillRect(-5,-1.2,10,2.4);
+
+      g.restore();
+    }
+
+  }else if(back){
+
+    for(let i=0;i<35;i++){
+
+      g.save();
+
+      g.rotate(i*TAU/35);
+
+      g.beginPath();
+
+      g.ellipse(
+        0,0,hex?70:90,
+        27,0,0,TAU
+      );
+
+      g.strokeStyle="#ffffff35";
+
+      g.lineWidth=.45;
+
+      g.stroke();
+
+      g.restore();
+    }
+
+    text(c.lot,0,-25,13);
+
+    text(c.mass,0,8,21);
+
+    text(c.date,0,39,10);
+
+    text("PX / 01",0,79,9);
+
+  }else{
+
+    const symbol=new Path2D(
+      "M3 2H17L23 8V14L17 20H11V14"+
+      "H15L17 12V10L15 8H9V26H3Z"+
+      "M13 22H19V26H13Z"
+    );
+
+    g.save();
+
+    g.translate(-47,-75);
+
+    g.scale(3.7,3.7);
+
+    if(hex)g.transform(1,0,-.08,1,0,0);
+
+    for(let j=5;j>0;j--){
+
+      g.save();
+
+      g.translate(.08*j,.2*j);
+
+      g.fillStyle=j>2?dark:mid;
+
+      g.fill(symbol);
+
+      g.restore();
+    }
+
+    const lg=g.createLinearGradient(0,0,25,28);
+
+    lg.addColorStop(0,light);
+    lg.addColorStop(.43,metal);
+    lg.addColorStop(.74,light);
+    lg.addColorStop(1,metal);
+
+    g.fillStyle=lg;
+
+    g.fill(symbol);
+
+    g.strokeStyle="#ffffff80";
+
+    g.lineWidth=.2;
+
+    g.stroke(symbol);
+
+    g.restore();
+
+    if(hex){
+
+      g.fillStyle=light;
+
+      g.fillRect(-61,40,122,2.6);
+    }
+
+    text(
+      fmt(c.value),
+      0,61,
+      c.value>=10000?23:28
+    );
+
+    text("P X C",0,87,10);
+  }
+
+  g.save();
+
+  g.globalCompositeOperation="source-atop";
+
+  const glare=g.createLinearGradient(
+    -160,-100,145,90
+  );
+
+  glare.addColorStop(0,"#ffffff00");
+  glare.addColorStop(.25,"#ffffff20");
+  glare.addColorStop(.4,"#ffffff00");
+  glare.addColorStop(.75,"#ffffff00");
+  glare.addColorStop(.9,"#ffffff15");
+  glare.addColorStop(1,"#ffffff00");
+
+  g.fillStyle=glare;
+
+  g.fillRect(-170,-170,340,340);
+
+  g.restore();
+
+  const url=canvas.toDataURL("image/png");
+
+  artCache.set(key,url);
+
+  return url;
+}
+
+/* =========================================================
+   MATERIAL ARTWORK
+   ========================================================= */
+
+function productArt(id){
+
+  const key="product"+id;
+
+  if(artCache.has(key))return artCache.get(key);
+
+  const p=product(id);
+
+  const canvas=document.createElement("canvas");
+
+  canvas.width=canvas.height=500;
+
+  const g=canvas.getContext("2d");
+
+  g.scale(2.5,2.5);
+
+  g.translate(100,100);
+
+  let seed=87+PRODUCTS.indexOf(p)*195;
+
+  function random(){
+
+    seed=seed*16807%2147483647;
+
+    return seed/2147483647;
+  }
+
+  const color=p.color;
+
+  function grad(colors,x=-70,y=-60,x2=70,y2=55){
+
+    const gr=g.createLinearGradient(x,y,x2,y2);
+
+    colors.forEach((c,i)=>{
+
+      gr.addColorStop(i/(colors.length-1),c);
+    });
+
+    return gr;
+  }
+
+  function polygon(points,fill,stroke="#ffffff25"){
+
+    g.beginPath();
+
+    points.forEach(([x,y],i)=>{
+
+      if(!i)g.moveTo(x,y);
+      else g.lineTo(x,y);
+    });
+
+    g.closePath();
+
+    g.fillStyle=fill;
+
+    g.fill();
+
+    g.lineWidth=.65;
+
+    g.strokeStyle=stroke;
+
+    g.stroke();
+  }
+
+  function ellipse(
+    x,y,rx,ry,fill,rotation=0
+  ){
+
+    g.beginPath();
+
+    g.ellipse(x,y,rx,ry,rotation,0,TAU);
+
+    g.fillStyle=fill;
+
+    g.fill();
+  }
+
+  function strokeEllipse(
+    x,y,rx,ry,stroke,w=1,rotation=0
+  ){
+
+    g.beginPath();
+
+    g.ellipse(x,y,rx,ry,rotation,0,TAU);
+
+    g.strokeStyle=stroke;
+    g.lineWidth=w;
+
+    g.stroke();
+  }
+
+  function line(x,y,x2,y2,stroke,w=1){
+
+    g.beginPath();
+
+    g.moveTo(x,y);
+
+    g.lineTo(x2,y2);
+
+    g.strokeStyle=stroke;
+
+    g.lineWidth=w;
+
+    g.stroke();
+  }
+
+  const polished=grad([
+    "#45494f",color,"#f5f7fa",
+    color,"#626c77"
+  ]);
+
+  const shadow=grad([
+    "#272a2f",color,"#33363c"
+  ]);
+
+  g.save();
+
+  g.filter="blur(8px)";
+
+  ellipse(0,52,66,14,"#0009");
+
+  g.restore();
+
+  if(["billet","sheet","glass"].includes(p.type)){
+
+    const n=p.type==="sheet"
+      ? 6:p.type==="glass"?4:3;
+
+    const thickness=p.type==="sheet"
+      ? 5:p.type==="glass"?7:17;
+
+    const isGlass=p.type==="glass";
+
+    for(let i=0;i<n;i++){
+
+      const y=28-i*thickness;
+
+      const x=(i-n/2)*2;
+
+      polygon([
+
+        [-69+x,y],
+        [22+x,y+26],
+        [73+x,y-6],
+        [-17+x,y-32]
+
+      ],isGlass
+        ? grad(["#9bdce4a0","#e4fcff72","#54899072"])
+        : polished
+      );
+
+      polygon([
+
+        [-69+x,y],
+        [22+x,y+26],
+        [22+x,y+26+thickness-1],
+        [-69+x,y+thickness-1]
+
+      ],isGlass
+        ? "#48798198"
+        : grad(["#373c43",color,"#555e68"])
+      );
+
+      polygon([
+
+        [22+x,y+26],
+        [73+x,y-6],
+        [73+x,y-6+thickness-1],
+        [22+x,y+26+thickness-1]
+
+      ],isGlass
+        ? "#70b5b5aa"
+        : shadow
+      );
+
+      line(
+        -67+x,y,
+        22+x,y+26,
+        "#ffffff80",.8
+      );
+
+      if(isGlass){
+
+        line(
+          -47+x,y-12,
+          34+x,y+11,
+          "#ffffff85",1.4
+        );
+      }
+    }
+
+  }else if(p.type==="beam"){
+
+    const front=[
+      [-58,-16],
+      [-8,0],
+      [-8,9],
+      [-30,2],
+      [-30,38],
+      [-8,45],
+      [-8,54],
+      [-58,38],
+      [-58,29],
+      [-37,36],
+      [-37,0],
+      [-58,-7]
+    ];
+
+    const dx=115;
+    const dy=-62;
+
+    const back=front.map(([x,y])=>[
+      x+dx,y+dy
+    ]);
+
+    g.translate(-21,4);
+
+    polygon(back,shadow);
+
+    front.forEach(([x,y],i)=>{
+
+      const next=front[(i+1)%front.length];
+
+      polygon([
+
+        [x,y],
+        next,
+        [next[0]+dx,next[1]+dy],
+        [x+dx,y+dy]
+
+      ],i%3===0
+        ? polished
+        : i%2
+          ? shadow
+          : grad(["#5a626c",color,"#aab5c0"])
+      );
+    });
+
+    polygon(front,polished);
+
+    line(-58,-16,57,-78,"#ffffff85",.8);
+
+  }else if(p.type==="rods"){
+
+    const rods=[
+      [-38,15],[-13,25],[12,35],
+      [-24,-3],[1,7],[26,17],
+      [-9,-21]
+    ];
+
+    rods.forEach(([x,y])=>{
+
+      const dx=69;
+      const dy=-44;
+
+      const body=grad([
+        "#333b43",color,
+        "#e1e8ee",color,"#454e57"
+      ],x-9,y-12,x+9,y+12);
+
+      polygon([
+        [x-7,y-10],
+        [x+dx-7,y+dy-10],
+        [x+dx+7,y+dy+10],
+        [x+7,y+10]
+      ],body);
+
+      ellipse(
+        x+dx,y+dy,
+        9,13,body,-.55
+      );
+
+      ellipse(
+        x,y,9,13,
+        polished,-.55
+      );
+
+      strokeEllipse(
+        x,y,9,13,
+        "#ffffff7a",.8,-.55
+      );
+
+      line(
+        x-4,y-8,
+        x+dx-4,y+dy-8,
+        "#ffffff50",.7
+      );
+    });
+
+  }else if(p.type==="wire"){
+
+    g.save();
+
+    g.rotate(-.31);
+
+    const spool=grad([
+      "#101215","#50545b","#17191d"
+    ]);
+
+    g.fillStyle=spool;
+
+    g.fillRect(-54,-49,108,98);
+
+    ellipse(0,49,63,21,spool);
+
+    for(let i=0;i<47;i++){
+
+      strokeEllipse(
+        0,-45+i*1.95,
+        52,16,
+        grad([
+          "#5b2916","#d38750",
+          "#ffcca2","#a7562a","#643118"
+        ],-55,0,55,0),
+        2.25
+      );
+    }
+
+    ellipse(0,-51,63,21,spool);
+
+    strokeEllipse(
+      0,-51,63,21,
+      "#9ba0a7",1
+    );
+
+    ellipse(
+      0,-51,23,9,
+      "#08090b"
+    );
+
+    strokeEllipse(
+      0,-51,24,9,
+      "#696d72",3
+    );
+
+    g.restore();
+
+  }else if(
+    p.type==="carbon"||
+    p.type==="leather"||
+    p.type==="skin"
+  ){
+
+    g.save();
+
+    g.rotate(-.2);
+
+    const carbon=p.type==="carbon";
+
+    const body=grad([
+      "#16171b",color,
+      carbon?"#70747c":"#ffffff70",
+      color,"#131518"
+    ],0,-58,0,28);
+
+    g.fillStyle=body;
+
+    g.fillRect(-57,-53,114,72);
+
+    polygon([
+
+      [-57,4],
+      [57,4],
+      [76,48],
+      [-38,58]
+
+    ],grad([
+      "#16171b",color,
+      carbon?"#383b41":color
+    ]));
+
+    if(carbon){
+
+      g.save();
+
+      g.beginPath();
+
+      g.rect(-57,-53,114,72);
+
+      g.clip();
+
+      for(let y=-55;y<20;y+=5){
+
+        for(let x=-60;x<60;x+=5){
+
+          g.fillStyle=
+            ((x+y)/5)%2
+              ? "#ffffff15"
+              : "#00000045";
+
+          g.fillRect(x,y,5,5);
+        }
+      }
+
+      g.restore();
+
+      for(let i=-3;i<16;i++){
+
+        line(
+          -48+i*7,15,
+          -31+i*7,52,
+          "#ffffff20",.7
+        );
+      }
+    }
+
+    if(p.type==="skin"){
+
+      g.fillStyle=p.stripe;
+
+      g.fillRect(-22,-53,9,72);
+
+      g.fillRect(-6,-53,5,72);
+
+      polygon([
+
+        [-22,15],
+        [-13,15],
+        [4,54],
+        [-5,54]
+
+      ],p.stripe);
+    }
+
+    ellipse(
+      -57,-17,
+      20,36,
+      grad(["#08090b",color,"#23252a"])
+    );
+
+    ellipse(
+      -57,-17,9,18,
+      "#88704d"
+    );
+
+    ellipse(
+      -57,-17,6,13,
+      "#16171a"
+    );
+
+    g.restore();
+
+  }else if(
+    p.type==="rubber"||
+    p.type==="disc"
+  ){
+
+    g.save();
+
+    g.rotate(-.34);
+
+    g.scale(.8,1);
+
+    const disc=p.type==="disc";
+
+    for(let x=18;x>=0;x--){
+
+      ellipse(x,0,68,68,
+
+        grad([
+          "#0c0d10",
+          disc?"#65676c":"#25272b",
+          "#111216"
+        ])
+      );
+    }
+
+    if(!disc){
+
+      for(let i=0;i<40;i++){
+
+        const a=i*TAU/40;
+
+        g.save();
+
+        g.translate(
+          Math.cos(a)*67,
+          Math.sin(a)*67
+        );
+
+        g.rotate(a);
+
+        g.fillStyle="#3b3d42";
+
+        g.fillRect(-2,-3,8,6);
+
+        g.restore();
+      }
+
+      strokeEllipse(
+        0,0,57,57,"#484b51",1
+      );
+
+      strokeEllipse(
+        0,0,47,47,"#111216",3
+      );
+
+    }else{
+
+      ellipse(0,0,65,65,shadow);
+
+      for(let i=0;i<30;i++){
+
+        const a=i*TAU/30;
+
+        for(const r of [42,54]){
+
+          ellipse(
+            Math.cos(a)*r,
+            Math.sin(a)*r,
+            1.8,1.8,"#08090a"
+          );
+        }
+      }
+
+      strokeEllipse(
+        0,0,26,26,"#b9bfc5",5
+      );
+    }
+
+    ellipse(
+      0,0,disc?18:36,
+      disc?18:36,"#090a0c"
+    );
+
+    strokeEllipse(
+      0,0,disc?18:36,
+      disc?18:36,"#62656b",1.3
+    );
+
+    g.restore();
+
+  }else if(p.type==="pellets"){
+
+    for(let i=0;i<650;i++){
+
+      const a=random()*TAU;
+
+      const r=Math.sqrt(random())*72;
+
+      const x=Math.cos(a)*r;
+
+      const y=Math.sin(a)*r*.6+12;
+
+      ellipse(
+        x,y,4,3,
+        grad([
+          "#777871","#eeede4","#a9aaa2"
+        ],x-3,y-3,x+3,y+3),
+        random()*PI
+      );
+    }
+
+  }else if(p.type==="paint"||p.type==="drum"){
+
+    const bottle=p.type==="paint";
+
+    const w=bottle?38:57;
+
+    if(bottle){
+
+      g.fillStyle=grad([
+        "#111216","#50525a","#16171a"
+      ],-22,0,22,0);
+
+      g.beginPath();
+
+      g.roundRect(-22,-81,44,20,5);
+
+      g.fill();
+
+      for(let x=-19;x<=19;x+=3){
+
+        line(x,-77,x,-63,"#ffffff28",1);
+      }
+
+      ellipse(
+        0,-80,21,4,
+        "#41444a"
+      );
+
+      g.fillStyle="#92979e";
+
+      g.fillRect(-21,-62,42,5);
+    }
+
+    g.beginPath();
+
+    if(bottle){
+
+      g.moveTo(-21,-57);
+
+      g.bezierCurveTo(
+        -22,-46,-38,-47,-38,-31
+      );
+
+      g.lineTo(-38,60);
+
+      g.quadraticCurveTo(-38,71,-27,72);
+
+      g.lineTo(27,72);
+
+      g.quadraticCurveTo(38,71,38,60);
+
+      g.lineTo(38,-31);
+
+      g.bezierCurveTo(38,-47,22,-46,21,-57);
+
+      g.closePath();
+
+    }else{
+
+      g.roundRect(-w,-63,w*2,126,6);
+    }
+
+    g.fillStyle=p.id==="aurora"
+
+      ? grad([
+          "#23375a","#54cbbf","#7356a7",
+          "#bd648d","#34294f"
+        ],-38,0,38,0)
+
+      : grad([
+          "#101216",color,
+          color,color,"#15171c"
+        ],-w,0,w,0);
+
+    g.fill();
+
+    g.save();
+
+    g.clip();
+
+    g.fillStyle=grad([
+      "#ffffff00","#ffffff50",
+      "#ffffff05","#ffffff00"
+    ],-w,0,0,0);
+
+    g.fillRect(-w,-60,w,132);
+
+    g.restore();
+
+    if(!bottle){
+
+      for(const y of [-60,-33,33,60]){
+
+        strokeEllipse(
+          0,y,w,7,"#bfc4ca",2
+        );
+      }
+
+      ellipse(
+        0,-63,w,12,
+        polished
+      );
+    }
+
+    g.fillStyle=grad([
+      "#a8a7a1","#f2f0e8",
+      "#dfdfd9","#a8a8a4"
+    ],-w,0,w,0);
+
+    g.fillRect(-w+3,-21,w*2-6,58);
+
+    g.fillStyle="#202124";
+
+    g.font="bold 10px Arial";
+
+    g.textAlign="left";
+
+    g.fillText("PIXEL",-w+9,-8);
+
+    g.fillStyle=color;
+
+    g.fillRect(-w+9,-2,w*2-18,10);
+
+    g.fillStyle="#202124";
+
+    g.font="bold 6.2px Arial";
+
+    g.fillText(
+      p.name.toUpperCase(),
+      -w+9,19,w*2-18
+    );
+
+    g.font="5.4px monospace";
+
+    g.fillText(
+      bottle?p.code+"  /  1 L":"EPOXY MATRIX",
+      -w+9,29
+    );
+
+    line(
+      -w+10,43,-w+10,59,
+      "#ffffff50",2
+    );
+  }
+
+  const url=canvas.toDataURL("image/png");
+
+  artCache.set(key,url);
+
+  return url;
+}
+
+const productImage=p=>`
+  <img src="${productArt(p.id)}"
+       alt="${escapeHTML(p.name)}"
+       draggable="false">
+`;
+
+const coinImage=i=>`
+  <img src="${coinArt(i)}"
+       alt="${COINS[i].name}"
+       draggable="false">
+`;
+
+/* =========================================================
+   UI HELPERS
+   ========================================================= */
+
+function toast(message){
+
+  $("toast").textContent=message;
+
+  $("toast").classList.add("show");
+
+  clearTimeout(toastTimer);
+
+  toastTimer=setTimeout(()=>{
+
+    $("toast").classList.remove("show");
+
+  },2400);
+}
+
+function specs(rows){
+
+  return `
+    <div class="specs">
+
+      ${rows.map(([label,value])=>`
+
+        <div class="spec">
+
+          <span>${label}</span>
+          <span>${value}</span>
+
+        </div>
+
+      `).join("")}
+
+    </div>
+  `;
+}
+
+function openSheet(title,body){
+
+  $("sheetTitle").textContent=title;
+
+  $("sheetContent").innerHTML=body;
+
+  if(!$("sheet").open)$("sheet").showModal();
+
+  $("sheet").scrollTop=0;
+}
+
+function closeSheet(){
+
+  $("sheet").close();
+}
+
+$("closeSheet").onclick=closeSheet;
+
+$("sheet").onclick=e=>{
+
+  if(e.target===$("sheet")){
+
+    const r=$("sheet").getBoundingClientRect();
+
+    if(e.clientY<r.top)closeSheet();
+  }
+};
+
+function confirmAction(title,rows,label,callback,note=""){
+
+  openSheet(title,`
+
+    ${specs(rows)}
+
+    ${note?`<p class="note">${note}</p>`:""}
+
+    <p class="error" id="confirmError"></p>
+
+    <button class="primary" id="confirmButton">
+
+      ${label}
+
+    </button>
+
+    <button class="secondary" id="cancelButton">
+
+      Cancel
+
+    </button>
+
+  `);
+
+  $("cancelButton").onclick=closeSheet;
+
+  $("confirmButton").onclick=()=>{
+
+    $("confirmButton").disabled=true;
+
+    try{
+
+      callback();
+
+    }catch(error){
+
+      $("confirmError").textContent=error.message;
+
+      $("confirmButton").disabled=false;
+    }
+  };
+}
+
+function header(back=null,home=false){
+
+  return `
+    <header class="top">
+
+      ${back
+
+        ? `<button class="back" id="back">
+             ${icon("left")} ${back}
+           </button>`
+
+        : `<div class="brand">${logo} Pixel</div>`
+      }
+
+      ${home
+
+        ? `<div class="tools">
+
+             <button class="round" id="privacy"
+               aria-label="Toggle privacy">
+               ${icon(hidden?"hide":"eye")}
+             </button>
+
+             <button class="round" id="settings"
+               aria-label="Settings">
+               ${icon("more")}
+             </button>
+
+           </div>`
+
+        : `<button class="balance-pill" id="topBalance">
+             <i></i>${money(total())}
+           </button>`
+      }
+
+    </header>
+  `;
+}
+
+function heading(title,subtitle=""){
+
+  return `
+    <div class="page-heading">
+
+      <h1>${title}</h1>
+
+      ${subtitle?`<p>${subtitle}</p>`:""}
+
+    </div>
+  `;
+}
+
+function tabs(labels,active){
+
+  return `
+    <div class="tabs">
+
+      ${labels.map((label,i)=>`
+
+        <button
+          class="${i===active?"active":""}"
+          data-tab="${i}"
+        >
+          ${label}
+        </button>
+
+      `).join("")}
+
+    </div>
+  `;
+}
+
+function bindTabs(callback){
+
+  $("app").querySelectorAll("[data-tab]")
+    .forEach(b=>{
+
+      b.onclick=()=>callback(Number(b.dataset.tab));
+    });
+}
+
+function progress(value,max){
+
+  const ratio=Math.min(100,value/max*100);
+
+  return `
+    <div class="progress ${value>max?"danger":""}">
+
+      <i style="width:${ratio}%"></i>
+
+    </div>
+  `;
+}
+
+function capacity(title,value,max,unit){
+
+  return `
+    <div class="capacity">
+
+      <div class="capacity-line">
+
+        <span>${title}</span>
+
+        <small>
+          ${hidden
+            ? "•••"
+            : `${fmt(value)} / ${fmt(max)} ${unit}`
+          }
+        </small>
+
+      </div>
+
+      ${hidden?"":progress(value,max)}
+
+      ${value>max
+        ? `<small class="gold-text">
+             Over capacity · Existing items retained
+           </small>`
+        : ""
+      }
+
+    </div>
+  `;
+}
+
+function nav(active){
+
+  const items=[
+    ["home","Home"],
+    ["vault","Vault"],
+    ["market","Market"],
+    ["garage","Garage"],
+    ["arcade","Arcade"],
+    ["assets","Assets"]
+  ];
+
+  $("nav").innerHTML=items.map(([id,label])=>`
+
+    <button
+      class="nav-item ${active===id?"active":""}"
+      data-page="${id}"
+    >
+      ${icon(id)}
+      ${label}
+    </button>
+
+  `).join("");
+
+  $("nav").querySelectorAll("[data-page]")
+    .forEach(b=>{
+
+      b.onclick=()=>{
+
+        const id=b.dataset.page;
+
+        if(id==="home")showHome();
+
+        if(id==="vault")showVault();
+
+        if(id==="market")showMarket();
+
+        if(id==="garage")showGarage();
+
+        if(id==="arcade")showArcade();
+
+        if(id==="assets")showAssets();
+      };
+    });
+}
+
+let game=null;
+let reserveStage=null;
+let homeStage=null;
+let memberStage=null;
+let reserveModule=null;
+
+function stopReserveStage(){
+  if(reserveStage){
+    try{reserveStage.dispose();}catch{}
+    reserveStage=null;
+  }
+}
+
+function stopHomeStage(){
+  if(homeStage){
+    try{homeStage.dispose();}catch{}
+    homeStage=null;
+  }
+}
+
+function stopMemberStage(){
+  if(memberStage){
+    try{memberStage.dispose();}catch{}
+    memberStage=null;
+  }
+}
+
+function page(name,html,active=name){
+
+  if(game&&name!=="game")stopGame();
+
+  if(reserveStage&&name!=="assets")stopReserveStage();
+
+  if(homeStage&&name!=="home")stopHomeStage();
+
+  if(memberStage&&name!=="membership")stopMemberStage();
+
+  currentPage=name;
+
+  $("navigation").hidden=name==="game";
+
+  $("app").innerHTML=`
+    <div class="page">${html}</div>
+  `;
+
+  nav(active);
+
+  if($("topBalance")){
+
+    $("topBalance").onclick=showBuy;
+  }
+
+  window.scrollTo(0,0);
+}
+
+/* =========================================================
+   MEMBERSHIP CARDS
+   ========================================================= */
+
+function membershipCard(t){
+
+  return `
+    <div class="card-stage">
+
+      <div class="member-card ${t.id}">
+
+        <div class="card-top">
+
+          <div class="card-brand">
+            ${logo} Pixel
+          </div>
+
+          <div class="card-tier">
+            ${t.name}
+          </div>
+
+        </div>
+
+        <div class="card-chip"></div>
+
+        <div class="card-insignia">
+          ${logo}
+        </div>
+
+        ${t.rank===2
+          ? `<div class="card-security"></div>`
+          : ""
+        }
+
+        <div class="card-number">
+
+          PX  0428  9173  0061
+
+        </div>
+
+        <div class="card-bottom">
+
+          <span>Reserve member</span>
+
+          <span>Series 01</span>
+
+        </div>
+
+      </div>
+
+    </div>
+  `;
+}
+
+function animateCards(){
+
+  document.querySelectorAll(".member-card")
+    .forEach(card=>{
+
+      card.onpointermove=e=>{
+
+        const r=card.getBoundingClientRect();
+
+        const x=(e.clientX-r.left)/r.width;
+
+        const y=(e.clientY-r.top)/r.height;
+
+        card.style.setProperty(
+          "--rx",`${(0.5-y)*14}deg`
+        );
+
+        card.style.setProperty(
+          "--ry",`${(x-0.5)*18}deg`
+        );
+
+        card.style.setProperty(
+          "--mx",`${x*100}%`
+        );
+
+        card.style.setProperty(
+          "--my",`${y*100}%`
+        );
+      };
+
+      card.onpointerleave=()=>{
+
+        card.style.setProperty("--rx","0deg");
+
+        card.style.setProperty("--ry","0deg");
+      };
+    });
+}
+
+let memberMountToken=0;
+
+function showMembership(rank=tier().rank){
+
+  const active=tier();
+
+  const t=TIERS[rank]||TIERS[0];
+
+  const current=active.rank===t.rank;
+
+  const is3dCard=Boolean(t.asset3d);
+
+  page("membership",`
+
+    ${header("Home")}
+
+    ${heading(
+      "Membership",
+      "Your access card for storage, vehicles and matches."
+    )}
+
+    <div class="member-tabs" id="memberTabs">
+      ${TIERS.map((x,i)=>`
+        <button class="${i===rank?"active":""}" data-rank="${i}">
+          <i style="background:${x.dot}"></i>
+          ${escapeHTML(x.name)}
+        </button>
+      `).join("")}
+    </div>
+
+    ${is3dCard
+      ? `
+        <div class="card-stage">
+          <div class="member-3d-wrap">
+            <div class="member-3d-canvas" id="memberCardCanvas">
+              <div class="assets-stage-fallback">Loading 3D ${escapeHTML(t.name)} card…</div>
+            </div>
+          </div>
+        </div>
+        <div class="member-3d-toolbar">
+          <span class="member-3d-hint">Drag to tilt · Tap Flip to view back</span>
+          <div class="member-3d-actions">
+            <button class="member-3d-btn" id="memberFlip">Flip 180°</button>
+            <button class="member-3d-btn" id="memberReset">Reset</button>
+          </div>
+        </div>
+      `
+      : membershipCard(t)
+    }
+
+    <div class="member-tier-banner">
+      <div>
+        <strong style="font-size:15px">${escapeHTML(t.name)} Reserve</strong><br>
+        <small>${escapeHTML(t.finish)}</small>
+      </div>
+      <span class="member-tier-badge">Tier ${t.rank} · ${t.asset3d?"3D Shader":"Classic"}</span>
+    </div>
+
+    <div class="pass-price">
+
+      <strong>
+
+        ${t.price?`$${t.price.toFixed(2)}`:"Free"}
+
+      </strong>
+
+      <small>
+
+        ${t.price
+          ? "per month · demo"
+          : "No subscription required"
+        }
+
+      </small>
+
+    </div>
+
+    <div class="label">Arcade access</div>
+
+    ${specs([
+
+      ["Complimentary sessions",`${t.free} / day`],
+
+      ["Maximum sessions",`${t.max} / day`],
+
+      ["Daily allowance",`${fmt(t.allowance)} PXC`],
+
+      ["Server access",t.serverLabel]
+
+    ])}
+
+    <div class="label">Storage & vehicles</div>
+
+    ${specs([
+
+      ["Currency",`${fmt(t.currency)} PXC`],
+
+      ["Materials",`${fmt(t.kg)} kg`],
+
+      ["Glass & upholstery",`${fmt(t.area)} m²`],
+
+      ["Paint",`${fmt(t.paint)} L`],
+
+      ["Liveries",`${fmt(t.kits)} kits`],
+
+      ["Vehicle capacity",`${t.cars} cars`],
+
+      ["Vehicle purchases",t.purchase?"Included":"Unavailable"],
+
+      ["Manufacturing",t.purchase?"Included":"Unavailable"],
+
+      ["Standard car","Issued"]
+
+    ])}
+
+    <button
+      class="primary"
+      id="changeTier"
+      ${current?"disabled":""}
+    >
+
+      ${current
+        ? "Current membership"
+        : t.rank>active.rank
+          ? "Upgrade to "+t.name
+          : "Switch to "+t.name
+      }
+
+    </button>
+
+    ${current&&active.rank>0
+      ? `
+        <p class="note">
+
+          Demo membership ends on
+          ${new Date(state.expires).toLocaleDateString()}.
+
+        </p>
+      `
+      : ""
+    }
+
+    <p class="note">
+
+      All membership cards share the same Pixel Reserve identity
+      (<strong>PX 0428 9173 0061 · Reserve member · Series 01</strong>).
+      Membership changes do not reset today's match count.
+
+    </p>
+
+    <button class="secondary" id="membershipArcade">
+      Open arcade
+    </button>
+
+  `,"home");
+
+  $("back").onclick=showHome;
+
+  $("membershipArcade").onclick=showArcade;
+
+  $("memberTabs").querySelectorAll("[data-rank]").forEach(b=>{
+    b.onclick=()=>showMembership(Number(b.dataset.rank));
+  });
+
+  if(is3dCard){
+    const token=++memberMountToken;
+    (async()=>{
+      const host=$("memberCardCanvas");
+      if(!host)return;
+      let mod;
+      try{
+        mod=await ensureReserveModule();
+      }catch{
+        if(token!==memberMountToken||currentPage!=="membership")return;
+        host.innerHTML=membershipCard(t);
+        return;
+      }
+      if(token!==memberMountToken||currentPage!=="membership"||!document.body.contains(host))return;
+      try{
+        stopMemberStage();
+        memberStage=mod.mountReserveStage(host,t.asset3d,{
+          transparent:true,
+          interactive:true,
+          autoSpin:false,
+          fillFrame:true,
+          reserveTierName:t.name
+        });
+        if($("memberFlip"))$("memberFlip").onclick=()=>memberStage&&memberStage.flip();
+        if($("memberReset"))$("memberReset").onclick=()=>memberStage&&memberStage.resetView();
+        requestAnimationFrame(()=>{if(token===memberMountToken&&memberStage)window.dispatchEvent(new Event("resize"));});
+      }catch{
+        host.innerHTML=membershipCard(t);
+      }
+    })();
+  }else{
+    memberMountToken++;
+    animateCards();
+  }
+
+  $("changeTier").onclick=()=>{
+
+    confirmAction(
+
+      "Change membership",
+
+      [
+
+        ["Current card",active.name],
+
+        ["New card",t.name],
+
+        ["Monthly price",
+          t.price?"US$"+t.price.toFixed(2):"Free"],
+
+        ["Payment","Local simulation"],
+
+        ["Today's sessions",state.sessions+" used"]
+
+      ],
+
+      "Activate demo membership",
+
+      ()=>{
+
+        state.membership=t.id;
+
+        state.expires=t.rank?nextMonth():0;
+
+        log("Activated "+t.name+" membership");
+
+        closeSheet();
+
+        showMembership(rank);
+
+        toast(t.name+" membership activated");
+      },
+
+      "This preview does not charge money or automatically renew."
+    );
+  };
+}
+
+/* =========================================================
+   HOME — Single-coin animated carousel
+   Replacements ONLY on Gold (index 3) and Iridium (index 7).
+   Remaining 7 staged 3D coins/bars appended for preview (unassigned).
+   ========================================================= */
+
+const HOME_REPLACEMENTS={
+  3:{assetId:"aurex-gold-coin",source:"AUREX 3D"},
+  7:{assetId:"vault-iridescent",source:"PixelCoinVault 3D"}
+};
+
+const HOME_EXTRA_COINS=[
+  {assetId:"aurex-jade-coin",name:"Jade Coin",source:"AUREX",kind:"Coin",light:"#7cf5bf",mid:"#18c47a"},
+  {assetId:"aurex-silver-bar",name:"Silver Bar",source:"AUREX",kind:"Bar",light:"#eef3f9",mid:"#9aa3ae"},
+  {assetId:"aurex-gold-bar",name:"Gold Bar",source:"AUREX",kind:"Bar",light:"#ffe08a",mid:"#e5b94c"},
+  {assetId:"aurex-platinum",name:"Platinum",source:"AUREX",kind:"Coin",light:"#ffffff",mid:"#b9c3ce",barToggle:true},
+  {assetId:"vault-square-hole",name:"Square-Hole Coin",source:"PixelCoinVault",kind:"Coin",light:"#ffe699",mid:"#c89e40"},
+  {assetId:"vault-jade-coin",name:"Jade Disc",source:"PixelCoinVault",kind:"Coin",light:"#82f0b4",mid:"#1fa368"},
+  {assetId:"vault-fine-bullion",name:"Fine Bullion",source:"PixelCoinVault",kind:"Coin",light:"#f5dc93",mid:"#c99c3c"}
+];
+
+const HOME_ITEMS=[
+  ...COINS.map((c,i)=>({
+    isOriginal:true,
+    coinIndex:i,
+    name:c.name,
+    light:c.light,
+    mid:c.mid,
+    assetId:HOME_REPLACEMENTS[i]?HOME_REPLACEMENTS[i].assetId:null,
+    replaceSource:HOME_REPLACEMENTS[i]?HOME_REPLACEMENTS[i].source:null,
+    barToggle:false
+  })),
+  ...HOME_EXTRA_COINS.map(x=>({
+    isOriginal:false,
+    coinIndex:-1,
+    name:x.name,
+    light:x.light,
+    mid:x.mid,
+    source:x.source,
+    kind:x.kind,
+    assetId:x.assetId,
+    barToggle:Boolean(x.barToggle)
+  }))
+];
+
+let homeIdx=selected;
+let homePlatinumBar=false;
+let homeAnimTimer=null;
+let homeMountToken=0;
+
+function applyHomeAccent(item){
+  document.documentElement.style.setProperty("--accent",item.light);
+  document.documentElement.style.setProperty("--glow",item.mid+"70");
+}
+
+function buildHomeSlotMarkup(item,animClass=""){
+  if(item.assetId){
+    return `
+      <div class="hero-slot is-3d ${animClass}" data-slot>
+        <div class="hero-coin center">
+          <div class="home-3d-canvas" data-3d-id="${item.assetId}"></div>
+        </div>
+      </div>
+    `;
+  }
+  const url=coinArt(item.coinIndex);
+  return `
+    <div class="hero-slot ${animClass}" data-slot>
+      <button
+        class="hero-coin center"
+        data-coin="${item.coinIndex}"
+        style="--mask:url('${url}');"
+      >
+        <img src="${url}" draggable="false" alt="${escapeHTML(item.name)}">
+      </button>
+    </div>
+  `;
+}
+
+async function mountHome3DIfNeeded(slotEl,item){
+  const token=++homeMountToken;
+  stopHomeStage();
+  if(!item.assetId||!slotEl)return;
+  const host=slotEl.querySelector("[data-3d-id]");
+  if(!host)return;
+
+  let mod;
+  try{
+    mod=await ensureReserveModule();
+  }catch{
+    if(token!==homeMountToken||currentPage!=="home")return;
+    host.innerHTML=`<div class="assets-stage-fallback"><small>3D preview unavailable</small></div>`;
+    return;
+  }
+
+  if(token!==homeMountToken||currentPage!=="home"||!document.body.contains(host))return;
+
+  try{
+    homeStage=mod.mountReserveStage(host,item.assetId,{transparent:true,interactive:false,idleMode:"sway"});
+    if(item.barToggle&&homePlatinumBar){
+      homeStage.setBarMode(true);
+    }
+    requestAnimationFrame(()=>{if(token===homeMountToken&&homeStage)window.dispatchEvent(new Event("resize"));});
+  }catch{
+    host.innerHTML=`<div class="assets-stage-fallback"><small>WebGL unavailable</small></div>`;
+  }
+}
+
+function updateHomeMetaAndDots(){
+  const item=HOME_ITEMS[homeIdx];
+  applyHomeAccent(item);
+
+  const desc=$("coinDescription");
+  if(desc){
+    if(item.isOriginal){
+      const c=COINS[item.coinIndex];
+      desc.innerHTML=`
+        <h2>${escapeHTML(c.name)}${item.replaceSource?`<span class="home-badge">${escapeHTML(item.replaceSource)}</span>`:""}</h2>
+        <small>
+          <em>${fmt(c.value)} PXC</em>
+          · ${hidden?"•••":state.counts[item.coinIndex]} held
+        </small>
+      `;
+    }else{
+      desc.innerHTML=`
+        <h2>${escapeHTML(item.name)}<span class="home-badge">Unassigned</span></h2>
+        <small>
+          <em>${escapeHTML(item.source)}</em>
+          · ${escapeHTML(item.barToggle&&homePlatinumBar?"Assay Bar":item.kind)} preview
+        </small>
+      `;
+    }
+  }
+
+  const toggleSlot=$("homeExtraControl");
+  if(toggleSlot){
+    toggleSlot.innerHTML=item.barToggle
+      ?`<button class="home-bar-toggle" id="homeBarToggle">${homePlatinumBar?"Show Platinum Coin":"Show Assay Bar"}</button>`
+      :"";
+    if($("homeBarToggle")){
+      $("homeBarToggle").onclick=()=>{
+        homePlatinumBar=!homePlatinumBar;
+        if(homeStage)homeStage.setBarMode(homePlatinumBar);
+        updateHomeMetaAndDots();
+      };
+    }
+  }
+
+  const dots=$("homeDots");
+  if(dots){
+    dots.querySelectorAll("[data-dot]").forEach(b=>{
+      b.classList.toggle("active",Number(b.dataset.dot)===homeIdx);
+    });
+  }
+}
+
+function transitionHomeItem(newIndex,direction){
+  const totalItems=HOME_ITEMS.length;
+  const target=((newIndex%totalItems)+totalItems)%totalItems;
+  if(target===homeIdx)return;
+
+  const dir=direction!==0?direction:(target>homeIdx?1:-1);
+  const stageEl=$("stage");
+  if(!stageEl){
+    homeIdx=target;
+    if(HOME_ITEMS[homeIdx].isOriginal)selected=HOME_ITEMS[homeIdx].coinIndex;
+    showHome();
+    return;
+  }
+
+  if(homeAnimTimer){
+    clearTimeout(homeAnimTimer);
+    homeAnimTimer=null;
+  }
+
+  const oldSlots=[...stageEl.querySelectorAll("[data-slot]")];
+  oldSlots.forEach(s=>{
+    s.classList.remove("in-left","in-right","out-left","out-right");
+    s.classList.add(dir>0?"out-left":"out-right");
+  });
+
+  // Dispose old WebGL canvas before mounting incoming one so we never exceed WebGL context limit
+  stopHomeStage();
+
+  homeIdx=target;
+  const item=HOME_ITEMS[homeIdx];
+  if(item.isOriginal)selected=item.coinIndex;
+
+  const tmp=document.createElement("div");
+  tmp.innerHTML=buildHomeSlotMarkup(item,dir>0?"in-right":"in-left");
+  const newSlot=tmp.firstElementChild;
+  stageEl.appendChild(newSlot);
+
+  const clickBtn=newSlot.querySelector("[data-coin]");
+  if(clickBtn){
+    clickBtn.onclick=()=>{
+      if(stageEl.dataset.swiped==="1")return;
+      showCoin(Number(clickBtn.dataset.coin));
+    };
+  }
+
+  updateHomeMetaAndDots();
+  mountHome3DIfNeeded(newSlot,item);
+
+  homeAnimTimer=setTimeout(()=>{
+    oldSlots.forEach(s=>s.remove());
+    newSlot.classList.remove("in-left","in-right");
+    homeAnimTimer=null;
+  },360);
+}
+
+function showHome(){
+  if(homeIdx<0||homeIdx>=HOME_ITEMS.length)homeIdx=selected;
+  const item=HOME_ITEMS[homeIdx];
+  if(item.isOriginal)selected=item.coinIndex;
+
+  const t=tier();
+
+  applyHomeAccent(item);
+
+  const count=state.counts.reduce((a,b)=>a+b,0);
+
+  page("home",`
+
+    ${header(null,true)}
+
+    <div class="balance">
+
+      <div class="balance-note">Total balance</div>
+
+      <div class="balance-number">
+
+        <strong>
+          ${hidden?"••••••":fmt(total())}
+        </strong>
+
+        <span>PXC</span>
+
+      </div>
+
+      <small>
+
+        ${hidden
+          ? "Private balance"
+          : `${fmt(count)} coins · ${t.name} member`
+        }
+
+      </small>
+
+    </div>
+
+    <div class="stage" id="stage">
+      ${buildHomeSlotMarkup(item)}
+    </div>
+
+    <div class="coin-description">
+
+      <button class="chevron" id="previous" aria-label="Previous coin">
+        ${icon("left")}
+      </button>
+
+      <button id="coinDescription"></button>
+
+      <button class="chevron" id="next" aria-label="Next coin">
+        ${icon("right")}
+      </button>
+
+    </div>
+
+    <div id="homeExtraControl" style="text-align:center;min-height:4px"></div>
+
+    <div class="dots" id="homeDots">
+
+      ${HOME_ITEMS.map((h,i)=>`
+
+        <button
+          class="dot ${i===homeIdx?"active":""} ${!h.isOriginal?"is-extra":""} ${i===COINS.length?"is-sep":""}"
+          data-dot="${i}"
+          aria-label="${escapeHTML(h.name)}"
+          title="${escapeHTML(h.name)}${!h.isOriginal?" (Unassigned)":""}"
+        ></button>
+
+      `).join("")}
+
+    </div>
+
+    <div class="actions">
+
+      <button class="action primary" id="buy">
+
+        ${icon("plus")} Buy
+
+      </button>
+
+      <button class="action" id="exchange">
+
+        ${icon("exchange")} Exchange
+
+      </button>
+
+      <button class="action" id="send">
+
+        ${icon("send")} Send
+
+      </button>
+
+    </div>
+
+    <section class="section">
+
+      <div class="section-head">
+
+        <h2>My card</h2>
+
+        <button class="link" id="plans">
+          Membership
+        </button>
+
+      </div>
+
+      <button class="home-pass" id="homePass">
+
+        ${membershipCard(t)}
+
+        <div class="summary">
+
+          <h3>${t.name} membership</h3>
+
+          <small>
+
+            ${freeRemaining()} free matches remaining
+
+          </small>
+
+          ${progress(state.sessions,t.max)}
+
+          <small>
+
+            ${state.sessions} / ${t.max} sessions today
+
+          </small>
+
+        </div>
+
+        <span class="arrow">${icon("right")}</span>
+
+      </button>
+
+    </section>
+
+    <section class="section">
+
+      <div class="section-head">
+
+        <h2>Activity</h2>
+
+        <button class="link" id="history">
+          See all
+        </button>
+
+      </div>
+
+      ${historyHTML(3)}
+
+    </section>
+
+    <div class="demo">
+      Pixel Reserve · Local game prototype
+    </div>
+
+  `);
+
+  animateCards();
+  updateHomeMetaAndDots();
+
+  const initialSlot=$("stage").querySelector("[data-slot]");
+  mountHome3DIfNeeded(initialSlot,item);
+
+  $("privacy").onclick=()=>{
+
+    hidden=!hidden;
+
+    showHome();
+  };
+
+  $("settings").onclick=showSettings;
+
+  $("homePass").onclick=()=>showMembership();
+
+  $("plans").onclick=()=>showMembership();
+
+  $("buy").onclick=showBuy;
+
+  $("exchange").onclick=showExchange;
+
+  $("send").onclick=showSend;
+
+  $("history").onclick=showHistory;
+
+  $("previous").onclick=()=>moveCoin(-1);
+
+  $("next").onclick=()=>moveCoin(1);
+
+  $("coinDescription").onclick=()=>{
+    const cur=HOME_ITEMS[homeIdx];
+    if(cur.isOriginal)showCoin(cur.coinIndex);
+    else toast(`${cur.name} — unassigned preview asset`);
+  };
+
+  let startX=0;
+  let startY=0;
+
+  $("stage").onpointerdown=e=>{
+    startX=e.clientX;
+    startY=e.clientY;
+    $("stage").dataset.swiped="0";
+  };
+
+  $("stage").onpointerup=e=>{
+    const dx=e.clientX-startX;
+    const dy=e.clientY-startY;
+    if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)){
+      $("stage").dataset.swiped="1";
+      moveCoin(dx<0?1:-1);
+    }
+  };
+
+  const initialClick=initialSlot&&initialSlot.querySelector("[data-coin]");
+  if(initialClick){
+    initialClick.onclick=()=>{
+      if($("stage").dataset.swiped==="1")return;
+      showCoin(Number(initialClick.dataset.coin));
+    };
+  }
+
+  $("homeDots").querySelectorAll("[data-dot]")
+    .forEach(b=>{
+      b.onclick=()=>{
+        const target=Number(b.dataset.dot);
+        transitionHomeItem(target,target>=homeIdx?1:-1);
+      };
+    });
+}
+
+function moveCoin(amount){
+  transitionHomeItem(homeIdx+amount,amount>=0?1:-1);
+}
+
+/* =========================================================
+   PHYSICAL VAULT
+   ========================================================= */
+
+function pile(i){
+
+  const n=state.counts[i];
+
+  const layers=n>0
+    ? Math.min(8,Math.ceil(Math.log2(n+1)))
+    : 1;
+
+  return `
+
+    <button
+      class="tray-slot ${n===0?"empty-slot":""}"
+      data-mint="${i}"
+    >
+
+      <div class="coin-pile">
+
+        ${Array.from({length:layers},(_,j)=>`
+
+          <img
+            src="${coinArt(i)}"
+            alt=""
+            style="--offset:${(layers-1-j)*2.4-4}%"
+          >
+
+        `).join("")}
+
+      </div>
+
+      <h3>${COINS[i].name}</h3>
+
+      <strong>
+
+        ${hidden?"•••":fmt(n)}
+
+      </strong>
+
+      <small>
+
+        ${hidden
+          ? "•••"
+          : fmt(n*COINS[i].value)+" PXC"
+        }
+
+      </small>
+
+    </button>
+  `;
+}
+
+function coinTray(title,indices){
+
+  const value=indices.reduce(
+    (sum,i)=>sum+state.counts[i]*COINS[i].value,0
+  );
+
+  return `
+
+    <div class="tray">
+
+      <div class="tray-head">
+
+        <span>${title}</span>
+
+        <small class="mono">PX / 01</small>
+
+      </div>
+
+      <div class="tray-inner">
+
+        <div class="coin-grid">
+
+          ${indices.map(pile).join("")}
+
+        </div>
+
+      </div>
+
+      <div class="tray-foot">
+
+        <span>
+          ${indices.filter(i=>state.counts[i]>0).length}
+          / ${indices.length} types
+        </span>
+
+        <span>${money(value)}</span>
+
+      </div>
+
+    </div>
+  `;
+}
+
+function storageTray(title,list){
+
+  return `
+
+    <div class="tray">
+
+      <div class="tray-head">
+
+        <span>${title}</span>
+
+        <small class="mono">${list.length} TYPES</small>
+
+      </div>
+
+      <div class="tray-inner">
+
+        <div class="storage-grid">
+
+          ${list.map(p=>`
+
+            <button
+              class="storage-item"
+              data-storage="${p.id}"
+            >
+
+              ${productImage(p)}
+
+              <h3>${p.name}</h3>
+
+              <strong>
+
+                ${hidden
+                  ? "•••"
+                  : fmt(owned(p.id))+" "+p.unit
+                }
+
+              </strong>
+
+            </button>
+
+          `).join("")}
+
+        </div>
+
+      </div>
+
+    </div>
+  `;
+}
+
+function showVault(tab=vaultTab){
+
+  vaultTab=tab;
+
+  const t=tier();
+
+  const list=PRODUCTS.filter(p=>
+
+    tab===0||
+
+    p.group===tab-1
+  ).filter(p=>owned(p.id)>0);
+
+  page("vault",`
+
+    ${header()}
+
+    ${heading(
+      "Vault",
+      `${t.name} reserve · Organised physical storage`
+    )}
+
+    ${tabs([
+      "Coins",
+      "Materials",
+      "Paints",
+      "Liveries"
+    ],tab)}
+
+    ${tab===0
+
+      ? `
+
+        ${coinTray("01 / Precious metals",[3,1,0,6,7,8])}
+
+        <div style="height:18px"></div>
+
+        ${coinTray("02 / Mineral reserve",[2,11,4,5,9,10])}
+
+        ${capacity(
+          "Currency capacity",
+          total(),t.currency,"PXC"
+        )}
+
+        <p class="note">
+          Each compartment represents a denomination.
+          Stack height is illustrative; the quantity below
+          each stack is the exact number held.
+        </p>
+
+      `
+
+      : `
+
+        ${list.length
+
+          ? storageTray(
+              ["","Engineering stock","Paint cabinet","Livery rolls"][tab],
+              list
+            )
+
+          : `
+            <div class="tray">
+
+              <div class="tray-inner">
+
+                <div class="empty">
+
+                  This compartment is empty.
+
+                  <br>
+
+                  Acquire supplies from the market.
+
+                </div>
+
+              </div>
+
+            </div>
+          `
+        }
+
+        ${tab===1
+
+          ? capacity("Bulk materials",used("kg"),t.kg,"kg")+
+            capacity("Sheet materials",used("m²"),t.area,"m²")
+
+          : tab===2
+
+            ? capacity("Paint cabinet",used("L"),t.paint,"L")
+
+            : capacity("Livery storage",used("kit"),t.kits,"kits")
+        }
+
+      `
+    }
+
+    <button class="primary" id="vaultAcquire">
+
+      ${tab===0?"Buy Pixel Coin":"Open market"}
+
+    </button>
+
+    <button class="secondary" id="vaultMembership">
+
+      Manage storage capacity
+
+    </button>
+
+  `);
+
+  bindTabs(showVault);
+
+  $("vaultAcquire").onclick=()=>{
+
+    if(tab===0)showBuy();
+
+    else showMarket(tab-1);
+  };
+
+  $("vaultMembership").onclick=()=>showMembership();
+
+  $("app").querySelectorAll("[data-mint]")
+    .forEach(b=>{
+
+      b.onclick=()=>showCoin(
+        Number(b.dataset.mint),
+        true
+      );
+    });
+
+  $("app").querySelectorAll("[data-storage]")
+    .forEach(b=>{
+
+      b.onclick=()=>showProduct(
+        b.dataset.storage,
+        ()=>showVault(tab),
+        1,
+        "vault"
+      );
+    });
+}
+
+function showCoin(i,fromVault=false){
+
+  selected=i;
+  homeIdx=i;
+
+  const c=COINS[i];
+
+  let back=false;
+
+  page("mint",`
+
+    ${header(fromVault?"Vault":"Home")}
+
+    <button class="object-preview" id="flip">
+
+      <img id="mintArt" src="${coinArt(i)}"
+           alt="${c.name} coin">
+
+    </button>
+
+    <p class="note" style="text-align:center">
+
+      Tap to inspect reverse
+
+    </p>
+
+    <div class="detail-title">
+
+      <h1>${c.name}</h1>
+
+      <p>
+
+        ${fmt(c.value)} PXC ·
+
+        ${hidden?"•••":state.counts[i]} held
+
+      </p>
+
+    </div>
+
+    <div class="label">Mint certificate</div>
+
+    ${specs([
+
+      ["Minted",c.date],
+
+      ["Mint facility",c.facility],
+
+      ["Series","Reserve 01"],
+
+      ["Production lot",
+        `<span class="mono">${c.lot}</span>`],
+
+      ["Composition",c.composition],
+
+      ["Nominal mass",c.mass],
+
+      ["Geometry",
+        c.shape==="hex"
+          ? "Elongated hexagon"
+          : c.shape==="jade"
+            ? "Through-aperture"
+            : "Circular"
+      ],
+
+      ["Surface",
+        c.shape==="gem"
+          ? "Faceted mineral"
+          : c.shape==="jade"
+            ? "Polished translucent stone"
+            : "Brushed proof"
+      ]
+
+    ])}
+
+    <button class="primary" id="coinSend">
+      Send ${c.name}
+    </button>
+
+    <button class="secondary" id="coinExchange">
+      Exchange denomination
+    </button>
+
+  `,fromVault?"vault":"home");
+
+  $("back").onclick=()=>{
+
+    if(fromVault)showVault(0);
+
+    else showHome();
+  };
+
+  $("coinSend").onclick=showSend;
+
+  $("coinExchange").onclick=showSwap;
+
+  $("flip").onclick=()=>{
+
+    back=!back;
+
+    $("mintArt").src=coinArt(i,back);
+
+    $("mintArt").animate([
+
+      {transform:"rotateY(82deg)"},
+
+      {transform:"rotateY(0deg)"}
+
+    ],{
+
+      duration:280,
+      easing:"ease-out"
+    });
+  };
+}
+
+/* =========================================================
+   MARKET
+   ========================================================= */
+
+function productCard(p){
+
+  return `
+
+    <button class="product" data-product="${p.id}">
+
+      ${productImage(p)}
+
+      ${owned(p.id)&&!hidden
+        ? `<div class="badge">
+             ${fmt(owned(p.id))} ${p.unit}
+           </div>`
+        : ""
+      }
+
+      <h3>${p.name}</h3>
+
+      <div class="desc">${p.desc}</div>
+
+      <div class="price">
+
+        ${fmt(p.price)} PXC
+
+        <small>/ ${p.unit}</small>
+
+      </div>
+
+    </button>
+  `;
+}
+
+function showMarket(tab=marketTab){
+
+  marketTab=tab;
+
+  const list=GROUPS[tab].filter(p=>
+
+    tab!==0||
+    marketFilter==="All"||
+    p.category===marketFilter
+  );
+
+  page("market",`
+
+    ${header()}
+
+    ${heading(
+      "Market",
+      [
+        "Engineering materials for your next build.",
+        "Automotive finishes sold by the litre.",
+        "Complete vehicle liveries and wraps."
+      ][tab]
+    )}
+
+    ${tabs([
+      "Materials",
+      "Paints",
+      "Liveries"
+    ],tab)}
+
+    ${tab===0
+
+      ? `<div class="filters">
+
+          ${["All","Metals","Composites","Other"]
+            .map(name=>`
+
+              <button
+                class="filter ${name===marketFilter?"active":""}"
+                data-filter="${name}"
+              >
+                ${name}
+              </button>
+
+            `).join("")}
+
+         </div>`
+
+      : ""
+    }
+
+    <div class="grid">
+
+      ${list.map(productCard).join("")}
+
+    </div>
+
+    <p class="demo">
+
+      All purchases are stored in your vault.
+
+    </p>
+
+  `);
+
+  bindTabs(showMarket);
+
+  $("app").querySelectorAll("[data-filter]")
+    .forEach(b=>{
+
+      b.onclick=()=>{
+
+        marketFilter=b.dataset.filter;
+
+        showMarket(0);
+      };
+    });
+
+  $("app").querySelectorAll("[data-product]")
+    .forEach(b=>{
+
+      b.onclick=()=>showProduct(b.dataset.product);
+    });
+}
+
+function showProduct(
+  id,
+  back=null,
+  initialQuantity=1,
+  origin="market"
+){
+
+  const p=product(id);
+
+  if(!p)return;
+
+  const presets=p.type==="paint"
+    ? [1,2,4,5]
+    : p.type==="skin"
+      ? [1,2,3]
+      : [1,10,50,100];
+
+  page("product",`
+
+    ${header(
+      origin==="vault"
+        ? "Vault"
+        : origin==="garage"
+          ? "Garage"
+          : "Market"
+    )}
+
+    <div class="object-preview" id="preview">
+
+      ${productImage(p)}
+
+    </div>
+
+    <div class="detail-title">
+
+      <h1>${p.name}</h1>
+
+      <p>${p.desc}</p>
+
+    </div>
+
+    ${specs([
+
+      ["Unit price",`${fmt(p.price)} PXC / ${p.unit}`],
+
+      ["In vault",
+        hidden?"•••":`${fmt(owned(p.id))} ${p.unit}`],
+
+      ["Available space",
+        hidden?"•••":
+        `${fmt(Math.max(0,limit(p.unit)-used(p.unit)))} ${p.unit}`
+      ],
+
+      ["Balance",money(total())]
+
+    ])}
+
+    <div class="label">Quantity · ${p.unit}</div>
+
+    <div class="quantity">
+
+      <button id="minus">−</button>
+
+      <input
+        id="quantity"
+        type="number"
+        min="1"
+        step="1"
+        max="1000000"
+        value="${initialQuantity}"
+      >
+
+      <button id="plus">+</button>
+
+    </div>
+
+    <div class="presets">
+
+      ${presets.map(n=>`
+
+        <button data-preset="${n}">
+
+          ${n} ${p.unit}
+
+        </button>
+
+      `).join("")}
+
+    </div>
+
+    <div id="quote"></div>
+
+    <p id="orderError" class="error"></p>
+
+    <button class="primary" id="purchase">
+
+      Exchange
+
+    </button>
+
+    <button class="secondary" id="storageUpgrade">
+
+      View storage limits
+
+    </button>
+
+  `,origin);
+
+  $("back").onclick=back||(()=>showMarket(p.group));
+
+  $("storageUpgrade").onclick=()=>showMembership();
+
+  const picture=$("preview").querySelector("img");
+
+  $("preview").onpointermove=e=>{
+
+    const r=$("preview").getBoundingClientRect();
+
+    const x=(e.clientX-r.left)/r.width-.5;
+
+    const y=(e.clientY-r.top)/r.height-.5;
+
+    picture.style.transform=
+      `rotateY(${x*28}deg) rotateX(${-y*20}deg)`;
+  };
+
+  $("preview").onpointerleave=()=>{
+
+    picture.style.transform="";
+  };
+
+  function update(){
+
+    const q=Number($("quantity").value);
+
+    const valid=Number.isSafeInteger(q)&&
+      q>=1&&q<=1000000;
+
+    const cost=valid?q*p.price:0;
+
+    const enough=valid&&hasRoom(p,q);
+
+    $("quote").innerHTML=specs([
+
+      ["Order",`${fmt(valid?q:0)} ${p.unit}`],
+
+      ["Total",`${fmt(cost)} PXC`],
+
+      ["Balance after",money(total()-cost)]
+
+    ]);
+
+    $("orderError").textContent=!valid
+
+      ? "Enter a positive whole quantity."
+
+      : !enough
+
+        ? "Your membership storage limit would be exceeded."
+
+        : cost>total()
+
+          ? "Insufficient PXC."
+
+          : "";
+
+    $("purchase").disabled=
+      !valid||!enough||cost>total();
+
+    $("purchase").textContent=
+      "Exchange "+fmt(cost)+" PXC";
+  }
+
+  $("quantity").oninput=update;
+
+  $("minus").onclick=()=>{
+
+    $("quantity").value=Math.max(
+      1,Math.floor(Number($("quantity").value)||1)-1
+    );
+
+    update();
+  };
+
+  $("plus").onclick=()=>{
+
+    $("quantity").value=Math.min(
+      1000000,
+      Math.floor(Number($("quantity").value)||0)+1
+    );
+
+    update();
+  };
+
+  $("app").querySelectorAll("[data-preset]")
+    .forEach(b=>{
+
+      b.onclick=()=>{
+
+        $("quantity").value=b.dataset.preset;
+
+        update();
+      };
+    });
+
+  $("purchase").onclick=()=>{
+
+    const q=Number($("quantity").value);
+
+    const cost=q*p.price;
+
+    if(
+      !Number.isSafeInteger(q)||
+      q<1||
+      q>1000000
+    )return;
+
+    confirmAction(
+
+      "Confirm exchange",
+
+      [
+        ["Product",p.name],
+        ["Quantity",`${fmt(q)} ${p.unit}`],
+        ["Total",fmt(cost)+" PXC"],
+        ["Destination","Vault"]
+      ],
+
+      "Confirm purchase",
+
+      ()=>{
+
+        if(!hasRoom(p,q)){
+          throw Error("Storage limit exceeded.");
+        }
+
+        if(!debit(cost)){
+          throw Error("Insufficient balance.");
+        }
+
+        state.stock[id]+=q;
+
+        log(
+          `${p.name} · ${fmt(q)} ${p.unit}`,
+          -cost,id
+        );
+
+        closeSheet();
+
+        if(back)back();
+
+        else showVault(p.group+1);
+
+        toast("Added to vault");
+      }
+    );
+  };
+
+  update();
+}
+
+/* =========================================================
+   GARAGE ARTWORK
+   ========================================================= */
+
+let vehicleGraphicId=0;
+
+function carArt(v,finish=null){
+
+  const id="car"+(++vehicleGraphicId);
+
+  const color=finish?.color||v.color;
+
+  return `
+
+    <div class="vehicle-art">
+
+      <svg viewBox="0 0 400 180">
+
+        <defs>
+
+          <linearGradient id="${id}body"
+            x1="0" y1="0" x2=".1" y2="1">
+
+            <stop offset="0" stop-color="#ffffff"/>
+
+            <stop offset=".18" stop-color="${color}"/>
+
+            <stop offset=".58" stop-color="${color}"/>
+
+            <stop offset="1" stop-color="#111318"/>
+
+          </linearGradient>
+
+          <linearGradient id="${id}glass"
+            x1="0" y1="0" x2=".2" y2="1">
+
+            <stop offset="0" stop-color="#8593a0"/>
+
+            <stop offset=".55" stop-color="#36414e"/>
+
+            <stop offset="1" stop-color="#13161d"/>
+
+          </linearGradient>
+
+          <filter id="${id}blur">
+            <feGaussianBlur stdDeviation="5"/>
+          </filter>
+
+        </defs>
+
+        <ellipse cx="200" cy="146" rx="164" ry="9"
+          fill="#000" filter="url(#${id}blur)"/>
+
+        <path
+          d="M32 112
+             Q35 97 75 91
+             L115 83
+             Q156 44 207 47
+             Q239 49 289 85
+             L347 94
+             Q366 99 370 117
+             L365 128
+             L334 135
+             Q329 99 299 99
+             Q267 99 264 136
+             L130 136
+             Q126 99 95 99
+             Q64 99 60 135
+             L31 127Z"
+          fill="url(#${id}body)"
+          stroke="#ffffff32"
+          stroke-width="1"/>
+
+        <path
+          d="M125 84Q163 51 206 53Q234 55 276 85Z"
+          fill="url(#${id}glass)"
+          stroke="#84909d"/>
+
+        <path d="M200 53L194 86M239 65L249 85"
+          fill="none" stroke="#181b20" stroke-width="5"/>
+
+        <path d="M40 106Q125 89 218 100L354 101"
+          fill="none" stroke="#ffffff60" stroke-width="1.5"/>
+
+        ${finish?.stripe
+
+          ? `<path d="M38 112L363 106L363 114L37 121Z"
+               fill="${finish.stripe}"/>`
+
+          : ""
+        }
+
+        <path d="M139 132L251 132L276 115"
+          stroke="#101216" stroke-width="4" fill="none"/>
+
+        <path d="M148 89L144 125Q195 132 241 123L252 88"
+          stroke="#0008" fill="none"/>
+
+        <path d="M209 97H223" stroke="#ffffff90"
+          stroke-width="1.8"/>
+
+        <path d="M330 96L355 102L362 108L337 105Z"
+          fill="#e3f4ff"/>
+
+        <path d="M40 102L65 96L59 106L36 111Z"
+          fill="#c82d37"/>
+
+        ${v.id==="p3"
+
+          ? `<path d="M47 91L45 76H22"
+               stroke="#555960" stroke-width="4" fill="none"/>
+             <path d="M17 74H76"
+               stroke="#9399a1" stroke-width="5"/>`
+
+          : ""
+        }
+
+        ${[95,299].map(cx=>`
+
+          <g transform="translate(${cx} 125)">
+
+            <circle r="27" fill="#08090b"
+              stroke="#2c2d31" stroke-width="2"/>
+
+            <circle r="21" fill="#34363b"
+              stroke="#858b93" stroke-width="1.4"/>
+
+            <circle r="16" fill="#15171c"/>
+
+            ${Array.from({length:10},(_,i)=>`
+
+              <path d="M-1 -3L-2 -18L2 -18L1 -3Z"
+                transform="rotate(${i*36})"
+                fill="#a1a7af"/>
+
+            `).join("")}
+
+            <circle r="5" fill="#494e56"
+              stroke="#afb3bc"/>
+
+          </g>
+
+        `).join("")}
+
+      </svg>
+
+    </div>
+  `;
+}
+
+/* =========================================================
+   GARAGE LOGIC
+   ========================================================= */
+
+function buildStatus(v){
+
+  const missing={};
+
+  let cost=0;
+  let complete=0;
+
+  const entries=Object.entries(v.recipe);
+
+  entries.forEach(([id,q])=>{
+
+    const shortage=Math.max(0,q-owned(id));
+
+    complete+=Math.min(1,owned(id)/q);
+
+    if(shortage){
+
+      missing[id]=shortage;
+
+      cost+=shortage*product(id).price;
+    }
+  });
+
+  return {
+
+    missing,
+    cost,
+
+    ready:!Object.keys(missing).length,
+
+    progress:Math.floor(complete/entries.length*100)
+  };
+}
+
+function showGarage(tab=0){
+
+  const t=tier();
+
+  page("garage",`
+
+    ${header()}
+
+    ${heading(
+      "Garage",
+      `${state.cars.length} of ${t.cars} vehicle spaces occupied`
+    )}
+
+    ${tabs(["My cars","Manufacture","Showroom"],tab)}
+
+    ${tab===0
+
+      ? state.cars.map((car,i)=>{
+
+          const v=VEHICLES.find(v=>v.id===car.model);
+
+          if(!v)return "";
+
+          const finish=product(car.finish);
+
+          return `
+
+            <article class="vehicle">
+
+              <div class="vehicle-header">
+
+                <h2>${v.name}</h2>
+
+                <small class="mono">
+
+                  PX–${String(i+1).padStart(5,"0")}
+
+                </small>
+
+              </div>
+
+              ${carArt(v,finish)}
+
+              ${specs([
+
+                ["Status",car.issued?"Standard issue":"Owned"],
+
+                ["Finish",finish?.name||"Factory primer"],
+
+                ["Acquired",
+                  new Date(car.created).toLocaleDateString()]
+
+              ])}
+
+              <button
+                class="secondary"
+                data-customize="${i}"
+              >
+
+                Paint & liveries
+
+              </button>
+
+            </article>
+          `;
+
+        }).join("")
+
+      : VEHICLES.map(v=>{
+
+          const status=buildStatus(v);
+
+          const locked=!t.purchase||t.rank<v.tier;
+
+          return `
+
+            <article class="vehicle">
+
+              <div class="vehicle-header">
+
+                <h2>${v.name}</h2>
+
+                <small>${v.category}</small>
+
+              </div>
+
+              ${carArt(v)}
+
+              ${tab===1
+
+                ? `
+
+                  <div class="vehicle-header">
+
+                    <small>Materials collected</small>
+
+                    <small>${status.progress}%</small>
+
+                  </div>
+
+                  ${progress(status.progress,100)}
+
+                `
+
+                : `
+
+                  <div class="vehicle-header">
+
+                    <small>Purchase price</small>
+
+                    <h3>${fmt(v.price)} PXC</h3>
+
+                  </div>
+
+                `
+              }
+
+              <button
+                class="${locked?"secondary":"primary"}"
+                data-vehicle="${v.id}"
+              >
+
+                ${locked
+
+                  ? `Requires ${TIERS[Math.max(1,v.tier)].name}`
+
+                  : tab===1
+
+                    ? "View requirements"
+
+                    : "Purchase vehicle"
+                }
+
+              </button>
+
+            </article>
+          `;
+
+        }).join("")
+    }
+
+    ${!t.purchase
+
+      ? `<p class="note">
+
+          Plastic members receive one standard vehicle.
+          Gold and Carbon memberships unlock additional
+          vehicle purchases and manufacturing.
+
+         </p>`
+
+      : ""
+    }
+
+  `);
+
+  bindTabs(showGarage);
+
+  $("app").querySelectorAll("[data-customize]")
+    .forEach(b=>{
+
+      b.onclick=()=>showCustomize(
+        Number(b.dataset.customize)
+      );
+    });
+
+  $("app").querySelectorAll("[data-vehicle]")
+    .forEach(b=>{
+
+      b.onclick=()=>{
+
+        const v=VEHICLES.find(
+          v=>v.id===b.dataset.vehicle
+        );
+
+        if(!tier().purchase||tier().rank<v.tier){
+
+          showMembership(Math.max(1,v.tier));
+
+          return;
+        }
+
+        if(tab===1)showBlueprint(v.id);
+
+        else purchaseVehicle(v);
+      };
+    });
+}
+
+function canAcquireVehicle(v){
+
+  const t=tier();
+
+  return t.purchase&&
+    t.rank>=v.tier&&
+    state.cars.length<t.cars;
+}
+
+function purchaseVehicle(v){
+
+  confirmAction(
+
+    "Purchase vehicle",
+
+    [
+
+      ["Vehicle",v.name],
+
+      ["Price",fmt(v.price)+" PXC"],
+
+      ["Garage",`${state.cars.length} / ${tier().cars}`],
+
+      ["Available",money(total())]
+
+    ],
+
+    "Confirm purchase",
+
+    ()=>{
+
+      if(!canAcquireVehicle(v)){
+        throw Error("Membership or garage capacity limit.");
+      }
+
+      if(!debit(v.price)){
+        throw Error("Insufficient PXC.");
+      }
+
+      state.cars.push({
+        model:v.id,
+        created:Date.now(),
+        finish:null,
+        issued:false
+      });
+
+      log("Purchased "+v.name,-v.price);
+
+      closeSheet();
+
+      showGarage(0);
+
+      toast("Vehicle added to garage");
+    }
+  );
+}
+
+function showBlueprint(id){
+
+  const v=VEHICLES.find(v=>v.id===id);
+
+  const status=buildStatus(v);
+
+  page("blueprint",`
+
+    ${header("Garage")}
+
+    ${heading(v.name,v.category)}
+
+    ${carArt(v)}
+
+    <div class="vehicle-header">
+
+      <small>Material readiness</small>
+
+      <small>${status.progress}%</small>
+
+    </div>
+
+    ${progress(status.progress,100)}
+
+    <div class="label">Manufacturing requirements</div>
+
+    ${Object.entries(v.recipe).map(([id,q])=>{
+
+      const p=product(id);
+
+      return `
+
+        <button class="list-row" data-required="${id}">
+
+          ${productImage(p)}
+
+          <div class="list-body">
+
+            <h3>${p.name}</h3>
+
+            <small>
+
+              ${owned(id)>=q
+                ? "Available"
+                : `Need ${q-owned(id)} more ${p.unit}`
+              }
+
+            </small>
+
+          </div>
+
+          <div class="list-value
+            ${owned(id)>=q?"positive":"gold-text"}">
+
+            ${hidden?"•••":owned(id)} / ${q}
+
+          </div>
+
+        </button>
+      `;
+
+    }).join("")}
+
+    <div style="height:20px"></div>
+
+    ${specs([
+
+      ["Missing materials",money(status.cost)],
+
+      ["Paint requirement",v.paint+" L"],
+
+      ["Assembly fee","Free"]
+
+    ])}
+
+    <button class="primary" id="build">
+
+      ${status.ready
+
+        ? "Assemble "+v.name
+
+        : "Acquire missing · "+fmt(status.cost)+" PXC"
+      }
+
+    </button>
+
+    <p class="note">
+
+      Simplified game recipe. Assembly consumes the listed
+      inventory and creates a vehicle in your garage.
+
+    </p>
+
+  `,"garage");
+
+  $("back").onclick=()=>showGarage(1);
+
+  $("app").querySelectorAll("[data-required]")
+    .forEach(b=>{
+
+      b.onclick=()=>{
+
+        const id=b.dataset.required;
+
+        showProduct(
+          id,
+          ()=>showBlueprint(v.id),
+          Math.max(1,v.recipe[id]-owned(id)),
+          "garage"
+        );
+      };
+    });
+
+  $("build").onclick=()=>{
+
+    if(!canAcquireVehicle(v)){
+
+      toast("Membership or garage capacity limit");
+
+      return;
+    }
+
+    if(status.ready){
+
+      confirmAction(
+
+        "Assemble vehicle",
+
+        [
+
+          ["Vehicle",v.name],
+
+          ["Destination","Garage"],
+
+          ["Materials","Consumed from vault"]
+
+        ],
+
+        "Confirm assembly",
+
+        ()=>{
+
+          if(
+            !canAcquireVehicle(v)||
+            !buildStatus(v).ready
+          ){
+            throw Error("Requirements no longer satisfied.");
+          }
+
+          Object.entries(v.recipe).forEach(([id,q])=>{
+
+            state.stock[id]-=q;
+          });
+
+          state.cars.push({
+
+            model:v.id,
+            created:Date.now(),
+            finish:null,
+            issued:false
+          });
+
+          log("Manufactured "+v.name);
+
+          closeSheet();
+
+          showGarage(0);
+
+          toast("Vehicle assembled");
+        }
+      );
+
+    }else{
+
+      confirmAction(
+
+        "Acquire materials",
+
+        [
+
+          ["Vehicle",v.name],
+
+          ["Cost",fmt(status.cost)+" PXC"],
+
+          ["Destination","Vault"]
+
+        ],
+
+        "Confirm order",
+
+        ()=>{
+
+          if(!canAcquireVehicle(v)){
+            throw Error("Membership requirement not satisfied.");
+          }
+
+          const current=buildStatus(v);
+
+          if(current.cost!==status.cost){
+            throw Error("Inventory changed. Review the order.");
+          }
+
+          const additions={};
+
+          Object.entries(current.missing)
+            .forEach(([id,q])=>{
+
+              const u=product(id).unit;
+
+              additions[u]=(additions[u]||0)+q;
+            });
+
+          for(const [unit,q] of Object.entries(additions)){
+
+            if(used(unit)+q>limit(unit)){
+              throw Error("Not enough storage space.");
+            }
+          }
+
+          if(!debit(current.cost)){
+            throw Error("Insufficient balance.");
+          }
+
+          Object.entries(current.missing)
+            .forEach(([id,q])=>{
+
+              state.stock[id]+=q;
+            });
+
+          log(
+            "Material order · "+v.name,
+            -current.cost
+          );
+
+          closeSheet();
+
+          showBlueprint(v.id);
+
+          toast("Materials acquired");
+        }
+      );
+    }
+  };
+}
+
+function showCustomize(index,tab=0){
+
+  const car=state.cars[index];
+
+  const v=VEHICLES.find(v=>v.id===car.model);
+
+  const options=tab===0?PAINTS:SKINS;
+
+  const required=tab===0?v.paint:1;
+
+  page("customize",`
+
+    ${header("Garage")}
+
+    ${heading(v.name,"Choose an exterior finish.")}
+
+    <div id="carPreview">
+
+      ${carArt(v,product(car.finish))}
+
+    </div>
+
+    ${tabs(["Paint","Liveries"],tab)}
+
+    <button class="primary" id="apply" disabled>
+      Select a finish
+    </button>
+
+    <div style="height:20px"></div>
+
+    <div class="grid">
+
+      ${options.map(productCard).join("")}
+
+    </div>
+
+  `,"garage");
+
+  $("back").onclick=()=>showGarage();
+
+  bindTabs(n=>showCustomize(index,n));
+
+  $("app").querySelectorAll("[data-product]")
+    .forEach(b=>{
+
+      b.onclick=()=>{
+
+        const p=product(b.dataset.product);
+
+        $("carPreview").innerHTML=carArt(v,p);
+
+        const missing=Math.max(
+          0,required-owned(p.id)
+        );
+
+        $("apply").disabled=false;
+
+        if(missing){
+
+          $("apply").textContent=
+            `Acquire ${missing} ${p.unit} · ${fmt(missing*p.price)} PXC`;
+
+          $("apply").onclick=()=>showProduct(
+            p.id,
+            ()=>showCustomize(index,tab),
+            missing,
+            "garage"
+          );
+
+        }else{
+
+          $("apply").textContent=
+            `Apply ${p.name} · ${required} ${p.unit}`;
+
+          $("apply").onclick=()=>{
+
+            confirmAction(
+
+              "Apply finish",
+
+              [
+
+                ["Vehicle",v.name],
+
+                ["Finish",p.name],
+
+                ["Consumed",`${required} ${p.unit}`]
+
+              ],
+
+              "Apply finish",
+
+              ()=>{
+
+                if(owned(p.id)<required){
+                  throw Error("Insufficient inventory.");
+                }
+
+                state.stock[p.id]-=required;
+
+                car.finish=p.id;
+
+                log(v.name+" · "+p.name,0,p.id);
+
+                closeSheet();
+
+                showGarage();
+
+                toast("Finish applied");
+              }
+            );
+          };
+        }
+
+        window.scrollTo({top:0,behavior:"smooth"});
+      };
+    });
+}
+
+/* =========================================================
+   ARCADE — DAILY SESSION RULES
+   ========================================================= */
+
+function sessionCost(server){
+
+  return freeRemaining()>0?0:server.entry;
+}
+
+function entryError(server){
+
+  const t=tier();
+
+  if(server.rank>t.rank){
+    return "Membership upgrade required.";
+  }
+
+  if(state.sessions>=t.max){
+    return "Daily match limit reached.";
+  }
+
+  if(sessionCost(server)>total()){
+    return "Insufficient PXC.";
+  }
+
+  return "";
+}
+
+function dailyClaim(){
+
+  const t=tier();
+
+  const unclaimed=Math.max(
+    0,t.allowance-state.claimed
+  );
+
+  const room=Math.max(
+    0,t.currency-total()
+  );
+
+  return Math.min(unclaimed,room);
+}
+
+function resetText(){
+
+  const now=new Date();
+
+  const reset=Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate()+1
+  );
+
+  const minutes=Math.ceil(
+    (reset-now.getTime())/60000
+  );
+
+  return `${Math.floor(minutes/60)}h ${minutes%60}m`;
+}
+
+function showArcade(){
+
+  const t=tier();
+
+  const free=freeRemaining();
+
+  const available=remaining();
+
+  const claim=dailyClaim();
+
+  page("arcade",`
+
+    ${header()}
+
+    ${heading(
+      "Arcade",
+      "Insert your Pixel card. Choose a circuit."
+    )}
+
+    <button
+      class="home-pass"
+      id="arcadeMembership"
+    >
+
+      ${membershipCard(t)}
+
+      <div class="summary">
+
+        <h3>${t.name} access</h3>
+
+        <small>
+
+          ${escapeHTML(t.serverLabel)}
+
+        </small>
+
+        <div style="margin-top:7px">
+
+          <small>Daily reset · ${resetText()}</small>
+
+        </div>
+
+      </div>
+
+      <span class="arrow">${icon("right")}</span>
+
+    </button>
+
+    <div class="session-overview">
+
+      <small>Matches remaining today</small>
+
+      <div class="session-number">
+
+        <strong>${available}</strong>
+
+        <small>/ ${t.max} sessions</small>
+
+      </div>
+
+      <div class="session-meter">
+
+        ${Array.from({length:t.max},(_,i)=>`
+
+          <i class="${
+
+            i<state.sessions
+
+              ? "used"
+
+              : i<t.free
+
+                ? "free"
+
+                : "paid"
+
+          }"></i>
+
+        `).join("")}
+
+      </div>
+
+      <div class="vehicle-header">
+
+        <small>${free} complimentary</small>
+
+        <small>
+
+          ${Math.max(0,available-free)} paid available
+
+        </small>
+
+      </div>
+
+    </div>
+
+    <div class="section-head">
+
+      <h2>Daily allowance</h2>
+
+      <small>${fmt(t.allowance)} PXC / day</small>
+
+    </div>
+
+    <button
+      class="secondary"
+      id="claim"
+      ${claim<=0?"disabled":""}
+    >
+
+      ${claim>0
+
+        ? `Claim ${fmt(claim)} PXC`
+
+        : state.claimed>=t.allowance
+
+          ? "Claimed today"
+
+          : "Currency storage full"
+      }
+
+    </button>
+
+    <section class="section">
+
+      <div class="section-head">
+
+        <h2>Choose a server</h2>
+
+        <small>Best · ${fmt(state.best)}</small>
+
+      </div>
+
+      ${SERVERS.map((s,i)=>{
+
+        const locked=s.rank>t.rank;
+
+        const cost=sessionCost(s);
+
+        return `
+
+          <button
+            class="server
+              ${TIERS[i].id}
+              ${locked?"locked":""}"
+            data-server="${i}"
+          >
+
+            <svg class="track" viewBox="0 0 100 100">
+
+              <path
+                d="M25 21Q45 2 75 15
+                   Q92 22 84 45L69 74
+                   Q60 94 37 84
+                   L16 72Q4 61 18 48
+                   L41 35Q50 24 25 21Z"
+                stroke="${s.color}"
+                stroke-width="5"
+                fill="none"
+              />
+
+            </svg>
+
+            <small class="mono">
+              0${i+1} / ${s.name.toUpperCase()}
+            </small>
+
+            <h2>${s.map}</h2>
+
+            <p>${s.description}</p>
+
+            <div class="server-bottom">
+
+              <span>
+
+                ${locked
+
+                  ? `${TIERS[i].name} required`
+
+                  : available===0
+
+                    ? "Daily limit reached"
+
+                    : cost===0
+
+                      ? "Complimentary entry"
+
+                      : fmt(cost)+" PXC entry"
+                }
+
+              </span>
+
+              ${icon(locked?"lock":"right")}
+
+            </div>
+
+          </button>
+        `;
+
+      }).join("")}
+
+    </section>
+
+    <p class="note">
+
+      Complimentary sessions are shared across eligible
+      servers. Additional matches consume PXC until your
+      daily maximum is reached. Starting a match consumes
+      one session, including abandoned matches.
+
+    </p>
+
+    <p class="demo">
+
+      Local arcade simulation · Resets at 00:00 UTC
+
+    </p>
+
+  `);
+
+  animateCards();
+
+  $("arcadeMembership").onclick=()=>showMembership();
+
+  $("claim").onclick=()=>{
+
+    const amount=dailyClaim();
+
+    if(!amount||!credit(amount))return;
+
+    state.claimed+=amount;
+
+    log("Daily membership allowance",amount);
+
+    showArcade();
+
+    toast(fmt(amount)+" PXC claimed");
+  };
+
+  $("app").querySelectorAll("[data-server]")
+    .forEach(b=>{
+
+      b.onclick=()=>{
+
+        const i=Number(b.dataset.server);
+
+        const server=SERVERS[i];
+
+        if(server.rank>tier().rank){
+
+          showMembership(server.rank);
+
+          return;
+        }
+
+        const error=entryError(server);
+
+        if(error){
+
+          toast(error);
+
+          return;
+        }
+
+        const cost=sessionCost(server);
+
+        confirmAction(
+
+          "Enter match",
+
+          [
+
+            ["Circuit",server.map],
+
+            ["Server",server.name],
+
+            ["Duration",server.duration+" seconds"],
+
+            ["Entry",cost?fmt(cost)+" PXC":"Complimentary"],
+
+            ["Remaining after",remaining()-1+" matches"]
+
+          ],
+
+          "Start match",
+
+          ()=>{
+
+            const liveError=entryError(server);
+
+            if(liveError)throw Error(liveError);
+
+            const liveCost=sessionCost(server);
+
+            if(liveCost!==cost){
+              throw Error("Entry quote changed. Please reopen.");
+            }
+
+            if(liveCost&&!debit(liveCost)){
+              throw Error("Insufficient PXC.");
+            }
+
+            /* Charge before entering the game. */
+
+            state.sessions++;
+
+            log(
+
+              "Arcade · "+server.map,
+
+              -liveCost
+            );
+
+            closeSheet();
+
+            startGame(server);
+          },
+
+          "Your session is consumed when the match starts."
+        );
+      };
+    });
+}
+
+/* =========================================================
+   PLAYABLE ARCADE DRIVING PROTOTYPE
+   ========================================================= */
+
+function stopGame(){
+
+  if(!game)return;
+
+  cancelAnimationFrame(game.frame);
+
+  document.removeEventListener(
+    "keydown",game.keyHandler
+  );
+
+  game=null;
+}
+
+function startGame(server){
+
+  page("game",`
+
+    <div class="top">
+
+      <div class="brand">${logo} Arcade</div>
+
+      <button class="link" id="leaveGame">
+        Leave match
+      </button>
+
+    </div>
+
+    ${heading(server.map,server.name+" server")}
+
+    <div class="game-stats">
+
+      <span id="score">Score 0</span>
+
+      <span id="time">${server.duration}s</span>
+
+      <span id="lives">3 lives</span>
+
+    </div>
+
+    <div class="arcade-game">
+
+      <canvas id="gameCanvas"
+        width="800" height="1000"></canvas>
+
+    </div>
+
+    <div class="controls">
+
+      <button id="driveLeft">
+        ${icon("left")}
+      </button>
+
+      <button id="driveRight">
+        ${icon("right")}
+      </button>
+
+    </div>
+
+    <p class="note" style="text-align:center">
+
+      Avoid traffic. Use the arrows or tap either side
+      of the road.
+
+    </p>
+
+  `,"arcade");
+
+  const canvas=$("gameCanvas");
+
+  const g=canvas.getContext("2d");
+
+  g.scale(2,2);
+
+  const lanes=[92,200,308];
+
+  const playerCar=state.cars[0];
+
+  const finish=product(playerCar.finish);
+
+  const playerColor=finish?.color||"#b9c9dd";
+
+  game={
+
+    lane:1,
+
+    x:200,
+
+    cars:[],
+
+    score:0,
+
+    lives:3,
+
+    elapsed:0,
+
+    spawn:1,
+
+    invincible:0,
+
+    frame:0,
+
+    last:performance.now(),
+
+    keyHandler:null
+  };
+
+  function steer(d){
+
+    if(!game)return;
+
+    game.lane=Math.max(
+      0,Math.min(2,game.lane+d)
+    );
+  }
+
+  $("driveLeft").onclick=()=>steer(-1);
+
+  $("driveRight").onclick=()=>steer(1);
+
+  canvas.onpointerdown=e=>{
+
+    const r=canvas.getBoundingClientRect();
+
+    steer(e.clientX-r.left<r.width/2?-1:1);
+  };
+
+  game.keyHandler=e=>{
+
+    if(e.key==="ArrowLeft"){
+
+      e.preventDefault();
+
+      steer(-1);
+    }
+
+    if(e.key==="ArrowRight"){
+
+      e.preventDefault();
+
+      steer(1);
+    }
+  };
+
+  document.addEventListener(
+    "keydown",game.keyHandler
+  );
+
+  $("leaveGame").onclick=()=>{
+
+    finishGame(false,true);
+  };
+
+  function drawCar(x,y,color,player=false){
+
+    g.save();
+
+    g.translate(x,y);
+
+    g.fillStyle="#0008";
+
+    g.beginPath();
+
+    g.roundRect(-24,-38,52,84,12);
+
+    g.fill();
+
+    for(const side of [-1,1]){
+
+      for(const offset of [-24,24]){
+
+        g.fillStyle="#090a0b";
+
+        g.fillRect(side*23-4,offset-9,8,18);
+      }
+    }
+
+    const body=g.createLinearGradient(-23,0,23,0);
+
+    body.addColorStop(0,"#24262b");
+
+    body.addColorStop(.25,color);
+
+    body.addColorStop(.54,color);
+
+    body.addColorStop(1,"#272930");
+
+    g.fillStyle=body;
+
+    g.beginPath();
+
+    g.roundRect(-23,-40,46,80,10);
+
+    g.fill();
+
+    g.fillStyle="#1a2631";
+
+    g.beginPath();
+
+    g.roundRect(-17,-22,34,37,6);
+
+    g.fill();
+
+    g.fillStyle="#688097";
+
+    g.fillRect(-15,-20,30,6);
+
+    g.fillStyle=color;
+
+    g.fillRect(-17,-8,34,13);
+
+    g.fillStyle="#eff8ff";
+
+    g.fillRect(-17,-36,10,4);
+    g.fillRect(7,-36,10,4);
+
+    g.fillStyle="#d93443";
+
+    g.fillRect(-17,31,10,4);
+
+    g.fillRect(7,31,10,4);
+
+    if(player){
+
+      g.fillStyle="#ffffff75";
+
+      g.fillRect(-2,-38,4,10);
+
+      g.fillRect(-2,20,4,16);
+    }
+
+    g.restore();
+  }
+
+  function renderGame(time){
+
+    if(!game)return;
+
+    const dt=Math.min(
+      .045,(time-game.last)/1000
+    );
+
+    game.last=time;
+
+    game.elapsed+=dt;
+
+    game.spawn-=dt;
+
+    game.invincible=Math.max(
+      0,game.invincible-dt
+    );
+
+    game.x+=(lanes[game.lane]-game.x)*
+      Math.min(1,dt*15);
+
+    const speed=server.speed+
+      game.elapsed*1.2;
+
+    if(game.spawn<=0){
+
+      game.spawn=server.interval+
+        Math.random()*.3;
+
+      game.cars.push({
+
+        lane:Math.floor(Math.random()*3),
+
+        y:-60,
+
+        color:[
+          "#ae4250",
+          "#c1a064",
+          "#6e849e",
+          "#b8bec6"
+        ][Math.floor(Math.random()*4)]
+      });
+    }
+
+    g.fillStyle="#101216";
+
+    g.fillRect(0,0,400,500);
+
+    const road=g.createLinearGradient(
+      30,0,370,0
+    );
+
+    road.addColorStop(0,"#181a20");
+    road.addColorStop(.45,"#292b31");
+    road.addColorStop(1,"#181a20");
+
+    g.fillStyle=road;
+
+    g.fillRect(37,0,326,500);
+
+    g.fillStyle=server.color;
+
+    g.fillRect(32,0,3,500);
+    g.fillRect(365,0,3,500);
+
+    const offset=(game.elapsed*speed)%74;
+
+    for(let y=-74+offset;y<530;y+=74){
+
+      g.fillStyle="#ffffff3a";
+
+      g.fillRect(144,y,3,34);
+
+      g.fillRect(252,y,3,34);
+
+      g.fillStyle=server.color+"65";
+
+      g.fillRect(20,y,4,18);
+
+      g.fillRect(376,y,4,18);
+    }
+
+    for(const obstacle of game.cars){
+
+      obstacle.y+=speed*dt;
+
+      const x=lanes[obstacle.lane];
+
+      drawCar(
+        x,obstacle.y,
+        obstacle.color
+      );
+
+      if(
+        !obstacle.hit&&
+        game.invincible<=0&&
+        Math.abs(game.x-x)<43&&
+        Math.abs(obstacle.y-415)<73
+      ){
+
+        obstacle.hit=true;
+
+        game.lives--;
+
+        game.invincible=1.3;
+      }
+
+      if(
+        !obstacle.passed&&
+        obstacle.y>472
+      ){
+
+        obstacle.passed=true;
+
+        if(!obstacle.hit){
+
+          game.score+=100*(server.rank+1);
+        }
+      }
+    }
+
+    game.cars=game.cars.filter(
+      car=>car.y<570
+    );
+
+    if(
+      game.invincible<=0||
+      Math.floor(time/95)%2===0
+    ){
+
+      drawCar(
+        game.x,415,
+        playerColor,true
+      );
+    }
+
+    $("score").textContent=
+      "Score "+fmt(game.score);
+
+    $("time").textContent=
+      Math.max(
+        0,Math.ceil(server.duration-game.elapsed)
+      )+"s";
+
+    $("lives").textContent=
+      game.lives+" lives";
+
+    if(game.lives<=0){
+
+      finishGame(false);
+
+      return;
+    }
+
+    if(game.elapsed>=server.duration){
+
+      finishGame(true);
+
+      return;
+    }
+
+    game.frame=requestAnimationFrame(renderGame);
+  }
+
+  game.frame=requestAnimationFrame(renderGame);
+}
+
+function finishGame(won,abandoned=false){
+
+  if(!game)return;
+
+  const score=game.score;
+
+  const best=Math.max(state.best,score);
+
+  state.best=best;
+
+  stopGame();
+
+  log(
+    abandoned
+      ? "Match abandoned"
+      : won
+        ? "Match complete · "+fmt(score)
+        : "Match ended · "+fmt(score)
+  );
+
+  page("result",`
+
+    ${header("Arcade")}
+
+    ${heading(
+      abandoned?"Match ended":won?"Circuit complete":"Game over",
+      "Your session has been recorded."
+    )}
+
+    <div class="session-overview">
+
+      <small>Final score</small>
+
+      <div class="session-number">
+        <strong>${fmt(score)}</strong>
+      </div>
+
+      ${specs([
+
+        ["Personal best",fmt(best)],
+
+        ["Free sessions left",freeRemaining()],
+
+        ["Daily sessions left",remaining()]
+
+      ])}
+
+    </div>
+
+    <button class="primary" id="returnArcade">
+      Return to arcade
+    </button>
+
+  `,"arcade");
+
+  $("back").onclick=showArcade;
+
+  $("returnArcade").onclick=showArcade;
+}
+
+/* =========================================================
+   BUY CURRENCY
+   ========================================================= */
+
+function showBuy(){
+
+  const packs=[
+
+    [1000,"0.99",6],
+
+    [5000,"4.49",8],
+
+    [10000,"8.49",9],
+
+    [25000,"19.99",10],
+
+    [50000,"37.99",11],
+
+    [100000,"69.99",11]
+
+  ];
+
+  page("buy",`
+
+    ${header("Home")}
+
+    ${heading("Buy Pixel Coin","Choose a currency package.")}
+
+    ${capacity(
+      "Currency capacity",
+      total(),
+      tier().currency,
+      "PXC"
+    )}
+
+    <div style="height:19px"></div>
+
+    <div class="grid">
+
+      ${packs.map(([amount,price,index],i)=>`
+
+        <button class="product" data-pack="${i}">
+
+          ${coinImage(index)}
+
+          <h3>${fmt(amount)} PXC</h3>
+
+          <div class="price">US$${price}</div>
+
+          ${total()+amount>tier().currency
+
+            ? `<div class="badge">Storage limit</div>`
+
+            : ""
+          }
+
+        </button>
+
+      `).join("")}
+
+    </div>
+
+    <button class="secondary" id="buyUpgrade">
+
+      Increase storage capacity
+
+    </button>
+
+    <p class="demo">
+
+      Simulated prices · No payment collected
+
+    </p>
+
+  `,"home");
+
+  $("back").onclick=showHome;
+
+  $("buyUpgrade").onclick=()=>showMembership();
+
+  $("app").querySelectorAll("[data-pack]")
+    .forEach(b=>{
+
+      b.onclick=()=>{
+
+        const [amount,price,index]=packs[
+          Number(b.dataset.pack)
+        ];
+
+        if(total()+amount>tier().currency){
+
+          toast("Currency storage limit exceeded");
+
+          return;
+        }
+
+        confirmAction(
+
+          "Confirm purchase",
+
+          [
+
+            ["Package",fmt(amount)+" PXC"],
+
+            ["Display price","US$"+price],
+
+            ["Payment","Demo only"],
+
+            ["Balance after",money(total()+amount)]
+
+          ],
+
+          "Confirm demo purchase",
+
+          ()=>{
+
+            if(!credit(amount)){
+              throw Error("Currency capacity exceeded.");
+            }
+
+            log(
+              "Purchased Pixel Coin",
+              amount,null,index
+            );
+
+            closeSheet();
+
+            showHome();
+
+            toast(fmt(amount)+" PXC added");
+          }
+        );
+      };
+    });
+}
+
+/* =========================================================
+   WALLET ACTIONS
+   ========================================================= */
+
+function coinOptions(i){
+
+  return COINS.map((c,j)=>`
+
+    <option value="${j}" ${i===j?"selected":""}>
+
+      ${c.name} · ${fmt(c.value)} PXC
+
+    </option>
+
+  `).join("");
+}
+
+function showSend(){
+
+  openSheet("Send Pixel Coin",`
+
+    <div class="field">
+
+      <label>Recipient</label>
+
+      <input
+        id="recipient"
+        maxlength="60"
+        placeholder="Name or wallet ID"
+      >
+
+    </div>
+
+    <div class="field">
+
+      <label>Denomination</label>
+
+      <select id="sendAsset">
+
+        ${coinOptions(selected)}
+
+      </select>
+
+    </div>
+
+    <div class="field">
+
+      <label>Quantity</label>
+
+      <input id="sendQuantity"
+        type="number" min="1" value="1">
+
+    </div>
+
+    <div id="sendQuote"></div>
+
+    <p class="error" id="sendError"></p>
+
+    <button class="primary" id="sendConfirm">
+
+      Send demo coins
+
+    </button>
+
+    <p class="note">
+      Local simulated transfer only.
+    </p>
+
+  `);
+
+  function update(){
+
+    const i=Number($("sendAsset").value);
+
+    const q=Number($("sendQuantity").value);
+
+    $("sendQuote").innerHTML=specs([
+
+      ["Available",
+        hidden?"•••":state.counts[i]+" coins"],
+
+      ["Amount",fmt(q*COINS[i].value)+" PXC"]
+
+    ]);
+  }
+
+  $("sendAsset").onchange=update;
+
+  $("sendQuantity").oninput=update;
+
+  update();
+
+  $("sendConfirm").onclick=()=>{
+
+    const name=$("recipient").value.trim();
+
+    const i=Number($("sendAsset").value);
+
+    const q=Number($("sendQuantity").value);
+
+    if(
+      !name||
+      !Number.isSafeInteger(q)||
+      q<1||
+      q>state.counts[i]
+    ){
+
+      $("sendError").textContent=
+        "Enter a recipient and valid quantity.";
+
+      return;
+    }
+
+    state.counts[i]-=q;
+
+    log(
+      "Sent to "+name,
+      -q*COINS[i].value,
+      null,i
+    );
+
+    closeSheet();
+
+    showHome();
+
+    toast("Demo transfer complete");
+  };
+}
+
+function showExchange(){
+
+  openSheet("Exchange",`
+
+    <button class="list-row" id="toMaterials">
+
+      ${productImage(product("aluminium"))}
+
+      <div class="list-body">
+
+        <h3>Materials</h3>
+
+        <small>Engineering inventory</small>
+
+      </div>
+
+      ${icon("right")}
+
+    </button>
+
+    <button class="list-row" id="toPaint">
+
+      ${productImage(product("rosso"))}
+
+      <div class="list-body">
+
+        <h3>Paint & liveries</h3>
+
+        <small>Customise your vehicles</small>
+
+      </div>
+
+      ${icon("right")}
+
+    </button>
+
+    <button class="list-row" id="toCoins">
+
+      ${coinImage(selected)}
+
+      <div class="list-body">
+
+        <h3>Coin denominations</h3>
+
+        <small>Exchange at face value</small>
+
+      </div>
+
+      ${icon("right")}
+
+    </button>
+
+  `);
+
+  $("toMaterials").onclick=()=>{
+
+    closeSheet();
+
+    showMarket(0);
+  };
+
+  $("toPaint").onclick=()=>{
+
+    closeSheet();
+
+    showMarket(1);
+  };
+
+  $("toCoins").onclick=showSwap;
+}
+
+function showSwap(){
+
+  const target=selected===0?1:selected-1;
+
+  openSheet("Exchange coins",`
+
+    <div class="field">
+
+      <label>From</label>
+
+      <select id="fromCoin">
+
+        ${coinOptions(selected)}
+
+      </select>
+
+    </div>
+
+    <div class="field">
+
+      <label>Quantity</label>
+
+      <input id="swapQty"
+        type="number"
+        min="1"
+        value="1">
+
+    </div>
+
+    <div class="field">
+
+      <label>To</label>
+
+      <select id="toCoin">
+
+        ${coinOptions(target)}
+
+      </select>
+
+    </div>
+
+    <div id="swapQuote"></div>
+
+    <p class="error" id="swapError"></p>
+
+    <button class="primary" id="swapConfirm">
+      Exchange
+    </button>
+
+  `);
+
+  function quote(){
+
+    const from=Number($("fromCoin").value);
+
+    const to=Number($("toCoin").value);
+
+    const q=Number($("swapQty").value);
+
+    const output=q*COINS[from].value/
+      COINS[to].value;
+
+    return {from,to,q,output};
+  }
+
+  function update(){
+
+    const {from,to,q,output}=quote();
+
+    $("swapQuote").innerHTML=specs([
+
+      ["Available",
+        hidden?"•••":fmt(state.counts[from])],
+
+      ["Receive",fmt(output)+" "+COINS[to].name]
+
+    ]);
+  }
+
+  $("fromCoin").onchange=update;
+
+  $("toCoin").onchange=update;
+
+  $("swapQty").oninput=update;
+
+  update();
+
+  $("swapConfirm").onclick=()=>{
+
+    const {from,to,q,output}=quote();
+
+    if(
+      from===to||
+      !Number.isSafeInteger(q)||
+      q<1||
+      q>state.counts[from]||
+      !Number.isSafeInteger(output)||
+      output<1
+    ){
+
+      $("swapError").textContent=
+        "Choose quantities that produce whole coins.";
+
+      return;
+    }
+
+    state.counts[from]-=q;
+
+    state.counts[to]+=output;
+
+    selected=to;
+    homeIdx=to;
+
+    log(
+      `Exchanged ${COINS[from].name} for ${COINS[to].name}`,
+      0,null,to
+    );
+
+    closeSheet();
+
+    showHome();
+
+    toast("Coins exchanged");
+  };
+}
+
+/* =========================================================
+   ACTIVITY & SETTINGS
+   ========================================================= */
+
+function historyHTML(limit=Infinity){
+
+  if(!state.history.length){
+
+    return `<div class="empty">No activity yet.</div>`;
+  }
+
+  return state.history.slice(0,limit).map(tx=>{
+
+    const p=product(tx.item);
+
+    const i=COINS[tx.asset]?tx.asset:3;
+
+    return `
+
+      <div class="list-row">
+
+        ${p?productImage(p):coinImage(i)}
+
+        <div class="list-body">
+
+          <h3>${escapeHTML(tx.title)}</h3>
+
+          <small>${escapeHTML(tx.date)}</small>
+
+        </div>
+
+        <div class="list-value
+          ${tx.amount>0?"positive":""}">
+
+          ${hidden
+
+            ? "••••"
+
+            : tx.amount===0
+
+              ? "Complete"
+
+              : (tx.amount>0?"+":"−")+
+                fmt(Math.abs(tx.amount))+" PXC"
+          }
+
+        </div>
+
+      </div>
+    `;
+
+  }).join("");
+}
+
+function showHistory(){
+
+  page("history",`
+
+    ${header("Home")}
+
+    ${heading(
+      "Activity",
+      "Purchases, manufacturing and arcade sessions."
+    )}
+
+    ${historyHTML()}
+
+  `,"home");
+
+  $("back").onclick=showHome;
+}
+
+function showSettings(){
+
+  const t=tier();
+
+  page("settings",`
+
+    ${header("Home")}
+
+    ${heading("Settings")}
+
+    ${specs([
+
+      ["Wallet","PXC–7F21–A890"],
+
+      ["Membership",t.name],
+
+      ["Currency capacity",fmt(t.currency)+" PXC"],
+
+      ["Sessions today",state.sessions+" / "+t.max],
+
+      ["Storage","This browser"],
+
+      ["Daily reset","00:00 UTC"]
+
+    ])}
+
+    <button class="secondary" id="privacySettings">
+
+      ${hidden?"Show":"Hide"} holdings
+
+    </button>
+
+    <button class="secondary" id="membershipSettings">
+
+      Membership cards
+
+    </button>
+
+    <button class="secondary" id="historySettings">
+
+      Activity
+
+    </button>
+
+    <button class="secondary"
+      style="color:#ea9e98"
+      id="resetDemo">
+
+      Reset local demo
+
+    </button>
+
+    <p class="note">
+
+      This standalone prototype uses local browser storage.
+      Currency, materials, memberships and arcade servers
+      are simulated. No payments are processed.
+
+    </p>
+
+  `,"home");
+
+  $("back").onclick=showHome;
+
+  $("privacySettings").onclick=()=>{
+
+    hidden=!hidden;
+
+    showSettings();
+  };
+
+  $("membershipSettings").onclick=()=>showMembership();
+
+  $("historySettings").onclick=showHistory;
+
+  $("resetDemo").onclick=()=>{
+
+    confirmAction(
+
+      "Reset local demo",
+
+      [
+
+        ["Currency","Reset"],
+
+        ["Inventory","Remove"],
+
+        ["Vehicles","Standard issue only"],
+
+        ["Membership","Plastic"],
+
+        ["Activity","Reset"]
+
+      ],
+
+      "Reset everything",
+
+      ()=>{
+
+        state=initialState();
+
+        normalize();
+
+        selected=3;
+        homeIdx=3;
+
+        save();
+
+        closeSheet();
+
+        showHome();
+
+        toast("Local demo reset");
+      }
+    );
+  };
+}
+
+/* =========================================================
+   UNASSIGNED 3D ASSET LIBRARY (AUREX + PixelCoinVault)
+   No items here are linked to denominations, tiers, or store SKUs yet.
+   ========================================================= */
+
+let assetFilter="all";
+let assetSelectedId="aurex-jade-coin";
+let assetPortrait=false;
+let assetBarMode=false;
+let assetVerticalGold=false;
+
+async function ensureReserveModule(){
+  if(reserveModule)return reserveModule;
+  reserveModule=await import("./assets3d/reserve-stage.js?v=10");
+  return reserveModule;
+}
+
+async function showAssets(){
+  page("assets",`
+    <div class="topbar">
+      <div>
+        <h1>Assets</h1>
+        <small style="color:var(--muted)">3D Vault Library · AUREX &amp; PixelCoinVault</small>
+      </div>
+      <span class="assets-status">15 unassigned</span>
+    </div>
+
+    <p class="note" style="margin-top:8px">
+      Staged 3D coins, bullion bars, and shader cards ready for future assignment.
+      None are wired to any denomination, membership tier, or Xsolla SKU yet.
+    </p>
+
+    <div class="assets-stage-wrap">
+      <div class="assets-canvas" id="assetCanvas">
+        <div class="assets-stage-fallback">Loading 3D studio stage…</div>
+      </div>
+      <div class="assets-stage-hud">
+        <div class="assets-stage-meta" id="assetMeta">
+          <div class="eyebrow">Loading…</div>
+          <h3>3D Asset Stage</h3>
+          <small>Preparing WebGL shaders</small>
+        </div>
+        <span class="assets-stage-hint">Drag · Scroll · 2× Reset</span>
+      </div>
+    </div>
+
+    <div class="assets-controls" id="assetControls"></div>
+
+    <div class="tabs" id="assetTabs" style="margin-top:18px"></div>
+
+    <div class="assets-grid" id="assetGrid"></div>
+  `);
+
+  let mod;
+  try{
+    mod=await ensureReserveModule();
+  }catch(err){
+    if(currentPage!=="assets")return;
+    $("assetCanvas").innerHTML=`
+      <div class="assets-stage-fallback">
+        <strong>3D module could not load</strong>
+        <small>${escapeHTML(err&&err.message?err.message:"Serve over HTTP to load ES modules.")}</small>
+      </div>
+    `;
+    return;
+  }
+
+  if(currentPage!=="assets")return;
+
+  const catalog=mod.RESERVE_ASSET_CATALOG;
+
+  function activeItem(){
+    return catalog.find(x=>x.id===assetSelectedId)||catalog[0];
+  }
+
+  function filteredItems(){
+    if(assetFilter==="all")return catalog;
+    return catalog.filter(x=>x.group===assetFilter);
+  }
+
+  function updateHud(){
+    const item=activeItem();
+    const displayName=item.supportsCardVariant&&assetVerticalGold
+      ?"Aurum Vertical — 24K Gold"
+      :item.name;
+    const displayMat=item.supportsCardVariant&&assetVerticalGold
+      ?"Portrait 24K Brushed Bullion Card"
+      :item.material;
+    $("assetMeta").innerHTML=`
+      <div class="eyebrow">${escapeHTML(item.source)} · ${escapeHTML(item.kind.toUpperCase())} · UNASSIGNED</div>
+      <h3>${escapeHTML(displayName)}</h3>
+      <small>${escapeHTML(displayMat)} — ${escapeHTML(item.subtitle)}</small>
+    `;
+
+    $("assetControls").innerHTML=`
+      <button class="assets-ctrl" id="assetFlip">Flip 180°</button>
+      ${item.supportsPortrait
+        ?`<button class="assets-ctrl ${assetPortrait?"active":""}" id="assetPortraitBtn">${assetPortrait?"Landscape":"Portrait"}</button>`
+        :""
+      }
+      ${item.supportsBarToggle
+        ?`<button class="assets-ctrl ${assetBarMode?"active":""}" id="assetBarBtn">${assetBarMode?"Show Coin":"Show Assay Bar"}</button>`
+        :""
+      }
+      ${item.supportsCardVariant
+        ?`<button class="assets-ctrl ${assetVerticalGold?"active":""}" id="assetGoldVarBtn">${assetVerticalGold?"Show Solar Gold":"Show Vertical"}</button>`
+        :""
+      }
+      <button class="assets-ctrl" id="assetReset">Reset View</button>
+    `;
+
+    $("assetFlip").onclick=()=>reserveStage&&reserveStage.flip();
+    if($("assetPortraitBtn")){
+      $("assetPortraitBtn").onclick=()=>{
+        assetPortrait=!assetPortrait;
+        if(reserveStage)reserveStage.setPortrait(assetPortrait);
+        updateHud();
+      };
+    }
+    if($("assetBarBtn")){
+      $("assetBarBtn").onclick=()=>{
+        assetBarMode=!assetBarMode;
+        if(reserveStage)reserveStage.setBarMode(assetBarMode);
+        updateHud();
+      };
+    }
+    if($("assetGoldVarBtn")){
+      $("assetGoldVarBtn").onclick=()=>{
+        assetVerticalGold=!assetVerticalGold;
+        if(reserveStage)reserveStage.setVerticalGold(assetVerticalGold);
+        updateHud();
+      };
+    }
+    $("assetReset").onclick=()=>reserveStage&&reserveStage.resetView();
+  }
+
+  function renderTabsAndGrid(){
+    const tabs=[
+      ["all",`All (${catalog.length})`],
+      ["aurex","AUREX (6)"],
+      ["vault-cards","Cards (5)"],
+      ["vault-coins","Coins (4)"]
+    ];
+
+    $("assetTabs").innerHTML=tabs.map(([id,label])=>`
+      <button class="${assetFilter===id?"active":""}" data-af="${id}">${label}</button>
+    `).join("");
+
+    $("assetTabs").querySelectorAll("[data-af]").forEach(btn=>{
+      btn.onclick=()=>{
+        assetFilter=btn.dataset.af;
+        renderTabsAndGrid();
+      };
+    });
+
+    $("assetGrid").innerHTML=filteredItems().map(item=>`
+      <button class="asset-tile ${item.id===assetSelectedId?"active":""}" data-aid="${item.id}">
+        <div class="asset-swatch ${item.kind==="coin"?"is-coin":item.kind==="bar"?"is-bar":""}" style="background:${item.swatch}"></div>
+        <div class="asset-tile-head">
+          <span class="asset-src">${escapeHTML(item.source)}</span>
+          <span class="asset-kind">${escapeHTML(item.kind)}</span>
+        </div>
+        <strong>${escapeHTML(item.name)}</strong>
+        <span class="asset-unassigned">${escapeHTML(item.tag)}</span>
+      </button>
+    `).join("");
+
+    $("assetGrid").querySelectorAll("[data-aid]").forEach(btn=>{
+      btn.onclick=()=>{
+        assetSelectedId=btn.dataset.aid;
+        const item=activeItem();
+        if(!item.supportsBarToggle)assetBarMode=false;
+        if(reserveStage){
+          reserveStage.setAsset(assetSelectedId,{
+            portrait:assetPortrait,
+            asBar:assetBarMode,
+            verticalGold:assetVerticalGold,
+            resetAngle:true
+          });
+        }else{
+          $("assetCanvas").innerHTML=`
+            <div class="assets-stage-fallback">
+              <div class="assets-swatch-lg" style="background:${item.swatch}"></div>
+              <strong>${escapeHTML(item.name)}</strong>
+              <small>WebGL preview unavailable in this browser context.</small>
+            </div>
+          `;
+        }
+        updateHud();
+        renderTabsAndGrid();
+      };
+    });
+  }
+
+  try{
+    reserveStage=mod.mountReserveStage($("assetCanvas"),assetSelectedId,{autoSpin:false});
+  }catch(err){
+    const item=activeItem();
+    $("assetCanvas").innerHTML=`
+      <div class="assets-stage-fallback">
+        <div class="assets-swatch-lg" style="background:${item.swatch}"></div>
+        <strong>WebGL preview unavailable</strong>
+        <small>${escapeHTML(err&&err.message?err.message:"Browser does not support WebGL.")}</small>
+      </div>
+    `;
+  }
+
+  updateHud();
+  renderTabsAndGrid();
+}
+
+/* =========================================================
+   INITIALIZATION
+   ========================================================= */
+
+document.addEventListener("keydown",e=>{
+
+  if(currentPage!=="home"||$("sheet").open)return;
+
+  if(e.key==="ArrowLeft")moveCoin(-1);
+
+  if(e.key==="ArrowRight")moveCoin(1);
+});
+
+showHome();
+
+</script>
+
+</body>
+</html>
