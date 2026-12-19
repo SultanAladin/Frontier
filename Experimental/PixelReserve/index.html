@@ -2234,6 +2234,452 @@ dialog::backdrop{
   backdrop-filter:blur(8px);
 }
 
+/* ===== EXCHANGE (Swap / Send / Buy) — Image 1 design ===== */
+.ex-tabs{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  margin:4px 0 18px;
+}
+
+.ex-tabs button{
+  padding:8px 18px;
+  border-radius:999px;
+  font-size:13.5px;
+  font-weight:500;
+  color:#8f939e;
+  background:transparent;
+  border:1px solid transparent;
+  transition:all .16s ease;
+}
+
+.ex-tabs button.active{
+  color:#ffffff;
+  background:#222328;
+  border-color:#31333b;
+}
+
+.ex-stack{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.ex-card{
+  background:#15161a;
+  border:1px solid #24262d;
+  border-radius:22px;
+  padding:16px 16px 14px;
+}
+
+.ex-card-label{
+  font-size:12.5px;
+  color:#8a8e99;
+  margin-bottom:8px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.ex-card-main{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.ex-amount-input{
+  flex:1;
+  min-width:0;
+  background:transparent;
+  border:none;
+  outline:none;
+  color:#ffffff;
+  font-size:32px;
+  font-weight:600;
+  letter-spacing:-.02em;
+  padding:0;
+  font-variant-numeric:tabular-nums;
+}
+
+.ex-amount-input::placeholder{
+  color:#515560;
+}
+
+.ex-amount-out{
+  flex:1;
+  min-width:0;
+  color:#ffffff;
+  font-size:32px;
+  font-weight:600;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.ex-coin-pill{
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 10px 6px 6px;
+  border-radius:999px;
+  background:#0a0b0d;
+  border:1px solid #2b2d35;
+  color:#ffffff;
+  font-size:13.5px;
+  font-weight:600;
+}
+
+.ex-coin-pill .ex-dot{
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-size:10px;
+  font-weight:700;
+  color:#0a0a0c;
+  box-shadow:inset 0 1px 1px #ffffff88;
+}
+
+.ex-coin-pill svg{
+  width:14px;
+  height:14px;
+  opacity:.72;
+}
+
+.ex-card-foot{
+  margin-top:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:12px;
+  color:#7e828d;
+  font-variant-numeric:tabular-nums;
+}
+
+.ex-bal-wrap{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.ex-max-btn{
+  padding:2px 8px;
+  border-radius:999px;
+  background:#23252c;
+  border:1px solid #353842;
+  color:#d0d4de;
+  font-size:10.5px;
+  font-weight:600;
+}
+
+.ex-swap-btn{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:#1c1e23;
+  border:4px solid #09090b;
+  color:#e9ecf2;
+  display:grid;
+  place-items:center;
+  z-index:3;
+  box-shadow:0 4px 12px #0008;
+}
+
+.ex-swap-btn svg{
+  width:16px;
+  height:16px;
+}
+
+.ex-cta{
+  width:100%;
+  margin-top:12px;
+  padding:15px 18px;
+  border-radius:999px;
+  background:#ffffff;
+  color:#0b0c0f;
+  font-size:15.5px;
+  font-weight:600;
+  border:none;
+  box-shadow:0 8px 20px #0005;
+}
+
+.ex-cta:disabled{
+  background:#25272e;
+  color:#6c707b;
+  box-shadow:none;
+}
+
+.ex-rate{
+  text-align:center;
+  font-size:12px;
+  color:#848893;
+  margin-top:12px;
+  font-variant-numeric:tabular-nums;
+}
+
+.ex-presets{
+  display:flex;
+  gap:6px;
+  margin-top:10px;
+}
+
+.ex-presets button{
+  flex:1;
+  padding:6px 0;
+  border-radius:999px;
+  background:#1d1f25;
+  border:1px solid #2e313a;
+  color:#cfd3dd;
+  font-size:11.5px;
+  font-weight:500;
+}
+
+.ex-text-input{
+  width:100%;
+  background:transparent;
+  border:none;
+  outline:none;
+  color:#ffffff;
+  font-size:19px;
+  font-weight:500;
+  padding:4px 0;
+}
+
+.ex-text-input::placeholder{
+  color:#515560;
+}
+
+.ex-error{
+  text-align:center;
+  font-size:12px;
+  color:#ff847d;
+  min-height:16px;
+  margin-top:6px;
+}
+
+.ex-pack-link{
+  width:100%;
+  margin-top:10px;
+  padding:11px;
+  border-radius:14px;
+  background:#141519;
+  border:1px solid #262830;
+  color:#aeb3bf;
+  font-size:12.5px;
+}
+
+/* ===== PURCHASE RECEIPT (Boarding-Pass Ticket) — Image 2 design ===== */
+.rcpt-wrap{
+  padding:6px 2px 14px;
+}
+
+.rcpt-head-title{
+  font-size:19px;
+  font-weight:600;
+  color:#f4f5f7;
+  margin:4px 0 14px;
+}
+
+.rcpt-ticket{
+  position:relative;
+  background:#f8f9fb;
+  color:#111318;
+  border-radius:22px;
+  padding:22px 20px 20px;
+  box-shadow:0 22px 46px #0009;
+  overflow:visible;
+}
+
+.rcpt-ticket-num-lbl{
+  font-size:11px;
+  color:#717682;
+  margin-bottom:2px;
+}
+
+.rcpt-ticket-num{
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:.02em;
+  color:#0e1015;
+  margin-bottom:16px;
+}
+
+.rcpt-route{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:10px;
+  margin-bottom:18px;
+}
+
+.rcpt-endpoint.right{
+  text-align:right;
+}
+
+.rcpt-code{
+  font-size:29px;
+  font-weight:800;
+  letter-spacing:-.02em;
+  color:#0b0d12;
+  line-height:1.05;
+}
+
+.rcpt-sub{
+  font-size:11px;
+  color:#6c717d;
+  margin-top:3px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.rcpt-arrow{
+  color:#b6bcc7;
+  display:grid;
+  place-items:center;
+}
+
+.rcpt-arrow svg{
+  width:20px;
+  height:20px;
+}
+
+.rcpt-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px 8px;
+  margin-bottom:6px;
+}
+
+.rcpt-grid small{
+  display:block;
+  font-size:10.5px;
+  color:#787e8a;
+  margin-bottom:2px;
+}
+
+.rcpt-grid strong{
+  display:block;
+  font-size:13.5px;
+  font-weight:700;
+  color:#0f1116;
+  font-variant-numeric:tabular-nums;
+}
+
+.rcpt-perf{
+  position:relative;
+  margin:18px -20px 16px;
+  border-top:2px dashed #d3d7df;
+}
+
+.rcpt-perf::before,
+.rcpt-perf::after{
+  content:"";
+  position:absolute;
+  top:-11px;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:#09090b;
+}
+
+.rcpt-perf::before{left:-10px;}
+.rcpt-perf::after{right:-10px;}
+
+.rcpt-barcode{
+  width:100%;
+  height:74px;
+  display:block;
+}
+
+.rcpt-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:16px;
+}
+
+.rcpt-btn-dl{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:13px 14px;
+  border-radius:12px;
+  background:#1f6bff;
+  color:#ffffff;
+  font-size:14px;
+  font-weight:600;
+  border:none;
+}
+
+.rcpt-btn-share{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:13px 14px;
+  border-radius:12px;
+  background:transparent;
+  color:#ffffff;
+  font-size:14px;
+  font-weight:500;
+  border:1px solid #484c57;
+}
+
+.rcpt-done{
+  width:100%;
+  margin-top:10px;
+  padding:12px;
+  border-radius:12px;
+  background:#16171c;
+  border:1px solid #282b33;
+  color:#c8cdd7;
+  font-size:13.5px;
+}
+
+.ex-picker-row{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:10px 12px;
+  border-radius:14px;
+  background:#141519;
+  border:1px solid #24262e;
+  color:#f2f3f6;
+  margin-bottom:8px;
+  text-align:left;
+}
+
+.ex-picker-row .left{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.ex-picker-dot{
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-size:10px;
+  font-weight:700;
+  color:#0a0b0d;
+}
+
 @media(max-width:365px){
 
   .app{
@@ -5343,9 +5789,18 @@ function showMembership(rank=tier().rank){
 
         closeSheet();
 
-        showMembership(rank);
-
-        toast(t.name+" membership activated");
+        showReceipt({
+          title:"Membership Receipt",
+          fromCode:active.name.slice(0,3).toUpperCase(),
+          fromSub:active.name+" Tier",
+          toCode:t.name.slice(0,3).toUpperCase(),
+          toSub:t.name+" Reserve",
+          facility:"PX–MBR",
+          amount:t.price?`$${t.price.toFixed(2)}`:"FREE",
+          status:"ACTIVE",
+          summary:`Activated ${t.name} Reserve membership`,
+          onDone:()=>showMembership(rank)
+        });
       },
 
       "This preview does not charge money or automatically renew."
@@ -6636,11 +7091,18 @@ function showProduct(
 
         closeSheet();
 
-        if(back)back();
-
-        else showVault(p.group+1);
-
-        toast("Added to vault");
+        showReceipt({
+          title:"Purchase Receipt",
+          fromCode:"PXC",
+          fromSub:"Pixel Reserve",
+          toCode:p.id.slice(0,3).toUpperCase(),
+          toSub:`${fmt(q)} ${p.unit} ${p.name}`,
+          facility:"PX–MKT",
+          amount:`${fmt(cost)} PXC`,
+          status:"PAID",
+          summary:`Acquired ${fmt(q)} ${p.unit} of ${p.name}`,
+          onDone:()=>back?back():showVault(p.group+1)
+        });
       }
     );
   };
@@ -7075,9 +7537,18 @@ function purchaseVehicle(v){
 
       closeSheet();
 
-      showGarage(0);
-
-      toast("Vehicle added to garage");
+      showReceipt({
+        title:"Purchase Receipt",
+        fromCode:"PXC",
+        fromSub:"Pixel Reserve",
+        toCode:v.id.toUpperCase(),
+        toSub:v.name,
+        facility:"PX–GAR",
+        amount:`${fmt(v.price)} PXC`,
+        status:"PAID",
+        summary:`Purchased ${v.name} (${v.category})`,
+        onDone:()=>showGarage(0)
+      });
     }
   );
 }
@@ -8298,463 +8769,498 @@ function finishGame(won,abandoned=false){
    BUY CURRENCY
    ========================================================= */
 
-function showBuy(){
+const COIN_CODES=["CUP","SLV","JAD","GLD","SAP","RBY","RHD","IRD","OSM","DMD","OPL","IMJ"];
+const USD_PER_PXC=0.001;
 
-  const packs=[
+function makeReceiptData(opts){
+  const now=new Date();
+  const hh=String(now.getHours()).padStart(2,"0");
+  const mm=String(now.getMinutes()).padStart(2,"0");
+  const dd=String(now.getDate()).padStart(2,"0");
+  const mo=String(now.getMonth()+1).padStart(2,"0");
+  const yy=String(now.getFullYear()).slice(-2);
+  const rand=Math.floor(100000+Math.random()*899999);
+  return {
+    code:opts.code||("PX-"+rand),
+    title:opts.title||"Purchase Receipt",
+    fromCode:opts.fromCode||"USD",
+    fromSub:opts.fromSub||"Payment",
+    toCode:opts.toCode||"PXC",
+    toSub:opts.toSub||"Pixel Reserve",
+    time:opts.time||`${hh}:${mm}`,
+    facility:opts.facility||"PX–01",
+    ref:opts.ref||("R"+String(rand).slice(-2)),
+    date:opts.date||`${dd}.${mo}.${yy}`,
+    amount:opts.amount||"0 PXC",
+    status:opts.status||"PAID",
+    summary:opts.summary||"",
+    onDone:opts.onDone||showHome
+  };
+}
 
-    [1000,"0.99",6],
+function receiptBarcodeSVG(code){
+  let seed=0;
+  for(let i=0;i<code.length;i++)seed=(seed*131+code.charCodeAt(i))>>>0;
+  const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  let x=8;
+  const bars=[];
+  while(x<292){
+    const w=1.6+Math.floor(rnd()*4)*1.35;
+    if(x+w>292)break;
+    bars.push(`<rect x="${x.toFixed(1)}" y="4" width="${w.toFixed(1)}" height="66" fill="#0d0f14"/>`);
+    x+=w+1.9+Math.floor(rnd()*3)*1.4;
+  }
+  return `<svg class="rcpt-barcode" viewBox="0 0 300 74" preserveAspectRatio="none" aria-label="Receipt barcode ${escapeHTML(code)}">${bars.join("")}</svg>`;
+}
 
-    [5000,"4.49",8],
+function showReceipt(rcpt){
+  const r=makeReceiptData(rcpt);
+  const textReceipt=[
+    "PIXEL RESERVE — RECEIPT",
+    `Receipt: ${r.code}`,
+    `Route:   ${r.fromCode} (${r.fromSub}) -> ${r.toCode} (${r.toSub})`,
+    `Time:    ${r.time}  |  Date: ${r.date}`,
+    `Facility:${r.facility}  |  Ref: ${r.ref}`,
+    `Amount:  ${r.amount}  |  Status: ${r.status}`,
+    r.summary?`Note:    ${r.summary}`:""
+  ].filter(Boolean).join("\n");
 
-    [10000,"8.49",9],
-
-    [25000,"19.99",10],
-
-    [50000,"37.99",11],
-
-    [100000,"69.99",11]
-
-  ];
-
-  page("buy",`
-
+  page("receipt",`
     ${header("Home")}
+    <div class="rcpt-wrap">
+      <div class="rcpt-head-title">${escapeHTML(r.title)}</div>
 
-    ${heading("Buy Pixel Coin","Choose a currency package.")}
+      <div class="rcpt-ticket">
+        <div class="rcpt-ticket-num-lbl">Receipt number</div>
+        <div class="rcpt-ticket-num mono">${escapeHTML(r.code)}</div>
 
-    ${capacity(
-      "Currency capacity",
-      total(),
-      tier().currency,
-      "PXC"
-    )}
+        <div class="rcpt-route">
+          <div class="rcpt-endpoint">
+            <div class="rcpt-code">${escapeHTML(r.fromCode)}</div>
+            <div class="rcpt-sub">${escapeHTML(r.fromSub)}</div>
+          </div>
+          <div class="rcpt-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+            </svg>
+          </div>
+          <div class="rcpt-endpoint right">
+            <div class="rcpt-code">${escapeHTML(r.toCode)}</div>
+            <div class="rcpt-sub">${escapeHTML(r.toSub)}</div>
+          </div>
+        </div>
 
-    <div style="height:19px"></div>
+        <div class="rcpt-grid">
+          <div><small>Time</small><strong>${escapeHTML(r.time)}</strong></div>
+          <div><small>Facility</small><strong>${escapeHTML(r.facility)}</strong></div>
+          <div><small>Ref</small><strong>${escapeHTML(r.ref)}</strong></div>
+          <div><small>Date</small><strong>${escapeHTML(r.date)}</strong></div>
+          <div><small>Amount</small><strong>${escapeHTML(r.amount)}</strong></div>
+          <div><small>Status</small><strong>${escapeHTML(r.status)}</strong></div>
+        </div>
 
-    <div class="grid">
+        <div class="rcpt-perf"></div>
+        ${receiptBarcodeSVG(r.code)}
+      </div>
 
-      ${packs.map(([amount,price,index],i)=>`
+      <div class="rcpt-actions">
+        <button class="rcpt-btn-dl" id="rcptDownload">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download
+        </button>
+        <button class="rcpt-btn-share" id="rcptShare">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          Share
+        </button>
+      </div>
+      <button class="rcpt-done" id="rcptDone">Done</button>
+    </div>
+  `,"home");
 
-        <button class="product" data-pack="${i}">
+  $("back").onclick=r.onDone;
+  $("rcptDone").onclick=r.onDone;
 
-          ${coinImage(index)}
+  $("rcptDownload").onclick=()=>{
+    try{
+      const blob=new Blob([textReceipt],{type:"text/plain;charset=utf-8"});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");
+      a.href=url;
+      a.download=`${r.code}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1500);
+      toast("Receipt downloaded");
+    }catch{
+      toast("Download unavailable");
+    }
+  };
 
-          <h3>${fmt(amount)} PXC</h3>
+  $("rcptShare").onclick=async()=>{
+    try{
+      if(navigator.share){
+        await navigator.share({title:r.title,text:textReceipt});
+        return;
+      }
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(textReceipt);
+        toast("Receipt copied to clipboard");
+        return;
+      }
+      toast("Receipt ready: "+r.code);
+    }catch{
+      toast("Receipt ready: "+r.code);
+    }
+  };
+}
 
-          <div class="price">US$${price}</div>
+let exFrom=selected;
+let exTo=selected===0?1:0;
+let exMode=0;
 
-          ${total()+amount>tier().currency
+function openCoinPicker(title,currentIdx,onPick){
+  openSheet(title,`
+    <div style="max-height:54vh;overflow-y:auto;padding-right:2px">
+      ${COINS.map((c,i)=>`
+        <button class="ex-picker-row" data-pick="${i}" style="${i===currentIdx?"border-color:"+c.light+"88":""}">
+          <div class="left">
+            <span class="ex-picker-dot" style="background:radial-gradient(circle at 30% 30%,${c.light},${c.mid})">${COIN_CODES[i][0]}</span>
+            <div>
+              <strong style="font-size:13.5px;display:block">${escapeHTML(c.name)}</strong>
+              <small style="color:#8b8f9a;font-size:11px">${COIN_CODES[i]} · ${fmt(c.value)} PXC</small>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <strong style="font-size:12.5px;display:block">${hidden?"•••":fmt(state.counts[i])}</strong>
+            <small style="color:#787c86;font-size:10.5px">held</small>
+          </div>
+        </button>
+      `).join("")}
+    </div>
+  `);
+  $("sheet").querySelectorAll("[data-pick]").forEach(b=>{
+    b.onclick=()=>{
+      closeSheet();
+      onPick(Number(b.dataset.pick));
+    };
+  });
+}
 
-            ? `<div class="badge">Storage limit</div>`
+function chevronDownSVG(){
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
+}
 
-            : ""
-          }
+function coinPillHTML(idx,idAttr){
+  const c=COINS[idx];
+  return `
+    <button class="ex-coin-pill" id="${idAttr}">
+      <span class="ex-dot" style="background:radial-gradient(circle at 30% 30%,${c.light},${c.mid})">${COIN_CODES[idx][0]}</span>
+      <span>${COIN_CODES[idx]}</span>
+      ${chevronDownSVG()}
+    </button>
+  `;
+}
 
+function showExchange(mode=exMode){
+  if(typeof mode!=="number"||!Number.isFinite(mode))mode=0;
+  exMode=mode;
+  if(exFrom<0||exFrom>=COINS.length)exFrom=3;
+  if(exTo<0||exTo>=COINS.length||exTo===exFrom)exTo=exFrom===0?1:0;
+
+  let bodyHTML="";
+  if(mode===0){
+    const fc=COINS[exFrom];
+    const tc=COINS[exTo];
+    const rate=fc.value/tc.value;
+    bodyHTML=`
+      <div class="ex-stack">
+        <div class="ex-card">
+          <div class="ex-card-label"><span>Sell</span></div>
+          <div class="ex-card-main">
+            <input class="ex-amount-input" id="exSellQty" type="number" min="1" step="1" value="1" inputmode="numeric">
+            ${coinPillHTML(exFrom,"exPickFrom")}
+          </div>
+          <div class="ex-card-foot">
+            <span id="exSellUsd">$${(fc.value*USD_PER_PXC).toFixed(2)}</span>
+            <div class="ex-bal-wrap">
+              <span>${hidden?"•••":fmt(state.counts[exFrom])} ${COIN_CODES[exFrom]}</span>
+              <button class="ex-max-btn" id="exMaxBtn">Max</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="ex-swap-btn" id="exFlipBtn" aria-label="Swap direction">
+          ${chevronDownSVG()}
         </button>
 
-      `).join("")}
+        <div class="ex-card">
+          <div class="ex-card-label"><span>Buy</span></div>
+          <div class="ex-card-main">
+            <div class="ex-amount-out" id="exBuyOut">0</div>
+            ${coinPillHTML(exTo,"exPickTo")}
+          </div>
+          <div class="ex-card-foot">
+            <span id="exBuyUsd">$0.00</span>
+            <span>${hidden?"•••":fmt(state.counts[exTo])} ${COIN_CODES[exTo]}</span>
+          </div>
+        </div>
+      </div>
 
+      <button class="ex-cta" id="exSubmit">Swap</button>
+      <div class="ex-error" id="exErr"></div>
+      <div class="ex-rate" id="exRate">
+        1 ${COIN_CODES[exFrom]} = ${rate>=1?fmt(rate):rate.toFixed(4)} ${COIN_CODES[exTo]} ($${(fc.value*USD_PER_PXC).toFixed(2)}) &nbsp;|&nbsp; $0.00 fee
+      </div>
+    `;
+  }else if(mode===1){
+    const fc=COINS[exFrom];
+    bodyHTML=`
+      <div class="ex-stack">
+        <div class="ex-card">
+          <div class="ex-card-label"><span>Send</span></div>
+          <div class="ex-card-main">
+            <input class="ex-amount-input" id="exSendQty" type="number" min="1" step="1" value="1" inputmode="numeric">
+            ${coinPillHTML(exFrom,"exPickFrom")}
+          </div>
+          <div class="ex-card-foot">
+            <span id="exSendUsd">$${(fc.value*USD_PER_PXC).toFixed(2)}</span>
+            <div class="ex-bal-wrap">
+              <span>${hidden?"•••":fmt(state.counts[exFrom])} ${COIN_CODES[exFrom]}</span>
+              <button class="ex-max-btn" id="exMaxBtn">Max</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-card-label"><span>Recipient</span><span>Local demo</span></div>
+          <input class="ex-text-input" id="exRecipient" maxlength="60" placeholder="@name or wallet ID">
+          <div class="ex-card-foot">
+            <span>Zero network fee</span>
+            <span>Instant transfer</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="ex-cta" id="exSubmit">Send</button>
+      <div class="ex-error" id="exErr"></div>
+      <div class="ex-rate">Pixel Reserve internal transfer &nbsp;|&nbsp; $0.00 fee</div>
+    `;
+  }else{
+    const tc=COINS[exTo];
+    bodyHTML=`
+      <div class="ex-stack">
+        <div class="ex-card">
+          <div class="ex-card-label"><span>Pay</span><span>USD (demo)</span></div>
+          <div class="ex-card-main">
+            <input class="ex-amount-input" id="exPayUsd" type="number" min="1" step="0.5" value="10" inputmode="decimal">
+            <span class="ex-coin-pill" style="cursor:default">
+              <span class="ex-dot" style="background:linear-gradient(135deg,#2dd4a0,#107556);color:#fff">$</span>
+              <span>USD</span>
+            </span>
+          </div>
+          <div class="ex-presets">
+            ${[1,5,10,25,50].map(v=>`<button data-usd="${v}">$${v}</button>`).join("")}
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-card-label"><span>Receive</span><span>Demo credit</span></div>
+          <div class="ex-card-main">
+            <div class="ex-amount-out" id="exBuyPxcOut">10,000</div>
+            ${coinPillHTML(exTo,"exPickTo")}
+          </div>
+          <div class="ex-card-foot">
+            <span id="exBuyCap">Capacity: ${fmt(total())} / ${fmt(tier().currency)} PXC</span>
+            <span>PXC</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="ex-cta" id="exSubmit">Buy</button>
+      <div class="ex-error" id="exErr"></div>
+      <div class="ex-rate">1,000 PXC ≈ $1.00 USD &nbsp;|&nbsp; Simulated · No charge</div>
+      <button class="ex-pack-link" id="exUpgradeCap">Increase storage capacity (${tier().name} · ${fmt(tier().currency)} PXC)</button>
+    `;
+  }
+
+  page("exchange",`
+    ${header("Home")}
+    <div class="ex-tabs">
+      <button class="${mode===0?"active":""}" data-ex="0">Swap</button>
+      <button class="${mode===1?"active":""}" data-ex="1">Send</button>
+      <button class="${mode===2?"active":""}" data-ex="2">Buy</button>
     </div>
-
-    <button class="secondary" id="buyUpgrade">
-
-      Increase storage capacity
-
-    </button>
-
-    <p class="demo">
-
-      Simulated prices · No payment collected
-
-    </p>
-
+    ${bodyHTML}
   `,"home");
 
   $("back").onclick=showHome;
+  $("app").querySelectorAll("[data-ex]").forEach(b=>{
+    b.onclick=()=>showExchange(Number(b.dataset.ex));
+  });
 
-  $("buyUpgrade").onclick=()=>showMembership();
-
-  $("app").querySelectorAll("[data-pack]")
-    .forEach(b=>{
-
-      b.onclick=()=>{
-
-        const [amount,price,index]=packs[
-          Number(b.dataset.pack)
-        ];
-
-        if(total()+amount>tier().currency){
-
-          toast("Currency storage limit exceeded");
-
-          return;
-        }
-
-        confirmAction(
-
-          "Confirm purchase",
-
-          [
-
-            ["Package",fmt(amount)+" PXC"],
-
-            ["Display price","US$"+price],
-
-            ["Payment","Demo only"],
-
-            ["Balance after",money(total()+amount)]
-
-          ],
-
-          "Confirm demo purchase",
-
-          ()=>{
-
-            if(!credit(amount)){
-              throw Error("Currency capacity exceeded.");
-            }
-
-            log(
-              "Purchased Pixel Coin",
-              amount,null,index
-            );
-
-            closeSheet();
-
-            showHome();
-
-            toast(fmt(amount)+" PXC added");
-          }
-        );
-      };
+  if(mode===0){
+    const update=()=>{
+      const q=Number($("exSellQty").value)||0;
+      const fc=COINS[exFrom];
+      const tc=COINS[exTo];
+      const out=(q*fc.value)/tc.value;
+      $("exSellUsd").textContent="$"+(q*fc.value*USD_PER_PXC).toFixed(2);
+      $("exBuyOut").textContent=Number.isInteger(out)?fmt(out):out.toFixed(3);
+      $("exBuyUsd").textContent="$"+(out*tc.value*USD_PER_PXC).toFixed(2);
+      $("exErr").textContent="";
+    };
+    $("exSellQty").oninput=update;
+    $("exMaxBtn").onclick=()=>{
+      $("exSellQty").value=Math.max(0,state.counts[exFrom]);
+      update();
+    };
+    $("exFlipBtn").onclick=()=>{
+      const tmp=exFrom; exFrom=exTo; exTo=tmp;
+      showExchange(0);
+    };
+    $("exPickFrom").onclick=()=>openCoinPicker("Sell coin",exFrom,i=>{
+      if(i===exTo)exTo=exFrom;
+      exFrom=i;
+      showExchange(0);
     });
-}
+    $("exPickTo").onclick=()=>openCoinPicker("Buy coin",exTo,i=>{
+      if(i===exFrom)exFrom=exTo;
+      exTo=i;
+      showExchange(0);
+    });
+    update();
 
-/* =========================================================
-   WALLET ACTIONS
-   ========================================================= */
+    $("exSubmit").onclick=()=>{
+      const q=Number($("exSellQty").value);
+      const fc=COINS[exFrom];
+      const tc=COINS[exTo];
+      const out=(q*fc.value)/tc.value;
+      if(exFrom===exTo||!Number.isSafeInteger(q)||q<1||q>state.counts[exFrom]){
+        $("exErr").textContent="Enter a whole quantity within your balance.";
+        return;
+      }
+      if(!Number.isSafeInteger(out)||out<1){
+        $("exErr").textContent="Quantity must convert to whole coins.";
+        return;
+      }
+      state.counts[exFrom]-=q;
+      state.counts[exTo]+=out;
+      selected=exTo;
+      homeIdx=exTo;
+      log(`Swapped ${q} ${fc.name} → ${fmt(out)} ${tc.name}`,0,null,exTo);
+      showReceipt({
+        title:"Swap Receipt",
+        fromCode:COIN_CODES[exFrom],
+        fromSub:`${fmt(q)} ${fc.name}`,
+        toCode:COIN_CODES[exTo],
+        toSub:`${fmt(out)} ${tc.name}`,
+        facility:tc.facility.split("/")[0].trim(),
+        amount:`${fmt(q*fc.value)} PXC`,
+        status:"SWAPPED",
+        summary:`Exchanged ${fmt(q)} ${fc.name} for ${fmt(out)} ${tc.name}`,
+        onDone:showHome
+      });
+    };
+  }else if(mode===1){
+    const update=()=>{
+      const q=Number($("exSendQty").value)||0;
+      $("exSendUsd").textContent="$"+(q*COINS[exFrom].value*USD_PER_PXC).toFixed(2);
+      $("exErr").textContent="";
+    };
+    $("exSendQty").oninput=update;
+    $("exMaxBtn").onclick=()=>{
+      $("exSendQty").value=Math.max(0,state.counts[exFrom]);
+      update();
+    };
+    $("exPickFrom").onclick=()=>openCoinPicker("Send coin",exFrom,i=>{
+      exFrom=i;
+      showExchange(1);
+    });
+    update();
 
-function coinOptions(i){
+    $("exSubmit").onclick=()=>{
+      const name=$("exRecipient").value.trim();
+      const q=Number($("exSendQty").value);
+      const fc=COINS[exFrom];
+      if(!name){
+        $("exErr").textContent="Enter a recipient name or wallet ID.";
+        return;
+      }
+      if(!Number.isSafeInteger(q)||q<1||q>state.counts[exFrom]){
+        $("exErr").textContent="Enter a valid quantity within your balance.";
+        return;
+      }
+      const pxc=q*fc.value;
+      state.counts[exFrom]-=q;
+      log(`Sent ${fmt(q)} ${fc.name} to ${name}`,-pxc,null,exFrom);
+      const rcvCode=name.replace(/[^a-zA-Z0-9]/g,"").toUpperCase().slice(0,3)||"RCV";
+      showReceipt({
+        title:"Transfer Receipt",
+        fromCode:COIN_CODES[exFrom],
+        fromSub:`${fmt(q)} ${fc.name}`,
+        toCode:rcvCode,
+        toSub:name,
+        facility:"PX–SEND",
+        amount:`${fmt(pxc)} PXC`,
+        status:"SENT",
+        summary:`Transferred ${fmt(q)} ${fc.name} to ${name}`,
+        onDone:showHome
+      });
+    };
+  }else{
+    const update=()=>{
+      const usd=Math.max(0,Number($("exPayUsd").value)||0);
+      const pxc=Math.round(usd/USD_PER_PXC);
+      $("exBuyPxcOut").textContent=fmt(pxc);
+      $("exErr").textContent=total()+pxc>tier().currency?"Exceeds storage capacity.":"";
+    };
+    $("exPayUsd").oninput=update;
+    $("app").querySelectorAll("[data-usd]").forEach(b=>{
+      b.onclick=()=>{$("exPayUsd").value=b.dataset.usd;update();};
+    });
+    $("exPickTo").onclick=()=>openCoinPicker("Preferred coin",exTo,i=>{
+      exTo=i;
+      showExchange(2);
+    });
+    $("exUpgradeCap").onclick=()=>showMembership();
+    update();
 
-  return COINS.map((c,j)=>`
-
-    <option value="${j}" ${i===j?"selected":""}>
-
-      ${c.name} · ${fmt(c.value)} PXC
-
-    </option>
-
-  `).join("");
-}
-
-function showSend(){
-
-  openSheet("Send Pixel Coin",`
-
-    <div class="field">
-
-      <label>Recipient</label>
-
-      <input
-        id="recipient"
-        maxlength="60"
-        placeholder="Name or wallet ID"
-      >
-
-    </div>
-
-    <div class="field">
-
-      <label>Denomination</label>
-
-      <select id="sendAsset">
-
-        ${coinOptions(selected)}
-
-      </select>
-
-    </div>
-
-    <div class="field">
-
-      <label>Quantity</label>
-
-      <input id="sendQuantity"
-        type="number" min="1" value="1">
-
-    </div>
-
-    <div id="sendQuote"></div>
-
-    <p class="error" id="sendError"></p>
-
-    <button class="primary" id="sendConfirm">
-
-      Send demo coins
-
-    </button>
-
-    <p class="note">
-      Local simulated transfer only.
-    </p>
-
-  `);
-
-  function update(){
-
-    const i=Number($("sendAsset").value);
-
-    const q=Number($("sendQuantity").value);
-
-    $("sendQuote").innerHTML=specs([
-
-      ["Available",
-        hidden?"•••":state.counts[i]+" coins"],
-
-      ["Amount",fmt(q*COINS[i].value)+" PXC"]
-
-    ]);
+    $("exSubmit").onclick=()=>{
+      const usd=Number($("exPayUsd").value);
+      const pxc=Math.round(usd/USD_PER_PXC);
+      if(!Number.isFinite(usd)||usd<0.5||pxc<100){
+        $("exErr").textContent="Minimum demo purchase is $0.50 (500 PXC).";
+        return;
+      }
+      if(total()+pxc>tier().currency){
+        $("exErr").textContent="Currency storage limit exceeded.";
+        return;
+      }
+      if(!credit(pxc)){
+        $("exErr").textContent="Currency storage limit exceeded.";
+        return;
+      }
+      log("Purchased Pixel Coin",pxc,null,exTo);
+      showReceipt({
+        title:"Purchase Receipt",
+        fromCode:"USD",
+        fromSub:`$${usd.toFixed(2)} Demo`,
+        toCode:"PXC",
+        toSub:`${fmt(pxc)} Pixel Coin`,
+        facility:COINS[exTo].facility.split("/")[0].trim(),
+        amount:`${fmt(pxc)} PXC`,
+        status:"PAID",
+        summary:`Demo purchase of ${fmt(pxc)} PXC ($${usd.toFixed(2)})`,
+        onDone:showHome
+      });
+    };
   }
-
-  $("sendAsset").onchange=update;
-
-  $("sendQuantity").oninput=update;
-
-  update();
-
-  $("sendConfirm").onclick=()=>{
-
-    const name=$("recipient").value.trim();
-
-    const i=Number($("sendAsset").value);
-
-    const q=Number($("sendQuantity").value);
-
-    if(
-      !name||
-      !Number.isSafeInteger(q)||
-      q<1||
-      q>state.counts[i]
-    ){
-
-      $("sendError").textContent=
-        "Enter a recipient and valid quantity.";
-
-      return;
-    }
-
-    state.counts[i]-=q;
-
-    log(
-      "Sent to "+name,
-      -q*COINS[i].value,
-      null,i
-    );
-
-    closeSheet();
-
-    showHome();
-
-    toast("Demo transfer complete");
-  };
 }
 
-function showExchange(){
-
-  openSheet("Exchange",`
-
-    <button class="list-row" id="toMaterials">
-
-      ${productImage(product("aluminium"))}
-
-      <div class="list-body">
-
-        <h3>Materials</h3>
-
-        <small>Engineering inventory</small>
-
-      </div>
-
-      ${icon("right")}
-
-    </button>
-
-    <button class="list-row" id="toPaint">
-
-      ${productImage(product("rosso"))}
-
-      <div class="list-body">
-
-        <h3>Paint & liveries</h3>
-
-        <small>Customise your vehicles</small>
-
-      </div>
-
-      ${icon("right")}
-
-    </button>
-
-    <button class="list-row" id="toCoins">
-
-      ${coinImage(selected)}
-
-      <div class="list-body">
-
-        <h3>Coin denominations</h3>
-
-        <small>Exchange at face value</small>
-
-      </div>
-
-      ${icon("right")}
-
-    </button>
-
-  `);
-
-  $("toMaterials").onclick=()=>{
-
-    closeSheet();
-
-    showMarket(0);
-  };
-
-  $("toPaint").onclick=()=>{
-
-    closeSheet();
-
-    showMarket(1);
-  };
-
-  $("toCoins").onclick=showSwap;
-}
-
-function showSwap(){
-
-  const target=selected===0?1:selected-1;
-
-  openSheet("Exchange coins",`
-
-    <div class="field">
-
-      <label>From</label>
-
-      <select id="fromCoin">
-
-        ${coinOptions(selected)}
-
-      </select>
-
-    </div>
-
-    <div class="field">
-
-      <label>Quantity</label>
-
-      <input id="swapQty"
-        type="number"
-        min="1"
-        value="1">
-
-    </div>
-
-    <div class="field">
-
-      <label>To</label>
-
-      <select id="toCoin">
-
-        ${coinOptions(target)}
-
-      </select>
-
-    </div>
-
-    <div id="swapQuote"></div>
-
-    <p class="error" id="swapError"></p>
-
-    <button class="primary" id="swapConfirm">
-      Exchange
-    </button>
-
-  `);
-
-  function quote(){
-
-    const from=Number($("fromCoin").value);
-
-    const to=Number($("toCoin").value);
-
-    const q=Number($("swapQty").value);
-
-    const output=q*COINS[from].value/
-      COINS[to].value;
-
-    return {from,to,q,output};
-  }
-
-  function update(){
-
-    const {from,to,q,output}=quote();
-
-    $("swapQuote").innerHTML=specs([
-
-      ["Available",
-        hidden?"•••":fmt(state.counts[from])],
-
-      ["Receive",fmt(output)+" "+COINS[to].name]
-
-    ]);
-  }
-
-  $("fromCoin").onchange=update;
-
-  $("toCoin").onchange=update;
-
-  $("swapQty").oninput=update;
-
-  update();
-
-  $("swapConfirm").onclick=()=>{
-
-    const {from,to,q,output}=quote();
-
-    if(
-      from===to||
-      !Number.isSafeInteger(q)||
-      q<1||
-      q>state.counts[from]||
-      !Number.isSafeInteger(output)||
-      output<1
-    ){
-
-      $("swapError").textContent=
-        "Choose quantities that produce whole coins.";
-
-      return;
-    }
-
-    state.counts[from]-=q;
-
-    state.counts[to]+=output;
-
-    selected=to;
-    homeIdx=to;
-
-    log(
-      `Exchanged ${COINS[from].name} for ${COINS[to].name}`,
-      0,null,to
-    );
-
-    closeSheet();
-
-    showHome();
-
-    toast("Coins exchanged");
-  };
-}
+function showBuy(){showExchange(2);}
+function showSend(){showExchange(1);}
+function showSwap(){showExchange(0);}
 
 /* =========================================================
    ACTIVITY & SETTINGS
