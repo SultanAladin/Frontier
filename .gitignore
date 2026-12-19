@@ -49,3 +49,6 @@ _AgentScratch/
 *.lib
 /google_drive/
 **/Saved/
+node_modules/
+dist/
+package-lock.json
