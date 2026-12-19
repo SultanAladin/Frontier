@@ -434,3 +434,32 @@ The new appearance files use Allman braces, flat namespace indentation, and desc
     unattended full-library pass (risk of silently regressing 100+ shipped pattern designs without
     per-pattern visual verification).
 
+
+## Cave enclosure prototype (2026-12-19, branch arena/038b6fac-frontier)
+
+- Continued from `arena/e6fa901f-frontier` (fast-forwarded in: WorldPartition,
+  PixelReserve 3D wallet/Vault, Breakpoint demo), then added a reusable cave
+  generator under `Experimental/CaveEnclosure/` (`index.html` app +
+  dependency-free `cave-enclosure.js`): 8 chambers joined by 12 bent passages
+  with a northern loop, skylight shaft, entrance mouth and dead-end alcove,
+  carved as one signed-distance rock volume with surface-nets extraction -
+  a cave network, not a tunnel. Six environment profiles (limestone, ice,
+  geode, magma, sandstone, fungal) restyle rock, water, formations, light
+  and atmosphere on the same topology; walk/fly/orbit cameras, cutaway
+  clipping plane, top-down survey minimap, chamber viewpoints, tour, and
+  JSON/TOML specification export/import (snake_case TOML for a future
+  Frontier port, matching the existing toml++ conventions).
+- Evidence in `Exhibits/CaveEnclosure/`: Node validation 21/21 passed
+  (determinism, 100% flood-fill connectivity across seeds and narrow/rough
+  variants, surface mean |field| error 0.021 m at 0.85 m cells, 11/11
+  walking-tour legs, JSON round-trip, TOML table counts), plus raymarched
+  field renders, plan slice and developed section in
+  `Images/CaveEnclosureProofSheet.png`. Browser GPU capture not run (no
+  browser binary in the sandbox; Three.js loads from CDN in the user's
+  browser) - the raymarch is labelled as field evidence, not a capture.
+- Known limit: the East Descent reverse climb out of the deep Lower Chamber
+  is a steep pitch the walking agent does not complete (recorded in the
+  validation results); connectivity is proven by flood fill and Fly mode is
+  the intended route. Seed-only reproduction in another language requires
+  matching the JS seeded random sequence; exported specifications are the
+  portable contract.

@@ -1,0 +1,15 @@
+{
+  "originMetres": [
+    -40.60829286858207,
+    -20.76998244326562,
+    -38.790704380925746
+  ],
+  "dimensions": [
+    93,
+    53,
+    101
+  ],
+  "cellSizeMetres": 0.85,
+  "encoding": "float32 little-endian, x fastest, then y, then z",
+  "specificationFile": "reference-cave.json"
+}

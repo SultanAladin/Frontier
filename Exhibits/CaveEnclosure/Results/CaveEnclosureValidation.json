@@ -1,0 +1,303 @@
+{
+  "tool": "CaveEnclosureValidation.mjs",
+  "generator": "Experimental/CaveEnclosure/cave-enclosure.js",
+  "referenceSeed": 7,
+  "profile": "limestone",
+  "chambers": 8,
+  "passages": 12,
+  "surface": {
+    "cellSizeMetres": 0.85,
+    "gridDimensions": [
+      93,
+      53,
+      101
+    ],
+    "vertexCount": 16277,
+    "triangleCount": 32532,
+    "orientationSummary": {
+      "Aligned": 32521,
+      "Opposed": 11,
+      "MeanAbsField": 0.02067021902924769,
+      "MaxAbsField": 0.16022071889240763
+    },
+    "cavityVolumeCubicMetres": 21231
+  },
+  "formations": {
+    "stalactites": 81,
+    "stalagmites": 65,
+    "columns": 4,
+    "boulders": 38,
+    "wallGlowPoints": 260,
+    "crystalClusters": 14
+  },
+  "floodFill": {
+    "seed7-default": {
+      "InsideSampleCount": 7783,
+      "Reached": 7783,
+      "Fraction": 1
+    },
+    "seed1-default": {
+      "InsideSampleCount": 7702,
+      "Reached": 7702,
+      "Fraction": 1
+    },
+    "seed42-default": {
+      "InsideSampleCount": 7138,
+      "Reached": 7138,
+      "Fraction": 1
+    },
+    "seed7-narrow-rough": {
+      "InsideSampleCount": 8400,
+      "Reached": 8400,
+      "Fraction": 1
+    },
+    "seed3-small": {
+      "InsideSampleCount": 5542,
+      "Reached": 5542,
+      "Fraction": 1
+    }
+  },
+  "walkingTour": [
+    {
+      "passage": "Entrance Passage",
+      "reached": true,
+      "ticks": 479,
+      "endFeetMetres": [
+        2.1,
+        -3.9,
+        -1.9
+      ]
+    },
+    {
+      "passage": "West Passage",
+      "reached": true,
+      "ticks": 394,
+      "endFeetMetres": [
+        -24.2,
+        -1.9,
+        -4.8
+      ]
+    },
+    {
+      "passage": "North Loop Passage",
+      "reached": true,
+      "ticks": 696,
+      "endFeetMetres": [
+        22.2,
+        -0.2,
+        -21
+      ]
+    },
+    {
+      "passage": "High Passage",
+      "reached": true,
+      "ticks": 526,
+      "endFeetMetres": [
+        -13.3,
+        0.3,
+        -23.6
+      ]
+    },
+    {
+      "passage": "Skylight Passage (reverse)",
+      "reached": true,
+      "ticks": 316,
+      "endFeetMetres": [
+        -25.1,
+        -1.9,
+        -5.9
+      ]
+    },
+    {
+      "passage": "West Passage (reverse)",
+      "reached": true,
+      "ticks": 382,
+      "endFeetMetres": [
+        0.8,
+        -3.9,
+        -3.1
+      ]
+    },
+    {
+      "passage": "Alcove Passage",
+      "reached": true,
+      "ticks": 495,
+      "endFeetMetres": [
+        -19.3,
+        -3.7,
+        17.8
+      ]
+    },
+    {
+      "passage": "Alcove Passage (reverse)",
+      "reached": true,
+      "ticks": 402,
+      "endFeetMetres": [
+        1,
+        -3.9,
+        -2.4
+      ]
+    },
+    {
+      "passage": "Pool Passage",
+      "reached": true,
+      "ticks": 342,
+      "endFeetMetres": [
+        17.4,
+        -10.9,
+        12.7
+      ]
+    },
+    {
+      "passage": "Descent Passage",
+      "reached": true,
+      "ticks": 85,
+      "endFeetMetres": [
+        12,
+        -12.6,
+        13.6
+      ]
+    },
+    {
+      "passage": "Grotto Passage",
+      "reached": true,
+      "ticks": 400,
+      "endFeetMetres": [
+        22.6,
+        -0.2,
+        -20.2
+      ]
+    }
+  ],
+  "climbRouteAttemptsFromLowerChamber": [
+    {
+      "passage": "East Descent (reverse)",
+      "reached": false,
+      "ticks": 434,
+      "endFeetMetres": [
+        21,
+        -10.6,
+        6.3
+      ]
+    },
+    {
+      "passage": "Descent Passage (reverse)",
+      "reached": true,
+      "ticks": 104,
+      "endFeetMetres": [
+        17.3,
+        -10.9,
+        13.1
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "Deterministic layout for a fixed seed",
+      "passed": true,
+      "detail": "seed 7 twice gives identical chamber centres/radii/lobes"
+    },
+    {
+      "name": "Different seed gives a different layout",
+      "passed": true,
+      "detail": "seed 8 layout differs"
+    },
+    {
+      "name": "Every chamber centre is deep inside the cavity",
+      "passed": true,
+      "detail": "centre field range -6.75 .. -3.16 m (all < -2.5)"
+    },
+    {
+      "name": "Every passage waypoint lies inside the open cavity",
+      "passed": true,
+      "detail": "50/50 waypoints with field < -0.4 m"
+    },
+    {
+      "name": "Chamber adjacency network is fully connected",
+      "passed": true,
+      "detail": "8/8 chambers reachable from the entrance"
+    },
+    {
+      "name": "Topology contains a loop (cave network, not a single tunnel)",
+      "passed": true,
+      "detail": "Main-Echo-Crystal triangle passage loop detected in chamber adjacency"
+    },
+    {
+      "name": "Skylight shaft is open at the top face",
+      "passed": true,
+      "detail": "field -2.18 m at the shaft top sample"
+    },
+    {
+      "name": "Entrance mouth is open at the south face",
+      "passed": true,
+      "detail": "field -3.32 m at the mouth sample"
+    },
+    {
+      "name": "Main Chamber floor and ceiling bracket its centre",
+      "passed": true,
+      "detail": "floor -3.91 m, ceiling 10.57 m, height 14.5 m"
+    },
+    {
+      "name": "Flood fill: single connected cavity (seed 7 default)",
+      "passed": true,
+      "detail": "reached 7783/7783 inside samples (100.00%), missed chambers: none"
+    },
+    {
+      "name": "Flood fill: single connected cavity (seed 1 default)",
+      "passed": true,
+      "detail": "reached 7702/7702 inside samples (100.00%), missed chambers: none"
+    },
+    {
+      "name": "Flood fill: single connected cavity (seed 42 default)",
+      "passed": true,
+      "detail": "reached 7138/7138 inside samples (100.00%), missed chambers: none"
+    },
+    {
+      "name": "Flood fill: single connected cavity (seed 7 passage 0.7x, noise 1.2 m)",
+      "passed": true,
+      "detail": "reached 8400/8400 inside samples (100.00%), missed chambers: none"
+    },
+    {
+      "name": "Flood fill: single connected cavity (seed 3 chambers 0.8x)",
+      "passed": true,
+      "detail": "reached 5542/5542 inside samples (100.00%), missed chambers: none"
+    },
+    {
+      "name": "Surface vertices lie on the analytic field",
+      "passed": true,
+      "detail": "mean |field| at sampled vertices 0.021 m, max 0.160 m over 4070 samples"
+    },
+    {
+      "name": "Triangle winding agrees with inward normals",
+      "passed": true,
+      "detail": "32521 aligned, 11 opposed of 32532 triangles (0.034%, at merge creases)"
+    },
+    {
+      "name": "Formations are anchored to the real surface",
+      "passed": true,
+      "detail": "81 stalactites, 65 stalagmites, 4 columns, 38 boulders, 14 crystal clusters; max |field| at stalactite ceilings 0.000 m"
+    },
+    {
+      "name": "Walking tour reaches the end of every tested passage leg",
+      "passed": true,
+      "detail": "11/11 legs walked entrance-to-end"
+    },
+    {
+      "name": "Deep-chamber climb routes recorded (steep pitches, fly camera intended)",
+      "passed": true,
+      "detail": "reverse climbs from Lower Chamber walked: Descent Passage (reverse); both remain connected per flood fill"
+    },
+    {
+      "name": "JSON serialization round-trips exactly",
+      "passed": true,
+      "detail": "20313 bytes JSON, chambers and passages identical after parse"
+    },
+    {
+      "name": "TOML serialization carries every chamber and passage",
+      "passed": true,
+      "detail": "8 chamber tables, 12 passage tables"
+    }
+  ],
+  "passed": 21,
+  "failed": 0
+}

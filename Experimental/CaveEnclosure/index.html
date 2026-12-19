@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d0c">
+<title>Frontier — Cave Enclosure</title>
+<style>
+/* =========================================================
+   FRONTIER / CAVE ENCLOSURE
+   A reusable cave: interconnected chambers and bent passages
+   carved as one signed-distance rock volume (not a tunnel).
+   ========================================================= */
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+    color-scheme: dark;
+    --bg: #0b0d0c;
+    --panel: rgba(16, 19, 18, 0.92);
+    --panel-solid: #101312;
+    --line: rgba(255, 255, 255, 0.12);
+    --text: #f0ede6;
+    --muted: #9aa39c;
+    --accent: #d8b37a;
+    --accent-ink: #191410;
+    --danger: #e08a7a;
+}
+
+html, body { height: 100%; }
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+button, input, select { font: inherit; }
+button { color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+
+#Viewport { position: fixed; inset: 0; }
+#Viewport canvas { display: block; touch-action: none; }
+
+/* ---------- top bar ---------- */
+#TopBar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+    background: linear-gradient(to bottom, rgba(5, 6, 6, 0.72), rgba(5, 6, 6, 0));
+    pointer-events: none;
+}
+#TopBar > * { pointer-events: auto; }
+
+.BrandMark {
+    display: flex; align-items: center; gap: 10px;
+    min-width: 0;
+}
+.BrandGlyph {
+    width: 34px; height: 34px; flex: 0 0 auto;
+    border-radius: 9px;
+    background: radial-gradient(circle at 38% 32%, var(--accent), #5c4a2f 78%);
+    display: grid; place-items: center;
+    color: #171208;
+    font-size: 17px; font-weight: 800;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+.BrandMark h1 { font-size: 16px; letter-spacing: 0.14em; font-weight: 800; white-space: nowrap; }
+.BrandMark p { font-size: 11px; color: var(--muted); letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.TopSpacers { flex: 1; }
+
+.PillButton {
+    display: inline-flex; align-items: center; gap: 7px;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(12, 14, 13, 0.78);
+    font-size: 13px; font-weight: 600;
+    backdrop-filter: blur(8px);
+}
+.PillButton[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.PillButton:active { transform: scale(0.97); }
+
+/* ---------- control panel ---------- */
+#ControlPanel {
+    position: fixed;
+    top: 58px; left: 12px; bottom: 12px;
+    z-index: 25;
+    width: min(338px, calc(100vw - 24px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    backdrop-filter: blur(14px);
+    padding: 16px 16px 20px;
+    transition: transform 0.32s cubic-bezier(0.32, 0.72, 0.24, 1), opacity 0.25s;
+    scrollbar-width: thin;
+}
+#ControlPanel.PanelClosed { transform: translateX(calc(-100% - 20px)); opacity: 0; pointer-events: none; }
+
+.PanelSection { margin-bottom: 20px; }
+.PanelSection:last-child { margin-bottom: 4px; }
+.PanelSectionTitle {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.16em;
+    color: var(--muted);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+.PanelSectionNote { font-size: 12px; line-height: 1.5; color: var(--muted); margin-top: 8px; }
+
+/* environment presets */
+#PresetList { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.PresetButton {
+    text-align: left;
+    padding: 10px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    display: flex; flex-direction: column; gap: 3px;
+    min-height: 58px;
+}
+.PresetButton:active { transform: scale(0.98); }
+.PresetButton.PresetSelected { border-color: var(--accent); background: rgba(216, 179, 122, 0.14); }
+.PresetName { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+.PresetDot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25); }
+.PresetDescription { font-size: 11px; line-height: 1.35; color: var(--muted); }
+
+/* rows, sliders, inputs */
+.ControlRow { display: flex; align-items: center; gap: 8px; }
+.ControlRow > label { flex: 1; font-size: 13px; }
+.NumberInput, .TextSelect {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    color: var(--text);
+    min-height: 36px;
+    padding: 6px 9px;
+    font-size: 13px;
+}
+.NumberInput { width: 92px; font-variant-numeric: tabular-nums; }
+.TextSelect { flex: 1; }
+
+.SliderRow { margin-bottom: 11px; }
+.SliderHead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.SliderHead label { font-size: 13px; }
+.SliderHead output { font-size: 12px; color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 700; }
+input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; margin: 0; }
+
+.PrimaryButton {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 14px; font-weight: 800; letter-spacing: 0.04em;
+    margin-top: 4px;
+}
+.PrimaryButton:active { transform: scale(0.985); }
+.PrimaryButton:disabled { opacity: 0.5; cursor: wait; }
+
+.SecondaryButton {
+    flex: 1;
+    min-height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 13px; font-weight: 600;
+    padding: 6px 8px;
+}
+.SecondaryButton:active { transform: scale(0.97); }
+.ButtonGrid { display: flex; gap: 8px; margin-top: 8px; }
+.ButtonGrid:first-child { margin-top: 0; }
+
+/* segmented mode switch */
+.SegmentedSwitch {
+    display: flex;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 3px;
+    gap: 3px;
+}
+.SegmentedSwitch button {
+    flex: 1; min-height: 34px;
+    border-radius: 8px;
+    font-size: 13px; font-weight: 700; color: var(--muted);
+}
+.SegmentedSwitch button.SegmentSelected { background: var(--accent); color: var(--accent-ink); }
+
+.CheckRow { display: flex; align-items: center; gap: 9px; font-size: 13px; min-height: 32px; cursor: pointer; }
+.CheckRow input { width: 17px; height: 17px; accent-color: var(--accent); }
+.CheckRow + .CheckRow { margin-top: 2px; }
+
+/* viewpoint list */
+#ViewpointList { display: flex; flex-direction: column; gap: 6px; }
+.ViewpointButton {
+    display: flex; align-items: center; gap: 9px;
+    text-align: left;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 13px; font-weight: 600;
+}
+.ViewpointButton:active { transform: scale(0.985); }
+.ViewpointButton .ViewpointCategory { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 500; }
+.ViewpointNumber {
+    width: 22px; height: 22px; border-radius: 7px; flex: 0 0 auto;
+    display: grid; place-items: center;
+    background: rgba(216, 179, 122, 0.18); color: var(--accent);
+    font-size: 12px; font-weight: 800;
+}
+
+/* ---------- stats + minimap ---------- */
+#StatsPanel {
+    position: fixed;
+    right: 12px; bottom: 12px;
+    z-index: 20;
+    width: 276px;
+    max-width: calc(100vw - 24px);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    backdrop-filter: blur(14px);
+    padding: 12px 14px 13px;
+}
+#StatsPanel h2 { font-size: 10px; letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase; margin-bottom: 9px; }
+.StatsGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; }
+.Statistic { min-width: 0; }
+.Statistic .StatisticCaption { font-size: 10px; color: var(--muted); letter-spacing: 0.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.Statistic .StatisticAmount { font-size: 15px; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#CurrentChamberLine { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+#CurrentChamberLine b { color: var(--text); }
+
+#MinimapWrap { margin-top: 11px; }
+#Minimap {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #14100c;
+}
+#MinimapCaption { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+/* ---------- help / hints ---------- */
+#HelpBar {
+    position: fixed;
+    left: 50%; transform: translateX(-50%);
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 18;
+    max-width: min(640px, calc(100vw - 24px));
+    background: rgba(10, 12, 11, 0.78);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    backdrop-filter: blur(10px);
+    padding: 8px 16px;
+    font-size: 12px; color: var(--muted);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+}
+#HelpBar b { color: var(--text); font-weight: 700; }
+@media (max-width: 1100px) { #HelpBar { display: none; } }
+
+#ForwardTouchButton {
+    position: fixed;
+    right: 16px; bottom: 340px;
+    z-index: 22;
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: rgba(16, 19, 18, 0.82);
+    font-size: 11px; font-weight: 800; letter-spacing: 0.06em;
+    display: none;
+}
+@media (pointer: coarse) { #ForwardTouchButton { display: grid; place-items: center; } }
+
+/* ---------- chamber labels ---------- */
+#LabelLayer { position: fixed; inset: 0; z-index: 12; pointer-events: none; overflow: hidden; }
+.ChamberLabel {
+    position: absolute;
+    transform: translate(-50%, -130%);
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(8, 9, 8, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+    white-space: nowrap;
+    color: #fff7e8;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+}
+
+/* ---------- loading / error ---------- */
+#LoadingOverlay, #ErrorOverlay {
+    position: fixed; inset: 0; z-index: 60;
+    display: grid; place-items: center;
+    background: rgba(6, 7, 7, 0.72);
+    backdrop-filter: blur(3px);
+}
+#ErrorOverlay { background: rgba(20, 8, 6, 0.92); }
+.OverlayCard { text-align: center; max-width: min(440px, 90vw); padding: 24px; }
+.OverlayCard h2 { font-size: 19px; letter-spacing: 0.1em; margin-bottom: 8px; }
+.OverlayCard p { font-size: 13px; line-height: 1.6; color: var(--muted); }
+.SpinnerRing {
+    width: 46px; height: 46px; margin: 0 auto 16px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.15);
+    border-top-color: var(--accent);
+    animation: SpinRing 0.9s linear infinite;
+}
+@keyframes SpinRing { to { transform: rotate(360deg); } }
+.OverlayHidden { display: none !important; }
+#LoadingStatusText { color: var(--accent); font-weight: 700; }
+
+#ToastLine {
+    position: fixed;
+    top: 64px; left: 50%; transform: translateX(-50%) translateY(-8px);
+    z-index: 40;
+    background: rgba(14, 16, 15, 0.94);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 13px; font-weight: 650;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+}
+#ToastLine.ToastVisible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 760px) {
+    #StatsPanel { display: none; }
+    #StatsPanel.StatsVisible { display: block; }
+    #TopBar .BrandMark p { display: none; }
+    .PillButton { padding: 0 11px; font-size: 12px; }
+}
+</style>
+<script>
+    window.__CaveModuleReady = false;
+    window.__CaveModuleTimer = window.setTimeout(function () {
+        if (!window.__CaveModuleReady)
+        {
+            var ErrorCard = document.getElementById("ErrorOverlay");
+            var ErrorDetail = document.getElementById("ErrorDetail");
+            if (ErrorDetail) ErrorDetail.textContent = "The 3D library (Three.js, loaded from the jsDelivr CDN) or the cave-enclosure.js module did not load. Serve this folder over HTTP (python -m http.server) with internet access for the CDN, then reload.";
+            if (ErrorCard) ErrorCard.classList.remove("OverlayHidden");
+            var LoadingCard = document.getElementById("LoadingOverlay");
+            if (LoadingCard) LoadingCard.classList.add("OverlayHidden");
+        }
+    }, 15000);
+</script>
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    }
+}
+</script>
+</head>
+<body>
+
+<div id="Viewport" aria-label="Interactive cave viewport"></div>
+<div id="LabelLayer"></div>
+
+<header id="TopBar">
+    <div class="BrandMark">
+        <div class="BrandGlyph" aria-hidden="true">C</div>
+        <div>
+            <h1>CAVE ENCLOSURE</h1>
+            <p id="BrandSubtitle">Frontier reusable cave generator</p>
+        </div>
+    </div>
+    <div class="TopSpacers"></div>
+    <button class="PillButton" id="PanelToggleButton" aria-pressed="true" title="Show or hide the cave controls">Controls</button>
+    <button class="PillButton" id="StatsToggleButton" aria-pressed="false" title="Show survey statistics and the cave map">Survey</button>
+    <button class="PillButton" id="TourButton" aria-pressed="false" title="Fly between every chamber">Tour</button>
+    <button class="PillButton" id="LabelsButton" aria-pressed="false" title="Toggle chamber name labels">Labels</button>
+</header>
+
+<aside id="ControlPanel" aria-label="Cave generation controls">
+    <section class="PanelSection">
+        <h2 class="PanelSectionTitle">Environment</h2>
+        <div id="PresetList"></div>
+        <p class="PanelSectionNote" id="PresetNote">One cave topology, six environments: rock colour, formations, water, light and atmosphere all follow the selected profile. The same seed keeps the same chambers.</p>
+    </section>
+
+    <section class="PanelSection">
+        <h2 class="PanelSectionTitle">Seed and carving</h2>
+        <div class="ControlRow" style="margin-bottom:12px">
+            <label for="SeedInput">World seed</label>
+            <input class="NumberInput" id="SeedInput" type="number" value="7" step="1">
+            <button class="SecondaryButton" id="RandomSeedButton" style="flex:0 0 auto">Randomize</button>
+        </div>
+        <div class="SliderRow">
+            <div class="SliderHead"><label for="PassageWidthSlider">Passage width</label><output id="PassageWidthOutput">1.00x</output></div>
+            <input id="PassageWidthSlider" type="range" min="0.7" max="1.6" step="0.05" value="1">
+        </div>
+        <div class="SliderRow">
+            <div class="SliderHead"><label for="ChamberScaleSlider">Chamber size</label><output id="ChamberScaleOutput">1.00x</output></div>
+            <input id="ChamberScaleSlider" type="range" min="0.8" max="1.3" step="0.05" value="1">
+        </div>
+        <div class="SliderRow">
+            <div class="SliderHead"><label for="VerticalitySlider">Verticality</label><output id="VerticalityOutput">1.00x</output></div>
+            <input id="VerticalitySlider" type="range" min="0.6" max="1.8" step="0.05" value="1">
+        </div>
+        <div class="SliderRow">
+            <div class="SliderHead"><label for="RoughnessSlider">Rock roughness</label><output id="RoughnessOutput">1.00x</output></div>
+            <input id="RoughnessSlider" type="range" min="0" max="1.6" step="0.05" value="1">
+        </div>
+        <div class="SliderRow" style="margin-bottom:8px">
+            <div class="SliderHead"><label for="DensitySlider">Formation density</label><output id="DensityOutput">1.00x</output></div>
+            <input id="DensitySlider" type="range" min="0" max="1.8" step="0.05" value="1">
+        </div>
+        <div class="ControlRow" style="margin-bottom:10px">
+            <label for="QualitySelect">Carving resolution</label>
+            <select class="TextSelect" id="QualitySelect">
+                <option value="1.05">Preview - fast, soft rock</option>
+                <option value="0.65" selected>Standard - 0.65 m cells</option>
+                <option value="0.45">Detailed - 0.45 m cells, slow</option>
+            </select>
+        </div>
+        <button class="PrimaryButton" id="RegenerateButton">Regenerate from seed</button>
+        <p class="PanelSectionNote">Passage width, chamber size and verticality reshape the topology when you regenerate. Roughness changes the rock surface; formation density reapplies on release of its slider.</p>
+    </section>
+
+    <section class="PanelSection">
+        <h2 class="PanelSectionTitle">Explore</h2>
+        <div class="SegmentedSwitch" id="ModeSwitch" role="tablist" aria-label="Camera mode">
+            <button data-mode="walk" class="SegmentSelected">Walk</button>
+            <button data-mode="fly">Fly</button>
+            <button data-mode="orbit">Orbit</button>
+        </div>
+        <div class="SliderRow" style="margin-top:10px">
+            <div class="SliderHead"><label for="CutawaySlider">Cutaway plane</label><output id="CutawayOutput">off</output></div>
+            <input id="CutawaySlider" type="range" min="0" max="100" step="1" value="0">
+        </div>
+        <label class="CheckRow"><input type="checkbox" id="CollisionToggle" checked> Rock collision (walk and fly)</label>
+        <label class="CheckRow"><input type="checkbox" id="DustToggle" checked> Dust motes in the air</label>
+        <p class="PanelSectionNote" id="ModeHelpNote">Walk: WASD + mouse-drag look, Shift runs, Space jumps. Double-click the cave for pointer-lock mouse look.</p>
+    </section>
+
+    <section class="PanelSection">
+        <h2 class="PanelSectionTitle">Chambers - go to</h2>
+        <div id="ViewpointList"></div>
+    </section>
+
+    <section class="PanelSection">
+        <h2 class="PanelSectionTitle">Reuse this cave</h2>
+        <div class="ButtonGrid">
+            <button class="SecondaryButton" id="DownloadJsonButton">Download JSON</button>
+            <button class="SecondaryButton" id="DownloadTomlButton">Download TOML</button>
+        </div>
+        <div class="ButtonGrid">
+            <button class="SecondaryButton" id="CopyJsonButton">Copy JSON</button>
+            <button class="SecondaryButton" id="ImportButton">Import JSON</button>
+        </div>
+        <input type="file" id="ImportFileInput" accept=".json,application/json" class="OverlayHidden">
+        <p class="PanelSectionNote">The exported specification lists every chamber (centre, radii, lobes) and every passage waypoint with its radius, plus the environment profile. Load it in any environment that can evaluate spheres and capsules, or hand it to the Frontier engine port unchanged.</p>
+    </section>
+</aside>
+
+<div id="StatsPanel" aria-label="Cave survey">
+    <h2>Cave survey</h2>
+    <div class="StatsGrid">
+        <div class="Statistic"><div class="StatisticCaption">Rock triangles</div><div class="StatisticAmount" id="StatTriangles">-</div></div>
+        <div class="Statistic"><div class="StatisticCaption">Open cavity</div><div class="StatisticAmount" id="StatVolume">-</div></div>
+        <div class="Statistic"><div class="StatisticCaption">Chambers / passages</div><div class="StatisticAmount" id="StatChambers">-</div></div>
+        <div class="Statistic"><div class="StatisticCaption">Carved in</div><div class="StatisticAmount" id="StatCarveTime">-</div></div>
+        <div class="Statistic"><div class="StatisticCaption">Grid</div><div class="StatisticAmount" id="StatGrid">-</div></div>
+        <div class="Statistic"><div class="StatisticCaption">Render rate</div><div class="StatisticAmount" id="StatFps">-</div></div>
+    </div>
+    <p id="CurrentChamberLine">You are in <b id="CurrentChamberName">-</b></p>
+    <div id="MinimapWrap">
+        <canvas id="Minimap" width="248" height="268"></canvas>
+        <div id="MinimapCaption"><span id="MinimapSliceLabel">Slice -</span><span>top-down plan</span></div>
+    </div>
+</div>
+
+<button id="ForwardTouchButton" title="Hold to move forward">FORWARD</button>
+<div id="HelpBar"></div>
+<div id="ToastLine" role="status"></div>
+
+<div id="LoadingOverlay">
+    <div class="OverlayCard">
+        <div class="SpinnerRing"></div>
+        <h2>CARVING ROCK</h2>
+        <p id="LoadingStatusText">Preparing the cave volume...</p>
+    </div>
+</div>
+
+<div id="ErrorOverlay" class="OverlayHidden">
+    <div class="OverlayCard">
+        <h2>THE CAVE COULD NOT OPEN</h2>
+        <p id="ErrorDetail">Something failed while loading. Serve this folder over HTTP and reload.</p>
+    </div>
+</div>
+
+<script>
+    window.addEventListener("error", function (EventRecord) {
+        if (window.__CaveModuleReady) return;
+        var ErrorDetail = document.getElementById("ErrorDetail");
+        var ErrorOverlay = document.getElementById("ErrorOverlay");
+        if (ErrorDetail && EventRecord.message) ErrorDetail.textContent = EventRecord.message;
+        if (ErrorOverlay) ErrorOverlay.classList.remove("OverlayHidden");
+    }, true);
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import {
+    CreateCaveEnclosureSpecification,
+    BuildCaveEnclosureGrid,
+    ExtractCaveEnclosureSurface,
+    SampleCaveEnclosureGridField,
+    EvaluateCaveEnclosureField,
+    EvaluateCaveInwardNormal,
+    EvaluateRockNoise,
+    FindCaveFloorHeightMetres,
+    FindCaveCeilingHeightMetres,
+    SampleCaveFormations,
+    GetChamberByName,
+    FindContainingChamber,
+    SerializeCaveEnclosureJson,
+    SerializeCaveEnclosureToml,
+    ParseCaveEnclosureJson,
+} from "./cave-enclosure.js";
+
+window.__CaveModuleReady = true;
+window.clearTimeout(window.__CaveModuleTimer);
+
+// ============================================================================
+// ENVIRONMENT PROFILES - one topology, any environment
+// ============================================================================
+
+const EnvironmentProfiles = [
+    {
+        Identifier: "limestone", DisplayName: "Limestone Cavern", Description: "Classic grey-brown cavern, stalactites, still pool.",
+        NoiseAmplitudeMetres: 0.8, StrataFrequencyPerMetre: 0.55,
+        PrimaryRock: 0x8a7f72, StrataRock: 0x6b5f4f, SedimentRock: 0xb8a888, WetRock: 0x463e33, MineralRock: 0xd8c9a8,
+        Roughness: 0.96, FogColour: 0x141210, FogDensity: 0.017, HemisphereIntensity: 0.5,
+        WaterPresent: true, WaterColour: 0x2e4d46, WaterOpacity: 0.84, WaterRoughness: 0.14, PoolScale: 1,
+        FormationLengthScale: 1, FormationRadiusScale: 1,
+        GlowWallColour: 0x000000, CrystalGlow: false, LavaCracks: false,
+        AccentColourA: 0xffd9a0, AccentColourB: 0xbfd8ff, ShaftIntensity: 115, DustColour: 0xd8c9a8, DustOpacity: 0.5,
+        LanternColour: 0xffd9a0, AccentCss: "#b3a48c",
+    },
+    {
+        Identifier: "ice", DisplayName: "Ice Cave", Description: "Blue glacial ice, icicles, frozen pool sheen.",
+        NoiseAmplitudeMetres: 0.35, StrataFrequencyPerMetre: 0.8,
+        PrimaryRock: 0x9fc6da, StrataRock: 0x6f9fbd, SedimentRock: 0xe6f2f8, WetRock: 0x4d7491, MineralRock: 0xffffff,
+        Roughness: 0.34, FogColour: 0x18262f, FogDensity: 0.019, HemisphereIntensity: 0.75,
+        WaterPresent: true, WaterColour: 0xbfe0f2, WaterOpacity: 0.94, WaterRoughness: 0.3, PoolScale: 1,
+        FormationLengthScale: 1.45, FormationRadiusScale: 0.5,
+        GlowWallColour: 0x9fd4ff, CrystalGlow: false, LavaCracks: false,
+        AccentColourA: 0xbfe4ff, AccentColourB: 0xffffff, ShaftIntensity: 190, DustColour: 0xdff2ff, DustOpacity: 0.65,
+        LanternColour: 0xdceeff, AccentCss: "#9fc6da",
+    },
+    {
+        Identifier: "geode", DisplayName: "Crystal Geode", Description: "Dark basalt shell, glowing amethyst and aqua crystals in the grotto.",
+        NoiseAmplitudeMetres: 0.55, StrataFrequencyPerMetre: 0.4,
+        PrimaryRock: 0x453b4d, StrataRock: 0x2e2735, SedimentRock: 0x7a6a86, WetRock: 0x211b28, MineralRock: 0xe8b8ff,
+        Roughness: 0.62, FogColour: 0x120e18, FogDensity: 0.02, HemisphereIntensity: 0.32,
+        WaterPresent: false, WaterColour: 0x000000, WaterOpacity: 0, WaterRoughness: 0.2, PoolScale: 0,
+        FormationLengthScale: 0.7, FormationRadiusScale: 0.8,
+        GlowWallColour: 0x000000, CrystalGlow: true, LavaCracks: false,
+        AccentColourA: 0xd86aff, AccentColourB: 0x4de8ff, ShaftIntensity: 55, DustColour: 0xe8c8ff, DustOpacity: 0.55,
+        LanternColour: 0xffe2b8, AccentCss: "#c77dff",
+    },
+    {
+        Identifier: "magma", DisplayName: "Magma Cave", Description: "Black basalt, glowing cracks, a lava pool in the deep chamber.",
+        NoiseAmplitudeMetres: 0.95, StrataFrequencyPerMetre: 0.5,
+        PrimaryRock: 0x352a26, StrataRock: 0x1f1815, SedimentRock: 0x5a453a, WetRock: 0x140d0a, MineralRock: 0xff7a26,
+        Roughness: 0.9, FogColour: 0x170d08, FogDensity: 0.021, HemisphereIntensity: 0.22,
+        WaterPresent: true, WaterColour: 0xff5a00, WaterOpacity: 1, WaterRoughness: 0.55, PoolScale: 1,
+        FormationLengthScale: 0.85, FormationRadiusScale: 1.1,
+        GlowWallColour: 0x000000, CrystalGlow: false, LavaCracks: true,
+        AccentColourA: 0xff7a26, AccentColourB: 0xffb03a, ShaftIntensity: 35, DustColour: 0xffb37a, DustOpacity: 0.6,
+        LanternColour: 0xffc98a, AccentCss: "#ff7a26",
+        LavaPool: true,
+    },
+    {
+        Identifier: "sandstone", DisplayName: "Sandstone Cave", Description: "Warm desert rock, strong skylight shaft, sparse formations.",
+        NoiseAmplitudeMetres: 0.6, StrataFrequencyPerMetre: 1.05,
+        PrimaryRock: 0xc19a68, StrataRock: 0x9d7648, SedimentRock: 0xe3c69e, WetRock: 0x7d5c39, MineralRock: 0xf2ddb4,
+        Roughness: 1, FogColour: 0x1d150c, FogDensity: 0.016, HemisphereIntensity: 0.62,
+        WaterPresent: true, WaterColour: 0x4d5c3a, WaterOpacity: 0.8, WaterRoughness: 0.22, PoolScale: 0.55,
+        FormationLengthScale: 0.65, FormationRadiusScale: 0.9,
+        GlowWallColour: 0x000000, CrystalGlow: false, LavaCracks: false,
+        AccentColourA: 0xffe0ae, AccentColourB: 0xffc98a, ShaftIntensity: 230, DustColour: 0xf2ddb4, DustOpacity: 0.75,
+        LanternColour: 0xffe6bb, AccentCss: "#d9a960",
+    },
+    {
+        Identifier: "fungal", DisplayName: "Fungal Grotto", Description: "Teal-dark grotto lit by fields of glowing wall fungi.",
+        NoiseAmplitudeMetres: 0.7, StrataFrequencyPerMetre: 0.45,
+        PrimaryRock: 0x3d4f46, StrataRock: 0x29382f, SedimentRock: 0x6d8474, WetRock: 0x18241d, MineralRock: 0x9fe8c8,
+        Roughness: 0.82, FogColour: 0x0b1712, FogDensity: 0.025, HemisphereIntensity: 0.3,
+        WaterPresent: true, WaterColour: 0x14504c, WaterOpacity: 0.86, WaterRoughness: 0.12, PoolScale: 1,
+        FormationLengthScale: 1.1, FormationRadiusScale: 1.15,
+        GlowWallColour: 0x5fffc8, CrystalGlow: false, LavaCracks: false,
+        AccentColourA: 0x4de8b0, AccentColourB: 0x2ec8d8, ShaftIntensity: 45, DustColour: 0xa8f2d0, DustOpacity: 0.7,
+        LanternColour: 0xd8ffe8, AccentCss: "#5fffc8",
+    },
+];
+
+const ModeHelpTexts = {
+    walk: "<b>W A S D</b> move &nbsp;<b>Mouse drag</b> look &nbsp;<b>Shift</b> run &nbsp;<b>Space</b> jump &nbsp;<b>Double-click</b> pointer lock",
+    fly: "<b>W A S D</b> fly &nbsp;<b>E / Q</b> rise / sink &nbsp;<b>Mouse drag</b> look &nbsp;<b>Shift</b> boost &nbsp;<b>Wheel</b> speed",
+    orbit: "<b>Drag</b> orbit &nbsp;<b>Wheel</b> zoom &nbsp;Raise the <b>cutaway plane</b> to slice the rock open",
+};
+
+// ============================================================================
+// DOM SHORTCUTS AND CURRENT CAVE
+// ============================================================================
+
+const $ = (Identifier) => document.getElementById(Identifier);
+const ViewportElement = $("Viewport");
+const PanelElement = $("ControlPanel");
+const LoadingOverlay = $("LoadingOverlay");
+const LoadingStatusText = $("LoadingStatusText");
+
+const Current = {
+    Specification: null,
+    Grid: null,
+    Profile: EnvironmentProfiles[0],
+    Mode: "walk",
+    LabelsVisible: false,
+    TourActive: false,
+    TourIndex: 0,
+    TourNextAt: 0,
+    FormationDensity: 1,
+    ImportedTopology: false,
+};
+
+let Scene3D = null;
+let Camera3D = null;
+let Renderer3D = null;
+let CaveGroup = null;
+let FormationGroup = null;
+let RockSurfaceMesh = null;
+let PoolSurfaceMesh = null;
+let DustPoints = null;
+let DustVelocities = null;
+let ShaftLight = null;
+let AccentLightGroup = null;
+let LanternLight = null;
+let HemisphereLightRef = null;
+let ClippingPlaneRef = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1000);
+let ClippableMaterials = [];
+let ChamberLabels = [];
+let FlickerLights = [];
+
+const CameraOperation = {
+    FeetPosition: new THREE.Vector3(0, 2, 38),
+    WalkVerticalVelocity: 0,
+    IsGrounded: false,
+    YawRadians: Math.PI,
+    PitchRadians: -0.06,
+    FlySpeedScale: 1,
+    OrbitTarget: new THREE.Vector3(0, 2, -2),
+    OrbitAzimuthRadians: 0.6,
+    OrbitPolarRadians: 1.15,
+    OrbitRadiusMetres: 34,
+    Dragging: false,
+    LastPointerX: 0,
+    LastPointerY: 0,
+    PointerLocked: false,
+    TouchForwardHeld: false,
+    CameraTween: null,
+};
+
+const KeysHeld = new Set();
+function Smooth01(Amount) { return Amount * Amount * (3 - 2 * Amount); }
+function ClampAmount(Amount, Minimum, Maximum) { return Math.max(Minimum, Math.min(Maximum, Amount)); }
+function HashUnitAt(X, Y, Z)
+{
+    let Mixed = Math.sin(X * 127.1 + Y * 311.7 + Z * 74.7) * 43758.5453;
+    return Mixed - Math.floor(Mixed);
+}
+
+let ToastTimer = 0;
+function ShowToast(MessageText)
+{
+    const ToastLine = $("ToastLine");
+    ToastLine.textContent = MessageText;
+    ToastLine.classList.add("ToastVisible");
+    window.clearTimeout(ToastTimer);
+    ToastTimer = window.setTimeout(() => ToastLine.classList.remove("ToastVisible"), 2600);
+}
+
+// ============================================================================
+// THREE SETUP
+// ============================================================================
+
+function InitializeThree()
+{
+    Scene3D = new THREE.Scene();
+    Scene3D.background = new THREE.Color(Current.Profile.FogColour);
+    Scene3D.fog = new THREE.FogExp2(Current.Profile.FogColour, Current.Profile.FogDensity);
+
+    Camera3D = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.08, 500);
+    Scene3D.add(Camera3D);
+
+    Renderer3D = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    Renderer3D.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    Renderer3D.setSize(window.innerWidth, window.innerHeight);
+    Renderer3D.shadowMap.enabled = true;
+    Renderer3D.shadowMap.type = THREE.PCFSoftShadowMap;
+    Renderer3D.toneMapping = THREE.ACESFilmicToneMapping;
+    Renderer3D.toneMappingExposure = 1.18;
+    Renderer3D.localClippingEnabled = true;
+    ViewportElement.appendChild(Renderer3D.domElement);
+
+    HemisphereLightRef = new THREE.HemisphereLight(0x8a7f72, 0x1a1512, 0.5);
+    Scene3D.add(HemisphereLightRef);
+
+    LanternLight = new THREE.PointLight(Current.Profile.LanternColour, 26, 34, 1.7);
+    LanternLight.position.set(0.25, -0.18, 0);
+    Camera3D.add(LanternLight);
+
+    ShaftLight = new THREE.SpotLight(0xffe6bb, 320, 90, 0.34, 0.9, 1.2);
+    ShaftLight.castShadow = true;
+    ShaftLight.shadow.mapSize.set(2048, 2048);
+    ShaftLight.shadow.bias = -0.0004;
+    ShaftLight.shadow.camera.near = 2;
+    ShaftLight.shadow.camera.far = 80;
+    Scene3D.add(ShaftLight);
+    Scene3D.add(ShaftLight.target);
+
+    CaveGroup = new THREE.Group();
+    CaveGroup.name = "CaveEnclosureGroup";
+    Scene3D.add(CaveGroup);
+
+    AccentLightGroup = new THREE.Group();
+    Scene3D.add(AccentLightGroup);
+
+    window.addEventListener("resize", () => {
+        Camera3D.aspect = window.innerWidth / window.innerHeight;
+        Camera3D.updateProjectionMatrix();
+        Renderer3D.setSize(window.innerWidth, window.innerHeight);
+    });
+}
+
+function DisposeGroupContents(GroupToClear)
+{
+    const DisposedMaterials = new Set();
+    while (GroupToClear.children.length > 0)
+    {
+        const ChildItem = GroupToClear.children[0];
+        GroupToClear.remove(ChildItem);
+        ChildItem.traverse((Descendant) => {
+            if (Descendant.geometry) Descendant.geometry.dispose();
+            if (Descendant.material)
+            {
+                const Materials = Array.isArray(Descendant.material) ? Descendant.material : [Descendant.material];
+                for (const MaterialItem of Materials) { MaterialItem.dispose(); DisposedMaterials.add(MaterialItem); }
+            }
+        });
+    }
+    if (DisposedMaterials.size > 0)
+        ClippableMaterials = ClippableMaterials.filter((MaterialItem) => !DisposedMaterials.has(MaterialItem));
+}
+
+function RegisterClippableMaterial(MaterialItem)
+{
+    ClippableMaterials.push(MaterialItem);
+    MaterialItem.clippingPlanes = [$("CutawaySlider").value === "0" ? null : ClippingPlaneRef].filter(Boolean);
+    if (MaterialItem.clippingPlanes.length === 0) MaterialItem.clippingPlanes = null;
+    MaterialItem.clipShadows = true;
+    return MaterialItem;
+}
+
+function RefreshClipping()
+{
+    const CutawayAmount = Number($("CutawaySlider").value); // 0..100, 0 = off
+    const OutputElement = $("CutawayOutput");
+    if (!Current.Specification || CutawayAmount === 0)
+    {
+        for (const MaterialItem of ClippableMaterials) { MaterialItem.clippingPlanes = null; MaterialItem.needsUpdate = true; }
+        OutputElement.textContent = "off";
+        return;
+    }
+    const Bounds = Current.Specification.BoundsMaximumMetres;
+    const BoundsMin = Current.Specification.BoundsMinimumMetres;
+    const CutZ = Bounds[2] - (CutawayAmount / 100) * (Bounds[2] - BoundsMin[2] + 16);
+    ClippingPlaneRef.constant = CutZ;
+    for (const MaterialItem of ClippableMaterials) { MaterialItem.clippingPlanes = [ClippingPlaneRef]; MaterialItem.needsUpdate = true; }
+    OutputElement.textContent = Math.round((1 - CutawayAmount / 100) * 100) + "% kept";
+}
+
+// ============================================================================
+// ROCK SURFACE WITH BAKED STRATA COLOURS
+// ============================================================================
+
+function BakeRockColours(Specification, SurfaceData)
+{
+    const Profile = Current.Profile;
+    const Primary = new THREE.Color(Profile.PrimaryRock);
+    const Strata = new THREE.Color(Profile.StrataRock);
+    const Sediment = new THREE.Color(Profile.SedimentRock);
+    const Wet = new THREE.Color(Profile.WetRock);
+    const Mineral = new THREE.Color(Profile.MineralRock);
+    const StrataFrequency = Specification.Parameters.StrataFrequencyPerMetre;
+    const Positions = SurfaceData.Positions;
+    const Normals = SurfaceData.Normals;
+    const Colours = new Float32Array(SurfaceData.VertexCount * 3);
+    const Working = new THREE.Color();
+
+    for (let VertexIndex = 0; VertexIndex < SurfaceData.VertexCount; VertexIndex++)
+    {
+        const X = Positions[VertexIndex * 3];
+        const Y = Positions[VertexIndex * 3 + 1];
+        const Z = Positions[VertexIndex * 3 + 2];
+        const NormalY = Normals[VertexIndex * 3 + 1]; // inward normal: +1 floor, -1 ceiling
+        const LargeNoise = EvaluateRockNoise(Specification, X * 0.55, Y * 0.55, Z * 0.55);
+        const FineNoise = EvaluateRockNoise(Specification, X * 1.9 + 40, Y * 1.9, Z * 1.9);
+
+        const BandWave = 0.5 + 0.5 * Math.sin(Y * StrataFrequency * Math.PI * 2 + LargeNoise * 3.2);
+        const BandAmount = Smooth01(ClampAmount((BandWave - 0.35) / 0.5, 0, 1)) * 0.62;
+        Working.copy(Primary).lerp(Strata, BandAmount);
+
+        const Mottle = ClampAmount(0.5 + LargeNoise * 0.55 + FineNoise * 0.3, 0, 1);
+        Working.multiplyScalar(0.72 + Mottle * 0.5);
+
+        // Mineral veins and flecks follow a thin noise band.
+        const VeinNoise = EvaluateRockNoise(Specification, X * 0.32 + 99.2, Y * 0.32 + 17.7, Z * 0.32);
+        if (Profile.LavaCracks)
+        {
+            const CrackAmount = Smooth01(ClampAmount((Math.abs(VeinNoise) - 0.55) / 0.4, 0, 1));
+            if (CrackAmount > 0 && NormalY > -0.65)
+            {
+                Working.lerp(new THREE.Color(2.4, 0.62, 0.1), CrackAmount * 0.9);
+            }
+        }
+        else
+        {
+            const VeinAmount = Smooth01(ClampAmount((Math.abs(VeinNoise) - 0.78) / 0.2, 0, 1)) * 0.55;
+            if (VeinAmount > 0) Working.lerp(Mineral, VeinAmount);
+            if (Profile.CrystalGlow)
+            {
+                const FleckAmount = Smooth01(ClampAmount((FineNoise - 0.62) / 0.35, 0, 1));
+                if (FleckAmount > 0) Working.lerp(new THREE.Color(0.75, 0.5, 1.05), FleckAmount * 0.5);
+            }
+        }
+
+        // Sediment dust settles on upward-facing floor; ceilings stay dark.
+        if (NormalY > 0.3)
+        {
+            const SedimentAmount = Smooth01(ClampAmount((NormalY - 0.35) / 0.55, 0, 1)) * 0.78;
+            Working.lerp(Sediment, SedimentAmount);
+        }
+        else if (NormalY < -0.3)
+        {
+            const CeilingAmount = Smooth01(ClampAmount((-NormalY - 0.3) / 0.6, 0, 1)) * 0.45;
+            Working.lerp(Wet, CeilingAmount);
+        }
+
+        // Damp band near low ground and around the pool chamber.
+        const PoolChamber = GetChamberByName(Specification, "Deep Pool Chamber");
+        let DampAmount = 0;
+        if (Y < -1.2) DampAmount = Math.max(DampAmount, ClampAmount((-1.2 - Y) / 3, 0, 1) * 0.5);
+        if (PoolChamber)
+        {
+            const PoolDistance = Math.hypot(X - PoolChamber.CentreMetres[0], Z - PoolChamber.CentreMetres[2]);
+            if (PoolDistance < 11 && Y < PoolChamber.CentreMetres[1] + 1.4)
+                DampAmount = Math.max(DampAmount, 0.65 * (1 - PoolDistance / 11));
+        }
+        if (DampAmount > 0) Working.lerp(Wet, DampAmount * 0.7);
+
+        Colours[VertexIndex * 3] = Working.r;
+        Colours[VertexIndex * 3 + 1] = Working.g;
+        Colours[VertexIndex * 3 + 2] = Working.b;
+    }
+    return Colours;
+}
+
+function BuildRockSurface(Specification, SurfaceData)
+{
+    const Geometry = new THREE.BufferGeometry();
+    Geometry.setAttribute("position", new THREE.BufferAttribute(SurfaceData.Positions, 3));
+    Geometry.setAttribute("normal", new THREE.BufferAttribute(SurfaceData.Normals, 3));
+    Geometry.setAttribute("color", new THREE.BufferAttribute(BakeRockColours(Specification, SurfaceData), 3));
+    Geometry.setIndex(new THREE.BufferAttribute(SurfaceData.Indices, 1));
+    Geometry.computeBoundingSphere();
+
+    const Material = RegisterClippableMaterial(new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: Current.Profile.Roughness,
+        metalness: 0.02,
+        side: THREE.FrontSide,
+    }));
+    RockSurfaceMesh = new THREE.Mesh(Geometry, Material);
+    RockSurfaceMesh.name = "CaveRockSurface";
+    RockSurfaceMesh.castShadow = true;
+    RockSurfaceMesh.receiveShadow = true;
+    CaveGroup.add(RockSurfaceMesh);
+}
+
+// ============================================================================
+// FORMATIONS (stalactites, stalagmites, columns, boulders, crystals, glow)
+// ============================================================================
+
+function JitterGeometryVertices(Geometry, Amplitude, SeedOffset)
+{
+    const PositionAttribute = Geometry.getAttribute("position");
+    for (let Index = 0; Index < PositionAttribute.count; Index++)
+    {
+        const X = PositionAttribute.getX(Index);
+        const Y = PositionAttribute.getY(Index);
+        const Z = PositionAttribute.getZ(Index);
+        const HashA = HashUnitAt(Math.round(X * 50) + SeedOffset, Math.round(Y * 50), Math.round(Z * 50));
+        const HashB = HashUnitAt(Math.round(X * 50), Math.round(Y * 50) + SeedOffset, Math.round(Z * 50));
+        const HashC = HashUnitAt(Math.round(X * 50), Math.round(Y * 50), Math.round(Z * 50) + SeedOffset);
+        PositionAttribute.setXYZ(Index,
+            X * (1 + (HashA - 0.5) * Amplitude) + (HashB - 0.5) * Amplitude * 0.18,
+            Y + (HashC - 0.5) * Amplitude * 0.12,
+            Z * (1 + (HashB - 0.5) * Amplitude) + (HashA - 0.5) * Amplitude * 0.18);
+    }
+    Geometry.computeVertexNormals();
+    return Geometry;
+}
+
+function CreateSpikeGeometry(VariantIndex, HangDown)
+{
+    const Geometry = new THREE.ConeGeometry(1, 1, 9, 4);
+    if (HangDown)
+    {
+        // Flip so the point faces down and the wide base sits at the pivot (y = 0).
+        Geometry.rotateX(Math.PI);
+        Geometry.translate(0, -0.5, 0);
+    }
+    else
+    {
+        Geometry.translate(0, 0.5, 0);
+    }
+    return JitterGeometryVertices(Geometry, 0.42, VariantIndex * 37 + 3);
+}
+
+function CreateColumnGeometry(VariantIndex)
+{
+    const ProfilePoints = [];
+    const Steps = 7;
+    for (let Index = 0; Index <= Steps; Index++)
+    {
+        const Fraction = Index / Steps;
+        const Bulge = 0.82 + 0.3 * Math.abs(Fraction - 0.5) * 2 * 0.5 + 0.1 * Math.sin(Fraction * Math.PI * 3 + VariantIndex);
+        ProfilePoints.push(new THREE.Vector2(Math.max(0.45, Bulge), Fraction));
+    }
+    const Geometry = new THREE.LatheGeometry(ProfilePoints, 11);
+    return JitterGeometryVertices(Geometry, 0.3, VariantIndex * 53 + 11);
+}
+
+function CreateBoulderGeometry(VariantIndex)
+{
+    const Geometry = new THREE.IcosahedronGeometry(1, 2);
+    const PositionAttribute = Geometry.getAttribute("position");
+    const Direction = new THREE.Vector3();
+    for (let Index = 0; Index < PositionAttribute.count; Index++)
+    {
+        Direction.set(PositionAttribute.getX(Index), PositionAttribute.getY(Index), PositionAttribute.getZ(Index)).normalize();
+        const Lump = 0.78 + 0.38 * HashUnitAt(Math.round(Direction.x * 40) + VariantIndex * 71, Math.round(Direction.y * 40), Math.round(Direction.z * 40));
+        PositionAttribute.setXYZ(Index, Direction.x * Lump, Direction.y * Lump * 0.78, Direction.z * Lump);
+    }
+    Geometry.computeVertexNormals();
+    return Geometry;
+}
+
+function FillInstancedItems(Placements, VariantGeometries, MaterialItem, ComposeMatrix)
+{
+    const ByVariant = [[], [], []];
+    for (const Placement of Placements) ByVariant[ClampAmount(Placement.Variant ?? 0, 0, 2)]?.push(Placement);
+    const MatrixItem = new THREE.Matrix4();
+    const PositionItem = new THREE.Vector3();
+    const QuaternionItem = new THREE.Quaternion();
+    const EulerItem = new THREE.Euler();
+    const ScaleItem = new THREE.Vector3();
+    const CreatedGroups = [];
+    for (let VariantIndex = 0; VariantIndex < 3; VariantIndex++)
+    {
+        const VariantPlacements = ByVariant[VariantIndex];
+        if (!VariantPlacements || VariantPlacements.length === 0) continue;
+        const Instanced = new THREE.InstancedMesh(VariantGeometries[VariantIndex], MaterialItem, VariantPlacements.length);
+        Instanced.castShadow = true;
+        Instanced.receiveShadow = true;
+        VariantPlacements.forEach((Placement, PlacementIndex) => {
+            ComposeMatrix(Placement, PositionItem, EulerItem, ScaleItem);
+            QuaternionItem.setFromEuler(EulerItem);
+            MatrixItem.compose(PositionItem, QuaternionItem, ScaleItem);
+            Instanced.setMatrixAt(PlacementIndex, MatrixItem);
+        });
+        Instanced.instanceMatrix.needsUpdate = true;
+        FormationGroup.add(Instanced);
+        CreatedGroups.push(Instanced);
+    }
+    return CreatedGroups;
+}
+
+function BuildFormations(Specification, FormationsData)
+{
+    DisposeGroupContents(FormationGroup);
+    ClippableMaterials = ClippableMaterials.filter((MaterialItem) => MaterialItem !== null);
+    const Profile = Current.Profile;
+    const RockFormationMaterial = RegisterClippableMaterial(new THREE.MeshStandardMaterial({
+        color: new THREE.Color(Profile.StrataRock).lerp(new THREE.Color(Profile.PrimaryRock), 0.45),
+        roughness: Math.min(1, Profile.Roughness + 0.08),
+        metalness: 0.02,
+        flatShading: true,
+    }));
+    const ColumnMaterial = RegisterClippableMaterial(new THREE.MeshStandardMaterial({
+        color: new THREE.Color(Profile.PrimaryRock).lerp(new THREE.Color(Profile.SedimentRock), 0.3),
+        roughness: Profile.Roughness,
+        metalness: 0.02,
+        flatShading: true,
+    }));
+
+    const HangingGeometries = [0, 1, 2].map((Variant) => CreateSpikeGeometry(Variant, true));
+    const RisingGeometries = [0, 1, 2].map((Variant) => CreateSpikeGeometry(Variant, false));
+    const ColumnGeometries = [0, 1, 2].map((Variant) => CreateColumnGeometry(Variant));
+    const BoulderGeometries = [0, 1, 2].map((Variant) => CreateBoulderGeometry(Variant));
+
+    FillInstancedItems(FormationsData.Stalactites, HangingGeometries, RockFormationMaterial, (Placement, PositionItem, EulerItem, ScaleItem) => {
+        PositionItem.set(Placement.X, Placement.CeilingY + 0.18, Placement.Z);
+        EulerItem.set(0, Placement.YawRadians, 0);
+        ScaleItem.set(Placement.RadiusMetres * Profile.FormationRadiusScale, Placement.LengthMetres * Profile.FormationLengthScale, Placement.RadiusMetres * Profile.FormationRadiusScale);
+    }, FormationGroup);
+    FillInstancedItems(FormationsData.Stalagmites, RisingGeometries, ColumnMaterial, (Placement, PositionItem, EulerItem, ScaleItem) => {
+        PositionItem.set(Placement.X, Placement.FloorY - 0.18, Placement.Z);
+        EulerItem.set(0, Placement.YawRadians, 0);
+        ScaleItem.set(Placement.RadiusMetres * Profile.FormationRadiusScale, Placement.LengthMetres * Profile.FormationLengthScale, Placement.RadiusMetres * Profile.FormationRadiusScale);
+    }, FormationGroup);
+    FillInstancedItems(FormationsData.Columns, ColumnGeometries, ColumnMaterial, (Placement, PositionItem, EulerItem, ScaleItem) => {
+        PositionItem.set(Placement.X, Placement.BaseY - 0.2, Placement.Z);
+        EulerItem.set(0, Placement.YawRadians, 0);
+        ScaleItem.set(Placement.RadiusMetres, (Placement.TopY - Placement.BaseY) + 0.4, Placement.RadiusMetres);
+    }, FormationGroup);
+    FillInstancedItems(FormationsData.Boulders, BoulderGeometries, RockFormationMaterial, (Placement, PositionItem, EulerItem, ScaleItem) => {
+        PositionItem.set(Placement.X, Placement.Y, Placement.Z);
+        EulerItem.set(0, Placement.YawRadians, Placement.Variant * 0.13);
+        ScaleItem.set(Placement.RadiusMetres, Placement.RadiusMetres, Placement.RadiusMetres);
+    }, FormationGroup);
+
+    // Crystal shards in the grotto, in two alternating glow colours.
+    if (Profile.CrystalGlow)
+    {
+        const ShardPlacementsA = [];
+        const ShardPlacementsB = [];
+        for (const Cluster of FormationsData.CrystalClusters)
+        {
+            for (const Shard of Cluster.Shards)
+            {
+                const Placement = {
+                    X: Cluster.X + Shard.OffsetX, Y: Cluster.Y - 0.12, Z: Cluster.Z + Shard.OffsetZ,
+                    HeightMetres: Shard.HeightMetres, RadiusMetres: Shard.RadiusMetres,
+                    TiltRadians: Shard.TiltRadians, YawRadians: Shard.YawRadians, Variant: 0,
+                };
+                (Math.random() < 0.5 ? ShardPlacementsA : ShardPlacementsB).push(Placement);
+            }
+        }
+        const ShardGeometry = JitterGeometryVertices(new THREE.ConeGeometry(1, 1, 6, 2).translate(0, 0.5, 0), 0.18, 91);
+        const CrystalMaterials = [
+            RegisterClippableMaterial(new THREE.MeshStandardMaterial({ color: 0x2a0a3a, emissive: Profile.AccentColourA, emissiveIntensity: 1.6, roughness: 0.25, flatShading: true })),
+            RegisterClippableMaterial(new THREE.MeshStandardMaterial({ color: 0x0a2a3a, emissive: Profile.AccentColourB, emissiveIntensity: 1.6, roughness: 0.25, flatShading: true })),
+        ];
+        [ShardPlacementsA, ShardPlacementsB].forEach((Placements, ColourIndex) => {
+            if (Placements.length === 0) return;
+            const Instanced = new THREE.InstancedMesh(ShardGeometry, CrystalMaterials[ColourIndex], Placements.length);
+            Instanced.castShadow = false;
+            Instanced.receiveShadow = true;
+            const MatrixItem = new THREE.Matrix4();
+            const QuaternionItem = new THREE.Quaternion();
+            Placements.forEach((Placement, PlacementIndex) => {
+                QuaternionItem.setFromEuler(new THREE.Euler(Placement.TiltRadians, Placement.YawRadians, Placement.TiltRadians * 0.7));
+                MatrixItem.compose(
+                    new THREE.Vector3(Placement.X, Placement.Y, Placement.Z),
+                    QuaternionItem,
+                    new THREE.Vector3(Placement.RadiusMetres, Placement.HeightMetres, Placement.RadiusMetres));
+                Instanced.setMatrixAt(PlacementIndex, MatrixItem);
+            });
+            Instanced.instanceMatrix.needsUpdate = true;
+            FormationGroup.add(Instanced);
+        });
+    }
+
+    // Glowing wall fungi (or sparkle points on ice) as small emissive beads.
+    if (Profile.GlowWallColour)
+    {
+        const GlowMaterial = RegisterClippableMaterial(new THREE.MeshBasicMaterial({ color: Profile.GlowWallColour }));
+        const GlowGeometry = new THREE.SphereGeometry(0.09, 6, 5);
+        const GlowPlacements = FormationsData.WallGlowPoints;
+        if (GlowPlacements.length > 0)
+        {
+            const Instanced = new THREE.InstancedMesh(GlowGeometry, GlowMaterial, GlowPlacements.length);
+            const MatrixItem = new THREE.Matrix4();
+            GlowPlacements.forEach((Placement, PlacementIndex) => {
+                const BeadScale = 0.7 + HashUnitAt(Placement.X, Placement.Y, Placement.Z) * 1.1;
+                MatrixItem.makeScale(BeadScale, BeadScale, BeadScale);
+                MatrixItem.setPosition(Placement.X, Placement.Y, Placement.Z);
+                Instanced.setMatrixAt(PlacementIndex, MatrixItem);
+            });
+            Instanced.instanceMatrix.needsUpdate = true;
+            FormationGroup.add(Instanced);
+        }
+    }
+    RefreshClipping();
+}
+
+// ============================================================================
+// POOL, LIGHT SHAFT, DAYLIGHT OPENINGS, DUST
+// ============================================================================
+
+function BuildPool(Specification)
+{
+    const Profile = Current.Profile;
+    if (!Profile.WaterPresent || Profile.PoolScale <= 0) { PoolSurfaceMesh = null; return; }
+    const PoolChamber = GetChamberByName(Specification, "Deep Pool Chamber");
+    if (!PoolChamber) return;
+    const FloorY = FindCaveFloorHeightMetres(Specification, PoolChamber.CentreMetres[0], PoolChamber.CentreMetres[2], PoolChamber.CentreMetres[1]);
+    if (FloorY === null) return;
+    const PoolY = FloorY + 0.55;
+    const Radius = Math.min(PoolChamber.RadiiMetres[0], PoolChamber.RadiiMetres[2]) * 1.08 * Profile.PoolScale;
+    const Geometry = new THREE.CircleGeometry(Radius, 40);
+    Geometry.rotateX(-Math.PI / 2);
+    let MaterialItem;
+    if (Profile.LavaPool)
+    {
+        MaterialItem = RegisterClippableMaterial(new THREE.MeshStandardMaterial({
+            color: 0x3a0d00, emissive: 0xff5a00, emissiveIntensity: 2.1, roughness: 0.55, metalness: 0,
+        }));
+    }
+    else
+    {
+        MaterialItem = RegisterClippableMaterial(new THREE.MeshStandardMaterial({
+            color: Profile.WaterColour, transparent: true, opacity: Profile.WaterOpacity,
+            roughness: Profile.WaterRoughness, metalness: 0.25,
+        }));
+    }
+    PoolSurfaceMesh = new THREE.Mesh(Geometry, MaterialItem);
+    PoolSurfaceMesh.position.set(PoolChamber.CentreMetres[0], PoolY, PoolChamber.CentreMetres[2]);
+    PoolSurfaceMesh.receiveShadow = true;
+    PoolSurfaceMesh.name = "PoolSurface";
+    CaveGroup.add(PoolSurfaceMesh);
+}
+
+function BuildLightShaftAndOpenings(Specification)
+{
+    const Profile = Current.Profile;
+    const SkylightChamber = GetChamberByName(Specification, "Skylight Chamber");
+    if (SkylightChamber)
+    {
+        const TopY = Specification.BoundsMaximumMetres[1] + 1;
+        const FloorY = FindCaveFloorHeightMetres(Specification, SkylightChamber.CentreMetres[0], SkylightChamber.CentreMetres[2], SkylightChamber.CentreMetres[1]) ?? SkylightChamber.CentreMetres[1] - 4;
+        const HeightMetres = TopY - FloorY;
+        const ShaftGeometry = new THREE.CylinderGeometry(1.15, 3.1, HeightMetres, 24, 1, true);
+        const ShaftMaterial = new THREE.ShaderMaterial({
+            transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+            uniforms: {
+                ShaftColour: { value: new THREE.Color(Profile.AccentColourA) },
+                ShaftStrength: { value: Profile.Identifier === "sandstone" ? 0.5 : Profile.Identifier === "ice" ? 0.42 : 0.3 },
+            },
+            vertexShader: `
+                varying vec2 ShaftUv;
+                varying vec3 ShaftNormal;
+                varying vec3 ShaftViewDir;
+                void main() {
+                    ShaftUv = uv;
+                    ShaftNormal = normalize(normalMatrix * normal);
+                    vec4 ViewPosition = modelViewMatrix * vec4(position, 1.0);
+                    ShaftViewDir = normalize(-ViewPosition.xyz);
+                    gl_Position = projectionMatrix * ViewPosition;
+                }`,
+            fragmentShader: `
+                uniform vec3 ShaftColour;
+                uniform float ShaftStrength;
+                varying vec2 ShaftUv;
+                varying vec3 ShaftNormal;
+                varying vec3 ShaftViewDir;
+                void main() {
+                    float RimFade = abs(dot(normalize(ShaftNormal), normalize(ShaftViewDir)));
+                    float VerticalFade = pow(ShaftUv.y, 1.6);
+                    float Alpha = ShaftStrength * VerticalFade * (0.25 + 0.75 * RimFade);
+                    gl_FragColor = vec4(ShaftColour, Alpha);
+                }`,
+        });
+        const ShaftMesh = new THREE.Mesh(ShaftGeometry, ShaftMaterial);
+        ShaftMesh.position.set(SkylightChamber.CentreMetres[0], (TopY + FloorY) / 2, SkylightChamber.CentreMetres[2]);
+        ShaftMesh.name = "SkylightShaftVolume";
+        CaveGroup.add(ShaftMesh);
+
+        const DaylightDisc = new THREE.Mesh(
+            new THREE.CircleGeometry(2.1, 28).rotateX(Math.PI / 2),
+            new THREE.MeshBasicMaterial({ color: new THREE.Color(Profile.AccentColourA).multiplyScalar(2.2), fog: false }));
+
+        DaylightDisc.position.set(SkylightChamber.CentreMetres[0], TopY - 0.2, SkylightChamber.CentreMetres[2]);
+        CaveGroup.add(DaylightDisc);
+
+        ShaftLight.position.set(SkylightChamber.CentreMetres[0], TopY + 2, SkylightChamber.CentreMetres[2]);
+        ShaftLight.target.position.set(SkylightChamber.CentreMetres[0], FloorY, SkylightChamber.CentreMetres[2]);
+        ShaftLight.color.set(Profile.AccentColourA);
+        ShaftLight.intensity = Profile.ShaftIntensity;
+    }
+
+    const Entrance = GetChamberByName(Specification, "Entrance Threshold");
+    if (Entrance)
+    {
+        const MouthDisc = new THREE.Mesh(
+            new THREE.CircleGeometry(3.1, 28),
+            new THREE.MeshBasicMaterial({ color: new THREE.Color(Profile.AccentColourA).multiplyScalar(1.7), fog: false }));
+        MouthDisc.position.set(Entrance.CentreMetres[0], Entrance.CentreMetres[1] - 0.2, Specification.BoundsMaximumMetres[2] - 0.3);
+        MouthDisc.rotation.y = Math.PI;
+        CaveGroup.add(MouthDisc);
+    }
+}
+
+function CreateDustSpriteTexture()
+{
+    const CanvasElement = document.createElement("canvas");
+    CanvasElement.width = 64; CanvasElement.height = 64;
+    const Context2D = CanvasElement.getContext("2d");
+    const Gradient = Context2D.createRadialGradient(32, 32, 0, 32, 32, 32);
+    Gradient.addColorStop(0, "rgba(255,255,255,1)");
+    Gradient.addColorStop(0.4, "rgba(255,255,255,0.45)");
+    Gradient.addColorStop(1, "rgba(255,255,255,0)");
+    Context2D.fillStyle = Gradient;
+    Context2D.fillRect(0, 0, 64, 64);
+    const Texture = new THREE.CanvasTexture(CanvasElement);
+    return Texture;
+}
+
+function RandomInteriorAirPoint(Specification, RandomUnit)
+{
+    for (let Attempt = 0; Attempt < 40; Attempt++)
+    {
+        const Chamber = Specification.Chambers[Math.floor(RandomUnit() * Specification.Chambers.length)];
+        const X = Chamber.CentreMetres[0] + (RandomUnit() * 2 - 1) * Chamber.RadiiMetres[0] * 0.9;
+        const Y = Chamber.CentreMetres[1] + (RandomUnit() * 2 - 1) * Chamber.RadiiMetres[1] * 0.9;
+        const Z = Chamber.CentreMetres[2] + (RandomUnit() * 2 - 1) * Chamber.RadiiMetres[2] * 0.9;
+        if (EvaluateCaveEnclosureField(Specification, X, Y, Z) < -0.7) return [X, Y, Z];
+    }
+    return null;
+}
+
+function BuildDust(Specification)
+{
+    const Profile = Current.Profile;
+    const Count = 850;
+    const Positions = new Float32Array(Count * 3);
+    DustVelocities = new Float32Array(Count * 3);
+    let Filled = 0;
+    let SeedCounter = 12345;
+    const RandomUnit = () => { SeedCounter = (SeedCounter * 1664525 + 1013904223) >>> 0; return SeedCounter / 4294967296; };
+    let Guard = 0;
+    while (Filled < Count && Guard++ < Count * 30)
+    {
+        const Point = RandomInteriorAirPoint(Specification, RandomUnit);
+        if (!Point) continue;
+        Positions[Filled * 3] = Point[0]; Positions[Filled * 3 + 1] = Point[1]; Positions[Filled * 3 + 2] = Point[2];
+        DustVelocities[Filled * 3] = (RandomUnit() - 0.5) * 0.14;
+        DustVelocities[Filled * 3 + 1] = RandomUnit() * 0.1 + 0.02;
+        DustVelocities[Filled * 3 + 2] = (RandomUnit() - 0.5) * 0.14;
+        Filled++;
+    }
+    const Geometry = new THREE.BufferGeometry();
+    Geometry.setAttribute("position", new THREE.BufferAttribute(Positions, 3));
+    const MaterialItem = new THREE.PointsMaterial({
+        color: Profile.DustColour, size: 0.09, sizeAttenuation: true,
+        map: CreateDustSpriteTexture(), transparent: true, opacity: Profile.DustOpacity,
+        depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    DustPoints = new THREE.Points(Geometry, MaterialItem);
+    DustPoints.name = "DustMotes";
+    DustPoints.visible = $("DustToggle").checked;
+    DustPoints.frustumCulled = false;
+    CaveGroup.add(DustPoints);
+}
+
+// ============================================================================
+// ACCENT LIGHTS PER PROFILE
+// ============================================================================
+
+function BuildAccentLights(Specification)
+{
+    DisposeGroupContents(AccentLightGroup);
+    FlickerLights = [];
+    const Profile = Current.Profile;
+    HemisphereLightRef.intensity = Profile.HemisphereIntensity;
+    HemisphereLightRef.color.set(Profile.FogColour).lerp(new THREE.Color(0xffffff), 0.45);
+    HemisphereLightRef.groundColor.set(Profile.WetRock);
+    Scene3D.fog.color.set(Profile.FogColour);
+    Scene3D.fog.density = Profile.FogDensity;
+    Scene3D.background.set(Profile.FogColour);
+    LanternLight.color.set(Profile.LanternColour);
+    document.documentElement.style.setProperty("--accent", Profile.AccentCss);
+
+    function AddPointLight(Colour, Intensity, Distance, ChamberName, HeightOffset, Flickers)
+    {
+        const Chamber = GetChamberByName(Specification, ChamberName);
+        if (!Chamber) return;
+        const LightItem = new THREE.PointLight(Colour, Intensity, Distance, 1.6);
+        LightItem.position.set(Chamber.CentreMetres[0], Chamber.CentreMetres[1] + HeightOffset, Chamber.CentreMetres[2]);
+        AccentLightGroup.add(LightItem);
+        if (Flickers) FlickerLights.push({ Light: LightItem, BaseIntensity: Intensity, Phase: Math.random() * 10 });
+    }
+
+    if (Profile.CrystalGlow)
+    {
+        AddPointLight(Profile.AccentColourA, 55, 30, "Crystal Grotto", 1.2, false);
+        AddPointLight(Profile.AccentColourB, 38, 26, "Crystal Grotto", -1, false);
+        AddPointLight(Profile.AccentColourB, 20, 22, "Main Chamber", 2, false);
+    }
+    else if (Profile.LavaPool)
+    {
+        AddPointLight(Profile.AccentColourA, 85, 32, "Deep Pool Chamber", 1.6, true);
+        AddPointLight(Profile.AccentColourB, 42, 26, "Lower Chamber", 1.2, true);
+        AddPointLight(Profile.AccentColourA, 18, 20, "Main Chamber", 0, true);
+    }
+    else if (Profile.GlowWallColour)
+    {
+        AddPointLight(Profile.AccentColourA, 34, 28, "Crystal Grotto", 1, false);
+        AddPointLight(Profile.AccentColourA, 26, 26, "Echo Chamber", 1, false);
+        AddPointLight(Profile.AccentColourB, 16, 22, "Deep Pool Chamber", 1.2, false);
+    }
+    else if (Profile.Identifier === "ice")
+    {
+        AddPointLight(Profile.AccentColourA, 30, 30, "Skylight Chamber", 2, false);
+        AddPointLight(Profile.AccentColourB, 16, 24, "Deep Pool Chamber", 1.4, false);
+    }
+    else if (Profile.Identifier === "sandstone")
+    {
+        AddPointLight(Profile.AccentColourA, 36, 34, "Skylight Chamber", 2.5, false);
+        AddPointLight(Profile.AccentColourB, 14, 22, "Main Chamber", 1.5, false);
+    }
+    else
+    {
+        AddPointLight(Profile.AccentColourA, 20, 26, "Deep Pool Chamber", 1.4, false);
+        AddPointLight(Profile.AccentColourB, 12, 24, "Echo Chamber", 1, false);
+    }
+}
+
+// ============================================================================
+// BUILD / REBUILD PIPELINE
+// ============================================================================
+
+function NextPaintMoment()
+{
+    return new Promise((ResolvePromise) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => window.setTimeout(ResolvePromise, 20)));
+    });
+}
+
+function UpdateStatistics(SurfaceData, GridData, CarveDurationMs)
+{
+    $("StatTriangles").textContent = SurfaceData.TriangleCount.toLocaleString("en-ZA");
+    $("StatVolume").textContent = Math.round(GridData.CavityVolumeCubicMetres).toLocaleString("en-ZA") + " m3";
+    $("StatChambers").textContent = Current.Specification.Chambers.length + " / " + Current.Specification.Passages.length;
+    $("StatCarveTime").textContent = Math.round(CarveDurationMs) + " ms";
+    $("StatGrid").textContent = GridData.Dimensions.join(" x ");
+}
+
+function RefreshPresetButtons()
+{
+    document.querySelectorAll(".PresetButton").forEach((ButtonElement) => {
+        ButtonElement.classList.toggle("PresetSelected", ButtonElement.dataset.profile === Current.Profile.Identifier);
+        ButtonElement.setAttribute("aria-pressed", ButtonElement.dataset.profile === Current.Profile.Identifier ? "true" : "false");
+    });
+}
+
+function BuildViewpointButtons()
+{
+    const ListElement = $("ViewpointList");
+    ListElement.innerHTML = "";
+    Current.Specification.Chambers.forEach((Chamber, ChamberIndex) => {
+        const ButtonElement = document.createElement("button");
+        ButtonElement.className = "ViewpointButton";
+        ButtonElement.innerHTML = `<span class="ViewpointNumber">${ChamberIndex + 1}</span><span></span><span class="ViewpointCategory"></span>`;
+        ButtonElement.children[1].textContent = Chamber.Name;
+        ButtonElement.children[2].textContent = Chamber.Category;
+        ButtonElement.addEventListener("click", () => { CancelTour(); GoToChamber(Chamber.Name, true); });
+        ListElement.appendChild(ButtonElement);
+    });
+}
+
+function BuildChamberLabels()
+{
+    const LayerElement = $("LabelLayer");
+    LayerElement.innerHTML = "";
+    ChamberLabels = Current.Specification.Chambers.map((Chamber) => {
+        const LabelElement = document.createElement("div");
+        LabelElement.className = "ChamberLabel";
+        LabelElement.textContent = Chamber.Name;
+        LayerElement.appendChild(LabelElement);
+        return {
+            Element: LabelElement,
+            Position: new THREE.Vector3(Chamber.CentreMetres[0], Chamber.CentreMetres[1] + Chamber.RadiiMetres[1] * 0.55, Chamber.CentreMetres[2]),
+        };
+    });
+}
+
+async function BuildCaveFromSpecification(Specification, ArrivalChamberName)
+{
+    const CellSize = Number($("QualitySelect").value);
+    LoadingOverlay.classList.remove("OverlayHidden");
+    $("RegenerateButton").disabled = true;
+    LoadingStatusText.textContent = "Sampling the rock volume at " + CellSize + " m cells...";
+    await NextPaintMoment();
+
+    const StartedAt = performance.now();
+    const GridData = BuildCaveEnclosureGrid(Specification, CellSize);
+    LoadingStatusText.textContent = "Extracting the cave surface...";
+    await NextPaintMoment();
+    const SurfaceData = ExtractCaveEnclosureSurface(Specification, GridData);
+    LoadingStatusText.textContent = "Growing formations and filling the pool...";
+    await NextPaintMoment();
+    const FormationsData = SampleCaveFormations(Specification, Current.FormationDensity);
+
+    DisposeGroupContents(CaveGroup);
+    ClippableMaterials = [];
+    Current.Specification = Specification;
+    Current.Grid = GridData;
+
+    BuildAccentLights(Specification);
+    BuildRockSurface(Specification, SurfaceData);
+    if (!FormationGroup) { FormationGroup = new THREE.Group(); FormationGroup.name = "CaveFormations"; CaveGroup.add(FormationGroup); }
+    else if (!CaveGroup.children.includes(FormationGroup)) CaveGroup.add(FormationGroup);
+    BuildFormations(Specification, FormationsData);
+    BuildPool(Specification);
+    BuildLightShaftAndOpenings(Specification);
+    BuildDust(Specification);
+    RefreshClipping();
+
+    const CarveDurationMs = performance.now() - StartedAt;
+    UpdateStatistics(SurfaceData, GridData, CarveDurationMs);
+    BuildViewpointButtons();
+    BuildChamberLabels();
+    DrawMinimap();
+    RefreshPresetButtons();
+
+    LoadingOverlay.classList.add("OverlayHidden");
+    $("RegenerateButton").disabled = false;
+
+    GoToChamber(ArrivalChamberName ?? "Entrance Threshold", false);
+    ShowToast(Specification.Chambers.length + " chambers, " + Specification.Passages.length + " passages carved in " + Math.round(CarveDurationMs) + " ms");
+}
+
+function SpecificationFromControls(Profile)
+{
+    const RoughnessScale = Number($("RoughnessSlider").value);
+    return CreateCaveEnclosureSpecification({
+        Seed: Number($("SeedInput").value) || 0,
+        PassageWidthScale: Number($("PassageWidthSlider").value),
+        ChamberScale: Number($("ChamberScaleSlider").value),
+        VerticalityScale: Number($("VerticalitySlider").value),
+        NoiseAmplitudeMetres: Profile.NoiseAmplitudeMetres * RoughnessScale,
+        StrataFrequencyPerMetre: Profile.StrataFrequencyPerMetre,
+        ProfileIdentifier: Profile.Identifier,
+    });
+}
+
+async function RebuildFormationsOnly()
+{
+    if (!Current.Specification) return;
+    LoadingStatusText.textContent = "Regrowing formations...";
+    LoadingOverlay.classList.remove("OverlayHidden");
+    await NextPaintMoment();
+    const FormationsData = SampleCaveFormations(Current.Specification, Current.FormationDensity);
+    BuildFormations(Current.Specification, FormationsData);
+    LoadingOverlay.classList.add("OverlayHidden");
+}
+
+// ============================================================================
+// CAMERA OPERATION - walk, fly, orbit, viewpoints, tour
+// ============================================================================
+
+function LookDirectionFromAngles()
+{
+    const Direction = new THREE.Vector3(
+        -Math.sin(CameraOperation.YawRadians) * Math.cos(CameraOperation.PitchRadians),
+        Math.sin(CameraOperation.PitchRadians),
+        -Math.cos(CameraOperation.YawRadians) * Math.cos(CameraOperation.PitchRadians));
+    return Direction;
+}
+
+function ApplyLookAngles()
+{
+    CameraOperation.PitchRadians = ClampAmount(CameraOperation.PitchRadians, -1.45, 1.45);
+    const Direction = LookDirectionFromAngles();
+    const TargetPoint = Camera3D.position.clone().add(Direction);
+    Camera3D.lookAt(TargetPoint);
+}
+
+function FloorYAtGrid(X, Z, FromY)
+{
+    if (!Current.Grid) return null;
+    const Cell = Current.Grid.CellSizeMetres;
+    let PreviousY = FromY;
+    let PreviousField = SampleCaveEnclosureGridField(Current.Grid, X, FromY, Z);
+    const StepMetres = Math.min(0.18, Cell * 0.4);
+    for (let ProbeY = FromY - StepMetres; ProbeY > FromY - 4.2; ProbeY -= StepMetres)
+    {
+        const ProbeField = SampleCaveEnclosureGridField(Current.Grid, X, ProbeY, Z);
+        if (PreviousField < 0 && ProbeField >= 0)
+        {
+            const Fraction = PreviousField / (PreviousField - ProbeField);
+            return PreviousY - StepMetres * Fraction;
+        }
+        PreviousY = ProbeY;
+        PreviousField = ProbeField;
+    }
+    return null;
+}
+
+function PushOutOfRock(PointVector, MarginMetres)
+{
+    if (!Current.Specification) return;
+    const Field = EvaluateCaveEnclosureField(Current.Specification, PointVector.x, PointVector.y, PointVector.z);
+    if (Field < -MarginMetres) return;
+    const Inward = EvaluateCaveInwardNormal(Current.Specification, PointVector.x, PointVector.y, PointVector.z);
+    const PushDistance = Field + MarginMetres;
+    PointVector.x += Inward[0] * PushDistance;
+    PointVector.y += Inward[1] * PushDistance;
+    PointVector.z += Inward[2] * PushDistance;
+}
+
+function ResolveBodyCollision(FeetPosition)
+{
+    if (!$("CollisionToggle").checked) return;
+    const Margin = 0.42;
+    const SampleOffsets = [
+        [0, 0.5, 0], [0, 1.05, 0], [0, 1.62, 0],
+        [0.42, 0.9, 0], [-0.42, 0.9, 0], [0, 0.9, 0.42], [0, 0.9, -0.42],
+    ];
+    for (let PassIndex = 0; PassIndex < 2; PassIndex++)
+    {
+        for (const Offset of SampleOffsets)
+        {
+            const Probe = new THREE.Vector3(FeetPosition.x + Offset[0], FeetPosition.y + Offset[1], FeetPosition.z + Offset[2]);
+            const BeforeX = Probe.x, BeforeY = Probe.y, BeforeZ = Probe.z;
+            PushOutOfRock(Probe, Margin);
+            FeetPosition.x += Probe.x - BeforeX;
+            FeetPosition.y += Probe.y - BeforeY;
+            FeetPosition.z += Probe.z - BeforeZ;
+        }
+    }
+}
+
+function ChamberViewpoint(ChamberName)
+{
+    const Specification = Current.Specification;
+    const Chamber = GetChamberByName(Specification, ChamberName);
+    const Entrance = GetChamberByName(Specification, "Entrance Threshold");
+    if (!Chamber) return null;
+    const DirectionX = Entrance.CentreMetres[0] - Chamber.CentreMetres[0];
+    const DirectionZ = Entrance.CentreMetres[2] - Chamber.CentreMetres[2];
+    const DirectionLength = Math.hypot(DirectionX, DirectionZ) || 1;
+    const UnitX = DirectionX / DirectionLength;
+    const UnitZ = DirectionZ / DirectionLength;
+    const ReachFraction = ChamberName === "Entrance Threshold" ? 0.25 : 0.5;
+    const EyeX = Chamber.CentreMetres[0] + UnitX * Chamber.RadiiMetres[0] * ReachFraction;
+    const EyeZ = Chamber.CentreMetres[2] + UnitZ * Chamber.RadiiMetres[2] * ReachFraction;
+    let FloorY = null;
+    for (const ProbeY of [Chamber.CentreMetres[1], Chamber.CentreMetres[1] + Chamber.RadiiMetres[1] * 0.4, Chamber.CentreMetres[1] - Chamber.RadiiMetres[1] * 0.4])
+    {
+        FloorY = FindCaveFloorHeightMetres(Specification, EyeX, EyeZ, ProbeY);
+        if (FloorY !== null) break;
+    }
+    const FeetY = FloorY !== null ? FloorY : Chamber.CentreMetres[1] - Chamber.RadiiMetres[1] * 0.6;
+    let LookTarget = new THREE.Vector3(Chamber.CentreMetres[0], Chamber.CentreMetres[1] + 0.4, Chamber.CentreMetres[2]);
+    if (ChamberName === "Skylight Chamber")
+        LookTarget.set(Chamber.CentreMetres[0], Specification.BoundsMaximumMetres[1] - 2, Chamber.CentreMetres[2]);
+    if (ChamberName === "Deep Pool Chamber")
+        LookTarget.set(Chamber.CentreMetres[0], FeetY + 0.7, Chamber.CentreMetres[2]);
+    if (ChamberName === "Crystal Grotto")
+        LookTarget.set(Chamber.CentreMetres[0], FeetY + 1.2, Chamber.CentreMetres[2]);
+    return { Feet: new THREE.Vector3(EyeX, FeetY, EyeZ), LookTarget, Chamber };
+}
+
+function AnglesToward(FromPosition, ToPosition)
+{
+    const Delta = ToPosition.clone().sub(FromPosition);
+    const Horizontal = Math.hypot(Delta.x, Delta.z) || 0.001;
+    return {
+        YawRadians: Math.atan2(-Delta.x, -Delta.z),
+        PitchRadians: Math.atan2(Delta.y, Horizontal),
+    };
+}
+
+function BeginCameraTween(FeetTarget, LookTarget, DurationSeconds)
+{
+    const EyeTarget = FeetTarget.clone(); EyeTarget.y += 1.7;
+    const StartEye = Camera3D.position.clone();
+    const StartAngles = { YawRadians: CameraOperation.YawRadians, PitchRadians: CameraOperation.PitchRadians };
+    const EndAngles = AnglesToward(EyeTarget, LookTarget);
+    // Unwrap yaw so the flight takes the shorter rotation.
+    while (EndAngles.YawRadians - StartAngles.YawRadians > Math.PI) EndAngles.YawRadians -= Math.PI * 2;
+    while (EndAngles.YawRadians - StartAngles.YawRadians < -Math.PI) EndAngles.YawRadians += Math.PI * 2;
+    CameraOperation.CameraTween = {
+        StartEye, EndEye: EyeTarget, StartAngles, EndAngles,
+        StartedAt: performance.now(), DurationMs: DurationSeconds * 1000,
+        EndFeet: FeetTarget.clone(),
+    };
+}
+
+function CancelCameraFlight()
+{
+    CameraOperation.CameraTween = null;
+}
+
+function GoToChamber(ChamberName, AnimateFlight)
+{
+    if (!Current.Specification) return;
+    const Viewpoint = ChamberViewpoint(ChamberName);
+    if (!Viewpoint) return;
+    if (Current.Mode === "orbit")
+    {
+        CameraOperation.OrbitTarget.copy(Viewpoint.Chamber.CentreMetres ? new THREE.Vector3(...Viewpoint.Chamber.CentreMetres) : Viewpoint.LookTarget);
+        CameraOperation.OrbitRadiusMetres = Math.max(16, Math.max(...Viewpoint.Chamber.RadiiMetres) * 2.4);
+        CameraOperation.CameraTween = null;
+        return;
+    }
+    if (AnimateFlight)
+    {
+        BeginCameraTween(Viewpoint.Feet, Viewpoint.LookTarget, 1.5);
+    }
+    else
+    {
+        CameraOperation.FeetPosition.copy(Viewpoint.Feet);
+        Camera3D.position.copy(Viewpoint.Feet).y += 1.7;
+        const Angles = AnglesToward(Camera3D.position, Viewpoint.LookTarget);
+        CameraOperation.YawRadians = Angles.YawRadians;
+        CameraOperation.PitchRadians = Angles.PitchRadians;
+        CameraOperation.WalkVerticalVelocity = 0;
+        CameraOperation.CameraTween = null;
+    }
+    $("CurrentChamberName").textContent = ChamberName;
+}
+
+const TourOrder = ["Entrance Threshold", "Main Chamber", "Echo Chamber", "Skylight Chamber", "Crystal Grotto", "Deep Pool Chamber", "Lower Chamber", "Sealed Alcove"];
+function CancelTour()
+{
+    if (!Current.TourActive) return;
+    Current.TourActive = false;
+    $("TourButton").setAttribute("aria-pressed", "false");
+}
+
+function SetCameraMode(ModeName)
+{
+    Current.Mode = ModeName;
+    document.querySelectorAll("#ModeSwitch button").forEach((ButtonElement) => {
+        ButtonElement.classList.toggle("SegmentSelected", ButtonElement.dataset.mode === ModeName);
+    });
+    $("HelpBar").innerHTML = ModeHelpTexts[ModeName];
+    $("ModeHelpNote").textContent = ModeName === "walk"
+        ? "Walk: WASD + mouse-drag look, Shift runs, Space jumps. Double-click the cave for pointer-lock mouse look."
+        : ModeName === "fly"
+            ? "Fly: WASD + E/Q for height, mouse-drag look, Shift boosts. Collisions keep you inside the rock volume."
+            : "Orbit: drag to circle the cave, wheel zooms. The near rock is see-through from outside; raise the cutaway plane for a sliced dollhouse view.";
+    if (ModeName === "orbit")
+    {
+        const MainChamber = GetChamberByName(Current.Specification, "Main Chamber");
+        if (MainChamber) CameraOperation.OrbitTarget.set(...MainChamber.CentreMetres);
+        if (Number($("CutawaySlider").value) === 0)
+        {
+            $("CutawaySlider").value = "38";
+            RefreshClipping();
+        }
+    }
+    else if (ModeName === "walk")
+    {
+        CameraOperation.FeetPosition.set(Camera3D.position.x, Camera3D.position.y - 1.7, Camera3D.position.z);
+        const FloorY = FloorYAtGrid(CameraOperation.FeetPosition.x, CameraOperation.FeetPosition.z, CameraOperation.FeetPosition.y + 0.6);
+        if (FloorY !== null) CameraOperation.FeetPosition.y = Math.max(FloorY, CameraOperation.FeetPosition.y - 3);
+    }
+    CancelCameraFlight();
+    CancelTour();
+}
+
+function UpdateWalkCamera(DeltaSeconds)
+{
+    const Forward = new THREE.Vector3(-Math.sin(CameraOperation.YawRadians), 0, -Math.cos(CameraOperation.YawRadians));
+    const Right = new THREE.Vector3(Math.cos(CameraOperation.YawRadians), 0, -Math.sin(CameraOperation.YawRadians));
+    const WishDirection = new THREE.Vector3();
+    if (KeysHeld.has("KeyW") || CameraOperation.TouchForwardHeld) WishDirection.add(Forward);
+    if (KeysHeld.has("KeyS")) WishDirection.sub(Forward);
+    if (KeysHeld.has("KeyD")) WishDirection.add(Right);
+    if (KeysHeld.has("KeyA")) WishDirection.sub(Right);
+    const Running = KeysHeld.has("ShiftLeft") || KeysHeld.has("ShiftRight");
+    const Speed = Running ? 8.5 : 4.3;
+    if (WishDirection.lengthSq() > 0) WishDirection.normalize().multiplyScalar(Speed);
+
+    const WasGrounded = CameraOperation.IsGrounded;
+    const JumpHeld = KeysHeld.has("Space");
+    CameraOperation.FeetPosition.x += WishDirection.x * DeltaSeconds;
+    CameraOperation.FeetPosition.z += WishDirection.z * DeltaSeconds;
+
+    if (JumpHeld && WasGrounded)
+    {
+        CameraOperation.WalkVerticalVelocity = 6.8;
+        CameraOperation.IsGrounded = false;
+    }
+    else if (WasGrounded && WishDirection.lengthSq() > 0)
+    {
+        // Step-up scramble: ledges and bowl slopes up to 0.9 m are climbed
+        // instead of blocking, which is how cave floors are walked.
+        const StepFloorY = FloorYAtGrid(CameraOperation.FeetPosition.x, CameraOperation.FeetPosition.z, CameraOperation.FeetPosition.y + 1.0);
+        if (StepFloorY !== null && StepFloorY > CameraOperation.FeetPosition.y - 0.05 && StepFloorY <= CameraOperation.FeetPosition.y + 0.9)
+        {
+            CameraOperation.FeetPosition.y = StepFloorY;
+            CameraOperation.WalkVerticalVelocity = 0;
+        }
+    }
+
+    CameraOperation.WalkVerticalVelocity -= 19 * DeltaSeconds;
+    CameraOperation.FeetPosition.y += CameraOperation.WalkVerticalVelocity * DeltaSeconds;
+
+    ResolveBodyCollision(CameraOperation.FeetPosition);
+
+    const FloorY = FloorYAtGrid(CameraOperation.FeetPosition.x, CameraOperation.FeetPosition.z, CameraOperation.FeetPosition.y + 0.7);
+    CameraOperation.IsGrounded = false;
+    if (FloorY !== null && CameraOperation.FeetPosition.y <= FloorY + 0.32)
+    {
+        CameraOperation.FeetPosition.y = FloorY;
+        if (CameraOperation.WalkVerticalVelocity < 0) CameraOperation.WalkVerticalVelocity = 0;
+        CameraOperation.IsGrounded = true;
+    }
+    Camera3D.position.set(CameraOperation.FeetPosition.x, CameraOperation.FeetPosition.y + 1.7, CameraOperation.FeetPosition.z);
+    ApplyLookAngles();
+}
+
+function UpdateFlyCamera(DeltaSeconds)
+{
+    const Forward = LookDirectionFromAngles();
+    const HorizontalForward = new THREE.Vector3(-Math.sin(CameraOperation.YawRadians), 0, -Math.cos(CameraOperation.YawRadians));
+    const Right = new THREE.Vector3(Math.cos(CameraOperation.YawRadians), 0, -Math.sin(CameraOperation.YawRadians));
+    const MoveVector = new THREE.Vector3();
+    if (KeysHeld.has("KeyW") || CameraOperation.TouchForwardHeld) MoveVector.add(Forward);
+    if (KeysHeld.has("KeyS")) MoveVector.sub(Forward);
+    if (KeysHeld.has("KeyD")) MoveVector.add(Right);
+    if (KeysHeld.has("KeyA")) MoveVector.sub(Right);
+    if (KeysHeld.has("KeyE") || KeysHeld.has("Space")) MoveVector.y += 1;
+    if (KeysHeld.has("KeyQ")) MoveVector.y -= 1;
+    const Boost = KeysHeld.has("ShiftLeft") || KeysHeld.has("ShiftRight");
+    const Speed = (Boost ? 17 : 7) * CameraOperation.FlySpeedScale;
+    if (MoveVector.lengthSq() > 0) MoveVector.normalize().multiplyScalar(Speed);
+    Camera3D.position.addScaledVector(MoveVector, DeltaSeconds);
+    CameraOperation.FeetPosition.copy(Camera3D.position).y -= 1.7;
+    if ($("CollisionToggle").checked)
+    {
+        PushOutOfRock(Camera3D.position, 0.35);
+        CameraOperation.FeetPosition.copy(Camera3D.position).y -= 1.7;
+    }
+    ApplyLookAngles();
+}
+
+function UpdateOrbitCamera()
+{
+    const Radius = CameraOperation.OrbitRadiusMetres;
+    const Polar = ClampAmount(CameraOperation.OrbitPolarRadians, 0.12, Math.PI - 0.12);
+    Camera3D.position.set(
+        CameraOperation.OrbitTarget.x + Radius * Math.sin(Polar) * Math.sin(CameraOperation.OrbitAzimuthRadians),
+        CameraOperation.OrbitTarget.y + Radius * Math.cos(Polar),
+        CameraOperation.OrbitTarget.z + Radius * Math.sin(Polar) * Math.cos(CameraOperation.OrbitAzimuthRadians));
+    Camera3D.lookAt(CameraOperation.OrbitTarget);
+}
+
+function UpdateCameraTween()
+{
+    const Tween = CameraOperation.CameraTween;
+    if (!Tween) return false;
+    const Elapsed = (performance.now() - Tween.StartedAt) / Tween.DurationMs;
+    if (Elapsed >= 1)
+    {
+        Camera3D.position.copy(Tween.EndEye);
+        CameraOperation.FeetPosition.copy(Tween.EndFeet);
+        CameraOperation.YawRadians = Tween.EndAngles.YawRadians;
+        CameraOperation.PitchRadians = Tween.EndAngles.PitchRadians;
+        CameraOperation.WalkVerticalVelocity = 0;
+        CameraOperation.CameraTween = null;
+        if (Current.Mode === "fly") CameraOperation.FeetPosition.copy(Tween.EndFeet);
+        ApplyLookAngles();
+        return false;
+    }
+    const Eased = Smooth01(ClampAmount(Elapsed, 0, 1));
+    Camera3D.position.lerpVectors(Tween.StartEye, Tween.EndEye, Eased);
+    CameraOperation.YawRadians = Tween.StartAngles.YawRadians + (Tween.EndAngles.YawRadians - Tween.StartAngles.YawRadians) * Eased;
+    CameraOperation.PitchRadians = Tween.StartAngles.PitchRadians + (Tween.EndAngles.PitchRadians - Tween.StartAngles.PitchRadians) * Eased;
+    CameraOperation.FeetPosition.copy(Camera3D.position); CameraOperation.FeetPosition.y -= 1.7;
+    ApplyLookAngles();
+    return true;
+}
+
+// ============================================================================
+// MINIMAP (TOP-DOWN SLICE) AND LABELS
+// ============================================================================
+
+function DrawMinimap()
+{
+    if (!Current.Specification || !Current.Grid) return;
+    const CanvasElement = $("Minimap");
+    const Context2D = CanvasElement.getContext("2d");
+    const WidthPx = CanvasElement.width;
+    const HeightPx = CanvasElement.height;
+    const BoundsMin = Current.Specification.BoundsMinimumMetres;
+    const BoundsMax = Current.Specification.BoundsMaximumMetres;
+    const SliceY = ClampAmount(Camera3D.position.y - 0.8, BoundsMin[1] + 1, BoundsMax[1] - 1);
+    $("MinimapSliceLabel").textContent = "slice y = " + SliceY.toFixed(1) + " m";
+    const ImageData = Context2D.createImageData(WidthPx, HeightPx);
+    const AccentTint = new THREE.Color(Current.Profile.AccentCss);
+    for (let PixelY = 0; PixelY < HeightPx; PixelY++)
+    {
+        const WorldZ = BoundsMin[2] + (PixelY / HeightPx) * (BoundsMax[2] - BoundsMin[2]);
+        for (let PixelX = 0; PixelX < WidthPx; PixelX++)
+        {
+            const WorldX = BoundsMin[0] + (PixelX / WidthPx) * (BoundsMax[0] - BoundsMin[0]);
+            const FieldValue = SampleCaveEnclosureGridField(Current.Grid, WorldX, SliceY, WorldZ);
+            const Offset = (PixelY * WidthPx + PixelX) * 4;
+            if (FieldValue >= 0)
+            {
+                ImageData.data[Offset] = 38; ImageData.data[Offset + 1] = 31; ImageData.data[Offset + 2] = 24; ImageData.data[Offset + 3] = 255;
+            }
+            else
+            {
+                const DepthAmount = ClampAmount(-FieldValue / 4.5, 0, 1);
+                const Brightness = 0.25 + DepthAmount * 0.75;
+                ImageData.data[Offset] = Math.round((52 + AccentTint.r * 150) * Brightness);
+                ImageData.data[Offset + 1] = Math.round((46 + AccentTint.g * 130) * Brightness);
+                ImageData.data[Offset + 2] = Math.round((38 + AccentTint.b * 110) * Brightness);
+                ImageData.data[Offset + 3] = 255;
+            }
+        }
+    }
+    Context2D.putImageData(ImageData, 0, 0);
+
+    function MapX(WorldX) { return ((WorldX - BoundsMin[0]) / (BoundsMax[0] - BoundsMin[0])) * WidthPx; }
+    function MapY(WorldZ) { return ((WorldZ - BoundsMin[2]) / (BoundsMax[2] - BoundsMin[2])) * HeightPx; }
+    for (const Chamber of Current.Specification.Chambers)
+    {
+        const VerticalGap = Math.abs(Chamber.CentreMetres[1] - SliceY);
+        if (VerticalGap > Chamber.RadiiMetres[1] + 3) continue;
+        Context2D.beginPath();
+        Context2D.arc(MapX(Chamber.CentreMetres[0]), MapY(Chamber.CentreMetres[2]), 4, 0, Math.PI * 2);
+        Context2D.fillStyle = "rgba(255,255,255,0.92)";
+        Context2D.fill();
+        Context2D.font = "600 9px sans-serif";
+        Context2D.fillStyle = "rgba(255,255,255,0.75)";
+        const ShortName = Chamber.Name.replace(" Chamber", "").replace("Deep Pool Chamber", "Pool");
+        Context2D.fillText(ShortName, MapX(Chamber.CentreMetres[0]) + 7, MapY(Chamber.CentreMetres[2]) + 3);
+    }
+    // Camera arrow.
+    const CameraPixelX = MapX(Camera3D.position.x);
+    const CameraPixelY = MapY(Camera3D.position.z);
+    const HeadingRadians = Current.Mode === "orbit" ? CameraOperation.OrbitAzimuthRadians + Math.PI : CameraOperation.YawRadians;
+    Context2D.save();
+    Context2D.translate(CameraPixelX, CameraPixelY);
+    Context2D.rotate(Math.atan2(Math.cos(HeadingRadians), -Math.sin(HeadingRadians)) + Math.PI / 2 + Math.PI);
+    Context2D.beginPath();
+    Context2D.moveTo(0, -8); Context2D.lineTo(5, 6); Context2D.lineTo(-5, 6); Context2D.closePath();
+    Context2D.fillStyle = "#ffffff";
+    Context2D.fill();
+    Context2D.restore();
+}
+
+function UpdateLabels()
+{
+    const ShowLabels = Current.LabelsVisible;
+    for (const LabelItem of ChamberLabels)
+    {
+        if (!ShowLabels) { LabelItem.Element.style.display = "none"; continue; }
+        const Projected = LabelItem.Position.clone().project(Camera3D);
+        const Distance = Camera3D.position.distanceTo(LabelItem.Position);
+        if (Projected.z > 1 || Projected.z < -1 || Distance > 85)
+        {
+            LabelItem.Element.style.display = "none";
+            continue;
+        }
+        LabelItem.Element.style.display = "block";
+        LabelItem.Element.style.left = ((Projected.x * 0.5 + 0.5) * window.innerWidth) + "px";
+        LabelItem.Element.style.top = ((-Projected.y * 0.5 + 0.5) * window.innerHeight) + "px";
+        LabelItem.Element.style.opacity = String(ClampAmount(1.4 - Distance / 70, 0.25, 1));
+    }
+}
+
+// ============================================================================
+// EXPORT / IMPORT
+// ============================================================================
+
+function DownloadTextFile(FileName, TextContent, MimeType)
+{
+    const BlobItem = new Blob([TextContent], { type: MimeType });
+    const LinkElement = document.createElement("a");
+    LinkElement.href = URL.createObjectURL(BlobItem);
+    LinkElement.download = FileName;
+    document.body.appendChild(LinkElement);
+    LinkElement.click();
+    LinkElement.remove();
+    window.setTimeout(() => URL.revokeObjectURL(LinkElement.href), 2000);
+}
+
+function ExportFilePrefix()
+{
+    return "frontier-cave-seed" + Current.Specification.Seed + "-" + Current.Specification.Parameters.ProfileIdentifier;
+}
+
+// ============================================================================
+// ANIMATION LOOP
+// ============================================================================
+
+let LastTickAt = performance.now();
+let FpsEMA = 60;
+let MinimapLastDrawAt = 0;
+let ChamberHudLastAt = 0;
+
+function AnimateTick()
+{
+    requestAnimationFrame(AnimateTick);
+    const NowMs = performance.now();
+    let DeltaSeconds = (NowMs - LastTickAt) / 1000;
+    LastTickAt = NowMs;
+    if (DeltaSeconds > 0.05) DeltaSeconds = 0.05;
+    if (DeltaSeconds > 0) FpsEMA = FpsEMA * 0.92 + (1 / DeltaSeconds) * 0.08;
+
+    const TweenRunning = UpdateCameraTween();
+    if (!TweenRunning)
+    {
+        if (Current.Mode === "walk") UpdateWalkCamera(DeltaSeconds);
+        else if (Current.Mode === "fly") UpdateFlyCamera(DeltaSeconds);
+        else UpdateOrbitCamera();
+    }
+
+    if (Current.TourActive && NowMs >= Current.TourNextAt && !CameraOperation.CameraTween)
+    {
+        Current.TourIndex = (Current.TourIndex + 1) % TourOrder.length;
+        GoToChamber(TourOrder[Current.TourIndex], true);
+        Current.TourNextAt = NowMs + 5200;
+    }
+
+    const ElapsedSeconds = NowMs / 1000;
+    for (const FlickerItem of FlickerLights)
+    {
+        const FlickerAmount = 0.82 + 0.18 * Math.sin(ElapsedSeconds * 7 + FlickerItem.Phase) * Math.sin(ElapsedSeconds * 3.1 + FlickerItem.Phase * 2);
+        FlickerItem.Light.intensity = FlickerItem.BaseIntensity * FlickerAmount;
+    }
+    if (PoolSurfaceMesh && Current.Profile.LavaPool)
+    {
+        PoolSurfaceMesh.material.emissiveIntensity = 2.1 + Math.sin(ElapsedSeconds * 1.7) * 0.25;
+    }
+    if (PoolSurfaceMesh && !Current.Profile.LavaPool)
+    {
+        PoolSurfaceMesh.position.y += Math.sin(ElapsedSeconds * 0.9) * 0.0006;
+    }
+
+    if (DustPoints && DustPoints.visible)
+    {
+        const PositionAttribute = DustPoints.geometry.getAttribute("position");
+        for (let Index = 0; Index < PositionAttribute.count; Index++)
+        {
+            let NextX = PositionAttribute.getX(Index) + DustVelocities[Index * 3] * DeltaSeconds;
+            let NextY = PositionAttribute.getY(Index) + DustVelocities[Index * 3 + 1] * DeltaSeconds;
+            let NextZ = PositionAttribute.getZ(Index) + DustVelocities[Index * 3 + 2] * DeltaSeconds;
+            if (EvaluateCaveEnclosureField(Current.Specification, NextX, NextY, NextZ) > -0.35)
+            {
+                const Replacement = RandomInteriorAirPoint(Current.Specification, Math.random);
+                if (Replacement) { NextX = Replacement[0]; NextY = Replacement[1]; NextZ = Replacement[2]; }
+            }
+            PositionAttribute.setXYZ(Index, NextX, NextY, NextZ);
+        }
+        PositionAttribute.needsUpdate = true;
+    }
+
+    if (NowMs - ChamberHudLastAt > 220)
+    {
+        ChamberHudLastAt = NowMs;
+        $("StatFps").textContent = Math.round(FpsEMA) + " fps";
+        const Containing = FindContainingChamber(Current.Specification, Camera3D.position.x, Camera3D.position.y, Camera3D.position.z);
+        if (Containing) $("CurrentChamberName").textContent = Containing.Name;
+        if (NowMs - MinimapLastDrawAt > 180)
+        {
+            MinimapLastDrawAt = NowMs;
+            DrawMinimap();
+        }
+    }
+
+    UpdateLabels();
+    Renderer3D.render(Scene3D, Camera3D);
+}
+
+// ============================================================================
+// INPUT EVENTS
+// ============================================================================
+
+function BindInputEvents()
+{
+    const CanvasElement = Renderer3D.domElement;
+
+    CanvasElement.addEventListener("pointerdown", (PointerEvent) => {
+        CancelCameraFlight();
+        CancelTour();
+        CameraOperation.Dragging = true;
+        CameraOperation.LastPointerX = PointerEvent.clientX;
+        CameraOperation.LastPointerY = PointerEvent.clientY;
+        CanvasElement.setPointerCapture(PointerEvent.pointerId);
+    });
+    CanvasElement.addEventListener("pointermove", (PointerEvent) => {
+        if (CameraOperation.PointerLocked)
+        {
+            ApplyPointerLook(PointerEvent.movementX, PointerEvent.movementY);
+            return;
+        }
+        if (!CameraOperation.Dragging) return;
+        const DeltaX = PointerEvent.clientX - CameraOperation.LastPointerX;
+        const DeltaY = PointerEvent.clientY - CameraOperation.LastPointerY;
+        CameraOperation.LastPointerX = PointerEvent.clientX;
+        CameraOperation.LastPointerY = PointerEvent.clientY;
+        ApplyPointerLook(DeltaX, DeltaY);
+    });
+    function EndDrag(PointerEvent)
+    {
+        CameraOperation.Dragging = false;
+        try { CanvasElement.releasePointerCapture(PointerEvent.pointerId); } catch (IgnoredError) { /* already released */ }
+    }
+    CanvasElement.addEventListener("pointerup", EndDrag);
+    CanvasElement.addEventListener("pointercancel", EndDrag);
+
+    CanvasElement.addEventListener("dblclick", () => {
+        if (Current.Mode !== "orbit")
+        {
+            const LockResult = CanvasElement.requestPointerLock();
+            if (LockResult && LockResult.catch) LockResult.catch(() => ShowToast("Pointer lock is not available in this frame - drag to look instead."));
+        }
+    });
+    document.addEventListener("pointerlockchange", () => {
+        CameraOperation.PointerLocked = document.pointerLockElement === CanvasElement;
+    });
+
+    CanvasElement.addEventListener("wheel", (WheelEvent) => {
+        WheelEvent.preventDefault();
+        CancelTour();
+        if (Current.Mode === "orbit")
+        {
+            CameraOperation.OrbitRadiusMetres = ClampAmount(CameraOperation.OrbitRadiusMetres * (WheelEvent.deltaY > 0 ? 1.12 : 0.89), 6, 110);
+        }
+        else
+        {
+            CameraOperation.FlySpeedScale = ClampAmount(CameraOperation.FlySpeedScale * (WheelEvent.deltaY > 0 ? 0.85 : 1.18), 0.25, 4);
+            if (Current.Mode === "fly") ShowToast("Fly speed " + CameraOperation.FlySpeedScale.toFixed(2) + "x");
+        }
+    }, { passive: false });
+
+    window.addEventListener("keydown", (KeyEvent) => {
+        if (KeyEvent.target.tagName === "INPUT" || KeyEvent.target.tagName === "SELECT") return;
+        KeysHeld.add(KeyEvent.code);
+        if (["Space", "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE"].includes(KeyEvent.code))
+        {
+            CancelCameraFlight();
+            CancelTour();
+            KeyEvent.preventDefault();
+        }
+        if (KeyEvent.code === "KeyL") $("LabelsButton").click();
+        if (KeyEvent.code === "KeyV") CycleCameraMode();
+    });
+    window.addEventListener("keyup", (KeyEvent) => KeysHeld.delete(KeyEvent.code));
+    window.addEventListener("blur", () => KeysHeld.clear());
+
+    document.querySelectorAll("#ModeSwitch button").forEach((ButtonElement) => {
+        ButtonElement.addEventListener("click", () => SetCameraMode(ButtonElement.dataset.mode));
+    });
+
+    const ForwardButton = $("ForwardTouchButton");
+    ForwardButton.addEventListener("pointerdown", (PointerEvent) => { PointerEvent.preventDefault(); CameraOperation.TouchForwardHeld = true; });
+    ForwardButton.addEventListener("pointerup", () => { CameraOperation.TouchForwardHeld = false; });
+    ForwardButton.addEventListener("pointerleave", () => { CameraOperation.TouchForwardHeld = false; });
+}
+
+function CycleCameraMode()
+{
+    const Order = ["walk", "fly", "orbit"];
+    const NextIndex = (Order.indexOf(Current.Mode) + 1) % Order.length;
+    SetCameraMode(Order[NextIndex]);
+}
+
+function ApplyPointerLook(DeltaX, DeltaY)
+{
+    if (Current.Mode === "orbit")
+    {
+        CameraOperation.OrbitAzimuthRadians -= DeltaX * 0.005;
+        CameraOperation.OrbitPolarRadians = ClampAmount(CameraOperation.OrbitPolarRadians - DeltaY * 0.005, 0.12, Math.PI - 0.12);
+        return;
+    }
+    CameraOperation.YawRadians -= DeltaX * 0.0032;
+    CameraOperation.PitchRadians = ClampAmount(CameraOperation.PitchRadians - DeltaY * 0.0032, -1.45, 1.45);
+}
+
+function BindControlEvents()
+{
+    // Preset buttons are built once.
+    const PresetList = $("PresetList");
+    for (const Profile of EnvironmentProfiles)
+    {
+        const ButtonElement = document.createElement("button");
+        ButtonElement.className = "PresetButton";
+        ButtonElement.dataset.profile = Profile.Identifier;
+        ButtonElement.setAttribute("aria-pressed", "false");
+        const DotColour = "#" + Profile.AccentCss.replace("#", "");
+        ButtonElement.innerHTML = `<span class="PresetName"><span class="PresetDot" style="background:${DotColour}"></span></span><span class="PresetDescription"></span>`;
+        ButtonElement.querySelector(".PresetName").appendChild(document.createTextNode(Profile.DisplayName));
+        ButtonElement.querySelector(".PresetDescription").textContent = Profile.Description;
+        ButtonElement.addEventListener("click", async () => {
+            if (Current.Profile.Identifier === Profile.Identifier) return;
+            Current.Profile = Profile;
+            RefreshPresetButtons();
+            $("BrandSubtitle").textContent = "Frontier reusable cave generator - " + Profile.DisplayName;
+            if (Current.Specification)
+            {
+                // Keep the exact topology; adopt the profile rock behaviour.
+                Current.Specification.Parameters.ProfileIdentifier = Profile.Identifier;
+                Current.Specification.Parameters.NoiseAmplitudeMetres = Profile.NoiseAmplitudeMetres * Number($("RoughnessSlider").value);
+                Current.Specification.Parameters.StrataFrequencyPerMetre = Profile.StrataFrequencyPerMetre;
+                await BuildCaveFromSpecification(Current.Specification, "Entrance Threshold");
+            }
+            ShowToast(Profile.DisplayName + " applied - same chambers, new environment");
+        });
+        PresetList.appendChild(ButtonElement);
+    }
+
+    function BindSliderOutput(SliderIdentifier, OutputIdentifier, FormatFunction, ChangeHandler)
+    {
+        const SliderElement = $(SliderIdentifier);
+        const OutputElement = $(OutputIdentifier);
+        SliderElement.addEventListener("input", () => { OutputElement.textContent = FormatFunction(Number(SliderElement.value)); });
+        if (ChangeHandler) SliderElement.addEventListener("change", ChangeHandler);
+    }
+    const TimesFormat = (Amount) => Amount.toFixed(2) + "x";
+    BindSliderOutput("PassageWidthSlider", "PassageWidthOutput", TimesFormat);
+    BindSliderOutput("ChamberScaleSlider", "ChamberScaleOutput", TimesFormat);
+    BindSliderOutput("VerticalitySlider", "VerticalityOutput", TimesFormat);
+    BindSliderOutput("RoughnessSlider", "RoughnessOutput", TimesFormat);
+    BindSliderOutput("DensitySlider", "DensityOutput", TimesFormat, async () => {
+        Current.FormationDensity = Number($("DensitySlider").value);
+        await RebuildFormationsOnly();
+    });
+    BindSliderOutput("CutawaySlider", "CutawayOutput", (Amount) => Amount === 0 ? "off" : Math.round(100 - Amount) + "% kept", null);
+    $("CutawaySlider").addEventListener("input", RefreshClipping);
+    $("DensitySlider").addEventListener("input", () => { Current.FormationDensity = Number($("DensitySlider").value); });
+
+    $("RandomSeedButton").addEventListener("click", async () => {
+        $("SeedInput").value = String(1 + Math.floor(Math.random() * 999999));
+        Current.ImportedTopology = false;
+        await BuildCaveFromSpecification(SpecificationFromControls(Current.Profile), "Entrance Threshold");
+    });
+
+    $("RegenerateButton").addEventListener("click", async () => {
+        Current.ImportedTopology = false;
+        await BuildCaveFromSpecification(SpecificationFromControls(Current.Profile), "Entrance Threshold");
+    });
+
+    $("QualitySelect").addEventListener("change", async () => {
+        if (Current.Specification) await BuildCaveFromSpecification(Current.Specification, "Entrance Threshold");
+    });
+
+    $("DustToggle").addEventListener("change", () => { if (DustPoints) DustPoints.visible = $("DustToggle").checked; });
+
+    $("PanelToggleButton").addEventListener("click", () => {
+        const IsClosed = PanelElement.classList.toggle("PanelClosed");
+        $("PanelToggleButton").setAttribute("aria-pressed", IsClosed ? "false" : "true");
+    });
+
+    $("StatsToggleButton").addEventListener("click", () => {
+        const StatsPanel = $("StatsPanel");
+        if (window.innerWidth <= 760)
+        {
+            const IsVisible = StatsPanel.classList.toggle("StatsVisible");
+            $("StatsToggleButton").setAttribute("aria-pressed", IsVisible ? "true" : "false");
+        }
+        else
+        {
+            const IsHidden = StatsPanel.style.display === "none";
+            StatsPanel.style.display = IsHidden ? "" : "none";
+            $("StatsToggleButton").setAttribute("aria-pressed", IsHidden ? "true" : "false");
+            if (IsHidden) DrawMinimap();
+        }
+    });
+
+    $("LabelsButton").addEventListener("click", () => {
+        Current.LabelsVisible = !Current.LabelsVisible;
+        $("LabelsButton").setAttribute("aria-pressed", Current.LabelsVisible ? "true" : "false");
+    });
+
+    $("TourButton").addEventListener("click", () => {
+        if (Current.Mode === "orbit") SetCameraMode("walk");
+        Current.TourActive = !Current.TourActive;
+        $("TourButton").setAttribute("aria-pressed", Current.TourActive ? "true" : "false");
+        if (Current.TourActive)
+        {
+            Current.TourIndex = -1;
+            Current.TourNextAt = 0;
+            ShowToast("Touring every chamber - press any movement key or drag to take over");
+        }
+    });
+
+    $("DownloadJsonButton").addEventListener("click", () => {
+        DownloadTextFile(ExportFilePrefix() + ".json", SerializeCaveEnclosureJson(Current.Specification), "application/json");
+        ShowToast("Cave specification downloaded as JSON");
+    });
+    $("DownloadTomlButton").addEventListener("click", () => {
+        DownloadTextFile(ExportFilePrefix() + ".toml", SerializeCaveEnclosureToml(Current.Specification), "text/toml");
+        ShowToast("Cave specification downloaded as TOML");
+    });
+    $("CopyJsonButton").addEventListener("click", async () => {
+        try
+        {
+            await navigator.clipboard.writeText(SerializeCaveEnclosureJson(Current.Specification));
+            ShowToast("Cave JSON copied to the clipboard");
+        }
+        catch (ClipboardError)
+        {
+            ShowToast("Clipboard was blocked - use Download JSON instead");
+        }
+    });
+
+    $("ImportButton").addEventListener("click", () => $("ImportFileInput").click());
+    $("ImportFileInput").addEventListener("change", async (FileEvent) => {
+        const SelectedFile = FileEvent.target.files[0];
+        if (!SelectedFile) return;
+        try
+        {
+            const FileText = await SelectedFile.text();
+            const ImportedSpecification = ParseCaveEnclosureJson(FileText);
+            Current.ImportedTopology = true;
+            const ImportedProfile = EnvironmentProfiles.find((Profile) => Profile.Identifier === ImportedSpecification.Parameters.ProfileIdentifier);
+            if (ImportedProfile)
+            {
+                Current.Profile = ImportedProfile;
+                $("BrandSubtitle").textContent = "Frontier reusable cave generator - " + ImportedProfile.DisplayName;
+            }
+            $("SeedInput").value = String(ImportedSpecification.Seed);
+            await BuildCaveFromSpecification(ImportedSpecification, "Entrance Threshold");
+            ShowToast("Imported cave: " + ImportedSpecification.Chambers.length + " chambers restored exactly");
+        }
+        catch (ParseError)
+        {
+            ShowToast("Import failed: " + ParseError.message);
+        }
+        FileEvent.target.value = "";
+    });
+}
+
+// ============================================================================
+// STARTUP
+// ============================================================================
+
+async function StartCaveApplication()
+{
+    InitializeThree();
+    FormationGroup = new THREE.Group();
+    FormationGroup.name = "CaveFormations";
+    BindInputEvents();
+    BindControlEvents();
+    $("HelpBar").innerHTML = ModeHelpTexts.walk;
+    if (window.innerWidth <= 760)
+    {
+        PanelElement.classList.add("PanelClosed");
+        $("PanelToggleButton").setAttribute("aria-pressed", "false");
+    }
+    RefreshPresetButtons();
+    const InitialSpecification = SpecificationFromControls(Current.Profile);
+    await BuildCaveFromSpecification(InitialSpecification, "Entrance Threshold");
+    AnimateTick();
+}
+
+StartCaveApplication().catch((StartupError) => {
+    ConsoleErrorLog(StartupError);
+    $("LoadingOverlay")?.classList.add("OverlayHidden");
+    const ErrorOverlay = $("ErrorOverlay");
+    $("ErrorDetail").textContent = StartupError && StartupError.message ? StartupError.message : String(StartupError);
+    ErrorOverlay.classList.remove("OverlayHidden");
+});
+
+function ConsoleErrorLog(ErrorItem)
+{
+    // Kept as a named funnel so the startup path has a single reporting point.
+    if (window.console && window.console.error) window.console.error(ErrorItem);
+}
+</script>
+</body>
+</html>
