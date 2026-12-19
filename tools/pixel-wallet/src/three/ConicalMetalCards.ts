@@ -4,8 +4,8 @@ import { drawPixelLogo } from './pixelLogo';
 /**
  * Builds the Revolut-style brushed metal cards with conical radial anisotropic grain
  * from Reference Image 7 (b55e0743309c19de781a2ee0b7f43a70.jpg)
- * Detailed with laser-engraved wordmarks, contactless waves, dual frosted badges,
- * and the cool minimal ergonomic Pixel Logo!
+ * Guaranteed 100% visible front faces with laser-engraved wordmarks,
+ * dual frosted badges, and the cool minimal ergonomic Pixel Logo!
  */
 export function createConicalMetalCardShowcase(): THREE.Group {
   const root = new THREE.Group();
@@ -26,15 +26,15 @@ export function createConicalMetalCardShowcase(): THREE.Group {
 
   // 2. Three Brushed Cards: Silver (Top), Gold (Middle), Rose (Bottom)
   const cards = [
-    { color: 0xd8dde2, posY: 0.58, posZ: -1.2, name: 'Milled Titanium' },
-    { color: 0xe5be58, posY: 0.12, posZ: -0.5, name: 'Solar Brass' },
-    { color: 0xd49b88, posY: -0.32, posZ: 0.2, name: 'Rose Specie' },
+    { color: 0xd8dde2, posY: 0.58, posZ: -1.15, name: 'Milled Titanium' },
+    { color: 0xe5be58, posY: 0.12, posZ: -0.45, name: 'Solar Brass' },
+    { color: 0xd49b88, posY: -0.32, posZ: 0.25, name: 'Rose Specie' },
   ];
 
   cards.forEach((c) => {
     const cardMesh = buildSingleConicalCard(c.color, c.name);
     cardMesh.position.set(0, c.posY, c.posZ);
-    cardMesh.rotation.x = -0.18; // Leaning on concrete step
+    cardMesh.rotation.x = -0.12; // Gently resting against step
     root.add(cardMesh);
   });
 
@@ -45,7 +45,7 @@ function buildSingleConicalCard(colorHex: number, label: string): THREE.Group {
   const group = new THREE.Group();
   const width = 1.78;
   const height = 1.12;
-  const thickness = 0.024;
+  const thickness = 0.02;
   const radius = 0.055;
 
   const shape = new THREE.Shape();
@@ -63,12 +63,10 @@ function buildSingleConicalCard(colorHex: number, label: string): THREE.Group {
   shape.quadraticCurveTo(-w2, -h2, -w2 + radius, -h2);
   shape.closePath();
 
+  // Rim body with NO bevel
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: thickness,
-    bevelEnabled: true,
-    bevelThickness: 0.006,
-    bevelSize: 0.006,
-    bevelSegments: 3,
+    bevelEnabled: false,
   });
   geo.translate(0, 0, -thickness / 2);
 
@@ -83,29 +81,38 @@ function buildSingleConicalCard(colorHex: number, label: string): THREE.Group {
   // High-Res Albedo & Conical Anisotropic Texture with Pixel Logo
   const { faceTex, anisoTex, bumpTex } = generateConicalCardTextures(colorHex, label);
 
-  const pGeo = new THREE.PlaneGeometry(width * 0.985, height * 0.985);
+  const faceGeo = new THREE.ShapeGeometry(shape, 32);
+  const pos = faceGeo.attributes.position;
+  const uvs = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    uvs[i * 2] = (pos.getX(i) + w2) / width;
+    uvs[i * 2 + 1] = (pos.getY(i) + h2) / height;
+  }
+  faceGeo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  faceGeo.computeVertexNormals();
+
   const faceMat = new THREE.MeshPhysicalMaterial({
     map: faceTex,
     color: colorHex,
     metalness: 0.98,
-    roughness: 0.24,
+    roughness: 0.22,
     roughnessMap: anisoTex,
     bumpMap: bumpTex,
-    bumpScale: 0.012,
+    bumpScale: 0.015,
     clearcoat: 0.45,
     clearcoatRoughness: 0.08,
   });
 
-  const frontMesh = new THREE.Mesh(pGeo, faceMat);
-  frontMesh.position.z = thickness / 2 + 0.002;
+  const frontMesh = new THREE.Mesh(faceGeo, faceMat);
+  frontMesh.position.z = thickness / 2 + 0.004;
   group.add(frontMesh);
 
-  const backMesh = new THREE.Mesh(pGeo.clone(), faceMat);
+  const backMesh = new THREE.Mesh(faceGeo.clone(), faceMat);
   backMesh.rotation.y = Math.PI;
-  backMesh.position.z = -thickness / 2 - 0.002;
+  backMesh.position.z = -thickness / 2 - 0.004;
   group.add(backMesh);
 
-  // Left-Center EMV Chip (from Image 7)
+  // Left-Center EMV Chip (Image 7)
   const chipW = 0.22;
   const chipH = 0.18;
   const chipGeo = new THREE.PlaneGeometry(chipW, chipH);
@@ -116,7 +123,7 @@ function buildSingleConicalCard(colorHex: number, label: string): THREE.Group {
   cctx.fillStyle = '#f3cf68';
   cctx.fillRect(0, 0, 128, 100);
   cctx.strokeStyle = '#856414';
-  cctx.lineWidth = 3;
+  cctx.lineWidth = 4;
   cctx.strokeRect(4, 4, 120, 92);
   cctx.beginPath();
   cctx.moveTo(64, 4); cctx.lineTo(64, 96);
@@ -127,7 +134,7 @@ function buildSingleConicalCard(colorHex: number, label: string): THREE.Group {
   chipTex.needsUpdate = true;
   const chipMat = new THREE.MeshPhysicalMaterial({ map: chipTex, metalness: 0.98, roughness: 0.2 });
   const chip = new THREE.Mesh(chipGeo, chipMat);
-  chip.position.set(-w2 + 0.36, 0.12, thickness / 2 + 0.004);
+  chip.position.set(-w2 + 0.36, 0.12, thickness / 2 + 0.008);
   group.add(chip);
 
   return group;
@@ -137,7 +144,6 @@ function generateConicalCardTextures(colorHex: number, label: string) {
   const W = 1600;
   const H = 1000;
 
-  // 1. Albedo Canvas
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -148,7 +154,6 @@ function generateConicalCardTextures(colorHex: number, label: string) {
   bcanvas.height = H;
   const bctx = bcanvas.getContext('2d')!;
 
-  // Base metallic fill
   const colStr = `#${colorHex.toString(16).padStart(6, '0')}`;
   ctx.fillStyle = colStr;
   ctx.fillRect(0, 0, W, H);
@@ -156,8 +161,8 @@ function generateConicalCardTextures(colorHex: number, label: string) {
   bctx.fillStyle = '#404040';
   bctx.fillRect(0, 0, W, H);
 
-  // Top Left: Laser-Engraved Wordmark "Pixel Reserve" (like Revolut in Image 7!)
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+  // Top Left: Laser-Engraved Wordmark "Pixel Reserve" (Image 7 Revolut style)
+  ctx.fillStyle = '#ffffff';
   ctx.font = '800 68px Inter, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('Pixel Reserve', 90, 130);
@@ -167,37 +172,37 @@ function generateConicalCardTextures(colorHex: number, label: string) {
   bctx.textAlign = 'left';
   bctx.fillText('Pixel Reserve', 90, 130);
 
-  // Cool Minimal Ergonomic Pixel Logo in Center (from user request!)
-  drawPixelLogo(ctx, W * 0.52, H * 0.48, 150, {
-    color: 'rgba(255, 255, 255, 0.88)',
-    shadowColor: 'rgba(0, 0, 0, 0.4)',
-    strokeColor: 'rgba(255, 255, 255, 0.5)',
+  // Cool Minimal Ergonomic Pixel Logo in Center (Image 7)
+  drawPixelLogo(ctx, W * 0.52, H * 0.48, 160, {
+    color: 'rgba(255, 255, 255, 0.92)',
+    shadowColor: 'rgba(0, 0, 0, 0.5)',
+    strokeColor: 'rgba(255, 255, 255, 0.7)',
   });
-  drawPixelLogo(bctx, W * 0.52, H * 0.48, 150, { isBump: true });
+  drawPixelLogo(bctx, W * 0.52, H * 0.48, 160, { isBump: true });
 
   // Laser-Etched Subtitle
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
-  ctx.font = '700 28px "JetBrains Mono", monospace';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+  ctx.font = '700 30px "JetBrains Mono", monospace';
   ctx.fillText(label.toUpperCase(), 90, H - 90);
-  ctx.fillText('•••• 4190', W - 320, H - 90);
+  ctx.fillText('•••• 4190', W - 340, H - 90);
 
-  // Bottom Right: Overlapping Dual Circles Frosted Badge (from Image 7!)
+  // Bottom Right: Overlapping Dual Circles Frosted Badge (from Image 7)
   const cx1 = W - 180;
   const cx2 = W - 110;
   const cy = H - 110;
   const r = 52;
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
   ctx.beginPath();
   ctx.arc(cx1, cy, r, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
   ctx.beginPath();
   ctx.arc(cx2, cy, r, 0, Math.PI * 2);
   ctx.fill();
 
-  // 2. Conical Radial Anisotropic Specular Texture (Image 7 bow-tie shine!)
+  // Conical Radial Anisotropic Specular Texture
   const anisoCanvas = document.createElement('canvas');
   anisoCanvas.width = 512;
   anisoCanvas.height = 512;

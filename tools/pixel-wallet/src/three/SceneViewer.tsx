@@ -17,7 +17,7 @@ interface SceneViewerProps {
 export const SceneViewer: React.FC<SceneViewerProps> = ({ target, onSelectTarget }) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const [proofSubVariant, setProofSubVariant] = useState<'azergold' | 'holographic'>('azergold');
-  const [isRotating, setIsRotating] = useState(true);
+  const pivotRef = useRef<THREE.Group | null>(null);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -34,30 +34,42 @@ export const SceneViewer: React.FC<SceneViewerProps> = ({ target, onSelectTarget
 
     // Scene & Camera
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, container.clientWidth / container.clientHeight, 0.1, 50);
-    camera.position.set(0, 0.35, 3.8);
+    const camera = new THREE.PerspectiveCamera(36, container.clientWidth / container.clientHeight, 0.1, 50);
 
-    // Apply Procedural Studio Environment Map (Enables true PBR reflections!)
+    // Optimal camera distance based on target
+    if (target === 'vertical-cards') {
+      camera.position.set(0, 0.15, 3.6);
+    } else if (target === 'radial-cards') {
+      camera.position.set(0, 0.25, 4.0);
+    } else if (target === 'hex-ingots') {
+      camera.position.set(0, 0.45, 4.2);
+    } else if (target === 'gold-foil') {
+      camera.position.set(0, 0.1, 3.8);
+    } else {
+      camera.position.set(0, 0, 3.2);
+    }
+
+    // Apply Procedural Studio Environment Map (PBR reflections)
     const studioEnv = createStudioEnvironment(renderer);
     scene.environment = studioEnv;
 
     // Studio Directional & Rim Lighting
-    const keyLight = new THREE.DirectionalLight(0xfff6e6, 2.8);
+    const keyLight = new THREE.DirectionalLight(0xfff8ea, 3.0);
     keyLight.position.set(3.5, 4.5, 4.0);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xaad4ff, 1.4);
+    const fillLight = new THREE.DirectionalLight(0xb4d8ff, 1.6);
     fillLight.position.set(-3.5, 2.5, 3.0);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0xffe099, 2.2);
+    const rimLight = new THREE.DirectionalLight(0xffe2a4, 2.4);
     rimLight.position.set(0, 4.5, -4.5);
     scene.add(rimLight);
 
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
     scene.add(ambientLight);
 
-    // Soft Luxury Contact Shadow Ground Plane
+    // Soft Contact Shadow Ground Plane
     const shadowCanvas = document.createElement('canvas');
     shadowCanvas.width = 256;
     shadowCanvas.height = 256;
@@ -70,16 +82,27 @@ export const SceneViewer: React.FC<SceneViewerProps> = ({ target, onSelectTarget
     sctx.fillRect(0, 0, 256, 256);
     const shadowTex = new THREE.CanvasTexture(shadowCanvas);
 
-    const floorGeo = new THREE.PlaneGeometry(3.8, 3.8);
-    const floorMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.8 });
+    const floorGeo = new THREE.PlaneGeometry(4.2, 4.2);
+    const floorMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.85 });
     const floorMesh = new THREE.Mesh(floorGeo, floorMat);
     floorMesh.rotation.x = -Math.PI / 2;
-    floorMesh.position.y = -1.05;
+    floorMesh.position.y = -1.1;
     scene.add(floorMesh);
 
-    // Dynamic Model Pivot
+    // Model Pivot (NO AUTOSPIN: static, front-facing, rock-solid)
     const pivot = new THREE.Group();
+    pivotRef.current = pivot;
     scene.add(pivot);
+
+    // Default gentle front-facing tilt for realistic depth
+    if (target === 'hex-ingots') {
+      pivot.rotation.x = 0.35;
+    } else if (target === 'radial-cards') {
+      pivot.rotation.x = 0.15;
+    } else {
+      pivot.rotation.x = 0.05;
+      pivot.rotation.y = 0;
+    }
 
     // Instantiate model based on target
     let activeMesh: THREE.Group;
@@ -98,7 +121,7 @@ export const SceneViewer: React.FC<SceneViewerProps> = ({ target, onSelectTarget
     }
     pivot.add(activeMesh);
 
-    // Mouse / Touch Drag Orbit
+    // Mouse / Touch Manual Drag Orbit (NO AUTOSPIN)
     let isDragging = false;
     let prevMouseX = 0;
     let prevMouseY = 0;
@@ -127,18 +150,10 @@ export const SceneViewer: React.FC<SceneViewerProps> = ({ target, onSelectTarget
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
 
-    // Render loop
+    // Render loop (NO AUTOSPIN: purely renders the scene)
     let animId: number;
-    let clock = new THREE.Clock();
-
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const delta = clock.getDelta();
-
-      if (isRotating && !isDragging) {
-        pivot.rotation.y += delta * 0.42;
-      }
-
       renderer.render(scene, camera);
     };
     animate();
@@ -166,7 +181,25 @@ export const SceneViewer: React.FC<SceneViewerProps> = ({ target, onSelectTarget
       studioEnv.dispose();
       renderer.dispose();
     };
-  }, [target, proofSubVariant, isRotating]);
+  }, [target, proofSubVariant]);
+
+  const handleResetFront = () => {
+    if (pivotRef.current) {
+      pivotRef.current.rotation.set(0.05, 0, 0);
+    }
+  };
+
+  const handleTilt = () => {
+    if (pivotRef.current) {
+      pivotRef.current.rotation.set(0.25, -0.45, 0);
+    }
+  };
+
+  const handleFlipReverse = () => {
+    if (pivotRef.current) {
+      pivotRef.current.rotation.set(0.05, Math.PI, 0);
+    }
+  };
 
   return (
     <div className="scene-viewer-wrapper" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
@@ -182,13 +215,13 @@ export const SceneViewer: React.FC<SceneViewerProps> = ({ target, onSelectTarget
           transform: 'translateX(-50%)',
           display: 'flex',
           gap: 6,
-          background: 'rgba(10, 11, 14, 0.85)',
+          background: 'rgba(10, 11, 14, 0.88)',
           backdropFilter: 'blur(16px)',
           border: '1px solid rgba(255, 255, 255, 0.12)',
           padding: '4px 6px',
           borderRadius: 30,
           zIndex: 10,
-          maxWidth: '92%',
+          maxWidth: '94%',
           overflowX: 'auto',
         }}
       >
@@ -241,7 +274,7 @@ export const SceneViewer: React.FC<SceneViewerProps> = ({ target, onSelectTarget
         <div
           style={{
             position: 'absolute',
-            top: 62,
+            top: 58,
             left: '50%',
             transform: 'translateX(-50%)',
             display: 'flex',
@@ -266,26 +299,40 @@ export const SceneViewer: React.FC<SceneViewerProps> = ({ target, onSelectTarget
         </div>
       )}
 
-      {/* Auto-rotate toggle */}
-      <button
-        type="button"
+      {/* Camera Angle Controls (Front, Tilt, Flip) */}
+      <div
         style={{
           position: 'absolute',
           bottom: 14,
-          right: 14,
-          background: 'rgba(255, 255, 255, 0.08)',
-          border: '1px solid rgba(255, 255, 255, 0.14)',
-          borderRadius: 20,
-          color: '#ffffff',
-          fontSize: 11,
-          padding: '5px 12px',
-          cursor: 'pointer',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          display: 'flex',
+          gap: 8,
           zIndex: 10,
         }}
-        onClick={() => setIsRotating((r) => !r)}
       >
-        {isRotating ? 'Pause Auto-Spin' : 'Resume Auto-Spin'}
-      </button>
+        <button
+          type="button"
+          className="camera-view-btn"
+          onClick={handleResetFront}
+        >
+          Front Face
+        </button>
+        <button
+          type="button"
+          className="camera-view-btn"
+          onClick={handleTilt}
+        >
+          30° Specular Tilt
+        </button>
+        <button
+          type="button"
+          className="camera-view-btn"
+          onClick={handleFlipReverse}
+        >
+          Flip Reverse
+        </button>
+      </div>
     </div>
   );
 };

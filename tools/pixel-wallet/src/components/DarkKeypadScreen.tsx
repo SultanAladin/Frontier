@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeftRight, ChevronDown, Coins, Delete } from 'lucide-react';
+import { ArrowLeftRight, ChevronDown, Delete } from 'lucide-react';
 import { CURRENCIES, REGIONS, pxcToFiat, type RegionRate } from '../data/specieData';
 import type { CurrencyItem, Model3DTarget } from '../types';
 
@@ -18,7 +18,7 @@ export const DarkKeypadScreen: React.FC<DarkKeypadScreenProps> = ({ onContinue, 
   const num = Math.max(0, Number(inputVal) || 0);
 
   // International conversion pegged to ~100 piece of corn per country
-  const pxcAmount = isFiatMode ? (num / (100 * region.cornPricePerUnit)) : num;
+  const pxcAmount = isFiatMode ? num / (100 * region.cornPricePerUnit) : num;
   const fiatDisplay = isFiatMode
     ? `${region.symbol} ${num.toFixed(2)}`
     : pxcToFiat(num * selectedCurrency.ratioToPxc, region);
@@ -53,23 +53,24 @@ export const DarkKeypadScreen: React.FC<DarkKeypadScreenProps> = ({ onContinue, 
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
-        padding: '16px 20px',
+        padding: '20px 24px',
         boxSizing: 'border-box',
-        maxWidth: 440,
-        margin: '0 auto',
         width: '100%',
+        maxWidth: 420,
+        margin: '0 auto',
         position: 'relative',
+        justifyContent: 'space-between',
       }}
     >
-      {/* Top Header with Back Arrow and Currency Picker (from Image 6!) */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+      {/* Top Header with Back Arrow and Currency Picker (from Image 6 & 10) */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
         <button
           type="button"
           style={{
             background: 'transparent',
             border: 'none',
             color: '#ffffff',
-            fontSize: 20,
+            fontSize: 22,
             cursor: 'pointer',
             padding: 4,
           }}
@@ -84,9 +85,9 @@ export const DarkKeypadScreen: React.FC<DarkKeypadScreenProps> = ({ onContinue, 
             type="button"
             style={{
               background: 'rgba(255, 255, 255, 0.08)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
+              border: '1px solid rgba(255, 255, 255, 0.14)',
               borderRadius: 20,
-              padding: '6px 12px',
+              padding: '6px 14px',
               color: '#ffffff',
               fontSize: 13,
               fontWeight: 700,
@@ -105,15 +106,15 @@ export const DarkKeypadScreen: React.FC<DarkKeypadScreenProps> = ({ onContinue, 
             <div
               style={{
                 position: 'absolute',
-                top: 36,
+                top: 40,
                 right: 0,
                 background: '#121418',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                borderRadius: 14,
+                border: '1px solid rgba(255, 255, 255, 0.16)',
+                borderRadius: 16,
                 padding: 6,
-                zIndex: 40,
-                width: 170,
-                boxShadow: '0 10px 30px rgba(0,0,0,0.8)',
+                zIndex: 50,
+                width: 180,
+                boxShadow: '0 12px 35px rgba(0,0,0,0.9)',
               }}
             >
               {REGIONS.map((r) => (
@@ -125,12 +126,12 @@ export const DarkKeypadScreen: React.FC<DarkKeypadScreenProps> = ({ onContinue, 
                     alignItems: 'center',
                     gap: 8,
                     width: '100%',
-                    padding: '8px 10px',
-                    background: r.code === region.code ? 'rgba(255,255,255,0.1)' : 'transparent',
+                    padding: '8px 12px',
+                    background: r.code === region.code ? 'rgba(255,255,255,0.12)' : 'transparent',
                     border: 'none',
                     color: '#ffffff',
                     fontSize: 12,
-                    borderRadius: 8,
+                    borderRadius: 10,
                     cursor: 'pointer',
                     textAlign: 'left',
                   }}
@@ -148,11 +149,11 @@ export const DarkKeypadScreen: React.FC<DarkKeypadScreenProps> = ({ onContinue, 
         </div>
       </div>
 
-      {/* Giant Crisp Balance Typography (from Image 6 & 10!) */}
-      <div style={{ textAlign: 'center', padding: '10px 0 6px' }}>
+      {/* Giant Crisp Balance Typography (from Image 6 & 10) */}
+      <div style={{ textAlign: 'center', padding: '12px 0 8px' }}>
         <div
           style={{
-            fontSize: inputVal.length > 6 ? 44 : 58,
+            fontSize: inputVal.length > 6 ? 42 : 56,
             fontWeight: 800,
             letterSpacing: '-0.03em',
             color: '#ffffff',
@@ -177,8 +178,8 @@ export const DarkKeypadScreen: React.FC<DarkKeypadScreenProps> = ({ onContinue, 
         </div>
       </div>
 
-      {/* Quick Pills: MAX & USD ⇋ (from Image 6!) */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 8, margin: '14px 0 16px' }}>
+      {/* Quick Pills: MAX & USD ⇋ (from Image 6 & 10) */}
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 8, margin: '8px 0 14px' }}>
         <button
           type="button"
           onClick={handleUseMax}
@@ -186,7 +187,7 @@ export const DarkKeypadScreen: React.FC<DarkKeypadScreenProps> = ({ onContinue, 
             background: 'rgba(255, 255, 255, 0.08)',
             border: 'none',
             borderRadius: 18,
-            padding: '6px 16px',
+            padding: '6px 18px',
             color: '#ffffff',
             fontSize: 12,
             fontWeight: 700,
@@ -202,7 +203,7 @@ export const DarkKeypadScreen: React.FC<DarkKeypadScreenProps> = ({ onContinue, 
             background: 'rgba(255, 255, 255, 0.08)',
             border: 'none',
             borderRadius: 18,
-            padding: '6px 16px',
+            padding: '6px 18px',
             color: '#ffffff',
             fontSize: 12,
             fontWeight: 700,
@@ -217,17 +218,17 @@ export const DarkKeypadScreen: React.FC<DarkKeypadScreenProps> = ({ onContinue, 
         </button>
       </div>
 
-      {/* Active Asset Card (from Image 6 & 9!) */}
+      {/* Active Asset Card (from Image 6 & 9) */}
       <div
         style={{
-          background: 'rgba(255, 255, 255, 0.06)',
+          background: 'rgba(255, 255, 255, 0.05)',
           border: '1px solid rgba(255, 255, 255, 0.08)',
-          borderRadius: 18,
+          borderRadius: 20,
           padding: '12px 16px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginBottom: 16,
+          marginBottom: 14,
           cursor: 'pointer',
         }}
         onClick={() => onFocus3D('square-coin')}
@@ -235,15 +236,15 @@ export const DarkKeypadScreen: React.FC<DarkKeypadScreenProps> = ({ onContinue, 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <div
             style={{
-              width: 38,
-              height: 38,
+              width: 40,
+              height: 40,
               borderRadius: '50%',
               background: 'radial-gradient(circle at 35% 30%, #f6de8c, #aa781c)',
               display: 'grid',
               placeItems: 'center',
               color: '#1a1405',
               fontWeight: 900,
-              fontSize: 14,
+              fontSize: 15,
             }}
           >
             P
@@ -253,7 +254,7 @@ export const DarkKeypadScreen: React.FC<DarkKeypadScreenProps> = ({ onContinue, 
               {selectedCurrency.name}
             </div>
             <div style={{ fontSize: 12, color: 'rgba(255, 255, 255, 0.45)' }}>
-              {selectedCurrency.code} · Square-Bore
+              {selectedCurrency.code} · Pierced Specie
             </div>
           </div>
         </div>
@@ -262,71 +263,37 @@ export const DarkKeypadScreen: React.FC<DarkKeypadScreenProps> = ({ onContinue, 
           <div style={{ fontSize: 14, fontWeight: 700, color: '#ffffff' }}>
             {selectedCurrency.balance.toLocaleString()} PXC
           </div>
-          <div style={{ fontSize: 11, color: 'var(--gold-bright, #f1c40f)' }}>
-            Tap to View 3D Specie
+          <div style={{ fontSize: 11, color: '#f1c40f', fontWeight: 600 }}>
+            Inspect 3D Specie
           </div>
         </div>
       </div>
 
-      {/* 3×4 Numeric Keypad with Circular Touch Feedback (from Image 6 & 10!) */}
+      {/* Circular Touch Keypad Grid (from Image 10: videoframe_1324.png!) */}
       <div
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(3, 1fr)',
           gap: 12,
-          padding: '4px 6px 18px',
-          flex: 1,
+          padding: '4px 6px 14px',
         }}
       >
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map((k) => (
           <button
             key={k}
             type="button"
-            className="keypad-touch-btn"
+            className="round-keypad-btn"
             onClick={() => handleKeyTap(k)}
-            style={{
-              height: 52,
-              borderRadius: 16,
-              background: 'rgba(255, 255, 255, 0.04)',
-              border: 'none',
-              color: '#ffffff',
-              fontSize: 22,
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'all 0.12s ease',
-            }}
-            onMouseDown={(e) => {
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.18)';
-              e.currentTarget.style.transform = 'scale(0.95)';
-            }}
-            onMouseUp={(e) => {
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)';
-              e.currentTarget.style.transform = 'none';
-            }}
           >
-            {k === '⌫' ? <Delete size={20} /> : k}
+            {k === '⌫' ? <Delete size={22} /> : k}
           </button>
         ))}
       </div>
 
-      {/* Large Rounded White Pill Action Button: Continue (from Image 6 & 10!) */}
+      {/* Large White Pill Action Button: Continue (from Image 6 & 10) */}
       <button
         type="button"
-        style={{
-          width: '100%',
-          height: 50,
-          borderRadius: 25,
-          fontSize: 16,
-          fontWeight: 800,
-          background: '#ffffff',
-          color: '#000000',
-          border: 'none',
-          cursor: 'pointer',
-          boxShadow: '0 4px 20px rgba(255, 255, 255, 0.2)',
-        }}
+        className="continue-pill-btn"
         onClick={() => onContinue(inputVal, fiatDisplay, selectedCurrency)}
       >
         Continue

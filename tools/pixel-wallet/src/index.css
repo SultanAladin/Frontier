@@ -22,22 +22,22 @@ button {
   outline: none;
 }
 
-/* Nav mode button */
+/* Nav mode tab button */
 .nav-mode-btn {
   flex: 1;
   background: transparent;
   border: none;
   border-radius: 12px;
   color: rgba(255, 255, 255, 0.5);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
-  padding: 7px 0;
+  padding: 8px 0;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .nav-mode-btn.active {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
 }
 
@@ -49,7 +49,7 @@ button {
   color: rgba(255, 255, 255, 0.6);
   font-size: 11.5px;
   font-weight: 700;
-  padding: 5px 12px;
+  padding: 6px 14px;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.15s ease;
@@ -62,14 +62,14 @@ button {
 
 /* Sub-toggle pill */
 .pill-subtab {
-  background: rgba(10, 11, 14, 0.85);
+  background: rgba(10, 11, 14, 0.88);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 20px;
   color: rgba(255, 255, 255, 0.6);
   font-size: 11px;
   font-weight: 700;
-  padding: 5px 12px;
+  padding: 5px 14px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -80,9 +80,81 @@ button {
   border-color: #f5c542;
 }
 
+/* Camera angle view buttons */
+.camera-view-btn {
+  background: rgba(12, 14, 18, 0.88);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.camera-view-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+/* Round Circular Keypad Buttons (from Image 10: videoframe_1324.png) */
+.round-keypad-btn {
+  height: 56px;
+  width: 100%;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.05);
+  border: none;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.12s ease;
+}
+
+.round-keypad-btn:active {
+  background: rgba(255, 255, 255, 0.22);
+  transform: scale(0.94);
+}
+
+/* Large Continue Pill Button (from Image 6 & 10) */
+.continue-pill-btn {
+  width: 100%;
+  height: 52px;
+  border-radius: 26px;
+  font-size: 16px;
+  font-weight: 800;
+  background: #ffffff;
+  color: #000000;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 24px rgba(255, 255, 255, 0.25);
+  transition: all 0.15s ease;
+}
+
+.continue-pill-btn:active {
+  transform: scale(0.98);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+
 /* Modal Animations */
 .modal-backdrop {
-  animation: fadeIn 0.2s ease-out;
+  animation: fadeIn 0.18s ease-out;
 }
 
 .modal-card {
@@ -95,22 +167,22 @@ button {
 }
 
 @keyframes slideUp {
-  from { transform: translateY(20px); opacity: 0; }
+  from { transform: translateY(22px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 
-/* Responsive collapse on narrow screens */
-@media (max-width: 860px) {
+/* Responsive layout */
+@media (max-width: 900px) {
   .app-container {
     flex-direction: column;
   }
   .left-financial-column {
     max-width: 100% !important;
-    height: 60% !important;
+    height: 58% !important;
     border-right: none !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   }
   .right-3d-column {
-    height: 40% !important;
+    height: 42% !important;
   }
 }
