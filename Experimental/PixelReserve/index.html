@@ -5460,7 +5460,8 @@ async function mountHome3DIfNeeded(slotEl,item){
       homeStage.setBarMode(true);
     }
     requestAnimationFrame(()=>{if(token===homeMountToken&&homeStage)window.dispatchEvent(new Event("resize"));});
-  }catch{
+  }catch(err){
+    console.error("Home 3D mount failed:",err);
     host.innerHTML=`<div class="assets-stage-fallback"><small>WebGL unavailable</small></div>`;
   }
 }
@@ -6143,7 +6144,8 @@ function showVault(tab=vaultTab){
       vaultStage=mod.mountReserveVaultScene(host,tab,payload);
       if($("vault3dReset"))$("vault3dReset").onclick=()=>vaultStage&&vaultStage.resetView();
       requestAnimationFrame(()=>{if(vToken===vaultMountToken&&vaultStage)window.dispatchEvent(new Event("resize"));});
-    }catch{
+    }catch(err){
+      console.error("Vault 3D mount failed:",err);
       host.innerHTML=`<div class="assets-stage-fallback"><small>WebGL unavailable</small></div>`;
     }
   })();
@@ -8957,7 +8959,7 @@ let assetVerticalGold=false;
 
 async function ensureReserveModule(){
   if(reserveModule)return reserveModule;
-  reserveModule=await import("./assets3d/reserve-stage.js?v=12");
+  reserveModule=await import("./assets3d/reserve-stage.js?v=13");
   return reserveModule;
 }
 
