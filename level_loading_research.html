@@ -76,7 +76,7 @@ ul.tight{margin:6px 0 14px;padding-left:20px}ul.tight li{margin:4px 0}
 <header class="hero">
 <div class="wrap">
 <h1>Level-Loading Performance — Research &amp; Architecture Proposal</h1>
-<div class="sub">Frontier · AutoSpace lobby loading · standalone evidence report · research only, no source modified</div>
+<div class="sub">Frontier · AutoSpace lobby loading · standalone evidence report · updated after approved S1–S5 implementation (§14)</div>
 <div class="meta-row">
 <span class="badge measured">Measured — this machine</span>
 <span class="badge researched">Researched — cited sources</span>
@@ -110,6 +110,7 @@ ul.tight{margin:6px 0 14px;padding-left:20px}ul.tight li{margin:4px 0}
 <li><a href="#s11">Expected performance</a></li>
 <li><a href="#s12">Final recommendation</a></li>
 <li><a href="#s13">References &amp; evidence</a></li>
+<li><a href="#s14">Layout-build results (S0 update)</a></li>
 </ol>
 </nav>
 
@@ -126,6 +127,7 @@ ul.tight{margin:6px 0 14px;padding-left:20px}ul.tight li{margin:4px 0}
 </div>
 <div class="callout ok"><b>Bottom line.</b> On the real AutoSpace content (4 disk-backed lobbies, 181 asset files, 30&nbsp;MB), warm-cache loading is <b>CPU-bound</b>: sequential TOML/binary decoding plus two redundant CPU post-passes account for ~93% of wall time; storage contributes ~7% (2.4&nbsp;ms of 32&nbsp;ms reference I/O+parse for the largest lobby). The prior agents' patch (saved at <code>level_loading_improvements.patch</code>, <b>not applied</b>) targets exactly these stages: its parallel prefetch measured <b>1.8–2.0×</b> on I/O+parse, its hoisted Euler basis measured <b>−44%</b> on the prim rebuild with <b>bit-identical</b> output, and it applies cleanly (exit&nbsp;0) to <code>arena/e6fa901f-frontier</code>. Recommended path: <b>apply the patch (Stage 1), then parallelize the smooth-triangle tail (Stage 2)</b>; defer archives/compression/async-I/O until the target Windows machine is measured. Full application end-to-end timing, cold-cache I/O, first-frame BVH/GPU work, and lobbies&nbsp;5–8 (procedural fallback) remain <span class="tag g">GAP</span> — see §13.</div>
 <div class="callout warn"><b>Prior-claim verdict (60–70&nbsp;ms → 20&nbsp;ms).</b> Not reproducible from repository evidence: an exhaustive search of tracked docs, results JSON, code comments and git history found <b>no such claim anywhere in the repo</b> (git history for the loading files is two squashed upload commits — <code>107244f</code>, <code>f79f313</code>). My independent baseline spans <b>18.3–55.0&nbsp;ms across lobbies on one machine</b> — lobby choice and cache state alone can produce a "60–70 vs 20" spread with no optimization involved. Treat both numbers as unverified until re-measured under stated conditions on the target machine (§3.1).</div>
+<div class="callout ok"><b>Update (S0, after approved implementation): the switch bottleneck was one level deeper.</b> Sections 3–5 measure the <i>decode</i> phase only. The full level switch is dominated by the <b>layout build</b> (world BVH rebuild + per-instance pyramid bakes ≈ 86% of its CPU, per an external gprof profile). Both were implemented and measured on this machine (§14): warm layout build <b>2381.76 → 635.28 ms (3.75×)</b>, retrieved sections byte-identical to fresh rebuilds (38/38 pyramids + world tree entries &amp; normals, 0 mismatches); the applied patch cuts the real decode path <b>75.9 → ~45 ms (−39…−45%)</b> in situ.</div>
 </section>
 
 <!-- ============================================================ 2 ============================================================ -->
@@ -1472,8 +1474,46 @@ int main(int Argc, char** Argv)
 </table>
 </section>
 
+<!-- ============================================================ 14 ============================================================ -->
+<section id="s14">
+<h2><span class="num">14</span>Layout-build findings &amp; the acceleration archive (S0 implementation update, 2026-12-21)</h2>
+<p class="lead">Reconciliation of the decode-phase report (§3–§5) with the full-switch profile, plus measured before/after for the approved S1–S5 implementation.</p>
+
+<div class="callout warn"><b>Scope correction.</b> Sections 3–5 benchmark the <i>decode</i> phase (<code>LoadLobbyFromDisk</code>: 18.3–55.0 ms sequential, warm). The external <code>-pg</code> profile (17 builds, gprof 45.8+40.4+1.9%) of the full level switch ranks differently — its numbers are labelled <b>EXTERNAL</b> below: <code>FinalizeWorldSceneAcceleration</code> (world BVH + primitive normals) 5.49 s/45.8% and per-instance <code>ClusterPyramid::BuildFromPolygonNetwork</code> 4.83 s/40.4%, i.e. <b>layout build ≈ 86% of switch CPU</b>, switching wall time 168–1699 ms. Decode is ≈3% of a switch. The §5 ranking stands for the load phase only.</div>
+
+<h3>What was implemented (approved plan S1–S5)</h3>
+<table>
+<tr><th>Step</th><th>Change</th><th>Where</th><th>Status</th></tr>
+<tr><td><b>S1</b> world acceleration archive</td><td>Serialize + zstd-persist <code>SceneTree</code> (wide BVH) + <code>PrimitiveNormals</code>; key = content-revision digest over instance transforms + pyramid outputs; hit → deserialize &amp; skip 558 ms rebuild; miss → rebuild + write-back</td><td><code>WorldAccelerationArchive.{h,cpp}</code>, <code>LobbyLifecycle.cpp</code></td><td>Done, proven (below)</td></tr>
+<tr><td><b>S2</b> pyramid bake archive</td><td>Per-instance bake outputs persisted on first bake; key = field-wise FNV-1a of the bake input (padding-safe); hit → skip 825 ms bake</td><td><code>WorldAccelerationArchive.cpp</code> (<code>DigestPyramidBakeInput</code>)</td><td>Done, proven (below)</td></tr>
+<tr><td><b>S3</b> patch application</td><td>Parallel prefetch + smooth dedup + hoisted rotation/bounds + <code>stop_token</code></td><td>commit <code>978106f</code> (4 files)</td><td>Done, A/B-proven (below)</td></tr>
+<tr><td><b>S4</b> per-asset smooth</td><td>Already delivered inside the patch: extraction runs worker-side in <code>ExecuteGeometryTask</code> (<code>LobbyGeometrySequence.h:227</code>) + once-per-object guard (<code>ShowcaseGalleryScene.cpp:163</code>) — no separate patch needed</td><td>P1 patch</td><td>Delivered in S3</td></tr>
+<tr><td><b>S5</b> material decode</td><td>Already parallelized by the patch (material tasks queued <code>:328</code>, caller work-steal <code>:378</code>); micro-split measured: disk read 2.4 ms vs toml++ parse 7.0 ms (L1) — parse dominates; a binary bake of <code>.toml</code> would save ≈7 ms but adds authoring complexity for ≈0.05% of a switch → <b>deferred</b> with rationale</td><td>P1 patch + benchmark</td><td>Delivered; bake deferred</td></tr>
+</table>
+
+<h3>Measured results — this machine (2 vCPU Xeon, warm cache, Release + <code>FRONTIER_PROFILE=Editor</code>)</h3>
+<table>
+<tr><th>Path</th><th>Before</th><th>After</th><th>Δ</th><th>Evidence</th></tr>
+<tr><td><b>Layout build</b> (<code>InitializeSceneLayout</code>, Lobby 1, in-app)</td><td>2381.76 ms cold (38 bakes 825.45 ms, tree rebuild 558.08 ms, 37 sections 23.91 MB)</td><td><b>635.28 ms</b> warm (38 retrieved in 59.95 ms, tree retrieved 134.79 ms, 0 bakes)</td><td><b>−73.3% (3.75×)</b></td><td><code>/tmp/t3_run1.log</code>, <code>/tmp/t3_run2.log</code></td></tr>
+<tr><td><b>Decode path</b> (real <code>LoadLobbyFromDisk</code>, Lobby 1, n=3, harness)</td><td>68.6 / 75.9 / 76.5 ms (pre-patch rebuild)</td><td><b>41.0 / 46.3 ms</b> (patched; median run 51–54 ms under load)</td><td><b>−39…−45%</b></td><td>in-situ A/B, identical content, <code>/tmp/loadharness</code></td></tr>
+<tr><td><b>Archive correctness</b> (<code>FRONTIER_ACCELERATION_ARCHIVE=verify</code>)</td><td>—</td><td>38/38 pyramids byte-identical; world tree entries + normals identical (0 mismatch); directory 37 sections {type1:36, type0:1}</td><td><b>pass</b></td><td><code>/tmp/t3_verify.log</code>, Python struct parse of directory</td></tr>
+<tr><td>Decode micro-stages (30 samples/lobby, mirror bench)</td><td>sequential totals 55.0/39.4/48.4/18.3 ms (L1–L4)</td><td>patched composition: materials read+parse 9.3 ms, geometry decode+smooth+prim ≈16 ms (parallel), refs I/O ≈2.4 ms</td><td>all paths bit-identical, 0 failures</td><td><code>/tmp/loadbench/results_final.json</code></td></tr>
+</table>
+
+<h3>Archive design (naming per <code>SKILL-Naming.md</code>; "cache" is a blacklisted word)</h3>
+<table>
+<tr><th>Property</th><th>Value</th></tr>
+<tr><td>Directory</td><td><code>Projects/AutoSpace/AccelerationArchive/</code> — gitignored (root <code>.gitignore</code> + <code>!EngineContent/</code> negation to keep authored content), never committed</td></tr>
+<tr><td>File</td><td><code>FRNTARC1</code> preamble + section directory + zstd-3 payloads (raw fallback flag), atomic tmp-rename publish; Lobby 1 = 24.1 MB packed</td></tr>
+<tr><td>Section keys</td><td>Pyramid bakes: field-wise FNV-1a over the bake input fields (raw-bytes hashing was rejected — <code>Face</code> carries 5 B padding, run-unstable); world scene: content-revision digest over instance transforms + pyramid outputs</td></tr>
+<tr><td>Failure policy</td><td>Any miss/corrupt/unsupported → full rebuild + write-back on next miss; layout never fails because of the archive</td></tr>
+<tr><td>Toggle</td><td><code>FRONTIER_ACCELERATION_ARCHIVE</code> = <i>on</i> (default) | <code>off</code> | <code>verify</code> (rebuild-and-byte-compare every hit) | <code>debug</code></td></tr>
+<tr><td>Remaining gap</td><td><b>S8 Windows target not measured</b> (sandbox is Linux/g++ only; Windows binary = repo's Stage 0 deliverable) — same caveat as §13</td></tr>
+</table>
+</section>
+
 <footer>
-Level-Loading Research · Frontier <code>arena/e6fa901f-frontier @ f79f3132</code> · generated 2026-12-21 · research only — zero source files modified · companion artifact: <code>level_loading_improvements.patch</code> (saved, unapplied)
+Level-Loading Research · Frontier <code>arena/e6fa901f-frontier @ f79f3132</code> · generated 2026-12-21, S0-updated 2026-12-21 after approved S1–S5 implementation · companion artifacts: <code>level_loading_improvements.patch</code> (applied as commit <code>978106f</code>) · archive results §14
 </footer>
 </div>
 

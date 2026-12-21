@@ -25,14 +25,14 @@ phase; confirm compliance aloud before acting. These rules are set by the user; 
 
 ## Phase status
 
-**Current phase: Level-loading implementation S0–S5 — IN PROGRESS (approved 2026-12-21)**
+**Current phase: Level-loading implementation S0–S5 — COMPLETE (approved 2026-12-21, pushed to `arena/f00e340e-frontier`)**
 
 | Phase | Content | Status |
 |---|---|---|
 | 0 | Inspect repo, map engine vs. game, lock rules | 🟢 Delivered 2026-12-21 |
 | 1 | Web research + 5 competing plans + `/tmp` C++20 benchmarks | 🟢 Locked history; superseded by level-loading brief |
 | R | Research-only level-loading investigation + `level_loading_research.html` | 🟢 Delivered 2026-12-21 |
-| S0–S5 | Implementation plan approved via ask_user: S0 report update, S1 world-tree archive, S2 pyramid archive, S3 apply saved patch, S4 parallel smooth, S5 materials | 🟡 Approved — S1/S2/S3 done + verified; S0/S4/S5 pending |
+| S0–S5 | Implementation plan approved via ask_user: S0 report update, S1 world-tree archive, S2 pyramid archive, S3 apply saved patch, S4 parallel smooth, S5 materials | 🟢 **All done + verified**: S0 report §14; S1 warm layout **2381.76→635.28 ms (3.75×)**; S2 **38/38 byte-identical** (verify); S3 patch `978106f` in-situ A/B **75.9→~45 ms (−39…−45%)**; S4 delivered in patch (worker-side smooth `LobbyGeometrySequence.h:227`); S5 delivered in patch (parallel materials); `.toml` bake deferred (≈7 ms, authoring cost) |
 
 Approved decisions (2026-12-21, user answers):
 - **Scope `all`**: execute S0→S5 in order, reporting each step.
