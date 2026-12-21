@@ -5,6 +5,7 @@
 // .MaterialSpace, .GeometrySpace (with embedded signed LocalSignedDistanceVolume), and .PhotometrySpace files.
 
 #include "Source/Serialization/AutoSpaceSpaceResourceRepository.h"
+#include "Source/Serialization/LobbyGeometrySequence.h"
 
 #include "Engine/Codecs/GeometryCodec.h"
 #include "Engine/Codecs/MaterialCodec.h"
@@ -191,53 +192,6 @@ namespace
         }
     }
     return Net;
-}
-
-void PopulateLocalSmoothTrianglesFromPyramid(
-    const Frontier::SpatialAcceleration::ClusterPyramid&                  Pyramid,
-    std::vector<Frontier::GeometricRaster::CachedLocalSmoothTriangle>&    OutSmoothTris)
-{
-    using namespace Frontier::Mathematics;
-    using namespace Frontier::SpatialAcceleration;
-
-    OutSmoothTris.clear();
-    for (const auto& Cls : Pyramid.Clusters)
-    {
-        if (Cls.HierarchyLevel != 0u)
-        {
-            continue;
-        }
-        for (uint32_t TriOrd = 0u; TriOrd < Cls.TriangleCount; ++TriOrd)
-        {
-            const auto& Tri = Pyramid.Triangles[Cls.TriangleStartOffset + TriOrd];
-            const Axis3D P0 = Pyramid.Positions[Tri.VertexIndex0];
-            const Axis3D P1 = Pyramid.Positions[Tri.VertexIndex1];
-            const Axis3D P2 = Pyramid.Positions[Tri.VertexIndex2];
-            const Axis3D CrossN = EvaluateCross(P1 - P0, P2 - P0);
-            if (EvaluateLengthSquared(CrossN) <= 1.0e-12f)
-            {
-                continue;
-            }
-            const Axis3D FlatN = NormalizeAxis(CrossN, { 0.0f, 0.0f, 1.0f });
-            Frontier::GeometricRaster::CachedLocalSmoothTriangle Entry {};
-            Entry.Corner0 = P0;
-            Entry.Corner1 = P1;
-            Entry.Corner2 = P2;
-            Entry.Normal0 = (Tri.PackedNormal0 != 0u)
-                ? NormalizeAxis(UnpackClusterOctahedralUnitVector(Tri.PackedNormal0), FlatN)
-                : FlatN;
-            Entry.Normal1 = (Tri.PackedNormal1 != 0u)
-                ? NormalizeAxis(UnpackClusterOctahedralUnitVector(Tri.PackedNormal1), FlatN)
-                : FlatN;
-            Entry.Normal2 = (Tri.PackedNormal2 != 0u)
-                ? NormalizeAxis(UnpackClusterOctahedralUnitVector(Tri.PackedNormal2), FlatN)
-                : FlatN;
-            Entry.MaterialSlotOverride = (Tri.MaterialOrdinal != 0u)
-                ? static_cast<uint16_t>(Tri.MaterialOrdinal)
-                : static_cast<uint16_t>(0xFFFFu);
-            OutSmoothTris.push_back(Entry);
-        }
-    }
 }
 
 } // namespace
@@ -542,6 +496,22 @@ bool AutoSpaceSpaceResourceRepository::LoadLobbyFromDisk(
     LobbyArchiveSummary&                                 OutSummary,
     std::string&                                         OutDiagnostic)
 {
+    return LoadLobbyFromDisk(
+        ProjectRoot, LobbyId, ViewportWidthPx, ViewportHeightPx,
+        OutBundle, OutExtraCameras, OutSummary, OutDiagnostic, {});
+}
+
+bool AutoSpaceSpaceResourceRepository::LoadLobbyFromDisk(
+    const std::filesystem::path&                         ProjectRoot,
+    StudioLobbyId                                        LobbyId,
+    uint32_t                                             ViewportWidthPx,
+    uint32_t                                             ViewportHeightPx,
+    Frontier::GeometricRaster::ShowcaseWorldSceneBundle& OutBundle,
+    std::vector<LobbyLoadedCameraPreset>&                OutExtraCameras,
+    LobbyArchiveSummary&                                 OutSummary,
+    std::string&                                         OutDiagnostic,
+    std::stop_token                                      StopToken)
+{
     using namespace Frontier::Codecs;
     using namespace Frontier::GeometricRaster;
     using namespace Frontier::Mathematics;
@@ -564,6 +534,13 @@ bool AutoSpaceSpaceResourceRepository::LoadLobbyFromDisk(
         return false;
     }
 
+    if (StopToken.stop_requested())
+    {
+        OutDiagnostic = "Lobby load cancelled.";
+        return false;
+    }
+
+    LobbyGeometrySequence Prefetch(ProjectRoot, WorldDoc.MaterialPalettePaths, WorldDoc.GeometryPlacements, StopToken);
     OutBundle = {};
     OutSummary.WorldSpaceFilePath = WorldPath;
 
@@ -591,19 +568,14 @@ bool AutoSpaceSpaceResourceRepository::LoadLobbyFromDisk(
     // 1. Load MaterialPalette from .MaterialSpace files preserving exact slot ordinals 0..N-1
     //    (CompactMaterialRegister starts with slot 0 pre-populated, so slot 0 uses UpdateMaterialSlot!)
     std::unordered_map<std::string, uint16_t> SlotByRelPath;
+    SlotByRelPath.reserve(WorldDoc.MaterialPalettePaths.size());
     for (std::size_t MatIdx = 0u; MatIdx < WorldDoc.MaterialPalettePaths.size(); ++MatIdx)
     {
         const std::string& MatRelPath = WorldDoc.MaterialPalettePaths[MatIdx];
-        MaterialSpaceDocumentModel MatDoc {};
-        const std::filesystem::path DiskMatPath = ProjectRoot / MatRelPath;
-        if (!MaterialDecoder::DecodeFromFile(DiskMatPath, MatDoc, OutDiagnostic))
+        Frontier::MaterialSpace::SurfaceMaterial SurfaceMat {};
+        if (!Prefetch.ResolveMaterial(MatIdx, SurfaceMat, OutDiagnostic))
         {
             return false;
-        }
-        Frontier::MaterialSpace::SurfaceMaterial SurfaceMat = MatDoc.AuthoredMaterial;
-        if (SurfaceMat.MaterialName.empty())
-        {
-            SurfaceMat.MaterialName = MatDoc.MaterialTitle;
         }
         uint16_t Slot = 0u;
         if (MatIdx == 0u)
@@ -687,8 +659,11 @@ bool AutoSpaceSpaceResourceRepository::LoadLobbyFromDisk(
         ++OutSummary.MeasuredLuminairesCount;
     }
 
-    // 5. Load Geometry Placements from .GeometrySpace (deduplicating repeated asset loads in memory!)
+    // 5. Load Geometry Placements from .GeometrySpace (deduplicating repeated asset loads & smooth-triangle builds!)
     std::unordered_map<std::string, std::size_t> LoadedGeoIndexByRelPath;
+    std::unordered_map<std::size_t, std::size_t> FirstObjectIndexByAssetIndex;
+    LoadedGeoIndexByRelPath.reserve(WorldDoc.GeometryPlacements.size());
+    FirstObjectIndexByAssetIndex.reserve(WorldDoc.GeometryPlacements.size());
     OutBundle.DynamicGeometryAssets.reserve(WorldDoc.GeometryPlacements.size());
     OutBundle.Scene.ClusterInstances.reserve(WorldDoc.GeometryPlacements.size());
     OutBundle.Objects.reserve(WorldDoc.GeometryPlacements.size());
@@ -696,21 +671,25 @@ bool AutoSpaceSpaceResourceRepository::LoadLobbyFromDisk(
     for (const auto& Place : WorldDoc.GeometryPlacements)
     {
         std::size_t AssetIdx = 0u;
+        std::size_t FirstObjIdx = static_cast<std::size_t>(-1);
+        std::vector<CachedLocalSmoothTriangle> PrebuiltLocalTris {};
         auto GeoIt = LoadedGeoIndexByRelPath.find(Place.GeometrySpacePath);
         if (GeoIt != LoadedGeoIndexByRelPath.end())
         {
             AssetIdx = GeoIt->second;
+            auto FirstIt = FirstObjectIndexByAssetIndex.find(AssetIdx);
+            if (FirstIt != FirstObjectIndexByAssetIndex.end())
+            {
+                FirstObjIdx = FirstIt->second;
+            }
         }
         else
         {
-            GeometrySpaceDocument GeoDoc {};
-            if (!GeometryDecoder::DecodeFromFile(ProjectRoot / Place.GeometrySpacePath, GeoDoc, OutDiagnostic))
+            std::unique_ptr<ShowcaseGeometryAsset> DynAsset {};
+            if (!Prefetch.ResolveGeometry(Place.GeometrySpacePath, DynAsset, PrebuiltLocalTris, OutDiagnostic))
             {
                 return false;
             }
-            auto DynAsset = std::make_unique<ShowcaseGeometryAsset>();
-            DynAsset->Network  = std::move(GeoDoc.Network);
-            DynAsset->Pyramid  = std::move(GeoDoc.ClusterHierarchy);
             AssetIdx = OutBundle.DynamicGeometryAssets.size();
             OutBundle.DynamicGeometryAssets.push_back(std::move(DynAsset));
             LoadedGeoIndexByRelPath.emplace(Place.GeometrySpacePath, AssetIdx);
@@ -764,9 +743,23 @@ bool AutoSpaceSpaceResourceRepository::LoadLobbyFromDisk(
         AssetEntry.GlassShell           = Place.GlassShell;
         AssetEntry.SphericalPrimitive   = Place.SphericalPrimitive;
         AssetEntry.MaterialTitle        = OutBundle.Scene.MaterialRegister.InspectAuthoredMaterial(MatSlot).MaterialName;
-        PopulateLocalSmoothTrianglesFromPyramid(Asset.Pyramid, AssetEntry.LocalSmoothTriangles);
+        if (FirstObjIdx != static_cast<std::size_t>(-1))
+        {
+            AssetEntry.LocalSmoothTriangles = OutBundle.Objects[FirstObjIdx].LocalSmoothTriangles;
+        }
+        else
+        {
+            AssetEntry.LocalSmoothTriangles = std::move(PrebuiltLocalTris);
+            FirstObjectIndexByAssetIndex.emplace(AssetIdx, OutBundle.Objects.size());
+        }
         OutBundle.Objects.push_back(std::move(AssetEntry));
         ++OutSummary.PlacementEntriesCount;
+    }
+
+    if (StopToken.stop_requested())
+    {
+        OutDiagnostic = "Lobby load cancelled.";
+        return false;
     }
 
     // 6. Rebuild CPU ray/shadow scene bounds & camera presets

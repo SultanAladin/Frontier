@@ -2035,6 +2035,8 @@ void RebuildShowcaseSceneAcceleration(ShowcaseWorldSceneBundle& InOutBundle)
     WorldPrims.reserve(std::max<std::size_t>(12u, TotalTriangleCount));
     WorldNormals.reserve(std::max<std::size_t>(12u, TotalTriangleCount));
 
+    Mathematics::Axis3D WorldMin {  1.0e30f,  1.0e30f,  1.0e30f };
+    Mathematics::Axis3D WorldMax { -1.0e30f, -1.0e30f, -1.0e30f };
     uint32_t PrimCounter = 0u;
     for (ShowcaseWorldAssetEntry& Obj : InOutBundle.Objects)
     {
@@ -2057,6 +2059,16 @@ void RebuildShowcaseSceneAcceleration(ShowcaseWorldSceneBundle& InOutBundle)
         const bool HasRot = (std::fabs(EulerDeg.X) > 1.0e-5f) ||
                             (std::fabs(EulerDeg.Y) > 1.0e-5f) ||
                             (std::fabs(EulerDeg.Z) > 1.0e-5f);
+        // Hoist the 3x3 Euler ZYX basis once per object instead of recomputing sin/cos 6 times per triangle.
+        Mathematics::Axis3D RotAxisX {}, RotAxisY {}, RotAxisZ {};
+        if (HasRot)
+        {
+            Mathematics::EvaluateEulerZyxBasisDegrees(EulerDeg, RotAxisX, RotAxisY, RotAxisZ);
+        }
+        const auto RotateWithBasis = [&](const Mathematics::Axis3D& V) noexcept -> Mathematics::Axis3D {
+            return HasRot ? (RotAxisX * V.X + RotAxisY * V.Y + RotAxisZ * V.Z) : V;
+        };
+
         const auto     Center = Obj.CenterWorld;
         const uint16_t Mat    = Obj.MaterialSlot;
 
@@ -2066,9 +2078,9 @@ void RebuildShowcaseSceneAcceleration(ShowcaseWorldSceneBundle& InOutBundle)
             const Mathematics::Axis3D L1 = Mathematics::HadamardMultiply(LocalTri.Corner1, Scale3);
             const Mathematics::Axis3D L2 = Mathematics::HadamardMultiply(LocalTri.Corner2, Scale3);
 
-            const Mathematics::Axis3D W0 = Center + (HasRot ? Mathematics::RotateVectorByEulerZyxDegrees(L0, EulerDeg) : L0);
-            const Mathematics::Axis3D W1 = Center + (HasRot ? Mathematics::RotateVectorByEulerZyxDegrees(L1, EulerDeg) : L1);
-            const Mathematics::Axis3D W2 = Center + (HasRot ? Mathematics::RotateVectorByEulerZyxDegrees(L2, EulerDeg) : L2);
+            const Mathematics::Axis3D W0 = Center + RotateWithBasis(L0);
+            const Mathematics::Axis3D W1 = Center + RotateWithBasis(L1);
+            const Mathematics::Axis3D W2 = Center + RotateWithBasis(L2);
 
             SpatialAcceleration::RayTrianglePrimitive Prim {};
             Prim.Corner0          = W0;
@@ -2082,10 +2094,20 @@ void RebuildShowcaseSceneAcceleration(ShowcaseWorldSceneBundle& InOutBundle)
             Prim.PrimitiveOrdinal = PrimCounter;
             WorldPrims.push_back(Prim);
 
+            // Track exact RootBoundsMin/RootBoundsMax in the same pass (using the reconstructed edges).
+            const Mathematics::Axis3D V1 = Prim.Corner0 + Prim.Edge01;
+            const Mathematics::Axis3D V2 = Prim.Corner0 + Prim.Edge02;
+            WorldMin.X = std::min({ WorldMin.X, W0.X, V1.X, V2.X });
+            WorldMin.Y = std::min({ WorldMin.Y, W0.Y, V1.Y, V2.Y });
+            WorldMin.Z = std::min({ WorldMin.Z, W0.Z, V1.Z, V2.Z });
+            WorldMax.X = std::max({ WorldMax.X, W0.X, V1.X, V2.X });
+            WorldMax.Y = std::max({ WorldMax.Y, W0.Y, V1.Y, V2.Y });
+            WorldMax.Z = std::max({ WorldMax.Z, W0.Z, V1.Z, V2.Z });
+
             SpatialAcceleration::TriangleSmoothNormals Smooth {};
-            Smooth.Normal0 = HasRot ? Mathematics::RotateVectorByEulerZyxDegrees(LocalTri.Normal0, EulerDeg) : LocalTri.Normal0;
-            Smooth.Normal1 = HasRot ? Mathematics::RotateVectorByEulerZyxDegrees(LocalTri.Normal1, EulerDeg) : LocalTri.Normal1;
-            Smooth.Normal2 = HasRot ? Mathematics::RotateVectorByEulerZyxDegrees(LocalTri.Normal2, EulerDeg) : LocalTri.Normal2;
+            Smooth.Normal0 = RotateWithBasis(LocalTri.Normal0);
+            Smooth.Normal1 = RotateWithBasis(LocalTri.Normal1);
+            Smooth.Normal2 = RotateWithBasis(LocalTri.Normal2);
             WorldNormals.push_back(Smooth);
 
             ++PrimCounter;
@@ -2101,22 +2123,8 @@ void RebuildShowcaseSceneAcceleration(ShowcaseWorldSceneBundle& InOutBundle)
     }
     else
     {
-        // Populate exact RootBoundsMin/RootBoundsMax + Primitives for Vulkan cascade framing in O(N) (< 0.4 ms),
+        // Populate exact RootBoundsMin/RootBoundsMax + Primitives for Vulkan cascade framing in one O(N) pass,
         // deferring monolithic CPU BVH4/CompressedWideNetwork construction until TieredWorldRenderSequence::PrepareWorldScene!
-        Mathematics::Axis3D WorldMin {  1.0e30f,  1.0e30f,  1.0e30f };
-        Mathematics::Axis3D WorldMax { -1.0e30f, -1.0e30f, -1.0e30f };
-        for (const auto& P : WorldPrims)
-        {
-            const Mathematics::Axis3D V0 = P.Corner0;
-            const Mathematics::Axis3D V1 = P.Corner0 + P.Edge01;
-            const Mathematics::Axis3D V2 = P.Corner0 + P.Edge02;
-            WorldMin.X = std::min({ WorldMin.X, V0.X, V1.X, V2.X });
-            WorldMin.Y = std::min({ WorldMin.Y, V0.Y, V1.Y, V2.Y });
-            WorldMin.Z = std::min({ WorldMin.Z, V0.Z, V1.Z, V2.Z });
-            WorldMax.X = std::max({ WorldMax.X, V0.X, V1.X, V2.X });
-            WorldMax.Y = std::max({ WorldMax.Y, V0.Y, V1.Y, V2.Y });
-            WorldMax.Z = std::max({ WorldMax.Z, V0.Z, V1.Z, V2.Z });
-        }
         InOutBundle.Scene.SceneTree.Reset();
         InOutBundle.Scene.SceneTree.Primitives       = std::move(WorldPrims);
         InOutBundle.Scene.SceneTree.PrimitiveNormals = std::move(WorldNormals);

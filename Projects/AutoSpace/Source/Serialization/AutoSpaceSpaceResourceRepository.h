@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <stop_token>
 #include <string>
 #include <vector>
 
@@ -59,6 +60,17 @@ public:
         std::vector<LobbyLoadedCameraPreset>&               OutExtraCameras,
         LobbyArchiveSummary&                                OutSummary,
         std::string&                                        OutDiagnostic);
+
+    [[nodiscard]] static bool LoadLobbyFromDisk(
+        const std::filesystem::path&                        ProjectRoot,
+        StudioLobbyId                                       LobbyId,
+        uint32_t                                            ViewportWidthPx,
+        uint32_t                                            ViewportHeightPx,
+        Frontier::GeometricRaster::ShowcaseWorldSceneBundle& OutBundle,
+        std::vector<LobbyLoadedCameraPreset>&               OutExtraCameras,
+        LobbyArchiveSummary&                                OutSummary,
+        std::string&                                        OutDiagnostic,
+        std::stop_token                                     StopToken);
 };
 
 } // namespace AutoSpace
