@@ -31,6 +31,7 @@
 #include "Source/Geometry/WorkspaceProceduralSurface.h"
 #include "Source/Levels/WorkspaceLobbyWorldBuilder.h"
 #include "Source/Policies/LobbyPolicy.h"
+#include "Source/Serialization/WorldAccelerationArchive.h"
 
 #if FRONTIER_PROFILE_EDITOR
 #include "Engine/Components/Panes/OutlinerPanel.h"
@@ -217,6 +218,13 @@ private:
     void ClearLobbyObjects() noexcept;
     void FinalizeWorldSceneAcceleration();
 
+    // Machine-local archive path for the active lobby (Projects/AutoSpace/AccelerationArchive/).
+    [[nodiscard]] std::filesystem::path ResolveWorldAccelerationArchivePath() const;
+
+    // Digest over the exact primitive derivation FinalizeWorldSceneAcceleration performs —
+    // bump ArchiveWorldRevisionDomain when the flatten (translation/scale/pyramid fields) changes.
+    [[nodiscard]] uint64_t ComputeWorldSceneRevision() const;
+
     void SyncOutlinerEntryMetadata(
         Frontier::World::InstanceToken Token,
         std::string_view               Subtitle,
@@ -242,6 +250,17 @@ private:
     Frontier::World::WorldSceneSyncAdapter                                SceneSyncBridge        {};
     Frontier::GeometricRaster::WorldSceneSpecification                   WorldScene             {};
     std::vector<std::unique_ptr<LobbyGeometryAsset>>                     GeometryAssets         {};
+
+    // Machine-local acceleration archive (gitignored Projects/AutoSpace/AccelerationArchive/):
+    // retrieved sections replace rebuilds; registered sections are written once per rebuild.
+    std::filesystem::path                                                RepositoryRootPath      {};
+    std::unique_ptr<WorldAccelerationArchive>                            LobbyAccelerationArchive {};
+
+    // Per-InitializeSceneLayout pyramid retrieval/bake telemetry (reset at layout start, reported at end).
+    uint32_t                                                             PyramidRetrieveCount    = 0u;
+    uint32_t                                                             PyramidBakeCount        = 0u;
+    double                                                               PyramidRetrieveMillis   = 0.0;
+    double                                                               PyramidBakeMillis       = 0.0;
     std::vector<Frontier::World::CategoryInstanceHandle>                 ManagedCategoryHandles {};
     std::vector<Frontier::World::InstanceToken>                          FolderTokens           {};
     std::vector<StudioCameraPresetView>                                  CameraPresets          {};

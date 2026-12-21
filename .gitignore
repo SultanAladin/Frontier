@@ -49,3 +49,9 @@ _AgentScratch/
 *.lib
 /google_drive/
 **/Saved/
+
+# Machine-local derived acceleration archives (rebuilt from content on demand; never repository content).
+Projects/AutoSpace/AccelerationArchive/
+
+# Staged photometry suite (loader-expected path; sourced from Experimental/SurfelGiStudio/Assets/Photometry).
+!EngineContent/Photometry/

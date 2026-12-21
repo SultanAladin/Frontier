@@ -17,6 +17,7 @@ add_library(AutoSpaceProject STATIC
     Source/Levels/Lobby7WarehouseCornerCoveLevel.cpp
     Source/Levels/Lobby8UnderwaterReefLevel.cpp
     Source/Cockpit/VehicleCockpitInstrumentation.cpp
+    Source/Serialization/WorldAccelerationArchive.cpp
     Source/Gameplay/LobbyLifecycle.cpp
     Source/Gameplay/AutoSpaceLifecycle.cpp
 )
@@ -33,6 +34,10 @@ target_include_directories(AutoSpaceProject PUBLIC
 target_link_libraries(AutoSpaceProject PUBLIC
     FrontierEngine
     FrontierCompileSettings
+)
+# <zstd.h> + ZSTD_compress for WorldAccelerationArchive payloads (FrontierEngine links zstd PRIVATE).
+target_link_libraries(AutoSpaceProject PRIVATE
+    FrontierZstdDecompress
 )
 target_compile_definitions(AutoSpaceProject PUBLIC
     AUTOSPACE_PROJECT_ROOT_DIR="${CMAKE_CURRENT_SOURCE_DIR}"

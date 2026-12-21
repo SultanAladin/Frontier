@@ -16,7 +16,10 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
+#include <cstring>
+#include <iostream>
 #include <utility>
 
 namespace AutoSpace
@@ -197,6 +200,12 @@ bool LobbyLifecycle::InitializeSceneLayout(
 {
     ActivePolicy = Policy;
     LobbyPolicyEngine::ClampToSafeBounds(ActivePolicy);
+    RepositoryRootPath = RepoRoot;
+    PyramidRetrieveCount  = 0u;
+    PyramidBakeCount      = 0u;
+    PyramidRetrieveMillis = 0.0;
+    PyramidBakeMillis     = 0.0;
+    const auto LayoutStart = std::chrono::steady_clock::now();
 
     if (!EnsureSharedAssetsLoaded(RepoRoot, OutDiagnostic))
     {
@@ -204,6 +213,10 @@ bool LobbyLifecycle::InitializeSceneLayout(
     }
 
     ClearLobbyObjects();
+
+    // Open the machine-local acceleration archive for this lobby: retrieved sections replace the
+    // pyramid bakes and world-tree build below; any miss rebuilds and is registered for writing.
+    LobbyAccelerationArchive = WorldAccelerationArchive::Open(ResolveWorldAccelerationArchivePath());
 
 #if FRONTIER_PROFILE_EDITOR
     if (BoundOutliner != nullptr)
@@ -282,6 +295,14 @@ bool LobbyLifecycle::InitializeSceneLayout(
     (void)SceneSyncBridge.FlushRebuiltTransformsToScene(WorldRegister, WorldScene);
     FinalizeWorldSceneAcceleration();
 
+    // Persist every section that had to be rebuilt this pass (pyramids + world tree); retrieved-only
+    // rebuilds leave the file untouched.
+    if (LobbyAccelerationArchive != nullptr)
+    {
+        (void)LobbyAccelerationArchive->WriteAuthoredSections();
+        LobbyAccelerationArchive.reset();
+    }
+
     HeroCurrentPositionZUp     = HeroVehicleSpawnZUp;
     HeroCurrentEulerZUpDegrees = HeroVehicleSpawnEulerZUp;
     HeroCurrentYawZUpDegrees   = HeroVehicleSpawnEulerZUp.Z;
@@ -295,6 +316,13 @@ bool LobbyLifecycle::InitializeSceneLayout(
             TickSimulation(1.0 / 60.0);
         }
     }
+
+    const auto LayoutEnd = std::chrono::steady_clock::now();
+    const double LayoutMilliseconds =
+        std::chrono::duration<double, std::milli>(LayoutEnd - LayoutStart).count();
+    std::cout << "[WorldAccelerationArchive] layout complete: " << LayoutMilliseconds
+              << " ms | pyramids retrieved " << PyramidRetrieveCount << " (" << PyramidRetrieveMillis
+              << " ms), baked " << PyramidBakeCount << " (" << PyramidBakeMillis << " ms)" << std::endl;
 
     return true;
 }
@@ -405,11 +433,59 @@ InstanceToken LobbyLifecycle::AppendSurfaceEntity(
     Asset->Network      = std::move(BuiltMesh.Network);
     TotalMeshTriangles += static_cast<uint32_t>(Asset->Network.Faces.size());
 
-    Frontier::SpatialAcceleration::ClusterLodBakeConfiguration BakeCfg {};
-    BakeCfg.MaximumLevels             = 4u;
-    BakeCfg.LockMaterialBoundaries    = true;
-    BakeCfg.AuthoredFaceCornerNormals = std::move(BuiltMesh.AuthoredCornerNormals);
-    (void)Asset->Pyramid.BuildFromPolygonNetwork(Asset->Network, BakeCfg);
+    // Retrieve a previously baked pyramid when the bake input is byte-identical; otherwise bake
+    // from the network and register the result so the next rebuild retrieves instead of baking.
+    const uint64_t BakeInputDigest = WorldAccelerationArchive::DigestPyramidBakeInput(
+        Asset->Network,
+        BuiltMesh.AuthoredCornerNormals);
+
+    bool PyramidRetrieved = false;
+    if (LobbyAccelerationArchive != nullptr)
+    {
+        const auto PyramidRetrieveStart = std::chrono::steady_clock::now();
+        PyramidRetrieved = LobbyAccelerationArchive->TryRetrievePyramid(BakeInputDigest, Asset->Pyramid);
+        const auto PyramidRetrieveEnd = std::chrono::steady_clock::now();
+        PyramidRetrieveMillis +=
+            std::chrono::duration<double, std::milli>(PyramidRetrieveEnd - PyramidRetrieveStart).count();
+        if (PyramidRetrieved)
+        {
+            ++PyramidRetrieveCount;
+        }
+    }
+
+    if (PyramidRetrieved && WorldAccelerationArchive::VerificationRequested())
+    {
+        Frontier::SpatialAcceleration::ClusterPyramid         ScratchPyramid {};
+        Frontier::SpatialAcceleration::ClusterLodBakeConfiguration ScratchCfg {};
+        ScratchCfg.MaximumLevels             = 4u;
+        ScratchCfg.LockMaterialBoundaries    = true;
+        ScratchCfg.AuthoredFaceCornerNormals = BuiltMesh.AuthoredCornerNormals;
+        (void)ScratchPyramid.BuildFromPolygonNetwork(Asset->Network, ScratchCfg);
+        const bool Identical =
+            ScratchPyramid.SerializeToBinaryBytes() == Asset->Pyramid.SerializeToBinaryBytes();
+        std::cout << "[WorldAccelerationArchive] pyramid verify " << (Identical ? "OK" : "MISMATCH")
+                  << " (" << StableId << ")" << std::endl;
+    }
+
+    if (!PyramidRetrieved)
+    {
+        Frontier::SpatialAcceleration::ClusterLodBakeConfiguration BakeCfg {};
+        BakeCfg.MaximumLevels             = 4u;
+        BakeCfg.LockMaterialBoundaries    = true;
+        BakeCfg.AuthoredFaceCornerNormals = std::move(BuiltMesh.AuthoredCornerNormals);
+        const auto PyramidBakeStart = std::chrono::steady_clock::now();
+        (void)Asset->Pyramid.BuildFromPolygonNetwork(Asset->Network, BakeCfg);
+        const auto PyramidBakeEnd = std::chrono::steady_clock::now();
+        PyramidBakeMillis +=
+            std::chrono::duration<double, std::milli>(PyramidBakeEnd - PyramidBakeStart).count();
+        ++PyramidBakeCount;
+
+        if (LobbyAccelerationArchive != nullptr)
+        {
+            LobbyAccelerationArchive->RegisterPyramid(BakeInputDigest, Asset->Pyramid);
+        }
+    }
+
     Asset->Pyramid.AnalyticalCapsules = std::move(BuiltMesh.LocalAnalyticalCapsules);
 
     RigidClusterInstance Inst {};
@@ -634,12 +710,22 @@ void LobbyLifecycle::AppendParticleEmitter(
     }
 }
 
-void LobbyLifecycle::FinalizeWorldSceneAcceleration()
+namespace
 {
-    std::vector<SpatialAcceleration::RayTrianglePrimitive> WorldPrims;
-    std::vector<SpatialAcceleration::TriangleSmoothNormals> WorldNormals;
+// Domain seed for ComputeWorldSceneRevision — BUMP whenever FinalizeWorldSceneAcceleration's
+// primitive derivation (translation / uniform scale / pyramid fields / material & shadow routing)
+// changes, so archives written by older builds can never satisfy a newer derivation.
+inline constexpr uint64_t ArchiveWorldRevisionDomain = 0x51a7c3e09b4d2f68ull;
 
-    for (const auto& Inst : WorldScene.ClusterInstances)
+// Exact flatten performed by FinalizeWorldSceneAcceleration: level-0 cluster triangles of every
+// instance transformed into world space (translation + uniform scale only), degenerate triangles
+// dropped, smooth normals unpacked per corner.
+void FlattenWorldScenePrimitives(
+    const WorldSceneSpecification&                                      Scene,
+    std::vector<SpatialAcceleration::RayTrianglePrimitive>&             OutPrims,
+    std::vector<SpatialAcceleration::TriangleSmoothNormals>&            OutNormals)
+{
+    for (const auto& Inst : Scene.ClusterInstances)
     {
         const auto* Pyr = Inst.PyramidAsset;
         if (Pyr == nullptr)
@@ -668,21 +754,142 @@ void LobbyLifecycle::FinalizeWorldSceneAcceleration()
                 Prim.Corner0          = P0;
                 Prim.Edge01           = P1 - P0;
                 Prim.Edge02           = P2 - P0;
-                Prim.PrimitiveOrdinal = static_cast<uint32_t>(WorldPrims.size());
+                Prim.PrimitiveOrdinal = static_cast<uint32_t>(OutPrims.size());
                 Prim.MaterialOrdinal  = (Tri.MaterialOrdinal != 0u) ? Tri.MaterialOrdinal : Inst.MaterialSlot;
                 Prim.OpaqueMask       = Inst.CastShadows ? 1u : 0u;
-                WorldPrims.push_back(Prim);
+                OutPrims.push_back(Prim);
 
                 SpatialAcceleration::TriangleSmoothNormals SN {};
                 SN.Normal0 = (Tri.PackedNormal0 != 0u) ? NormalizeAxis(SpatialAcceleration::UnpackClusterOctahedralUnitVector(Tri.PackedNormal0), FlatN) : FlatN;
                 SN.Normal1 = (Tri.PackedNormal1 != 0u) ? NormalizeAxis(SpatialAcceleration::UnpackClusterOctahedralUnitVector(Tri.PackedNormal1), FlatN) : FlatN;
                 SN.Normal2 = (Tri.PackedNormal2 != 0u) ? NormalizeAxis(SpatialAcceleration::UnpackClusterOctahedralUnitVector(Tri.PackedNormal2), FlatN) : FlatN;
-                WorldNormals.push_back(SN);
+                OutNormals.push_back(SN);
             }
         }
     }
+}
+} // namespace
 
+void LobbyLifecycle::FinalizeWorldSceneAcceleration()
+{
+    const auto RetrieveStart = std::chrono::steady_clock::now();
+    const uint64_t WorldRevision = ComputeWorldSceneRevision();
+
+    if (LobbyAccelerationArchive != nullptr &&
+        LobbyAccelerationArchive->TryRetrieveWorldTree(WorldRevision, WorldScene.SceneTree, WorldScene.SceneTree.PrimitiveNormals))
+    {
+        const auto RetrieveEnd = std::chrono::steady_clock::now();
+        const double RetrieveMilliseconds =
+            std::chrono::duration<double, std::milli>(RetrieveEnd - RetrieveStart).count();
+        std::cout << "[WorldAccelerationArchive] world tree retrieved (revision 0x" << std::hex << WorldRevision
+                  << std::dec << ", " << WorldScene.SceneTree.WideEntries.size() << " entries, "
+                  << RetrieveMilliseconds << " ms)" << std::endl;
+
+        if (WorldAccelerationArchive::VerificationRequested())
+        {
+            std::vector<SpatialAcceleration::RayTrianglePrimitive>  VerifyPrims;
+            std::vector<SpatialAcceleration::TriangleSmoothNormals> VerifyNormals;
+            FlattenWorldScenePrimitives(WorldScene, VerifyPrims, VerifyNormals);
+            SpatialAcceleration::WideBoundingNetwork ScratchTree {};
+            (void)ScratchTree.BuildFromTrianglePrimitivesWithNormals(VerifyPrims, VerifyNormals);
+            const bool EntriesIdentical =
+                ScratchTree.SerializeToBinaryBytes() == WorldScene.SceneTree.SerializeToBinaryBytes();
+            const std::vector<SpatialAcceleration::TriangleSmoothNormals>& ScratchNormals = ScratchTree.PrimitiveNormals;
+            const std::vector<SpatialAcceleration::TriangleSmoothNormals>& LiveNormals   = WorldScene.SceneTree.PrimitiveNormals;
+            const bool NormalsIdentical =
+                ScratchNormals.size() == LiveNormals.size() &&
+                (ScratchNormals.empty() ||
+                 std::memcmp(ScratchNormals.data(), LiveNormals.data(),
+                             ScratchNormals.size() * sizeof(SpatialAcceleration::TriangleSmoothNormals)) == 0);
+            std::cout << "[WorldAccelerationArchive] world tree verify "
+                      << ((EntriesIdentical && NormalsIdentical) ? "OK" : "MISMATCH")
+                      << " (entries " << (EntriesIdentical ? "=" : "!=")
+                      << ", normals " << (NormalsIdentical ? "=" : "!=")
+                      << ", rebuilt " << ScratchTree.WideEntries.size() << " entries)"
+                      << std::endl;
+        }
+        return;
+    }
+
+    std::vector<SpatialAcceleration::RayTrianglePrimitive> WorldPrims;
+    std::vector<SpatialAcceleration::TriangleSmoothNormals> WorldNormals;
+    FlattenWorldScenePrimitives(WorldScene, WorldPrims, WorldNormals);
+
+    const auto BuildStart = std::chrono::steady_clock::now();
     (void)WorldScene.SceneTree.BuildFromTrianglePrimitivesWithNormals(WorldPrims, WorldNormals);
+    const auto BuildEnd = std::chrono::steady_clock::now();
+    const double BuildMilliseconds =
+        std::chrono::duration<double, std::milli>(BuildEnd - BuildStart).count();
+    std::cout << "[WorldAccelerationArchive] world tree rebuilt (revision 0x" << std::hex << WorldRevision
+              << std::dec << ", " << WorldScene.SceneTree.WideEntries.size()
+              << " entries, " << BuildMilliseconds << " ms)" << std::endl;
+
+    if (LobbyAccelerationArchive != nullptr)
+    {
+        LobbyAccelerationArchive->RegisterWorldTree(WorldRevision, WorldScene.SceneTree, WorldScene.SceneTree.PrimitiveNormals);
+    }
+}
+
+uint64_t LobbyLifecycle::ComputeWorldSceneRevision() const
+{
+    uint64_t Revision = ArchiveWorldRevisionDomain;
+    const auto Mix = [&Revision](uint64_t Value)
+    {
+        Revision = (Revision ^ Value) * 0x100000001b3ull;
+    };
+    const auto MixFloat = [&Mix](float Scalar)
+    {
+        uint32_t Bits = 0u;
+        std::memcpy(&Bits, &Scalar, sizeof(float));
+        Mix(Bits);
+    };
+
+    Mix(static_cast<uint64_t>(static_cast<uint8_t>(ActivePolicy.SelectedLobby)) + 1ull);
+    for (const auto& Inst : WorldScene.ClusterInstances)
+    {
+        const auto* Pyr = Inst.PyramidAsset;
+        if (Pyr == nullptr)
+        {
+            continue; // the flatten contributes nothing for null-pyramid instances
+        }
+        Mix(WorldAccelerationArchive::DigestPyramidOutput(*Pyr));
+        MixFloat(Inst.WorldTranslation.X);
+        MixFloat(Inst.WorldTranslation.Y);
+        MixFloat(Inst.WorldTranslation.Z);
+        MixFloat(Inst.UniformScale);
+        MixFloat(Inst.RotationXDegrees);
+        MixFloat(Inst.RotationYDegrees);
+        MixFloat(Inst.RotationZDegrees);
+        MixFloat(Inst.NonUniformScale.X);
+        MixFloat(Inst.NonUniformScale.Y);
+        MixFloat(Inst.NonUniformScale.Z);
+        Mix(Inst.MaterialSlot);
+        Mix(Inst.CastShadows ? 1u : 0u);
+    }
+    return Revision;
+}
+
+std::filesystem::path LobbyLifecycle::ResolveWorldAccelerationArchivePath() const
+{
+    if (RepositoryRootPath.empty())
+    {
+        return {};
+    }
+    const char* LobbyStem = "StudioLobby1Cyclorama";
+    switch (ActivePolicy.SelectedLobby)
+    {
+        case StudioLobbyId::StudioLobby2ForestStage:          LobbyStem = "StudioLobby2ForestStage";          break;
+        case StudioLobbyId::StudioLobby3RacingGarage:         LobbyStem = "StudioLobby3RacingGarage";         break;
+        case StudioLobbyId::StudioLobby4TrainingGround:       LobbyStem = "StudioLobby4TrainingGround";       break;
+        case StudioLobbyId::StudioLobby5EditorialBts:         LobbyStem = "StudioLobby5EditorialBts";         break;
+        case StudioLobbyId::StudioLobby6SymmetricalBounceHmi: LobbyStem = "StudioLobby6SymmetricalBounceHmi"; break;
+        case StudioLobbyId::StudioLobby7WarehouseCornerCove:  LobbyStem = "StudioLobby7WarehouseCornerCove";  break;
+        case StudioLobbyId::StudioLobby8UnderwaterReef:       LobbyStem = "StudioLobby8UnderwaterReef";       break;
+        case StudioLobbyId::StudioLobby1Cyclorama:
+        default:                                              break;
+    }
+    return RepositoryRootPath / "Projects" / "AutoSpace" / "AccelerationArchive" /
+           (std::string(LobbyStem) + ".WorldAcceleration");
 }
 
 void LobbyLifecycle::UpdateDynamicEmissiveOrb(double ElapsedSeconds) noexcept
