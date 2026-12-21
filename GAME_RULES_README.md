@@ -25,21 +25,25 @@ phase; confirm compliance aloud before acting. These rules are set by the user; 
 
 ## Phase status
 
-**Current phase: Level-loading implementation S0–S5 — COMPLETE (approved 2026-12-21, pushed to `arena/f00e340e-frontier`)**
+**Current phase: Level-loading implementation S0–S5 + remaining-work pass (S4/S5 final, P3–P6, S8 verdicts) — COMPLETE (2026-12-21, pushed to `arena/f00e340e-frontier`)**
 
 | Phase | Content | Status |
 |---|---|---|
 | 0 | Inspect repo, map engine vs. game, lock rules | 🟢 Delivered 2026-12-21 |
 | 1 | Web research + 5 competing plans + `/tmp` C++20 benchmarks | 🟢 Locked history; superseded by level-loading brief |
 | R | Research-only level-loading investigation + `level_loading_research.html` | 🟢 Delivered 2026-12-21 |
-| S0–S5 | Implementation plan approved via ask_user: S0 report update, S1 world-tree archive, S2 pyramid archive, S3 apply saved patch, S4 parallel smooth, S5 materials | 🟢 **All done + verified**: S0 report §14; S1 warm layout **2381.76→635.28 ms (3.75×)**; S2 **38/38 byte-identical** (verify); S3 patch `978106f` in-situ A/B **75.9→~45 ms (−39…−45%)**; S4 delivered in patch (worker-side smooth `LobbyGeometrySequence.h:227`); S5 delivered in patch (parallel materials); `.toml` bake deferred (≈7 ms, authoring cost) |
+| S0–S5 | Implementation plan approved via ask_user: S0 report update, S1 world-tree archive, S2 pyramid archive, S3 apply saved patch, S4 parallel smooth, S5 materials | 🟢 **All done + verified**: S0 report §14/§15; S1 warm layout **2381.76→635.28 ms (3.75×)**; S2 **38/38 byte-identical** (verify); S3 patch `978106f` in-situ A/B **75.9→~45 ms (−39…−45%)**; S4 **rule-based extraction placement** (§15 matrix) = **−12.7/−14.0/−19.5/−0.5% vs patch-as-committed** (L1–L4), fingerprint-invariant, 10/10 cancel tests; S5 overlap **proven worth +15.3% (L1) / +31.1% (L4)**, `.toml` bake deferred (≈0 ms wall — materials hidden off critical path) |
+| P3–P6, S8 | Remaining-work benefit testing (user: "rigorously test and confirm with proofs") | 🟢 **All verdicts measured (report §15)**: P3 packs REJECTED (cold storage share **17.5% < 30% gate**); P4 zstd REJECTED (**+21.7 ms warm / +6.6 ms cold CPU loss**); P5 async I/O REJECTED (io_uring wins cold −3.8 ms full-set but **regresses warm +2.9 ms**; probe worked — measured, not tooling-blocked); P6 **no speed benefit** (37.4 ns/tick, 1.42 µs total — UX-only, stays deferred); S8 **BLOCKED here** (mingw/clang-cl/wine/docker all absent) — code POSIX-clean, A/B switches shipped, needs the Windows machine |
 
 Approved decisions (2026-12-21, user answers):
 - **Scope `all`**: execute S0→S5 in order, reporting each step.
 - **Storage**: in-repo, gitignored; the word *cache* is banned — directory is `Projects/AutoSpace/AccelerationArchive/`.
 - **Report**: S0 update at agent's discretion (layout-build findings added, gprof numbers labelled EXTERNAL).
 - **Apply target**: patch into this workspace (merged `arena/e6fa901f-frontier` @ `f79f313` as fast-forward), commit and **push to GitHub** so work survives local loss.
-- Engine/source edits for S0–S5 are authorized by this approval; P3–P6 remain HOLD/deferred per the report.
+- Engine/source edits for S0–S5 are authorized by this approval; P3–P6 were HOLD/deferred per the report —
+  superseded 2026-12-21 by the user's "finish remaining work, rigorously test with proofs" instruction:
+  P3/P4/P5 measured and REJECTED, P6 confirmed UX-only (no speedup), S8 confirmed blocked (no Windows
+  toolchain) — full tables in report §15. Only remaining item: S8 Stage 0 on the user's Windows machine.
 
 ### Assignment addendum — 2026-12-21 (level-loading brief + prior-agent patch)
 

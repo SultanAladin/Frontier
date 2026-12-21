@@ -68,6 +68,7 @@ details .inner{padding:0 14px 14px}
 .tag.p{background:#211a08;color:var(--amber);border:1px solid #6b5518}
 .tag.g{background:#240d0c;color:#f85149;border:1px solid #6e2220}
 footer{color:var(--muted);font-size:12.5px;text-align:center;padding:26px 0 10px;border-top:1px solid var(--border);margin-top:30px}
+.muted{color:var(--muted);font-size:86%}
 .chart-note{font-size:12px;color:var(--muted);margin:-4px 0 10px}
 ul.tight{margin:6px 0 14px;padding-left:20px}ul.tight li{margin:4px 0}
 </style>
@@ -111,6 +112,7 @@ ul.tight{margin:6px 0 14px;padding-left:20px}ul.tight li{margin:4px 0}
 <li><a href="#s12">Final recommendation</a></li>
 <li><a href="#s13">References &amp; evidence</a></li>
 <li><a href="#s14">Layout-build results (S0 update)</a></li>
+<li><a href="#s15">Remaining-work verdicts (§15)</a></li>
 </ol>
 </nav>
 
@@ -1487,8 +1489,8 @@ int main(int Argc, char** Argv)
 <tr><td><b>S1</b> world acceleration archive</td><td>Serialize + zstd-persist <code>SceneTree</code> (wide BVH) + <code>PrimitiveNormals</code>; key = content-revision digest over instance transforms + pyramid outputs; hit → deserialize &amp; skip 558 ms rebuild; miss → rebuild + write-back</td><td><code>WorldAccelerationArchive.{h,cpp}</code>, <code>LobbyLifecycle.cpp</code></td><td>Done, proven (below)</td></tr>
 <tr><td><b>S2</b> pyramid bake archive</td><td>Per-instance bake outputs persisted on first bake; key = field-wise FNV-1a of the bake input (padding-safe); hit → skip 825 ms bake</td><td><code>WorldAccelerationArchive.cpp</code> (<code>DigestPyramidBakeInput</code>)</td><td>Done, proven (below)</td></tr>
 <tr><td><b>S3</b> patch application</td><td>Parallel prefetch + smooth dedup + hoisted rotation/bounds + <code>stop_token</code></td><td>commit <code>978106f</code> (4 files)</td><td>Done, A/B-proven (below)</td></tr>
-<tr><td><b>S4</b> per-asset smooth</td><td>Already delivered inside the patch: extraction runs worker-side in <code>ExecuteGeometryTask</code> (<code>LobbyGeometrySequence.h:227</code>) + once-per-object guard (<code>ShowcaseGalleryScene.cpp:163</code>) — no separate patch needed</td><td>P1 patch</td><td>Delivered in S3</td></tr>
-<tr><td><b>S5</b> material decode</td><td>Already parallelized by the patch (material tasks queued <code>:328</code>, caller work-steal <code>:378</code>); micro-split measured: disk read 2.4 ms vs toml++ parse 7.0 ms (L1) — parse dominates; a binary bake of <code>.toml</code> would save ≈7 ms but adds authoring complexity for ≈0.05% of a switch → <b>deferred</b> with rationale</td><td>P1 patch + benchmark</td><td>Delivered; bake deferred</td></tr>
+<tr><td><b>S4</b> per-asset smooth</td><td>Isolated A/B proved no single extraction arrangement wins every load: extraction-inside-the-decode-task wins small loads, extraction-on-the-resolver wins large ones (≤2 cores). Shipped a calibrated rule + env overrides — <b>§15</b> has the full matrix; net vs the patch as committed: <b>−12.7%/−14.0%/−19.5%/−0.5%</b> (Lobbies 1–4)</td><td><code>LobbyGeometrySequence.h</code> (strategy + two-stage pipeline)</td><td>Done, proven (§15)</td></tr>
+<tr><td><b>S5</b> material decode</td><td>Geometry-first queue + caller work-steal overlap ≈7 ms of material decode: removing the overlap costs <b>+15.3% (L1)</b> / <b>+31.1% (L4)</b>; micro-split read 2.4 ms vs toml++ parse 7.0 ms; materials run on the resolver while the worker decodes, so a binary <code>.toml</code> bake would save ≈0 ms wall on measured content → <b>deferred</b> with rationale</td><td>P1 patch + A/B (<code>FRONTIER_LSEQ_MATERIALS</code>)</td><td>Done, proven (§15)</td></tr>
 </table>
 
 <h3>Measured results — this machine (2 vCPU Xeon, warm cache, Release + <code>FRONTIER_PROFILE=Editor</code>)</h3>
@@ -1512,8 +1514,71 @@ int main(int Argc, char** Argv)
 </table>
 </section>
 
+<!-- ============================================================ 15 ============================================================ -->
+<section id="s15">
+<h2><span class="num">15</span>Remaining-work verdicts: S4/S5 final + P3–P6 + S8 (measured 2026-12-21)</h2>
+<p class="lead">Rigorous A/B of everything the plan left open — each item confirmed as benefit or no-benefit with numbers, and shipped/rejected accordingly. All runs: this machine (2 vCPU), Release + <code>FRONTIER_PROFILE=Editor</code>, real <code>LoadLobbyFromDisk</code> via <code>/tmp/loadharness</code>, interleaved arms, medians.</p>
+
+<h3>S4 — smooth-extraction placement (re-opened, resolved, shipped)</h3>
+<p>The patch as committed extracts smooth triangles inside the decode task (worker-side). Isolated A/B proved that arrangement is <b>not uniformly best</b>: on ≤2 cores the single worker's queue is the critical path (decode 28.9 ms + extract 8.7 ms serial on Lobby 1), while small loads stay hot-cache bound. Three arrangements, n=10/arm, interleaved:</p>
+<table>
+<tr><th>Arrangement</th><th>L1 (34 assets)</th><th>L2 (22)</th><th>L3 (32)</th><th>L4 (8)</th></tr>
+<tr><td>InTask — extract inside the decode task (= patch as committed)</td><td>42.77 ms</td><td>31.62 ms</td><td>42.91 ms</td><td><b>12.55 ms</b></td></tr>
+<tr><td>OnCaller — extract on the resolving thread</td><td><b>35.70 ms</b></td><td>27.71 ms</td><td><b>33.73 ms</b></td><td>15.84 ms</td></tr>
+<tr><td><b>Shipped rule</b> (≤16 assets → InTask; larger → OnCaller at ≤2 cores; larger → InTask at &gt;2 cores)</td><td>37.34 ms<br><span class="muted">IQR [35.8, 38.6]</span></td><td>27.22 ms<br><span class="muted">IQR [26.8, 29.2]</span></td><td>34.52 ms<br><span class="muted">IQR [33.4, 35.4]</span></td><td>12.49 ms<br><span class="muted">IQR [12.2, 12.6]</span></td></tr>
+<tr><td><b>Shipped vs patch-as-committed</b></td><td><b>−12.7%</b></td><td><b>−14.0%</b></td><td><b>−19.5%</b></td><td>−0.5% (tie)</td></tr>
+</table>
+<p>Also shipped: a two-stage decode→extract pipeline (env-selectable via <code>FRONTIER_LSEQ_EXTRACT=pipeline</code>; measured 36.22/24.52/32.16/15.25 ms — kept as an A/B option, not the default because it loses Lobby 4). <b>Output invariance proven</b>: bundle fingerprint identical across all arrangements and the pre-patch build (L1 <code>0x203f8688278a5056</code>; per-lobby equality across 16/16 mode×lobby runs), 10/10 cancel tests graceful (delays 0–30 ms, all three modes, exit 0, no hangs). Evidence: <code>/tmp/final_results.tsv</code>, <code>/tmp/pipeline_results.tsv</code>, <code>/tmp/strategy_results.tsv</code>.</p>
+
+<h3>S5 — material scheduling (confirmed: keep; bake still deferred)</h3>
+<table>
+<tr><th>Lobby</th><th>Overlap shipped (materials ∥ geometry)</th><th>Materials forced serial pre-worker</th><th>Overlap benefit</th></tr>
+<tr><td>L1</td><td>38.31 ms</td><td>45.24 ms</td><td><b>removing it costs +6.92 ms (+15.3%)</b></td></tr>
+<tr><td>L4</td><td>16.49 ms</td><td>23.94 ms</td><td><b>removing it costs +7.45 ms (+31.1%)</b></td></tr>
+</table>
+<p>n=10/arm interleaved (<code>FRONTIER_LSEQ_MATERIALS=serial</code> A/B switch, kept for S8 re-runs). Materials decode on the caller while the worker decodes geometry — the ≈7 ms material parse (read 2.4 + toml++ 7.0, L1 micro-split) is therefore <b>hidden off the critical path</b>; a binary <code>.toml</code> bake would save ≈0 ms wall on measured content (worker-bound on L1–3, caller not critical on L4) → bake stays deferred.</p>
+
+<h3>P3 — packed archive + read-ahead: REJECTED (Stage-3 gate not met)</h3>
+<table>
+<tr><th>Measurement (L1, n=8/arm, evict per cold run)</th><th>Value</th></tr>
+<tr><td>Warm load wall</td><td>45.94 ms median</td></tr>
+<tr><td>Content-cold load wall (page cache evicted)</td><td>55.69 ms median</td></tr>
+<tr><td>Cold penalty = storage share of a cold load</td><td><b>+9.75 ms = 17.5%</b> — below the roadmap's &gt;30% pack gate</td></tr>
+<tr><td>Warm file-read syscall time (LD_PRELOAD shim, 35.2 MB / 3 loads)</td><td>≈6.8 ms ≈ 2.3 ms/load ≈ 6% of warm load</td></tr>
+</table>
+
+<h3>P4 — zstd frame-parallel packs: REJECTED (measured CPU loss)</h3>
+<table>
+<tr><th>Measurement (all 181 content files, 29.65 MB, level 3)</th><th>Value</th></tr>
+<tr><td>Compressed size</td><td>4.94 MB (16.7%) — roundtrip byte-identical ✓</td></tr>
+<tr><td>Compress / decompress CPU</td><td>87.75 ms / <b>24.19 ms</b></td></tr>
+<tr><td>Warm: packed (read 4.94 MB ≈1.1 ms + decompress 24.2 ms) vs plain threaded read</td><td>≈25.3 vs 3.56 ms → <b>+21.7 ms regression</b></td></tr>
+<tr><td>Cold: packed ≈6.5 + 24.2 ms vs plain threaded cold</td><td>≈30.7 vs 24.11 ms → <b>+6.6 ms regression</b></td></tr>
+</table>
+
+<h3>P5 — async file I/O (io_uring/IOCP): REJECTED (warm regression, marginal cold gain)</h3>
+<table>
+<tr><th>Bulk reads of the 181-file set (per-method eviction, n=5–6)</th><th>Sequential</th><th>Threaded ×2 (P1-style)</th><th>io_uring (batch 32)</th></tr>
+<tr><td>Warm</td><td>6.59 ms (open 0.29 + read 6.30)</td><td><b>3.56 ms</b></td><td>6.48 ms → <b>+2.9 ms vs threads</b></td></tr>
+<tr><td>Cold</td><td>38.73 ms</td><td>24.11 ms</td><td><b>20.30 ms</b> (−3.8 ms vs threads)</td></tr>
+</table>
+<p>io_uring works in this sandbox (setup probe OK), so this is a measured rejection: async batching wins only on cold (≈−1.5 ms scaled to the load's read set) and <b>regresses warm</b>, where P1's threaded sync reads are already optimal. Platform IOCP code is not justified by these numbers.</p>
+
+<h3>P6 — progress UX: NO SPEED BENEFIT (confirmed by measurement)</h3>
+<p>Progress tick cost (atomic increment + <code>steady_clock::now</code>): <b>37.4 ns/tick</b>; at 60 Hz over the 635 ms warm layout that is <b>1.42 µs total</b> — wall-time effect ≈ 0. P6 is a perceived-latency feature, not a loading speedup; it stays deferred as a UX decision.</p>
+
+<h3>S8 — Windows Stage 0: BLOCKED in this sandbox, ready to run</h3>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Windows toolchain present? (<code>x86_64-w64-mingw32-g++</code>, <code>clang-cl</code>, <code>cl</code>, <code>wine</code>, <code>docker</code>)</td><td><b>All absent</b> — no Windows build or measurement is possible here</td></tr>
+<tr><td>Portability of the new code (POSIX-only API scan of archive/sequence/lifecycle)</td><td><b>Clean</b> — only <code>std::filesystem</code>/<code>std::ifstream</code>/<code>std::ofstream</code>/zstd</td></tr>
+<tr><td>On-target A/B switches shipped</td><td><code>FRONTIER_ACCELERATION_ARCHIVE=on|off|verify|debug</code>, <code>FRONTIER_LSEQ_EXTRACT=worker|caller|pipeline</code>, <code>FRONTIER_LSEQ_MATERIALS=serial</code></td></tr>
+<tr><td>What Stage 0 still needs</td><td>The user's Windows machine: 30× lobby loads cold+warm (median/p95), archive verify run, and the S4 A/B re-run on that core count</td></tr>
+</table>
+</section>
+
 <footer>
-Level-Loading Research · Frontier <code>arena/e6fa901f-frontier @ f79f3132</code> · generated 2026-12-21, S0-updated 2026-12-21 after approved S1–S5 implementation · companion artifacts: <code>level_loading_improvements.patch</code> (applied as commit <code>978106f</code>) · archive results §14
+Level-Loading Research · Frontier <code>arena/e6fa901f-frontier @ f79f3132</code> · generated 2026-12-21, S0-updated 2026-12-21 after approved S1–S5 implementation · §15 added same day (S4/S5 final + P3–P6/S8 verdicts) · companion artifacts: <code>level_loading_improvements.patch</code> (applied as commit <code>978106f</code>) · archive results §14
 </footer>
 </div>
 
