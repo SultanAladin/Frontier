@@ -102,6 +102,14 @@ constexpr uint32_t NativePolygonSectionVersion = 1u;
         (void)OutNetwork.AppendVertex(Axes);
     }
 
+    // Reuse per-face scratch buffers across the entire polygon stream (eliminates 3 heap allocs/face).
+    std::vector<uint32_t>                        LoopV;
+    std::vector<Mathematics::UVAxes>             LoopUV;
+    std::vector<GeometrySpace::EdgeAttributeMask> LoopMasks;
+    LoopV.reserve(16u);
+    LoopUV.reserve(16u);
+    LoopMasks.reserve(16u);
+
     for (uint32_t FIdx = 0u; FIdx < FaceCount; ++FIdx)
     {
         uint16_t CornerCount = 0u, LayerOrd = 0u, PartOrd = 0u;
@@ -115,9 +123,9 @@ constexpr uint32_t NativePolygonSectionVersion = 1u;
             return false;
         }
 
-        std::vector<uint32_t>                        LoopV(CornerCount);
-        std::vector<Mathematics::UVAxes>             LoopUV(CornerCount);
-        std::vector<GeometrySpace::EdgeAttributeMask> LoopMasks(CornerCount);
+        LoopV.resize(CornerCount);
+        LoopUV.resize(CornerCount);
+        LoopMasks.resize(CornerCount);
         for (uint16_t Step = 0u; Step < CornerCount; ++Step)
         {
             uint8_t MaskByte = 0u;

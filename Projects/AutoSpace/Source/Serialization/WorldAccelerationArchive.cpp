@@ -359,6 +359,12 @@ std::unique_ptr<WorldAccelerationArchive> WorldAccelerationArchive::Open(const s
             return Archive;
         }
     }
+    // Map read-only for lock-free parallel retrieval (zero mutex, zero intermediate Packed/Unpacked copies).
+    std::string MapDiag {};
+    if (Archive->MappedView.Open(ArchiveFilePath, MapDiag))
+    {
+        Archive->SourceStream.close();
+    }
     return Archive;
 }
 
@@ -380,8 +386,26 @@ const WorldAccelerationArchive::DirectoryEntry* WorldAccelerationArchive::FindDi
     return nullptr;
 }
 
+std::span<const std::byte> WorldAccelerationArchive::InspectRawDiskSlice(const DirectoryEntry& Entry) const noexcept
+{
+    if (!MappedView.QueryOpen())
+    {
+        return {};
+    }
+    return MappedView.InspectSlice(static_cast<std::size_t>(Entry.Offset), static_cast<std::size_t>(Entry.PackedBytes));
+}
+
 bool WorldAccelerationArchive::RetrievePackedPayload(const DirectoryEntry& Entry, std::vector<std::byte>& OutUnpacked) const
 {
+    if (MappedView.QueryOpen())
+    {
+        const auto Packed = InspectRawDiskSlice(Entry);
+        if (Packed.size() != Entry.PackedBytes)
+        {
+            return false;
+        }
+        return DecompressPayload(Packed, Entry.Reserved, Entry.UnpackedBytes, OutUnpacked);
+    }
     if (!SourceStream)
     {
         return false;
@@ -510,6 +534,22 @@ bool WorldAccelerationArchive::TryRetrieveSmoothTriangles(
     {
         return false;
     }
+    // Fast path: raw section mapped directly -> single memcpy straight into OutTriangles (0 temp allocs, lock-free).
+    if (MappedView.QueryOpen() && (Entry->Reserved & PackedFlagRaw) != 0u)
+    {
+        const auto RawSlice = InspectRawDiskSlice(*Entry);
+        if (RawSlice.size() != Entry->UnpackedBytes || RawSlice.size() % sizeof(Triangle) != 0u)
+        {
+            return false;
+        }
+        const std::size_t Count = RawSlice.size() / sizeof(Triangle);
+        OutTriangles.resize(Count);
+        if (Count > 0u)
+        {
+            std::memcpy(OutTriangles.data(), RawSlice.data(), RawSlice.size());
+        }
+        return true;
+    }
     std::vector<std::byte> Unpacked;
     if (!RetrievePackedPayload(*Entry, Unpacked))
     {
@@ -637,22 +677,34 @@ bool WorldAccelerationArchive::WriteAuthoredSections()
         {
             continue;
         }
-        if (!SourceStream)
-        {
-            continue;
-        }
-        SourceStream.clear();
-        SourceStream.seekg(static_cast<std::streamoff>(Entry.Offset), std::ios::beg);
         OutgoingSection Carry {};
         Carry.KeyDigest     = Entry.KeyDigest;
         Carry.Type          = Entry.Type;
         Carry.Flags         = Entry.Reserved;
         Carry.UnpackedBytes = Entry.UnpackedBytes;
-        Carry.Packed.resize(Entry.PackedBytes);
-        SourceStream.read(reinterpret_cast<char*>(Carry.Packed.data()), static_cast<std::streamsize>(Carry.Packed.size()));
-        if (SourceStream.gcount() != static_cast<std::streamsize>(Carry.Packed.size()))
+        if (MappedView.QueryOpen())
         {
-            continue; // unreadable carry-over payload is dropped; the owning key simply rebuilds next run
+            const auto RawSlice = InspectRawDiskSlice(Entry);
+            if (RawSlice.size() != Entry.PackedBytes)
+            {
+                continue;
+            }
+            Carry.Packed.assign(RawSlice.begin(), RawSlice.end());
+        }
+        else
+        {
+            if (!SourceStream)
+            {
+                continue;
+            }
+            SourceStream.clear();
+            SourceStream.seekg(static_cast<std::streamoff>(Entry.Offset), std::ios::beg);
+            Carry.Packed.resize(Entry.PackedBytes);
+            SourceStream.read(reinterpret_cast<char*>(Carry.Packed.data()), static_cast<std::streamsize>(Carry.Packed.size()));
+            if (SourceStream.gcount() != static_cast<std::streamsize>(Carry.Packed.size()))
+            {
+                continue; // unreadable carry-over payload is dropped; the owning key simply rebuilds next run
+            }
         }
         Outgoing.push_back(std::move(Carry));
     }
@@ -682,29 +734,19 @@ bool WorldAccelerationArchive::WriteAuthoredSections()
         return true;
     }
 
-    // Assemble the file: preamble + directory + payloads.
-    std::vector<std::byte> FileBytes;
+    // Stream preamble + directory + payloads directly to disk (avoids 3x peak RAM from PayloadBytes + FileBytes).
     const uint64_t SectionCount64 = static_cast<uint64_t>(Outgoing.size());
-    FileBytes.resize(static_cast<std::size_t>(ArchivePreambleBytes + ArchiveDirectoryEntryBytes * SectionCount64));
-    std::memcpy(FileBytes.data(), ArchiveMagic, 8u);
-    std::memcpy(FileBytes.data() + 8u, &SectionCount64, 4u);
+    std::vector<std::byte> HeaderBytes(static_cast<std::size_t>(ArchivePreambleBytes + ArchiveDirectoryEntryBytes * SectionCount64));
+    std::memcpy(HeaderBytes.data(), ArchiveMagic, 8u);
+    std::memcpy(HeaderBytes.data() + 8u, &SectionCount64, 4u);
     const uint32_t ReservedZero = 0u;
-    std::memcpy(FileBytes.data() + 12u, &ReservedZero, 4u);
+    std::memcpy(HeaderBytes.data() + 12u, &ReservedZero, 4u);
 
-    // Payloads accumulate in their own buffer: growing FileBytes mid-loop would reallocate and
-    // invalidate DirectoryCursor, silently truncating the directory to its first entry.
-    std::vector<std::byte> PayloadBytes;
-    std::uint64_t          PayloadTotalBytes = 0u;
-    for (const OutgoingSection& Section : Outgoing)
-    {
-        PayloadTotalBytes += static_cast<std::uint64_t>(Section.Packed.size());
-    }
-    PayloadBytes.reserve(static_cast<std::size_t>(PayloadTotalBytes));
-
-    std::uint64_t RunningOffset = static_cast<std::uint64_t>(FileBytes.size());
-    auto* DirectoryCursor = FileBytes.data() + ArchivePreambleBytes;
+    std::uint64_t RunningOffset = static_cast<std::uint64_t>(HeaderBytes.size());
+    auto* DirectoryCursor = HeaderBytes.data() + ArchivePreambleBytes;
     std::vector<std::uint64_t> AuthoredOffsets;
     AuthoredOffsets.reserve(Outgoing.size());
+    std::uint64_t TotalFileBytes = RunningOffset;
     for (const OutgoingSection& Section : Outgoing)
     {
         std::memcpy(DirectoryCursor + 0u, &Section.KeyDigest, 8u);
@@ -717,12 +759,11 @@ bool WorldAccelerationArchive::WriteAuthoredSections()
         DirectoryCursor += ArchiveDirectoryEntryBytes;
 
         AuthoredOffsets.push_back(RunningOffset);
-        PayloadBytes.insert(PayloadBytes.end(), Section.Packed.begin(), Section.Packed.end());
         RunningOffset += PackedBytes;
+        TotalFileBytes += PackedBytes;
     }
-    FileBytes.insert(FileBytes.end(), PayloadBytes.begin(), PayloadBytes.end());
 
-    // Atomic replace: write the temporary file, then rename over the previous archive.
+    // Atomic replace: stream header + payloads to temporary file, then rename over the previous archive.
     const std::filesystem::path TemporaryPath = FilePath.string() + ".writing";
     {
         std::ofstream TemporaryStream(TemporaryPath, std::ios::binary | std::ios::trunc);
@@ -730,7 +771,14 @@ bool WorldAccelerationArchive::WriteAuthoredSections()
         {
             return false;
         }
-        TemporaryStream.write(reinterpret_cast<const char*>(FileBytes.data()), static_cast<std::streamsize>(FileBytes.size()));
+        TemporaryStream.write(reinterpret_cast<const char*>(HeaderBytes.data()), static_cast<std::streamsize>(HeaderBytes.size()));
+        for (const OutgoingSection& Section : Outgoing)
+        {
+            if (!Section.Packed.empty())
+            {
+                TemporaryStream.write(reinterpret_cast<const char*>(Section.Packed.data()), static_cast<std::streamsize>(Section.Packed.size()));
+            }
+        }
         TemporaryStream.flush();
         if (!TemporaryStream)
         {
@@ -739,6 +787,7 @@ bool WorldAccelerationArchive::WriteAuthoredSections()
     }
 
     SourceStream.close();
+    MappedView.Close();
     std::error_code RenameError {};
     std::filesystem::rename(TemporaryPath, FilePath, RenameError);
     if (RenameError)
@@ -762,13 +811,17 @@ bool WorldAccelerationArchive::WriteAuthoredSections()
         DiskDirectory.push_back(Entry);
     }
     AuthoredSections.clear();
-    SourceStream.open(FilePath, std::ios::binary);
+    std::string ReopenMapDiag {};
+    if (!MappedView.Open(FilePath, ReopenMapDiag))
+    {
+        SourceStream.open(FilePath, std::ios::binary);
+    }
 
     const auto WriteEnd = std::chrono::steady_clock::now();
     const double WriteMilliseconds =
         std::chrono::duration<double, std::milli>(WriteEnd - WriteStart).count();
     std::cout << "[WorldAccelerationArchive] authored " << Outgoing.size() << " section(s) -> "
-              << FilePath.filename().string() << " (" << (static_cast<double>(FileBytes.size()) / (1024.0 * 1024.0))
+              << FilePath.filename().string() << " (" << (static_cast<double>(TotalFileBytes) / (1024.0 * 1024.0))
               << " MB packed, " << WriteMilliseconds << " ms)" << std::endl;
     return true;
 }

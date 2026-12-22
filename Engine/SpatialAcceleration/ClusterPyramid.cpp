@@ -2690,18 +2690,19 @@ std::vector<std::byte> ClusterPyramid::SerializeToBinaryBytes() const
     Frontier::Serialization::AppendPodBytes(Bytes, ClsCount);
     Frontier::Serialization::AppendPodBytes(Bytes, CoarsestAllowedLevel);
 
-    for (const auto& Pos : Positions)
+    const auto AppendBulk = [&Bytes](const void* Ptr, std::size_t ByteCount)
     {
-        Frontier::Serialization::AppendPodBytes(Bytes, Pos);
-    }
-    for (const auto& Tri : Triangles)
-    {
-        Frontier::Serialization::AppendPodBytes(Bytes, Tri);
-    }
-    for (const auto& Cls : Clusters)
-    {
-        Frontier::Serialization::AppendPodBytes(Bytes, Cls);
-    }
+        if (ByteCount == 0u)
+        {
+            return;
+        }
+        const std::size_t WriteOffset = Bytes.size();
+        Bytes.resize(WriteOffset + ByteCount);
+        std::memcpy(Bytes.data() + WriteOffset, Ptr, ByteCount);
+    };
+    AppendBulk(Positions.data(), Positions.size() * sizeof(Mathematics::Axis3D));
+    AppendBulk(Triangles.data(), Triangles.size() * sizeof(ClusterTriangleEntry));
+    AppendBulk(Clusters.data(),  Clusters.size()  * sizeof(ClusterHeaderEntry));
     return Bytes;
 }
 
@@ -2723,11 +2724,10 @@ bool ClusterPyramid::DeserializeFromBinaryBytes(std::span<const std::byte> RawBy
         return false;
     }
 
-    const std::size_t ExpectedRemaining =
-        static_cast<std::size_t>(PosCount) * sizeof(Mathematics::Axis3D) +
-        static_cast<std::size_t>(TriCount) * sizeof(ClusterTriangleEntry) +
-        static_cast<std::size_t>(ClsCount) * sizeof(ClusterHeaderEntry);
-    if (Cursor.size() < ExpectedRemaining)
+    const std::size_t PosBytes = static_cast<std::size_t>(PosCount) * sizeof(Mathematics::Axis3D);
+    const std::size_t TriBytes = static_cast<std::size_t>(TriCount) * sizeof(ClusterTriangleEntry);
+    const std::size_t ClsBytes = static_cast<std::size_t>(ClsCount) * sizeof(ClusterHeaderEntry);
+    if (Cursor.size() < PosBytes + TriBytes + ClsBytes)
     {
         Reset();
         return false;
@@ -2736,17 +2736,22 @@ bool ClusterPyramid::DeserializeFromBinaryBytes(std::span<const std::byte> RawBy
     Positions.resize(PosCount);
     Triangles.resize(TriCount);
     Clusters.resize(ClsCount);
-    for (uint32_t Idx = 0u; Idx < PosCount; ++Idx)
+    if (PosBytes > 0u)
     {
-        (void)Frontier::Serialization::ReadPodBytes(Cursor, Positions[Idx]);
+        std::memcpy(Positions.data(), Cursor.data(), PosBytes);
+        Cursor = Cursor.subspan(PosBytes);
     }
-    for (uint32_t Idx = 0u; Idx < TriCount; ++Idx)
+    if (TriBytes > 0u)
     {
-        (void)Frontier::Serialization::ReadPodBytes(Cursor, Triangles[Idx]);
+        std::memcpy(Triangles.data(), Cursor.data(), TriBytes);
+        Cursor = Cursor.subspan(TriBytes);
+    }
+    if (ClsBytes > 0u)
+    {
+        std::memcpy(Clusters.data(), Cursor.data(), ClsBytes);
     }
     for (uint32_t Idx = 0u; Idx < ClsCount; ++Idx)
     {
-        (void)Frontier::Serialization::ReadPodBytes(Cursor, Clusters[Idx]);
         ClusterHeaderEntry& Cls = Clusters[Idx];
         if (Cls.SelfLodSphereRadiusMeters <= 0.0f)
         {

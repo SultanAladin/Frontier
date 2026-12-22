@@ -824,14 +824,18 @@ std::vector<std::byte> WideBoundingNetwork::SerializeToBinaryBytes() const
     const auto PrimCount  = static_cast<uint32_t>(Primitives.size());
     Frontier::Serialization::AppendPodBytes(Bytes, EntryCount);
     Frontier::Serialization::AppendPodBytes(Bytes, PrimCount);
-    for (const auto& Entry : WideEntries)
+    const auto AppendBulk = [&Bytes](const void* Ptr, std::size_t ByteCount)
     {
-        Frontier::Serialization::AppendPodBytes(Bytes, Entry);
-    }
-    for (const auto& Prim : Primitives)
-    {
-        Frontier::Serialization::AppendPodBytes(Bytes, Prim);
-    }
+        if (ByteCount == 0u)
+        {
+            return;
+        }
+        const std::size_t WriteOffset = Bytes.size();
+        Bytes.resize(WriteOffset + ByteCount);
+        std::memcpy(Bytes.data() + WriteOffset, Ptr, ByteCount);
+    };
+    AppendBulk(WideEntries.data(), WideEntries.size() * sizeof(WideTreeEntry));
+    AppendBulk(Primitives.data(),  Primitives.size()  * sizeof(RayTrianglePrimitive));
     return Bytes;
 }
 
@@ -848,10 +852,9 @@ bool WideBoundingNetwork::DeserializeFromBinaryBytes(std::span<const std::byte> 
         return false;
     }
 
-    const std::size_t Expected =
-        static_cast<std::size_t>(EntryCount) * sizeof(WideTreeEntry) +
-        static_cast<std::size_t>(PrimCount) * sizeof(RayTrianglePrimitive);
-    if (Cursor.size() < Expected)
+    const std::size_t EntryBytes = static_cast<std::size_t>(EntryCount) * sizeof(WideTreeEntry);
+    const std::size_t PrimBytes  = static_cast<std::size_t>(PrimCount) * sizeof(RayTrianglePrimitive);
+    if (Cursor.size() < EntryBytes + PrimBytes)
     {
         Reset();
         return false;
@@ -859,13 +862,14 @@ bool WideBoundingNetwork::DeserializeFromBinaryBytes(std::span<const std::byte> 
 
     WideEntries.resize(EntryCount);
     Primitives.resize(PrimCount);
-    for (uint32_t Idx = 0u; Idx < EntryCount; ++Idx)
+    if (EntryBytes > 0u)
     {
-        (void)Frontier::Serialization::ReadPodBytes(Cursor, WideEntries[Idx]);
+        std::memcpy(WideEntries.data(), Cursor.data(), EntryBytes);
+        Cursor = Cursor.subspan(EntryBytes);
     }
-    for (uint32_t Idx = 0u; Idx < PrimCount; ++Idx)
+    if (PrimBytes > 0u)
     {
-        (void)Frontier::Serialization::ReadPodBytes(Cursor, Primitives[Idx]);
+        std::memcpy(Primitives.data(), Cursor.data(), PrimBytes);
     }
     return true;
 }

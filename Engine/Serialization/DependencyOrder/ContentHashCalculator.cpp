@@ -35,9 +35,17 @@ constexpr std::array<uint32_t, 64u> Sha256RoundConstants = {
     0x748F82EEu, 0x78A5636Fu, 0x84C87814u, 0x8CC70208u, 0x90BEFFFAu, 0xA4506CEBu, 0xBEF9A3F7u, 0xC67178F2u
 };
 
+#include <bit>
+#include <cstring>
+
 [[nodiscard]] uint64_t ReadLittleEndian64(const std::byte* Source) noexcept
 {
     uint64_t Output = 0u;
+    if constexpr (std::endian::native == std::endian::little)
+    {
+        std::memcpy(&Output, Source, sizeof(Output));
+        return Output;
+    }
     for (uint32_t Offset = 0u; Offset < 8u; ++Offset)
     {
         Output |= static_cast<uint64_t>(std::to_integer<uint8_t>(Source[Offset])) << (Offset * 8u);
@@ -48,6 +56,11 @@ constexpr std::array<uint32_t, 64u> Sha256RoundConstants = {
 [[nodiscard]] uint32_t ReadLittleEndian32(const std::byte* Source) noexcept
 {
     uint32_t Output = 0u;
+    if constexpr (std::endian::native == std::endian::little)
+    {
+        std::memcpy(&Output, Source, sizeof(Output));
+        return Output;
+    }
     for (uint32_t Offset = 0u; Offset < 4u; ++Offset)
     {
         Output |= static_cast<uint32_t>(std::to_integer<uint8_t>(Source[Offset])) << (Offset * 8u);

@@ -15,6 +15,7 @@
 
 #include "Engine/GeometricRaster/GlobalIllumination/CachedLocalSmoothTriangle.h"
 #include "Engine/GeometrySpace/Network/PolygonNetwork.h"
+#include "Engine/Serialization/Container/MemoryMappedFileView.h"
 #include "Engine/SpatialAcceleration/ClusterPyramid.h"
 #include "Engine/SpatialAcceleration/WideBoundingNetwork.h"
 
@@ -85,6 +86,9 @@ public:
         const Frontier::SpatialAcceleration::WideBoundingNetwork&   Tree,
         const std::vector<Frontier::SpatialAcceleration::TriangleSmoothNormals>& Normals);
 
+    // True when concurrent TryRetrieve* calls can run lock-free (backed by read-only mmap).
+    [[nodiscard]] bool QueryMappedOpen() const noexcept { return MappedView.QueryOpen(); }
+
     // Rewrites the archive file with every section registered this session plus every section
     // already on disk (hit sections are copied through), atomically via a temporary file.
     // Returns false only when registration happened and the write failed; a no-op returns true.
@@ -123,12 +127,17 @@ private:
     [[nodiscard]] const DirectoryEntry* FindDiskEntry(uint64_t KeyDigest, SectionType Type) const noexcept;
 
     // Reads the packed payload of a directory entry and decompresses it into OutUnpacked.
+    // Thread-safe & lock-free when backed by MappedView (read-only mmap).
     [[nodiscard]] bool RetrievePackedPayload(const DirectoryEntry& Entry, std::vector<std::byte>& OutUnpacked) const;
+
+    // Returns a direct read-only slice into the memory-mapped archive payload (zero copy, lock-free).
+    [[nodiscard]] std::span<const std::byte> InspectRawDiskSlice(const DirectoryEntry& Entry) const noexcept;
 
     std::filesystem::path             FilePath {};
     std::vector<DirectoryEntry>       DiskDirectory {};
     std::vector<AuthoredSection>      AuthoredSections {};
-    mutable std::ifstream             SourceStream {}; // I/O cursor for on-demand payload reads; badbit when absent
+    Frontier::Serialization::MemoryMappedFileView MappedView {}; // read-only mmap for lock-free parallel retrieval
+    mutable std::ifstream             SourceStream {}; // fallback cursor when mmap is unavailable
 };
 
 } // namespace AutoSpace

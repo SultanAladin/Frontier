@@ -1280,6 +1280,21 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Procedural/Botanical/BotanicalGenerator.cpp
     Engine/GeometrySpace/Procedural/Botanical/BotanicalWorldPartition.cpp
     Engine/GeometrySpace/Procedural/Botanical/BotanicalThumbnailBaker.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/ArborealGenerator.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/CrownGrowth.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/FoliageArrangement.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/GrowthConfiguration.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/GrowthSite.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/LeafBlueprint.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/LimbNetwork.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/LimbSurfaceWelder.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/PolygonSurface.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/RootGrowth.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/SurfaceRelief.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/SwampTreeLibrary.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/TreeConstruction.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/TreeSpeciesRegistry.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/VascularSolver.cpp
     Engine/GeometrySpace/Analysis/CurvatureAnalysis.cpp
     Engine/GeometrySpace/Analysis/StretchMeasurement.cpp
     Engine/GeometrySpace/Selection/ComponentSelectionMask.cpp
