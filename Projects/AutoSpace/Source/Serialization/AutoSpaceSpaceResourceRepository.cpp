@@ -540,7 +540,10 @@ bool AutoSpaceSpaceResourceRepository::LoadLobbyFromDisk(
         return false;
     }
 
-    LobbyGeometrySequence Prefetch(ProjectRoot, WorldDoc.MaterialPalettePaths, WorldDoc.GeometryPlacements, StopToken);
+    const std::filesystem::path AccelerationArchivePath =
+        ProjectRoot / "AccelerationArchive" /
+        (std::string(ResolveLobbyDiskStem(LobbyId)) + ".WorldAcceleration");
+    LobbyGeometrySequence Prefetch(ProjectRoot, WorldDoc.MaterialPalettePaths, WorldDoc.GeometryPlacements, AccelerationArchivePath, StopToken);
     OutBundle = {};
     OutSummary.WorldSpaceFilePath = WorldPath;
 
@@ -778,6 +781,9 @@ bool AutoSpaceSpaceResourceRepository::LoadLobbyFromDisk(
         LoadedCam.Camera.ViewportHeightPx = ViewportHeightPx;
         OutExtraCameras.push_back(std::move(LoadedCam));
     }
+
+    // Q2: flush derived smooth-normal sections registered during this load (no-op on all-hits).
+    Prefetch.FlushDerivedSections();
 
     OutSummary.LoadedFromDisk = true;
     return true;

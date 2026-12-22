@@ -15,11 +15,14 @@
 #include "Engine/Codecs/MaterialCodec.h"
 #include "Engine/Codecs/WorldSpaceCodec.h"
 #include "Engine/GeometricRaster/GlobalIllumination/ShowcaseGalleryScene.h"
+#include "Source/Serialization/WorldAccelerationArchive.h"
 
 #include <algorithm>
 #include <atomic>
 #include <cstddef>
 #include <cstdlib>
+#include <cstdio>
+#include <cstring>
 #include <exception>
 #include <filesystem>
 #include <future>
@@ -227,6 +230,11 @@ private:
     // so consumers may read slots without holding the mutex after observing the size under it).
     std::vector<std::size_t>                                     ExtractQueue;
     std::mutex                                                   ExtractMutex {};
+
+    // Q2: per-load derived smooth-normal archive (raw sections; mutex because extraction runs on
+    // worker and caller threads).
+    std::unique_ptr<WorldAccelerationArchive>                    DerivedArchive {};
+    std::mutex                                                   DerivedArchiveMutex {};
     std::atomic_size_t                                           ExtractCursor { 0u };
     std::atomic_size_t                                           InFlightDecodes { 0u };
     GeometryExtractPlacement                                     Placement = GeometryExtractPlacement::Pipeline;
@@ -340,7 +348,56 @@ private:
             GeometryResult Result {};
             if (Task.DecodeSucceeded && Task.DecodedGeometry)
             {
-                BuildLocalSmoothTrianglesFromPyramid(Task.DecodedGeometry->Pyramid, Result.LocalTriangles);
+                // Q2: retrieve the precomputed smooth-normal array by pyramid-output digest, or
+                // extract once and register it (self-healing, mirrors the pyramid-section path).
+                const uint64_t PyramidKey =
+                    WorldAccelerationArchive::DigestPyramidOutput(Task.DecodedGeometry->Pyramid);
+                bool Restored = false;
+                if (DerivedArchive)
+                {
+                    std::lock_guard ArchiveLock(DerivedArchiveMutex);
+                    Restored = DerivedArchive->TryRetrieveSmoothTriangles(PyramidKey, Result.LocalTriangles);
+                }
+                auto VerifyAgainstFresh = [&]()
+                {
+                    if (!WorldAccelerationArchive::VerificationRequested())
+                    {
+                        return;
+                    }
+                    std::vector<Frontier::GeometricRaster::CachedLocalSmoothTriangle> Fresh;
+                    BuildLocalSmoothTrianglesFromPyramid(Task.DecodedGeometry->Pyramid, Fresh);
+                    const bool Identical = Fresh.size() == Result.LocalTriangles.size() &&
+                        std::equal(
+                            Fresh.begin(),
+                            Fresh.end(),
+                            Result.LocalTriangles.begin(),
+                            [](const auto& A, const auto& B)
+                            {
+                                return A.MaterialSlotOverride == B.MaterialSlotOverride &&
+                                    std::memcmp(&A.Corner0, &B.Corner0, sizeof(Frontier::Mathematics::Axis3D)) == 0 &&
+                                    std::memcmp(&A.Corner1, &B.Corner1, sizeof(Frontier::Mathematics::Axis3D)) == 0 &&
+                                    std::memcmp(&A.Corner2, &B.Corner2, sizeof(Frontier::Mathematics::Axis3D)) == 0 &&
+                                    std::memcmp(&A.Normal0, &B.Normal0, sizeof(Frontier::Mathematics::Axis3D)) == 0 &&
+                                    std::memcmp(&A.Normal1, &B.Normal1, sizeof(Frontier::Mathematics::Axis3D)) == 0 &&
+                                    std::memcmp(&A.Normal2, &B.Normal2, sizeof(Frontier::Mathematics::Axis3D)) == 0;
+                            });
+                    std::fprintf(
+                        stderr,
+                        "[SmoothVerify] %s %s triangles=%zu\n",
+                        Restored ? "retrieved" : "registered",
+                        Identical ? "OK" : "MISMATCH",
+                        Result.LocalTriangles.size());
+                };
+                if (!Restored)
+                {
+                    BuildLocalSmoothTrianglesFromPyramid(Task.DecodedGeometry->Pyramid, Result.LocalTriangles);
+                    if (DerivedArchive)
+                    {
+                        std::lock_guard ArchiveLock(DerivedArchiveMutex);
+                        DerivedArchive->RegisterSmoothTriangles(PyramidKey, Result.LocalTriangles);
+                    }
+                }
+                VerifyAgainstFresh();
                 Result.Geometry = std::move(Task.DecodedGeometry);
             }
             else
@@ -464,9 +521,15 @@ public:
         const std::filesystem::path&                                     Root,
         const std::vector<std::string>&                                  MaterialPaths,
         const std::vector<Frontier::Codecs::WorldGeometryPlacementEntry>& Placements,
+        const std::filesystem::path&                                     AccelerationArchivePath,
         std::stop_token                                                  StopToken = {})
         : ExternalStop(std::move(StopToken))
     {
+        // Q2: derived smooth-normal persistence (raw sections keyed by pyramid-output digest).
+        if (!AccelerationArchivePath.empty() && WorldAccelerationArchive::RetrievalEnabled())
+        {
+            DerivedArchive = WorldAccelerationArchive::Open(AccelerationArchivePath);
+        }
         // Queue heavy .GeometrySpace archives first so workers start the critical path immediately;
         // the caller thread work-steals unclaimed .MaterialSpace tasks concurrently while resolving slots 0..N-1.
         Queue.reserve(Placements.size() + MaterialPaths.size());
@@ -540,6 +603,18 @@ public:
         {
             Channel.request_stop();
         }
+    }
+
+    // Q2: persists any smooth-normal sections registered this load (no-op when everything hit).
+    // Called by the repository on the full-success path only; cancelled loads drop pending sections.
+    void FlushDerivedSections() noexcept
+    {
+        if (!DerivedArchive)
+        {
+            return;
+        }
+        std::lock_guard ArchiveLock(DerivedArchiveMutex);
+        (void)DerivedArchive->WriteAuthoredSections();
     }
 
     [[nodiscard]] bool ResolveMaterial(

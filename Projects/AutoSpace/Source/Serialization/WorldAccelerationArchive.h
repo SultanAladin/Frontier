@@ -13,6 +13,7 @@
 
 #pragma once
 
+#include "Engine/GeometricRaster/GlobalIllumination/CachedLocalSmoothTriangle.h"
 #include "Engine/GeometrySpace/Network/PolygonNetwork.h"
 #include "Engine/SpatialAcceleration/ClusterPyramid.h"
 #include "Engine/SpatialAcceleration/WideBoundingNetwork.h"
@@ -68,6 +69,17 @@ public:
 
     void RegisterPyramid(uint64_t BakeInputDigest, const Frontier::SpatialAcceleration::ClusterPyramid& Pyramid);
 
+    // Q2: precomputed smooth-normal arrays extracted from a pyramid's level-0 stream, keyed by the
+    // pyramid-output digest and stored RAW (derived data — warm reads are bandwidth-bound and zstd
+    // decompression of the full array costs more than the extraction it replaces).
+    [[nodiscard]] bool TryRetrieveSmoothTriangles(
+        uint64_t                                                 PyramidOutputDigest,
+        std::vector<Frontier::GeometricRaster::CachedLocalSmoothTriangle>& OutTriangles);
+
+    void RegisterSmoothTriangles(
+        uint64_t                                                          PyramidOutputDigest,
+        std::span<const Frontier::GeometricRaster::CachedLocalSmoothTriangle> Triangles);
+
     void RegisterWorldTree(
         uint64_t                                                    WorldRevision,
         const Frontier::SpatialAcceleration::WideBoundingNetwork&   Tree,
@@ -86,8 +98,9 @@ private:
 
     enum class SectionType : uint32_t
     {
-        WorldTree = 0u,
-        Pyramid   = 1u,
+        WorldTree        = 0u,
+        Pyramid          = 1u,
+        SmoothTriangles  = 2u, // Q2 raw precomputed smooth-normal arrays
     };
 
     struct DirectoryEntry

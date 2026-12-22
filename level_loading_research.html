@@ -1720,8 +1720,112 @@ placement list via <code>grep -a &apos;.GeometrySpace&apos; Content/Worlds/Lobbi
 Instrumentation reverted; L1 fingerprint <code>0x203f8688278a5056</code> and layout-complete re-verified after revert.</p>
 </section>
 
+<section id="s18">
+<h2>18 · Q2 implementation wave — four approved load-path optimizations (all measured, all gated)</h2>
+
+<p>Per the density ruling (§17), the Gen-1 files are content-stale but the <em>code</em> optimizations
+approved alongside Q1 were implemented immediately; the content re-bake to Gen-2 parity folds into the
+Q3 checksum-format event as one write. Every item below landed with an A/B on this machine
+(2 vCPU Xeon 2.60 GHz, Debian 12, g++ 12.2.0, Release).</p>
+
+<table>
+<thead><tr><th>#</th><th>Item</th><th>Mechanism</th><th>Measured</th><th>Content/gate proof</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Persist smooth normals</td>
+<td><code>AccelerationArchive</code> gains a <code>SmoothTriangles</code> section (raw, keyed by
+<code>DigestPyramidOutput</code>); the geometry sequence retrieves it in
+<code>FinalizeGeometryExtract</code> or extracts once and registers (self-healing, mirrors the
+pyramid path). Empty arrays are never registered (no rewrite loops). Verify mode re-extracts and
+field-compares every hit.</td>
+<td>Extract (7.5–10.1 ms standalone) replaced by raw section read+memcpy: <strong>−0.9 ms</strong>
+load median at Gen-1 density (36.47 → 35.53, n=20). First load pays a one-time
+<strong>244 ms</strong> full-archive rewrite (24 MB carry + new sections); steady state = zero
+writes. At Gen-2 density (§17, 3.7× triangles) extraction grows to ≈30 ms while the raw read
+grows proportionally smaller in CPU terms — remeasured at the Q3 re-bake.</td>
+<td>L1 fingerprint <code>0x203f8688278a5056</code> with archive <code>off</code> and <code>on</code>;
+<code>FRONTIER_ACCELERATION_ARCHIVE=verify</code>: <strong>68× SmoothVerify OK, 0 MISMATCH</strong>
+(34 unique geometries × 2 loads); cancel path unchanged (<code>ok=0 cancelled=1</code>).</td></tr>
+
+<tr><td>2</td><td>Parallel world-bounds rebuild</td>
+<td><code>RebuildShowcaseSceneAcceleration</code>: offset-indexed parallel fill — prefix-sum object
+offsets (identical <code>SourceFaceIndex</code>/append order), triangle-mass-balanced worker splits,
+per-thread bounds merged under a mutex. Scenes &lt; 20 k triangles keep the serial loop (thread-spawn
+not worth it); split by triangle mass because an object-count split leaves one worker with the big
+rigs.</td>
+<td>Same-binary A/B (threshold flip), 133 293 prims:
+<strong>serial 7.86 ms → parallel 6.40 ms (−18.6 %)</strong>, workers 67 039 / 66 254 tris
+(balanced). Scaling is limited by shared L3/memory bandwidth on 2 cores, not by thread imbalance —
+a compute-bound control (Python multiprocessing) scales 1.96× on the same box, so the loop itself is
+bandwidth-bound.</td>
+<td>Fingerprint golden; balanced split deterministic (fixed offsets); cancel + render gates green;
+instrumentation fully reverted (zero <code>RebuildBounds</code> traces in the shipped file).</td></tr>
+
+<tr><td>3</td><td>Binary Tier-2 material lobes</td>
+<td><code>MaterialEncoder</code> writes the 11 optical lobe structs as an <code>.OpenPbrLobes</code>
+binary section (<code>'OBL1'</code> magic + schema version, POD round-trip with compile-time
+trivially-copyable asserts) and stops writing the ~400-key <code>OpenPbrParameters</code> TOML table;
+the human-readable <code>MaterialName</code> stays in the manifest. Decoder keeps the TOML path for
+old files (dual-format).</td>
+<td>All <strong>62</strong> <code>.MaterialSpace</code> files re-encoded in place (20.6 ms):
+decode-all <strong>12.08 → 3.30 ms (−73 %, 3.7×)</strong>, container bytes
+<strong>208 448 → 148 160 (−29 %)</strong>. Load wall for this lobby is material-overlap-bound
+(materials decode under the geometry critical path), so the wall is unchanged by this item alone —
+the CPU saving is real and compounds on material-heavier scenes.</td>
+<td>Field content proof per file: encoder-built <code>.OpenPbrLobes</code> bytes + title/slots string
+identical old vs new for <strong>62/62 (0 mismatch)</strong>; L1 fingerprint golden; revisions
+preserved through re-encode.</td></tr>
+
+<tr><td>4</td><td>Binary world_doc placements</td>
+<td><code>WorldSpaceEncoder</code> writes full placement rows (64 B POD + 8 length-prefixed strings,
+<code>'WPF2'</code> header) as the <code>WorldPlacementTransforms</code> section and stops writing the
+<code>.WorldPlacement</code> TOML array (~760 keys per lobby). Decoder: magic-detected v2 parse is
+the source of truth; the legacy 32 B row check remains for old files (dual-format).</td>
+<td>All <strong>4</strong> lobby <code>.WorldSpace</code> files re-encoded (8.8 ms): decode-all
+<strong>6.50 → 1.30 ms (−80 %, 5.0×)</strong> — L1 world_doc ≈1.62 → <strong>0.32 ms</strong>.
+Load wall median <strong>34.00 → 32.12 ms (−1.9 ms, n=15 interleaved A/B)</strong>.</td>
+<td>Content proof per file: v2 section bytes + remaining manifest dump identical old vs new
+<strong>4/4 (0 mismatch)</strong>; L1 fingerprint golden; render A/B unchanged
+(133 293 / 446 607 tris); revisions preserved.</td></tr>
+</tbody>
+</table>
+
+<h3>Wave gates (all green on the final tree)</h3>
+<table>
+<thead><tr><th>Gate</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>L1 load fingerprint (all formats + persistence on/off)</td><td><code>0x203f8688278a5056</code> (golden, ×6 runs)</td></tr>
+<tr><td>Archive verify <code>FRONTIER_ACCELERATION_ARCHIVE=verify</code></td><td>38 pyramid OK + 1 world-tree OK, <strong>0 MISMATCH</strong>; retrieved 38 / baked 0</td></tr>
+<tr><td>Smooth-normal verify</td><td>68 OK / 0 MISMATCH (retrieved and registered paths both covered)</td></tr>
+<tr><td>Content re-encode proofs</td><td>materials 62/62, worlds 4/4 — 0 field-level mismatches</td></tr>
+<tr><td>Cancel</td><td><code>ok=0 cancelled=1</code>, correct diagnostic, no archive flush on cancel</td></tr>
+<tr><td>App end-to-end <code>--no-gpu --frames=2</code></td><td>exit 0 (layout + load through both codec changes)</td></tr>
+<tr><td>Render A/B</td><td>Gen-1 133 293 / Gen-2 446 607 tris — unchanged (§17)</td></tr>
+<tr><td>Cumulative warm load (L1)</td><td>≈36.5 ms pre-wave → <strong>32.1 ms</strong> median now (Q1 did not target the load path; Q2 items 1–4 did)</td></tr>
+</tbody>
+</table>
+
+<h3>What remains after Q2</h3>
+<ul>
+<li><strong>Level procedural ≈290 ms</strong> inside the layout builder (Q1 took layout 658 → ≈508 ms;
+this is now the dominant warm-layout cost).</li>
+<li><strong>Q3 (approved, last):</strong> checksum format v2 (xxhash/CRC64 in
+<code>SpaceContainerCodec</code>, dual-accept v1+v2) + the <strong>one-shot content re-bake</strong>:
+Gen-2 parity for the .GeometrySpace/.WorldSpace set per the §17 ruling, which also re-lands items 1/3/4
+content at Gen-2 density and re-measures the smooth-normal win at 3.7× triangles.</li>
+<li><strong>Cold start</strong> remains P3-shaped (17.5 % first-load share, page-cache dependent) —
+unchanged by design.</li>
+</ul>
+
+<p class="muted">Repro: <code>/tmp/loadharness</code> modes <code>fingerprint</code> /
+<code>matencode &lt;dir&gt;</code> / <code>worldencode &lt;dir&gt;</code> / <code>render</code>;
+interleaved A/Bs restore old content with <code>git checkout -- Content/Materials</code> (or
+<code>.../Worlds/Lobbies</code>) and re-run the encoder modes. Archive smooth sections live in
+<code>Projects/AutoSpace/AccelerationArchive/StudioLobby1Cyclorama.WorldAcceleration</code>
+(gitignored, self-healing).</p>
+</section>
+
 <footer>
-Level-Loading Research · Frontier <code>arena/e6fa901f-frontier @ f79f3132</code> · generated 2026-12-21, S0-updated 2026-12-21 after approved S1–S5 implementation · §15 added same day (S4/S5 final + P3–P6/S8 verdicts) · §16 + §17 added same day (phase breakdown, headroom, density-parity findings; instrumentation reverted) · companion artifacts: <code>level_loading_improvements.patch</code> (applied as commit <code>978106f</code>) · archive results §14
+Level-Loading Research · Frontier <code>arena/e6fa901f-frontier @ f79f3132</code> · generated 2026-12-21, S0-updated 2026-12-21 after approved S1–S5 implementation · §15 added same day (S4/S5 final + P3–P6/S8 verdicts) · §16 + §17 added same day (phase breakdown, headroom, density-parity findings; instrumentation reverted) · §18 added same day (Q2 four-item implementation wave with A/B proofs) · companion artifacts: <code>level_loading_improvements.patch</code> (applied as commit <code>978106f</code>) · archive results §14
 </footer>
 </div>
 

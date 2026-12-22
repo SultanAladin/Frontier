@@ -20,6 +20,8 @@
 #include "Engine/Serialization/Container/TextFormatPrimitives.h"
 
 #include <algorithm>
+#include <mutex>
+#include <thread>
 #include <array>
 #include <cctype>
 #include <cmath>
@@ -2037,82 +2039,235 @@ void RebuildShowcaseSceneAcceleration(ShowcaseWorldSceneBundle& InOutBundle)
 
     Mathematics::Axis3D WorldMin {  1.0e30f,  1.0e30f,  1.0e30f };
     Mathematics::Axis3D WorldMax { -1.0e30f, -1.0e30f, -1.0e30f };
-    uint32_t PrimCounter = 0u;
-    for (ShowcaseWorldAssetEntry& Obj : InOutBundle.Objects)
+    std::mutex          BoundsMergeMutex {};
+    uint32_t            PrimCounter = 0u;
+
+    // Q2: offset-indexed parallel fill for material scenes — every object writes at a fixed
+    // prefix-sum offset (identical SourceFaceIndex and append order as the serial path), with a
+    // per-thread bounds merge at the end. Small scenes keep the serial loop (thread spawn cost).
+    auto IsFilledObject = [&](const ShowcaseWorldAssetEntry& Obj) -> bool
     {
         if (Obj.ClusterInstanceIndex >= InOutBundle.Scene.ClusterInstances.size())
         {
-            continue;
+            return false;
         }
         const auto& Inst = InOutBundle.Scene.ClusterInstances[Obj.ClusterInstanceIndex];
-        if (Inst.UniformScale <= 1.0e-4f || Obj.GlassShell || Obj.LocalSmoothTriangles.empty())
+        return Inst.UniformScale > 1.0e-4f && !Obj.GlassShell && !Obj.LocalSmoothTriangles.empty();
+    };
+
+    std::vector<std::size_t> ObjectOffsets;
+    ObjectOffsets.reserve(InOutBundle.Objects.size() + 1u);
+    std::size_t RunningOffset = 0u;
+    for (const ShowcaseWorldAssetEntry& Obj : InOutBundle.Objects)
+    {
+        ObjectOffsets.push_back(RunningOffset);
+        if (IsFilledObject(Obj))
         {
-            continue;
-        }
-
-        const Mathematics::Axis3D Scale3 {
-            Inst.UniformScale * std::max(1.0e-4f, Inst.NonUniformScale.X),
-            Inst.UniformScale * std::max(1.0e-4f, Inst.NonUniformScale.Y),
-            Inst.UniformScale * std::max(1.0e-4f, Inst.NonUniformScale.Z),
-        };
-        const Mathematics::Axis3D EulerDeg { Obj.RotationXDegrees, Obj.RotationYDegrees, Obj.RotationZDegrees };
-        const bool HasRot = (std::fabs(EulerDeg.X) > 1.0e-5f) ||
-                            (std::fabs(EulerDeg.Y) > 1.0e-5f) ||
-                            (std::fabs(EulerDeg.Z) > 1.0e-5f);
-        // Hoist the 3x3 Euler ZYX basis once per object instead of recomputing sin/cos 6 times per triangle.
-        Mathematics::Axis3D RotAxisX {}, RotAxisY {}, RotAxisZ {};
-        if (HasRot)
-        {
-            Mathematics::EvaluateEulerZyxBasisDegrees(EulerDeg, RotAxisX, RotAxisY, RotAxisZ);
-        }
-        const auto RotateWithBasis = [&](const Mathematics::Axis3D& V) noexcept -> Mathematics::Axis3D {
-            return HasRot ? (RotAxisX * V.X + RotAxisY * V.Y + RotAxisZ * V.Z) : V;
-        };
-
-        const auto     Center = Obj.CenterWorld;
-        const uint16_t Mat    = Obj.MaterialSlot;
-
-        for (const CachedLocalSmoothTriangle& LocalTri : Obj.LocalSmoothTriangles)
-        {
-            const Mathematics::Axis3D L0 = Mathematics::HadamardMultiply(LocalTri.Corner0, Scale3);
-            const Mathematics::Axis3D L1 = Mathematics::HadamardMultiply(LocalTri.Corner1, Scale3);
-            const Mathematics::Axis3D L2 = Mathematics::HadamardMultiply(LocalTri.Corner2, Scale3);
-
-            const Mathematics::Axis3D W0 = Center + RotateWithBasis(L0);
-            const Mathematics::Axis3D W1 = Center + RotateWithBasis(L1);
-            const Mathematics::Axis3D W2 = Center + RotateWithBasis(L2);
-
-            SpatialAcceleration::RayTrianglePrimitive Prim {};
-            Prim.Corner0          = W0;
-            Prim.Edge01           = W1 - W0;
-            Prim.Edge02           = W2 - W0;
-            Prim.SourceFaceIndex  = PrimCounter;
-            Prim.MaterialOrdinal  = (!Obj.DedicatedMaterial && LocalTri.MaterialSlotOverride != 0xFFFFu)
-                ? LocalTri.MaterialSlotOverride
-                : Mat;
-            Prim.OpaqueMask       = 1u;
-            Prim.PrimitiveOrdinal = PrimCounter;
-            WorldPrims.push_back(Prim);
-
-            // Track exact RootBoundsMin/RootBoundsMax in the same pass (using the reconstructed edges).
-            const Mathematics::Axis3D V1 = Prim.Corner0 + Prim.Edge01;
-            const Mathematics::Axis3D V2 = Prim.Corner0 + Prim.Edge02;
-            WorldMin.X = std::min({ WorldMin.X, W0.X, V1.X, V2.X });
-            WorldMin.Y = std::min({ WorldMin.Y, W0.Y, V1.Y, V2.Y });
-            WorldMin.Z = std::min({ WorldMin.Z, W0.Z, V1.Z, V2.Z });
-            WorldMax.X = std::max({ WorldMax.X, W0.X, V1.X, V2.X });
-            WorldMax.Y = std::max({ WorldMax.Y, W0.Y, V1.Y, V2.Y });
-            WorldMax.Z = std::max({ WorldMax.Z, W0.Z, V1.Z, V2.Z });
-
-            SpatialAcceleration::TriangleSmoothNormals Smooth {};
-            Smooth.Normal0 = RotateWithBasis(LocalTri.Normal0);
-            Smooth.Normal1 = RotateWithBasis(LocalTri.Normal1);
-            Smooth.Normal2 = RotateWithBasis(LocalTri.Normal2);
-            WorldNormals.push_back(Smooth);
-
-            ++PrimCounter;
+            RunningOffset += Obj.LocalSmoothTriangles.size();
         }
     }
+    ObjectOffsets.push_back(RunningOffset);
+
+    const unsigned HardwareThreads = std::thread::hardware_concurrency();
+    if (RunningOffset >= 20000u && HardwareThreads >= 2u)
+    {
+        WorldPrims.resize(RunningOffset);
+        WorldNormals.resize(RunningOffset);
+        const std::size_t WorkerCount =
+            std::min<std::size_t>(HardwareThreads, std::max<std::size_t>(1u, InOutBundle.Objects.size()));
+        // Split by TRIANGLE mass (not object count): the big rigs dominate the work and an
+        // object-count split leaves one worker doing most of it on skewed content.
+        std::vector<std::size_t> SplitPoints;
+        SplitPoints.reserve(WorkerCount + 1u);
+        SplitPoints.push_back(0u);
+        const std::size_t TargetPerWorker = (RunningOffset + WorkerCount - 1u) / WorkerCount;
+        std::size_t NextSplit = 1u;
+        for (std::size_t WorkerIndex = 1u; WorkerIndex < WorkerCount; ++WorkerIndex)
+        {
+            const std::size_t DesiredOffset = WorkerIndex * TargetPerWorker;
+            while (NextSplit < InOutBundle.Objects.size() && ObjectOffsets[NextSplit] < DesiredOffset)
+            {
+                ++NextSplit;
+            }
+            if (NextSplit > SplitPoints.back())
+            {
+                SplitPoints.push_back(NextSplit);
+            }
+        }
+        SplitPoints.push_back(InOutBundle.Objects.size());
+        std::vector<std::thread> Workers;
+        Workers.reserve(SplitPoints.size());
+        for (std::size_t WorkerIndex = 0u; WorkerIndex + 1u < SplitPoints.size(); ++WorkerIndex)
+        {
+            const std::size_t Begin = SplitPoints[WorkerIndex];
+            const std::size_t End   = SplitPoints[WorkerIndex + 1u];
+            if (Begin >= End)
+            {
+                continue;
+            }
+            Workers.emplace_back([&, Begin, End]()
+            {
+                Mathematics::Axis3D LocalMin {  1.0e30f,  1.0e30f,  1.0e30f };
+                Mathematics::Axis3D LocalMax { -1.0e30f, -1.0e30f, -1.0e30f };
+                for (std::size_t ObjectIndex = Begin; ObjectIndex < End; ++ObjectIndex)
+                {
+                    const ShowcaseWorldAssetEntry& Obj = InOutBundle.Objects[ObjectIndex];
+                    if (!IsFilledObject(Obj))
+                    {
+                        continue;
+                    }
+                    const auto& Inst = InOutBundle.Scene.ClusterInstances[Obj.ClusterInstanceIndex];
+                    const Mathematics::Axis3D Scale3 {
+                        Inst.UniformScale * std::max(1.0e-4f, Inst.NonUniformScale.X),
+                        Inst.UniformScale * std::max(1.0e-4f, Inst.NonUniformScale.Y),
+                        Inst.UniformScale * std::max(1.0e-4f, Inst.NonUniformScale.Z),
+                    };
+                    const Mathematics::Axis3D EulerDeg { Obj.RotationXDegrees, Obj.RotationYDegrees, Obj.RotationZDegrees };
+                    const bool HasRot = (std::fabs(EulerDeg.X) > 1.0e-5f) ||
+                                        (std::fabs(EulerDeg.Y) > 1.0e-5f) ||
+                                        (std::fabs(EulerDeg.Z) > 1.0e-5f);
+                    Mathematics::Axis3D RotAxisX {}, RotAxisY {}, RotAxisZ {};
+                    if (HasRot)
+                    {
+                        Mathematics::EvaluateEulerZyxBasisDegrees(EulerDeg, RotAxisX, RotAxisY, RotAxisZ);
+                    }
+                    const auto RotateWithBasis = [&](const Mathematics::Axis3D& V) noexcept -> Mathematics::Axis3D {
+                        return HasRot ? (RotAxisX * V.X + RotAxisY * V.Y + RotAxisZ * V.Z) : V;
+                    };
+                    const Mathematics::Axis3D Center = Obj.CenterWorld;
+                    const uint16_t             Mat    = Obj.MaterialSlot;
+                    const std::size_t          Base   = ObjectOffsets[ObjectIndex];
+                    std::size_t                LocalIndex = 0u;
+                    for (const CachedLocalSmoothTriangle& LocalTri : Obj.LocalSmoothTriangles)
+                    {
+                        const std::size_t PrimIndex = Base + LocalIndex;
+                        const Mathematics::Axis3D L0 = Mathematics::HadamardMultiply(LocalTri.Corner0, Scale3);
+                        const Mathematics::Axis3D L1 = Mathematics::HadamardMultiply(LocalTri.Corner1, Scale3);
+                        const Mathematics::Axis3D L2 = Mathematics::HadamardMultiply(LocalTri.Corner2, Scale3);
+                        const Mathematics::Axis3D W0 = Center + RotateWithBasis(L0);
+                        const Mathematics::Axis3D W1 = Center + RotateWithBasis(L1);
+                        const Mathematics::Axis3D W2 = Center + RotateWithBasis(L2);
+                        SpatialAcceleration::RayTrianglePrimitive Prim {};
+                        Prim.Corner0           = W0;
+                        Prim.Edge01            = W1 - W0;
+                        Prim.Edge02            = W2 - W0;
+                        Prim.SourceFaceIndex   = static_cast<uint32_t>(PrimIndex);
+                        Prim.MaterialOrdinal   = (!Obj.DedicatedMaterial && LocalTri.MaterialSlotOverride != 0xFFFFu)
+                            ? LocalTri.MaterialSlotOverride
+                            : Mat;
+                        Prim.OpaqueMask       = 1u;
+                        Prim.PrimitiveOrdinal = static_cast<uint32_t>(PrimIndex);
+                        WorldPrims[PrimIndex]  = Prim;
+                        const Mathematics::Axis3D V1 = Prim.Corner0 + Prim.Edge01;
+                        const Mathematics::Axis3D V2 = Prim.Corner0 + Prim.Edge02;
+                        LocalMin.X = std::min({ LocalMin.X, W0.X, V1.X, V2.X });
+                        LocalMin.Y = std::min({ LocalMin.Y, W0.Y, V1.Y, V2.Y });
+                        LocalMin.Z = std::min({ LocalMin.Z, W0.Z, V1.Z, V2.Z });
+                        LocalMax.X = std::max({ LocalMax.X, W0.X, V1.X, V2.X });
+                        LocalMax.Y = std::max({ LocalMax.Y, W0.Y, V1.Y, V2.Y });
+                        LocalMax.Z = std::max({ LocalMax.Z, W0.Z, V1.Z, V2.Z });
+                        SpatialAcceleration::TriangleSmoothNormals Smooth {};
+                        Smooth.Normal0 = RotateWithBasis(LocalTri.Normal0);
+                        Smooth.Normal1 = RotateWithBasis(LocalTri.Normal1);
+                        Smooth.Normal2 = RotateWithBasis(LocalTri.Normal2);
+                        WorldNormals[PrimIndex] = Smooth;
+                        ++LocalIndex;
+                    }
+                }
+                std::lock_guard MergeLock(BoundsMergeMutex);
+                WorldMin.X = std::min(WorldMin.X, LocalMin.X);
+                WorldMin.Y = std::min(WorldMin.Y, LocalMin.Y);
+                WorldMin.Z = std::min(WorldMin.Z, LocalMin.Z);
+                WorldMax.X = std::max(WorldMax.X, LocalMax.X);
+                WorldMax.Y = std::max(WorldMax.Y, LocalMax.Y);
+                WorldMax.Z = std::max(WorldMax.Z, LocalMax.Z);
+            });
+        }
+        for (std::thread& Worker : Workers)
+        {
+            Worker.join();
+        }
+        PrimCounter = static_cast<uint32_t>(RunningOffset);
+    }
+    else
+    {
+        for (ShowcaseWorldAssetEntry& Obj : InOutBundle.Objects)
+        {
+            if (Obj.ClusterInstanceIndex >= InOutBundle.Scene.ClusterInstances.size())
+            {
+                continue;
+            }
+            const auto& Inst = InOutBundle.Scene.ClusterInstances[Obj.ClusterInstanceIndex];
+            if (Inst.UniformScale <= 1.0e-4f || Obj.GlassShell || Obj.LocalSmoothTriangles.empty())
+            {
+                continue;
+            }
+
+            const Mathematics::Axis3D Scale3 {
+                Inst.UniformScale * std::max(1.0e-4f, Inst.NonUniformScale.X),
+                Inst.UniformScale * std::max(1.0e-4f, Inst.NonUniformScale.Y),
+                Inst.UniformScale * std::max(1.0e-4f, Inst.NonUniformScale.Z),
+            };
+            const Mathematics::Axis3D EulerDeg { Obj.RotationXDegrees, Obj.RotationYDegrees, Obj.RotationZDegrees };
+            const bool HasRot = (std::fabs(EulerDeg.X) > 1.0e-5f) ||
+                                (std::fabs(EulerDeg.Y) > 1.0e-5f) ||
+                                (std::fabs(EulerDeg.Z) > 1.0e-5f);
+            // Hoist the 3x3 Euler ZYX basis once per object instead of recomputing sin/cos 6 times per triangle.
+            Mathematics::Axis3D RotAxisX {}, RotAxisY {}, RotAxisZ {};
+            if (HasRot)
+            {
+                Mathematics::EvaluateEulerZyxBasisDegrees(EulerDeg, RotAxisX, RotAxisY, RotAxisZ);
+            }
+            const auto RotateWithBasis = [&](const Mathematics::Axis3D& V) noexcept -> Mathematics::Axis3D {
+                return HasRot ? (RotAxisX * V.X + RotAxisY * V.Y + RotAxisZ * V.Z) : V;
+            };
+
+            const auto     Center = Obj.CenterWorld;
+            const uint16_t Mat    = Obj.MaterialSlot;
+
+            for (const CachedLocalSmoothTriangle& LocalTri : Obj.LocalSmoothTriangles)
+            {
+                const Mathematics::Axis3D L0 = Mathematics::HadamardMultiply(LocalTri.Corner0, Scale3);
+                const Mathematics::Axis3D L1 = Mathematics::HadamardMultiply(LocalTri.Corner1, Scale3);
+                const Mathematics::Axis3D L2 = Mathematics::HadamardMultiply(LocalTri.Corner2, Scale3);
+
+                const Mathematics::Axis3D W0 = Center + RotateWithBasis(L0);
+                const Mathematics::Axis3D W1 = Center + RotateWithBasis(L1);
+                const Mathematics::Axis3D W2 = Center + RotateWithBasis(L2);
+
+                SpatialAcceleration::RayTrianglePrimitive Prim {};
+                Prim.Corner0          = W0;
+                Prim.Edge01           = W1 - W0;
+                Prim.Edge02           = W2 - W0;
+                Prim.SourceFaceIndex  = PrimCounter;
+                Prim.MaterialOrdinal  = (!Obj.DedicatedMaterial && LocalTri.MaterialSlotOverride != 0xFFFFu)
+                    ? LocalTri.MaterialSlotOverride
+                    : Mat;
+                Prim.OpaqueMask       = 1u;
+                Prim.PrimitiveOrdinal = PrimCounter;
+                WorldPrims.push_back(Prim);
+
+                // Track exact RootBoundsMin/RootBoundsMax in the same pass (using the reconstructed edges).
+                const Mathematics::Axis3D V1 = Prim.Corner0 + Prim.Edge01;
+                const Mathematics::Axis3D V2 = Prim.Corner0 + Prim.Edge02;
+                WorldMin.X = std::min({ WorldMin.X, W0.X, V1.X, V2.X });
+                WorldMin.Y = std::min({ WorldMin.Y, W0.Y, V1.Y, V2.Y });
+                WorldMin.Z = std::min({ WorldMin.Z, W0.Z, V1.Z, V2.Z });
+                WorldMax.X = std::max({ WorldMax.X, W0.X, V1.X, V2.X });
+                WorldMax.Y = std::max({ WorldMax.Y, W0.Y, V1.Y, V2.Y });
+                WorldMax.Z = std::max({ WorldMax.Z, W0.Z, V1.Z, V2.Z });
+
+                SpatialAcceleration::TriangleSmoothNormals Smooth {};
+                Smooth.Normal0 = RotateWithBasis(LocalTri.Normal0);
+                Smooth.Normal1 = RotateWithBasis(LocalTri.Normal1);
+                Smooth.Normal2 = RotateWithBasis(LocalTri.Normal2);
+                WorldNormals.push_back(Smooth);
+
+                ++PrimCounter;
+            }
+        }
+    }
+
 
     if (WorldPrims.empty())
     {

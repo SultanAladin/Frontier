@@ -20,6 +20,7 @@
 #include <chrono>
 #include <cstdlib>
 #include <cstring>
+#include <type_traits>
 #include <iostream>
 
 namespace AutoSpace
@@ -494,6 +495,64 @@ void WorldAccelerationArchive::RegisterPyramid(
     AuthoredSections.push_back(std::move(Section));
 }
 
+bool WorldAccelerationArchive::TryRetrieveSmoothTriangles(
+    uint64_t                                                          PyramidOutputDigest,
+    std::vector<Frontier::GeometricRaster::CachedLocalSmoothTriangle>& OutTriangles)
+{
+    using Triangle = Frontier::GeometricRaster::CachedLocalSmoothTriangle;
+    static_assert(std::is_trivially_copyable_v<Triangle>);
+    if (!RetrievalEnabled())
+    {
+        return false;
+    }
+    const DirectoryEntry* Entry = FindDiskEntry(PyramidOutputDigest, SectionType::SmoothTriangles);
+    if (Entry == nullptr)
+    {
+        return false;
+    }
+    std::vector<std::byte> Unpacked;
+    if (!RetrievePackedPayload(*Entry, Unpacked))
+    {
+        return false;
+    }
+    if (Unpacked.size() % sizeof(Triangle) != 0u)
+    {
+        return false; // corrupt/misaligned payload -> caller falls back to extraction
+    }
+    const std::size_t Count = Unpacked.size() / sizeof(Triangle);
+    OutTriangles.resize(Count);
+    if (Count > 0u)
+    {
+        std::memcpy(OutTriangles.data(), Unpacked.data(), Unpacked.size());
+    }
+    return true;
+}
+
+void WorldAccelerationArchive::RegisterSmoothTriangles(
+    uint64_t                                                           PyramidOutputDigest,
+    std::span<const Frontier::GeometricRaster::CachedLocalSmoothTriangle> Triangles)
+{
+    using Triangle = Frontier::GeometricRaster::CachedLocalSmoothTriangle;
+    if (!RetrievalEnabled() || Triangles.empty())
+    {
+        return; // empty arrays are never registered (avoids rewrite loops on degenerate pyramids)
+    }
+    AuthoredSection Section {};
+    Section.KeyDigest    = PyramidOutputDigest;
+    Section.Type         = SectionType::SmoothTriangles;
+    Section.UnpackedBytes.resize(Triangles.size() * sizeof(Triangle));
+    std::memcpy(Section.UnpackedBytes.data(), Triangles.data(), Section.UnpackedBytes.size());
+    for (AuthoredSection& Existing : AuthoredSections)
+    {
+        if (Existing.KeyDigest == PyramidOutputDigest && Existing.Type == SectionType::SmoothTriangles)
+        {
+            Existing = std::move(Section);
+            return;
+        }
+    }
+    AuthoredSections.push_back(std::move(Section));
+}
+
 void WorldAccelerationArchive::RegisterWorldTree(
     uint64_t                                                    WorldRevision,
     const Frontier::SpatialAcceleration::WideBoundingNetwork&   Tree,
@@ -604,7 +663,17 @@ bool WorldAccelerationArchive::WriteAuthoredSections()
         Authored.KeyDigest     = Section.KeyDigest;
         Authored.Type          = static_cast<uint32_t>(Section.Type);
         Authored.UnpackedBytes = Section.UnpackedBytes.size();
-        Authored.Packed        = CompressPayload(Section.UnpackedBytes, Authored.Flags);
+        if (Section.Type == SectionType::SmoothTriangles)
+        {
+            // Derived smooth-normal arrays stay raw: warm reads are bandwidth-bound and zstd
+            // decompression of the whole array costs more than the extraction it replaces.
+            Authored.Flags  = PackedFlagRaw;
+            Authored.Packed = Section.UnpackedBytes;
+        }
+        else
+        {
+            Authored.Packed = CompressPayload(Section.UnpackedBytes, Authored.Flags);
+        }
         Outgoing.push_back(std::move(Authored));
     }
 

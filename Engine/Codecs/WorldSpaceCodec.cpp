@@ -11,6 +11,7 @@
 #include "Engine/Constants/MathConstants.h"
 
 #include <cstring>
+#include <span>
 
 namespace Frontier::Codecs
 {
@@ -45,6 +46,73 @@ struct PackedWorldPlacementBinaryRow
     uint32_t FlagsMask        = 0u;
 };
 static_assert(sizeof(PackedWorldPlacementBinaryRow) == 32u, "PackedWorldPlacementBinaryRow must equal 32 bytes.");
+
+// Q2: full placement rows travel as a binary Tier-2 section (POD transform block + length-prefixed
+// string table) — the load-side .WorldSpace decode no longer parses ~760 TOML keys per placement.
+constexpr uint32_t WorldPlacementFullMagic   = 0x32465057u; // 'WPF2'
+constexpr uint32_t WorldPlacementFullVersion = 1u;
+
+struct PackedWorldPlacementPod
+{
+    float    CenterX           = 0.0f;
+    float    CenterY           = 0.0f;
+    float    CenterZ           = 0.0f;
+    float    RotationXDegrees  = 0.0f;
+    float    RotationYDegrees  = 0.0f;
+    float    RotationZDegrees  = 0.0f;
+    float    UniformScale      = 1.0f;
+    float    NonUniformScaleX  = 1.0f;
+    float    NonUniformScaleY  = 1.0f;
+    float    NonUniformScaleZ  = 1.0f;
+    float    ExtentX           = 1.0f;
+    float    ExtentY           = 1.0f;
+    float    ExtentZ           = 1.0f;
+    uint32_t AnalyticalShapeCode   = 0u;
+    uint32_t PrimitiveShapeOrdinal = 0u;
+    uint32_t FlagsMask             = 0u; // bit0 visibility, bit1 cast shadows, bit2 spherical, bit3 glass shell
+};
+static_assert(sizeof(PackedWorldPlacementPod) == 64u, "PackedWorldPlacementPod must equal 64 bytes.");
+
+template <class PodType>
+void AppendWorldPod(std::vector<std::byte>& OutBytes, const PodType& Value)
+{
+    const std::size_t Offset = OutBytes.size();
+    OutBytes.resize(Offset + sizeof(PodType));
+    std::memcpy(OutBytes.data() + Offset, &Value, sizeof(PodType));
+}
+
+template <class PodType>
+bool ReadWorldPod(std::span<const std::byte>& Cursor, PodType& OutValue)
+{
+    if (Cursor.size() < sizeof(PodType))
+    {
+        return false;
+    }
+    std::memcpy(&OutValue, Cursor.data(), sizeof(PodType));
+    Cursor = Cursor.subspan(sizeof(PodType));
+    return true;
+}
+
+void AppendWorldString(std::vector<std::byte>& OutBytes, const std::string& Value)
+{
+    const uint32_t Length = static_cast<uint32_t>(Value.size());
+    AppendWorldPod(OutBytes, Length);
+    const std::size_t Offset = OutBytes.size();
+    OutBytes.resize(Offset + Value.size());
+    std::memcpy(OutBytes.data() + Offset, Value.data(), Value.size());
+}
+
+bool ReadWorldString(std::span<const std::byte>& Cursor, std::string& OutValue)
+{
+    uint32_t Length = 0u;
+    if (!ReadWorldPod(Cursor, Length) || Length > (1u << 20) || Cursor.size() < Length)
+    {
+        return false;
+    }
+    OutValue.assign(reinterpret_cast<const char*>(Cursor.data()), Length);
+    Cursor = Cursor.subspan(Length);
+    return true;
+}
 
 } // namespace
 
@@ -120,64 +188,47 @@ SpaceContainerPayload WorldSpaceEncoder::BuildPayload(
 
     if (!Model.GeometryPlacements.empty())
     {
-        toml::array PlacementArr{};
-        std::vector<PackedWorldPlacementBinaryRow> BinaryRows;
-        BinaryRows.reserve(Model.GeometryPlacements.size());
-
-        for (const WorldGeometryPlacementEntry& Entry : Model.GeometryPlacements)
-        {
-            toml::table Tbl{};
-            Tbl.insert_or_assign("PlacementTitle", Entry.PlacementTitle);
-            Tbl.insert_or_assign("StableIdentifier", Entry.StableIdentifier);
-            if (!Entry.ParentStableIdentifier.empty())
-            {
-                Tbl.insert_or_assign("ParentStableIdentifier", Entry.ParentStableIdentifier);
-            }
-            Tbl.insert_or_assign("Subtitle", Entry.Subtitle);
-            Tbl.insert_or_assign("AuthorNotes", Entry.AuthorNotes);
-            Tbl.insert_or_assign("GeometrySpacePath", Entry.GeometrySpacePath);
-            if (!Entry.ComponentSpacePath.empty())
-            {
-                Tbl.insert_or_assign("ComponentSpacePath", Entry.ComponentSpacePath);
-            }
-            Tbl.insert_or_assign("PrimaryMaterialPath", Entry.PrimaryMaterialPath);
-            Tbl.insert_or_assign("CenterWorld", PackWorldVec3(Entry.CenterWorld.X, Entry.CenterWorld.Y, Entry.CenterWorld.Z));
-            Tbl.insert_or_assign("DimensionsMeters", PackWorldVec3(Entry.DimensionsMeters.X, Entry.DimensionsMeters.Y, Entry.DimensionsMeters.Z));
-            Tbl.insert_or_assign("RotationXDegrees", static_cast<double>(Entry.RotationXDegrees));
-            Tbl.insert_or_assign("RotationYDegrees", static_cast<double>(Entry.RotationYDegrees));
-            Tbl.insert_or_assign("RotationZDegrees", static_cast<double>(Entry.RotationZDegrees));
-            Tbl.insert_or_assign("UniformScale", static_cast<double>(Entry.UniformScale));
-            Tbl.insert_or_assign("NonUniformScale", PackWorldVec3(Entry.NonUniformScale.X, Entry.NonUniformScale.Y, Entry.NonUniformScale.Z));
-            Tbl.insert_or_assign("AnalyticalShapeCode", static_cast<int64_t>(Entry.AnalyticalShapeCode));
-            Tbl.insert_or_assign("PrimitiveShapeOrdinal", static_cast<int64_t>(Entry.PrimitiveShapeOrdinal));
-            Tbl.insert_or_assign("SphericalPrimitive", Entry.SphericalPrimitive);
-            Tbl.insert_or_assign("GlassShell", Entry.GlassShell);
-            Tbl.insert_or_assign("VisibilityEnabled", Entry.VisibilityEnabled);
-            Tbl.insert_or_assign("CastShadows", Entry.CastShadows);
-            PlacementArr.push_back(std::move(Tbl));
-
-            PackedWorldPlacementBinaryRow Row{};
-            Row.CenterX          = Entry.CenterWorld.X;
-            Row.CenterY          = Entry.CenterWorld.Y;
-            Row.CenterZ          = Entry.CenterWorld.Z;
-            Row.RotationZDegrees = Entry.RotationZDegrees;
-            Row.ExtentX          = Entry.DimensionsMeters.X;
-            Row.ExtentY          = Entry.DimensionsMeters.Y;
-            Row.ExtentZ          = Entry.DimensionsMeters.Z;
-            Row.FlagsMask        = (Entry.VisibilityEnabled ? 1u : 0u) |
-                                   (Entry.CastShadows ? 2u : 0u) |
-                                   (Entry.SphericalPrimitive ? 4u : 0u) |
-                                   (Entry.GlassShell ? 8u : 0u);
-            BinaryRows.push_back(Row);
-        }
-        Payload.DomainManifest.insert_or_assign(".WorldPlacement", std::move(PlacementArr));
-
+        // Q2: full placement rows (POD + 8 length-prefixed strings) as a binary Tier-2 section;
+        // the .WorldPlacement TOML array is no longer written (load decode skipped ~760 keys).
         BinarySectionBlock TransformBlock{};
         TransformBlock.SectionIdentifier = "WorldPlacementTransforms";
         TransformBlock.SubFormatTag      = ".WorldPlacement";
-        const std::size_t ByteLength     = BinaryRows.size() * sizeof(PackedWorldPlacementBinaryRow);
-        TransformBlock.PayloadBytes.resize(ByteLength);
-        std::memcpy(TransformBlock.PayloadBytes.data(), BinaryRows.data(), ByteLength);
+        AppendWorldPod(TransformBlock.PayloadBytes, WorldPlacementFullMagic);
+        AppendWorldPod(TransformBlock.PayloadBytes, WorldPlacementFullVersion);
+        const uint32_t PlacementCount = static_cast<uint32_t>(Model.GeometryPlacements.size());
+        AppendWorldPod(TransformBlock.PayloadBytes, PlacementCount);
+        for (const WorldGeometryPlacementEntry& Entry : Model.GeometryPlacements)
+        {
+            PackedWorldPlacementPod Pod{};
+            Pod.CenterX              = Entry.CenterWorld.X;
+            Pod.CenterY              = Entry.CenterWorld.Y;
+            Pod.CenterZ              = Entry.CenterWorld.Z;
+            Pod.RotationXDegrees     = Entry.RotationXDegrees;
+            Pod.RotationYDegrees     = Entry.RotationYDegrees;
+            Pod.RotationZDegrees     = Entry.RotationZDegrees;
+            Pod.UniformScale         = Entry.UniformScale;
+            Pod.NonUniformScaleX     = Entry.NonUniformScale.X;
+            Pod.NonUniformScaleY     = Entry.NonUniformScale.Y;
+            Pod.NonUniformScaleZ     = Entry.NonUniformScale.Z;
+            Pod.ExtentX              = Entry.DimensionsMeters.X;
+            Pod.ExtentY              = Entry.DimensionsMeters.Y;
+            Pod.ExtentZ              = Entry.DimensionsMeters.Z;
+            Pod.AnalyticalShapeCode  = Entry.AnalyticalShapeCode;
+            Pod.PrimitiveShapeOrdinal = Entry.PrimitiveShapeOrdinal;
+            Pod.FlagsMask            = (Entry.VisibilityEnabled ? 1u : 0u) |
+                                       (Entry.CastShadows ? 2u : 0u) |
+                                       (Entry.SphericalPrimitive ? 4u : 0u) |
+                                       (Entry.GlassShell ? 8u : 0u);
+            AppendWorldPod(TransformBlock.PayloadBytes, Pod);
+            AppendWorldString(TransformBlock.PayloadBytes, Entry.PlacementTitle);
+            AppendWorldString(TransformBlock.PayloadBytes, Entry.StableIdentifier);
+            AppendWorldString(TransformBlock.PayloadBytes, Entry.ParentStableIdentifier);
+            AppendWorldString(TransformBlock.PayloadBytes, Entry.Subtitle);
+            AppendWorldString(TransformBlock.PayloadBytes, Entry.AuthorNotes);
+            AppendWorldString(TransformBlock.PayloadBytes, Entry.GeometrySpacePath);
+            AppendWorldString(TransformBlock.PayloadBytes, Entry.ComponentSpacePath);
+            AppendWorldString(TransformBlock.PayloadBytes, Entry.PrimaryMaterialPath);
+        }
         Payload.BinarySections.push_back(std::move(TransformBlock));
     }
 
@@ -512,7 +563,63 @@ bool WorldSpaceDecoder::ExtractModel(
     {
         if (Section.SectionIdentifier == "WorldPlacementTransforms" && Section.SubFormatTag == ".WorldPlacement")
         {
-            if (Section.PayloadBytes.size() != OutModel.GeometryPlacements.size() * sizeof(PackedWorldPlacementBinaryRow))
+            std::span<const std::byte> Cursor(Section.PayloadBytes.data(), Section.PayloadBytes.size());
+            uint32_t Magic = 0u;
+            const bool FullRowSection =
+                Cursor.size() >= sizeof(uint32_t) &&
+                (std::memcpy(&Magic, Cursor.data(), sizeof(Magic)), Magic) == WorldPlacementFullMagic;
+            if (FullRowSection)
+            {
+                // Q2 v2: full rows are the source of truth (new files carry no .WorldPlacement TOML).
+                uint32_t Version = 0u;
+                uint32_t Count   = 0u;
+                if (!ReadWorldPod(Cursor, Magic) || !ReadWorldPod(Cursor, Version) || !ReadWorldPod(Cursor, Count) ||
+                    Version != WorldPlacementFullVersion)
+                {
+                    OutDiagnostic = "Corrupt WorldPlacementTransforms header inside .WorldSpace.";
+                    return false;
+                }
+                OutModel.GeometryPlacements.clear();
+                OutModel.GeometryPlacements.reserve(Count);
+                for (uint32_t Index = 0u; Index < Count; ++Index)
+                {
+                    PackedWorldPlacementPod Pod{};
+                    WorldGeometryPlacementEntry Entry{};
+                    if (!ReadWorldPod(Cursor, Pod) ||
+                        !ReadWorldString(Cursor, Entry.PlacementTitle) ||
+                        !ReadWorldString(Cursor, Entry.StableIdentifier) ||
+                        !ReadWorldString(Cursor, Entry.ParentStableIdentifier) ||
+                        !ReadWorldString(Cursor, Entry.Subtitle) ||
+                        !ReadWorldString(Cursor, Entry.AuthorNotes) ||
+                        !ReadWorldString(Cursor, Entry.GeometrySpacePath) ||
+                        !ReadWorldString(Cursor, Entry.ComponentSpacePath) ||
+                        !ReadWorldString(Cursor, Entry.PrimaryMaterialPath))
+                    {
+                        OutDiagnostic = "Truncated WorldPlacementTransforms payload inside .WorldSpace.";
+                        return false;
+                    }
+                    Entry.CenterWorld           = { Pod.CenterX, Pod.CenterY, Pod.CenterZ };
+                    Entry.RotationXDegrees      = Pod.RotationXDegrees;
+                    Entry.RotationYDegrees      = Pod.RotationYDegrees;
+                    Entry.RotationZDegrees      = Pod.RotationZDegrees;
+                    Entry.UniformScale          = Pod.UniformScale;
+                    Entry.NonUniformScale       = { Pod.NonUniformScaleX, Pod.NonUniformScaleY, Pod.NonUniformScaleZ };
+                    Entry.DimensionsMeters      = { Pod.ExtentX, Pod.ExtentY, Pod.ExtentZ };
+                    Entry.AnalyticalShapeCode   = Pod.AnalyticalShapeCode;
+                    Entry.PrimitiveShapeOrdinal = Pod.PrimitiveShapeOrdinal;
+                    Entry.VisibilityEnabled     = (Pod.FlagsMask & 1u) != 0u;
+                    Entry.CastShadows           = (Pod.FlagsMask & 2u) != 0u;
+                    Entry.SphericalPrimitive    = (Pod.FlagsMask & 4u) != 0u;
+                    Entry.GlassShell            = (Pod.FlagsMask & 8u) != 0u;
+                    OutModel.GeometryPlacements.push_back(std::move(Entry));
+                }
+                if (!Cursor.empty())
+                {
+                    OutDiagnostic = "Trailing bytes in WorldPlacementTransforms payload inside .WorldSpace.";
+                    return false;
+                }
+            }
+            else if (Section.PayloadBytes.size() != OutModel.GeometryPlacements.size() * sizeof(PackedWorldPlacementBinaryRow))
             {
                 OutDiagnostic = "WorldPlacementTransforms binary row count mismatch inside .WorldSpace.";
                 return false;

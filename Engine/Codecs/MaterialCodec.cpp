@@ -19,7 +19,21 @@ namespace
 
 constexpr uint32_t MaterialRegisterSectionMagic = 0x3152544Du; // 'MTR1'
 constexpr uint32_t BounceSummarySectionMagic    = 0x31534E42u; // 'BNS1'
+constexpr uint32_t OpenPbrLobesSectionMagic     = 0x314C424Fu; // 'OBL1'
 constexpr uint32_t MaterialBinarySchemaVersion  = 1u;
+
+// Q2: the 11 optical lobe structs travel as a raw binary Tier-2 section (POD round-trip).
+static_assert(std::is_trivially_copyable_v<MaterialSpace::DiffuseSubstrateParameters>);
+static_assert(std::is_trivially_copyable_v<MaterialSpace::SpecularMetalParameters>);
+static_assert(std::is_trivially_copyable_v<MaterialSpace::ClearcoatLacquerParameters>);
+static_assert(std::is_trivially_copyable_v<MaterialSpace::ThinFilmWaveParameters>);
+static_assert(std::is_trivially_copyable_v<MaterialSpace::GlintMicroflakeParameters>);
+static_assert(std::is_trivially_copyable_v<MaterialSpace::DielectricTransmissionParameters>);
+static_assert(std::is_trivially_copyable_v<MaterialSpace::SubsurfaceDiffusionParameters>);
+static_assert(std::is_trivially_copyable_v<MaterialSpace::ClothSheenParameters>);
+static_assert(std::is_trivially_copyable_v<MaterialSpace::FiberStrandParameters>);
+static_assert(std::is_trivially_copyable_v<MaterialSpace::PorosityEmissionParameters>);
+static_assert(std::is_trivially_copyable_v<MaterialSpace::BindlessChannelBindings>);
 
 template <typename PodType>
 void AppendPodValue(std::vector<std::byte>& OutBytes, const PodType& SourceEntry)
@@ -215,9 +229,9 @@ SpaceContainerPayload MaterialEncoder::BuildPayload(
     ShadingMeta.insert_or_assign("PhysicalMaterialIncluded", Model.PhysicalMaterialIncluded);
     if (Model.PhysicalMaterialIncluded)
     {
-        toml::table OpenPbrTable;
-        SerializePhysicalMaterialManifest(Model.AuthoredMaterial, OpenPbrTable);
-        ShadingMeta.insert_or_assign("OpenPbrParameters", std::move(OpenPbrTable));
+        // Q2: only the human-readable name stays textual — the 11 optical lobe structs travel as
+        // a binary Tier-2 section (parsing ~400 TOML keys per material dominated load decode).
+        ShadingMeta.insert_or_assign("MaterialName", Model.AuthoredMaterial.MaterialName);
     }
     Payload.DomainManifest.insert_or_assign(".ShadingModel", std::move(ShadingMeta));
 
@@ -281,6 +295,32 @@ SpaceContainerPayload MaterialEncoder::BuildPayload(
         Payload.BinarySections.push_back(std::move(SumSec));
     }
 
+    if (Model.PhysicalMaterialIncluded)
+    {
+        BinarySectionBlock LobesSec {};
+        LobesSec.SectionIdentifier = "OpenPbrLobes";
+        LobesSec.SubFormatTag      = ".OpenPbrLobes";
+        const MaterialSpace::SurfaceMaterial& Mat = Model.AuthoredMaterial;
+        LobesSec.PayloadBytes.reserve(
+            8u + sizeof(Mat.Diffuse) + sizeof(Mat.Specular) + sizeof(Mat.Clearcoat) + sizeof(Mat.ThinFilm) +
+            sizeof(Mat.GlintFlakes) + sizeof(Mat.Transmission) + sizeof(Mat.Subsurface) + sizeof(Mat.Sheen) +
+            sizeof(Mat.Fiber) + sizeof(Mat.PorosityLight) + sizeof(Mat.Channels));
+        AppendPodValue(LobesSec.PayloadBytes, OpenPbrLobesSectionMagic);
+        AppendPodValue(LobesSec.PayloadBytes, MaterialBinarySchemaVersion);
+        AppendPodValue(LobesSec.PayloadBytes, Mat.Diffuse);
+        AppendPodValue(LobesSec.PayloadBytes, Mat.Specular);
+        AppendPodValue(LobesSec.PayloadBytes, Mat.Clearcoat);
+        AppendPodValue(LobesSec.PayloadBytes, Mat.ThinFilm);
+        AppendPodValue(LobesSec.PayloadBytes, Mat.GlintFlakes);
+        AppendPodValue(LobesSec.PayloadBytes, Mat.Transmission);
+        AppendPodValue(LobesSec.PayloadBytes, Mat.Subsurface);
+        AppendPodValue(LobesSec.PayloadBytes, Mat.Sheen);
+        AppendPodValue(LobesSec.PayloadBytes, Mat.Fiber);
+        AppendPodValue(LobesSec.PayloadBytes, Mat.PorosityLight);
+        AppendPodValue(LobesSec.PayloadBytes, Mat.Channels);
+        Payload.BinarySections.push_back(std::move(LobesSec));
+    }
+
     if (OptionalRevision != nullptr)
     {
         RevisionEncoder::AttachRevisionSections(*OptionalRevision, Payload);
@@ -326,6 +366,10 @@ bool MaterialDecoder::ExtractModel(
         OutModel.ShaderSourceTag          = (*ShadingMeta)["ShaderSourceTag"].value_or(std::string{ "OpenPbrSurfaceScattering.slang" });
         OutModel.IndexOfRefraction        = (*ShadingMeta)["IndexOfRefraction"].value_or(1.5);
         OutModel.PhysicalMaterialIncluded = (*ShadingMeta)["PhysicalMaterialIncluded"].value_or(false);
+        if (const auto NameValue = (*ShadingMeta)["MaterialName"].value_or(std::string{}); !NameValue.empty())
+        {
+            OutModel.AuthoredMaterial.MaterialName = std::move(NameValue);
+        }
         if (const toml::table* OpenPbrTable = (*ShadingMeta)["OpenPbrParameters"].as_table())
         {
             DeserializePhysicalMaterialManifest(*OpenPbrTable, OutModel.AuthoredMaterial);
@@ -369,6 +413,29 @@ bool MaterialDecoder::ExtractModel(
                     return false;
                 }
             }
+        }
+        else if (Section.SubFormatTag == ".OpenPbrLobes")
+        {
+            std::span<const std::byte> Cursor(Section.PayloadBytes.data(), Section.PayloadBytes.size());
+            uint32_t Magic = 0u, Ver = 0u;
+            if (!ReadPodValue(Cursor, Magic) || !ReadPodValue(Cursor, Ver) ||
+                Magic != OpenPbrLobesSectionMagic || Ver != MaterialBinarySchemaVersion)
+            {
+                OutDiagnostic = "Corrupt .OpenPbrLobes binary section in .MaterialSpace.";
+                return false;
+            }
+            MaterialSpace::SurfaceMaterial& Mat = OutModel.AuthoredMaterial;
+            if (!ReadPodValue(Cursor, Mat.Diffuse) || !ReadPodValue(Cursor, Mat.Specular) ||
+                !ReadPodValue(Cursor, Mat.Clearcoat) || !ReadPodValue(Cursor, Mat.ThinFilm) ||
+                !ReadPodValue(Cursor, Mat.GlintFlakes) || !ReadPodValue(Cursor, Mat.Transmission) ||
+                !ReadPodValue(Cursor, Mat.Subsurface) || !ReadPodValue(Cursor, Mat.Sheen) ||
+                !ReadPodValue(Cursor, Mat.Fiber) || !ReadPodValue(Cursor, Mat.PorosityLight) ||
+                !ReadPodValue(Cursor, Mat.Channels) || !Cursor.empty())
+            {
+                OutDiagnostic = "Truncated .OpenPbrLobes payload in .MaterialSpace.";
+                return false;
+            }
+            OutModel.PhysicalMaterialIncluded = true;
         }
         else if (Section.SubFormatTag == ".BounceSummary")
         {
