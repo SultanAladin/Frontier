@@ -1824,8 +1824,97 @@ interleaved A/Bs restore old content with <code>git checkout -- Content/Material
 (gitignored, self-healing).</p>
 </section>
 
+<section id="s19">
+<h2>19 · Q3 finale — container checksum v2 (xxHash) + one-shot Gen-2 content re-bake (density ruling executed)</h2>
+
+<p>Q3 closed the approved Q1→Q2→Q3 wave. Two things landed together: the container checksum
+format moved from byte-wise FNV-1a to xxHash64 (with a dual-accept decoder so every existing file
+keeps loading), and the §17 density ruling — <em>“any load path must yield Gen-2”</em> — was executed
+as a single content event through <code>BakeLobbyToDisk</code> for all four lobbies.</p>
+
+<h3>19.1 Checksum format v2 (isolated A/B, content byte-identical)</h3>
+<table>
+<thead><tr><th>Measure</th><th>v1 (FNV-1a)</th><th>v2 (xxHash64)</th><th>Δ</th></tr></thead>
+<tbody>
+<tr><td>Decode all 93 pre-rebake <code>.GeometrySpace</code> files (3 reps, median)</td><td>65.14 ms</td><td>48.63 ms</td><td><strong>−16.5 ms (−25 %)</strong></td></tr>
+<tr><td>L1 warm load (content identical — only checksum keys changed)</td><td>37.11 ms median</td><td>30.60 ms median</td><td><strong>−6.5 ms (−17.5 %)</strong></td></tr>
+<tr><td>Content proof</td><td colspan="2">93/93 per-section payload digests + manifest dumps identical; L1 fingerprint stayed <code>0x203f8688278a5056</code></td><td>0 mismatch</td></tr>
+</tbody>
+</table>
+<p>Encoder now writes <code>ChecksumXxh64</code> (<code>Serialization::ComputeXxHash64</code>); the
+decoder prefers it and falls back to <code>ChecksumFnv1a64</code> for legacy containers — error
+messages name whichever algorithm was expected. Materials (62), worlds (4) and geometry (93) were
+re-encoded to v2 in the same wave (0 field-level content mismatches across all three encoder modes:
+<code>matencode</code>/<code>worldencode</code>/<code>geoencode</code>).</p>
+
+<h3>19.2 Gen-2 content re-bake (the density ruling)</h3>
+<table>
+<thead><tr><th>Lobby</th><th>New .GeometrySpace (Gen-2)</th><th>New materials</th><th>Photometry rewritten</th><th>Placements</th><th>Archive</th></tr></thead>
+<tbody>
+<tr><td>StudioLobby1Cyclorama</td><td>33</td><td>10</td><td>6</td><td>38</td><td>retrieved 38 / baked 0 (self-heal ✓)</td></tr>
+<tr><td>StudioLobby2ForestStage</td><td>18</td><td>0</td><td>6</td><td>32</td><td>baked 32 (first archive)</td></tr>
+<tr><td>StudioLobby3RacingGarage</td><td>30</td><td>0</td><td>5</td><td>34</td><td>baked 34 (first archive)</td></tr>
+<tr><td>StudioLobby4TrainingGround</td><td>7</td><td>0</td><td>1</td><td>12</td><td>baked 12; idempotent re-run: retrieved 12 / baked 0, geometry written 0</td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Content-addressed writes:</strong> geometry filenames carry a pyramid-content hash, so
+existing same-content files are skipped (8 Gen-1 survivors were byte-reused) and only genuinely new
+meshes are written; materials skip by authored-content hash (62 existing files untouched, 10 new);
+photometry and the four <code>.WorldSpace</code> files rewrite unconditionally (v2 keys, Gen-2 paths).</li>
+<li><strong>Orphan sweep:</strong> 85 Gen-1 <code>.GeometrySpace</code> files no longer referenced by
+any world document were removed after a zero-hit safety grep outside <code>Content/</code>;
+materials are 72 referenced / 72 on disk (0 orphans). Geometry ends at <strong>96 files / 69 MB</strong>
+(pre-bake: 93 files / 30 MB).</li>
+</ul>
+
+<h3>19.3 Density closure (§17 gap closed exactly)</h3>
+<table>
+<thead><tr><th>Render A/B (identical camera)</th><th>Before (§17)</th><th>After Q3</th></tr></thead>
+<tbody>
+<tr><td>Gen-1 disk-open triangles</td><td>133,293 (38 objects)</td><td><strong>446,607 (38 objects)</strong></td></tr>
+<tr><td>Gen-2 layout triangles</td><td>446,607 (38 objects)</td><td>446,607 (38 objects)</td></tr>
+<tr><td>Parity</td><td>3.35× gap</td><td><strong>exact 1.000× — both sides byte-identical bundles</strong></td></tr>
+</tbody>
+</table>
+<p>Evidence: <code>Exhibits/DensityAB/07_wide_parity_after_Gen2_rebake.png</code> and
+<code>08_closeup_parity_after_Gen2_rebake.png</code> (post-rebake A/B — the two panels are now the
+same image); the pre-rebake §17 exhibits <code>01–06</code> are preserved unchanged.</p>
+
+<h3>19.4 Post-rebake measurements &amp; gates</h3>
+<table>
+<thead><tr><th>Gate / measure</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>L1 warm load (smooth persistence on, steady)</td><td><strong>≈76 ms</strong> — Gen-2 content costs ~4× the bytes of Gen-1 (honest: density is the ruling, bytes are the price)</td></tr>
+<tr><td>Smooth persistence at Gen-2 (the §18 remeasure)</td><td>archive off 91.9/95.4 ms vs on 76.3/76.5 ms → <strong>−17.3 ms (−18.5 %)</strong>; a second session measured −23.4 ms; verify <strong>72 OK / 0 MISMATCH</strong></td></tr>
+<tr><td>L2 / L3 / L4 warm loads</td><td>31.6 / 49.1 / 11.4 ms (all <code>ok=1</code>)</td></tr>
+<tr><td>New content fingerprints (golden list, ×2 each)</td><td>L1 <code>0xbf38461dc54fb6c2</code> · L2 <code>0xca77cdb830248047</code> · L3 <code>0x740f29bd6cf8307a</code> · L4 <code>0x897d6b4b55eef7b6</code></td></tr>
+<tr><td>App end-to-end <code>--no-gpu --frames=2</code></td><td>exit 0 on the full Gen-2 content set</td></tr>
+<tr><td>Cancel</td><td><code>ok=0 cancelled=1</code>, correct diagnostic</td></tr>
+<tr><td>Idempotency</td><td>re-running <code>rebake</code> writes nothing new and retrieves every archive section</td></tr>
+</tbody>
+</table>
+
+<h3>19.5 Wave summary and what remains</h3>
+<table>
+<thead><tr><th>Phase</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Q1 (digest)</td><td>layout 658 → ≈508 ms (−22.8 %); pyramid-bake-input digest 4.2×</td></tr>
+<tr><td>Q2 (four load items)</td><td>persistent smooth normals (−0.9 ms Gen-1, −17…−23 ms Gen-2), parallel bounds (−18.6 %), binary materials (decode −73 %), binary world placements (decode −80 %, load −1.9 ms)</td></tr>
+<tr><td>Q3 (format + content)</td><td>checksums −25 % decode / −6.5 ms load; Gen-2 parity exact for every lobby</td></tr>
+<tr><td><strong>Open, needs new approval</strong></td><td>geometry decode at Gen-2 scale (~50 MB / lobby — now the dominant load cost: parallel/pipelined geometry decode is the next lever); Level procedural ≈290 ms inside the layout builder (last warm-layout wall); cold start (P3, page-cache bound)</td></tr>
+</tbody>
+</table>
+
+<p class="muted">Repro: <code>/tmp/loadharness</code> modes <code>rebake &lt;root&gt; &lt;lobby&gt;</code>,
+<code>geoencode/matencode/worldencode &lt;dir&gt;</code>, <code>fingerprint</code>, <code>render</code>;
+orphan sweep = filenames referenced by <code>Content/Worlds/Lobbies/*.WorldSpace</code> minus files on
+disk. Old content and the pre-rebake fingerprints remain recoverable from git history
+(<code>f589e5a</code> / <code>76568ec</code> / <code>6f9d3d2</code>).</p>
+</section>
+
 <footer>
-Level-Loading Research · Frontier <code>arena/e6fa901f-frontier @ f79f3132</code> · generated 2026-12-21, S0-updated 2026-12-21 after approved S1–S5 implementation · §15 added same day (S4/S5 final + P3–P6/S8 verdicts) · §16 + §17 added same day (phase breakdown, headroom, density-parity findings; instrumentation reverted) · §18 added same day (Q2 four-item implementation wave with A/B proofs) · companion artifacts: <code>level_loading_improvements.patch</code> (applied as commit <code>978106f</code>) · archive results §14
+Level-Loading Research · Frontier <code>arena/e6fa901f-frontier @ f79f3132</code> · generated 2026-12-21, S0-updated 2026-12-21 after approved S1–S5 implementation · §15 added same day (S4/S5 final + P3–P6/S8 verdicts) · §16 + §17 added same day (phase breakdown, headroom, density-parity findings; instrumentation reverted) · §18 added same day (Q2 four-item implementation wave with A/B proofs) · §19 added same day (Q3 checksum v2 + Gen-2 content re-bake, density parity closed) · companion artifacts: <code>level_loading_improvements.patch</code> (applied as commit <code>978106f</code>) · archive results §14
 </footer>
 </div>
 

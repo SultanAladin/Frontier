@@ -353,7 +353,9 @@ bool SpaceContainerEncoder::EncodeToBytes(
             return false;
         }
 
-        const uint64_t    SectionDigest = ComputeFnv1aChecksum64(Section.PayloadBytes);
+        // Q3 format v2: xxHash64 (Serialization::ComputeXxHash64) replaces byte-wise FNV-1a —
+        // on 11 MB geometry sections the FNV verify dominated decode (measured §16).
+        const uint64_t    SectionDigest = Serialization::ComputeXxHash64(Section.PayloadBytes);
         const std::size_t AlignedOffset = Align64(RelativeAlignedCursor);
 
         toml::table DirectoryEntry;
@@ -361,7 +363,7 @@ bool SpaceContainerEncoder::EncodeToBytes(
         DirectoryEntry.insert_or_assign("SubFormatTag", CanonicalSubTag);
         DirectoryEntry.insert_or_assign("RelativeAlignedOffset", static_cast<int64_t>(AlignedOffset));
         DirectoryEntry.insert_or_assign("ByteLength", static_cast<int64_t>(Section.PayloadBytes.size()));
-        DirectoryEntry.insert_or_assign("ChecksumFnv1a64", FormatHex64(SectionDigest));
+        DirectoryEntry.insert_or_assign("ChecksumXxh64", FormatHex64(SectionDigest));
         DirectoryArray.push_back(std::move(DirectoryEntry));
 
         RelativeAlignedCursor = Align64(AlignedOffset + Section.PayloadBytes.size());
@@ -572,7 +574,11 @@ bool SpaceContainerDecoder::DecodeFromBytes(
             const std::string RawSubTag   = (*DirEntry)["SubFormatTag"].value_or(std::string{});
             const int64_t     RelOffset   = (*DirEntry)["RelativeAlignedOffset"].value_or(int64_t{ -1 });
             const int64_t     ByteLen     = (*DirEntry)["ByteLength"].value_or(int64_t{ -1 });
-            const std::string ChecksumStr = (*DirEntry)["ChecksumFnv1a64"].value_or(std::string{});
+            const std::string XxhChecksumStr = (*DirEntry)["ChecksumXxh64"].value_or(std::string{});
+            const bool        UseXxHash      = !XxhChecksumStr.empty();
+            const std::string ChecksumStr    = UseXxHash
+                ? XxhChecksumStr
+                : (*DirEntry)["ChecksumFnv1a64"].value_or(std::string{});
 
             std::string CanonicalSubTag;
             if (!SpaceContainerEncoder::NormalizeSubFormatTag(RawSubTag, CanonicalSubTag, OutDiagnostic))
@@ -601,15 +607,20 @@ bool SpaceContainerDecoder::DecodeFromBytes(
             uint64_t ExpectedDigest = 0ull;
             if (!ParseHex64(ChecksumStr, ExpectedDigest))
             {
-                OutDiagnostic = "Malformed ChecksumFnv1a64 in [['.SectionDirectory']] for section: " + SectionId;
+                OutDiagnostic = std::string("Malformed ") + (UseXxHash ? "ChecksumXxh64" : "ChecksumFnv1a64") +
+                    " in [['.SectionDirectory']] for section: " + SectionId;
                 return false;
             }
 
             const std::span<const std::byte> SectionSlice = InputBytes.subspan(AbsoluteOffset, LengthSize);
-            const uint64_t                   ActualDigest = SpaceContainerEncoder::ComputeFnv1aChecksum64(SectionSlice);
+            // Dual-accept: v2 containers carry ChecksumXxh64, legacy v1 files ChecksumFnv1a64.
+            const uint64_t ActualDigest = UseXxHash
+                ? Serialization::ComputeXxHash64(SectionSlice)
+                : SpaceContainerEncoder::ComputeFnv1aChecksum64(SectionSlice);
             if (ActualDigest != ExpectedDigest)
             {
-                OutDiagnostic = "64-bit FNV-1a checksum mismatch in binary section: " + SectionId;
+                OutDiagnostic = std::string("64-bit ") + (UseXxHash ? "xxHash" : "FNV-1a") +
+                    " checksum mismatch in binary section: " + SectionId;
                 return false;
             }
 
