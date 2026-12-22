@@ -113,6 +113,8 @@ ul.tight{margin:6px 0 14px;padding-left:20px}ul.tight li{margin:4px 0}
 <li><a href="#s13">References &amp; evidence</a></li>
 <li><a href="#s14">Layout-build results (S0 update)</a></li>
 <li><a href="#s15">Remaining-work verdicts (§15)</a></li>
+<li><a href="#s16">Further-speed research: phase breakdown &amp; headroom (§16)</a></li>
+<li><a href="#s17">Density-parity investigation: layout vs file content (§17)</a></li>
 </ol>
 </nav>
 
@@ -1577,8 +1579,149 @@ int main(int Argc, char** Argv)
 </table>
 </section>
 
+<section id="s16">
+<h2>&#167;16 &#8212; Further-speed research: where time actually goes (2026-12-21, measured)</h2>
+<p class="muted">Triggered by: "is this the fastest&#8230; I still think shading and material take too long." Method: temporary
+env-gated phase timing (<code>FRONTIER_PHASE_TIMES=1</code>) inside <code>LoadLobbyFromDisk</code>,
+<code>InitializeSceneLayout</code> and <code>AppendSurfaceEntity</code> &#8212; <b>instrumentation was reverted after
+measurement; the tree is clean at <code>f589e5a</code></b>. Plus two /tmp benches on real content:
+<code>/tmp/containersplit</code> (container-vs-extract split over all 62 materials + 93 geometry files) and
+<code>loadharness &#8230; micro</code> (digest variants + extraction-vs-memcpy on the loaded bundle).</p>
+
+<h3>A. Load path &#8212; warm phase breakdown (L1, caller-sequential &#8776; 34.5 ms)</h3>
+<table>
+<tr><th>Phase</th><th>Median ms</th><th>Share</th><th>Note</th></tr>
+<tr><td><code>world_doc</code> (.WorldSpace manifest)</td><td>2.0</td><td>6%</td><td>TOML manifest of placements</td></tr>
+<tr><td><b><code>materials</code> (decode + register)</b></td><td><b>8.2</b></td><td><b>24%</b></td><td>43 files &#8776; 0.16 ms each &#8212; sequential on caller</td></tr>
+<tr><td><code>photometry</code></td><td>0.4</td><td>1%</td><td>&#8212;</td></tr>
+<tr><td><b><code>geometry_assembly</code> (resolve + extract + assemble)</b></td><td><b>16.4</b></td><td><b>48%</b></td><td>includes smooth-normal extraction &#8776; 7.5&#8211;10 ms; worker decode &#8776; 28 ms runs hidden underneath</td></tr>
+<tr><td><code>rebuild_bounds</code> (world prims + normals)</td><td>7.4</td><td>21%</td><td>per-triangle transform of 121k smooth tris &#8212; "shading" work</td></tr>
+<tr><td><b>total</b></td><td><b>&#8776; 34.5</b></td><td>100%</td><td>matches harness medians (35.5&#8211;45.3 ms incl. process start)</td></tr>
+</table>
+
+<h3>B. Where decode time really goes (real files &#8212; <code>/tmp/containersplit</code>)</h3>
+<table>
+<tr><th>Finding</th><th>Measured</th></tr>
+<tr><td>Container format</td><td>Two-tier hybrid: small TOML manifest + 64&#160;B-aligned <b>binary sections &#8776; 99% of file bytes</b> (files are already binary &#8212; "toml++" in earlier stage names was the manifest + section verify, not the payload)</td></tr>
+<tr><td>Decode split (geometry, median/file)</td><td>container &#8776; 63% / extract &#8776; 37%; container = file read + manifest + <b>byte-wise FNV-1a checksum over every section's bytes</b> (<code>SpaceContainerCodec.cpp:609</code>)</td></tr>
+<tr><td>Geometry totals</td><td>0.72 ms/file median; all 93 files = 61 ms (L1's 34 &#8776; the 27&#8211;29 ms worker decode &#10003; reconciles)</td></tr>
+<tr><td>Material totals</td><td>0.16 ms/file; L1's 43 &#8776; 7 ms &#10003; reconciles the 8.2 ms phase (3&#160;KB files, manifest-TOML + lobe extract)</td></tr>
+</table>
+
+<h3>C. Layout path &#8212; warm phase breakdown (L1, 654&#8211;661 ms total)</h3>
+<table>
+<tr><th>Phase</th><th>Median ms</th><th>Share</th></tr>
+<tr><td>shared_assets (vehicle decode + photometry + class)</td><td>7.8</td><td>1%</td></tr>
+<tr><td>prep (clear + archive open + materials register)</td><td>0.4</td><td>&#8776;0</td></tr>
+<tr><td><b>builder (procedural level build)</b></td><td><b>520</b></td><td><b>79%</b></td></tr>
+<tr><td style="padding-left:2em">&#8212; Level.cpp mesh construction (outside Append)</td><td>&#8776; 290</td><td>44%</td></tr>
+<tr><td style="padding-left:2em">&#8212; append_total (38 calls)</td><td>230</td><td>35%</td></tr>
+<tr><td style="padding-left:3em">&#8212;&#8212; <b>digest <code>DigestPyramidBakeInput</code></b></td><td><b>163</b></td><td><b>25%</b></td></tr>
+<tr><td style="padding-left:3em">&#8212;&#8212; pyramid retrieve &#215;38</td><td>62</td><td>9%</td></tr>
+<tr><td>flush</td><td>0.03</td><td>&#8212;</td></tr>
+<tr><td><b>finalize</b> (revision digest + tree retrieve)</td><td><b>133</b></td><td><b>20%</b></td></tr>
+<tr><td style="padding-left:2em">&#8212; revision digest (<code>ComputeWorldSceneRevision</code>)</td><td>22</td><td>3%</td></tr>
+<tr><td style="padding-left:2em">&#8212; world-tree retrieve (~68k entries)</td><td>&#8776; 111</td><td>17%</td></tr>
+</table>
+<p class="muted">User's "shading and material take too long" maps to: <b>shading = digest hashing face-shading +
+corner-normal data (163 ms, 25%)</b> + pyramid retrieval (62 ms) + revision (22 ms); materials are cheap in the
+layout path (0.4 ms) but are the #2 item in the load path (8.2 ms).</p>
+
+<h3>D. Digest benchmark &#8212; real content, current vs faster mixes</h3>
+<table>
+<tr><th>Variant</th><th>File networks (2.70 ms base)</th><th>Projected layout (163 ms base)</th><th>Notes</th></tr>
+<tr><td>current byte-wise FNV-1a (as shipped)</td><td>2.70 ms</td><td>163 ms (measured live)</td><td>1 dependent multiply per byte</td></tr>
+<tr><td>u64 single-step FNV</td><td>1.03 ms (2.6&#215;)</td><td>&#8776; 61 ms</td><td>one step per &#8804;8-byte field</td></tr>
+<tr><td><b>FNV &#215;4 interleaved accumulators</b></td><td><b>0.29 ms (9.3&#215;)</b></td><td><b>&#8776; 17 ms</b></td><td>breaks the serial multiply chain (ILP)</td></tr>
+<tr><td>splitmix64 finalizer &#215;4</td><td>0.42 ms (6.4&#215;)</td><td>&#8776; 25 ms</td><td>no multiply dependency at all</td></tr>
+</table>
+<p class="muted">Stability gate: repeated digest = identical (stable=1); one-vertex flip changes it (flip_changes=1).
+Digest volume: layout networks = 1.57&#160;M verts / 1.58&#160;M edges / 525&#160;k faces / 4.73&#160;M normal floats &#8776; 150&#160;MB &#8212;
+<b>the layout's procedural meshes carry &#8776; 69&#215; more vertices than the file-based meshes of the same lobby</b>
+(22.9&#160;k verts total), which is why builder + digest + pyramid costs are all density-driven. Cross-path density
+parity is an open question flagged for investigation (visual-equivalence proof required before any density change).</p>
+
+<h3>E. Extraction vs persistence (load path, 34 file pyramids)</h3>
+<table>
+<tr><th>Operation</th><th>Measured</th><th>Headroom</th></tr>
+<tr><td>smooth-triangle extraction (current)</td><td>7.5&#8211;10.1 ms (121,019 tris)</td><td>&#8212;</td></tr>
+<tr><td>memcpy persist round-trip of the same arrays</td><td>0.57&#8211;0.76 ms</td><td><b>13&#8211;17&#215;</b> if precomputed normals are persisted (archive section or geometry container)</td></tr>
+</table>
+
+<h3>F. Headroom table &#8212; what is reducible, with the lever</h3>
+<table>
+<tr><th>Path / item</th><th>Now</th><th>Projected</th><th>Lever (needs approval)</th></tr>
+<tr><td>Load: materials</td><td>8.2 ms</td><td>&#8776; 1.5 ms</td><td>binary Tier-2 sections for lobe parameters (container already supports them)</td></tr>
+<tr><td>Load: extraction</td><td>7.5&#8211;10 ms</td><td>&#8776; 0.7 ms</td><td>persist precomputed smooth normals</td></tr>
+<tr><td>Load: rebuild_bounds</td><td>7.4 ms</td><td>&#8776; 4 ms</td><td>parallel per-object transform loop</td></tr>
+<tr><td>Load: world_doc</td><td>2.0 ms</td><td>&#8776; 0.3 ms</td><td>binary manifest sections</td></tr>
+<tr><td>Load: worker geometry decode</td><td>27&#8211;29 ms CPU</td><td>&#8776; 12&#8211;15 ms</td><td>skip or upgrade section FNV (xxhash/CRC64) &#8212; engine-format decision</td></tr>
+<tr><td><b>Load total (warm)</b></td><td><b>&#8776; 34.5 ms</b></td><td><b>&#8776; 15 ms</b></td><td>sum of the above (&#8722;56%)</td></tr>
+<tr><td>Layout: digest</td><td>163 ms</td><td>&#8776; 17 ms</td><td>4-way ILP word-wise hash (key change &#8658; one-time section rebuild, self-healing)</td></tr>
+<tr><td>Layout: revision</td><td>22 ms</td><td>&#8776; 3 ms</td><td>same hash change</td></tr>
+<tr><td>Layout: pyramid retrieve + tree retrieve</td><td>62 + 111 ms</td><td>&#8776; 70&#8211;90 ms combined</td><td>parallel prefetch (sections are independent)</td></tr>
+<tr><td>Layout: Level.cpp procedural build</td><td>&#8776; 290 ms</td><td>unknown</td><td>needs per-site instrumentation first; density-parity question</td></tr>
+<tr><td><b>Layout total (warm)</b></td><td><b>&#8776; 658 ms</b></td><td><b>&#8776; 480&#8211;500 ms</b></td><td>approved levers only; builder remains the wall</td></tr>
+</table>
+
+<p class="muted">Repro: <code>FRONTIER_PHASE_TIMES=1</code> instrumentation (reverted &#8212; reapply from this section's
+description if needed), <code>/tmp/containersplit &lt;materials&gt; &lt;geometry&gt;</code>,
+<code>/tmp/loadharness &lt;root&gt; 1 1 micro</code>. All numbers warm, 2 vCPU sandbox; fingerprints re-verified
+after revert (L1 <code>0x203f8688278a5056</code>, app layout-complete exit 0).</p>
+</section>
+
+<section id="s17">
+<h2>&#167;17 &#8212; Density-parity investigation: layout vs file content (2026-12-21, measured)</h2>
+<p class="muted">Triggered by &#167;16's flag: layout networks carried &#8776;69&#215; the vertices of the file-based meshes for
+the same lobby. Method: temporary per-append instrumentation (StableId / faces / verts / pyramid-level-0 / digest ms &#8212;
+<b>reverted, tree clean</b>), per-file <code>GEOSTAT</code> extraction over all 93 geometry files, L1 placement list
+from <code>StudioLobby1Cyclorama.WorldSpace</code>, and source tracing of the bake/export path.</p>
+
+<h3>A. Per-object parity (L1: 38 layout appends vs 34 referenced files)</h3>
+<table>
+<tr><th>Object group</th><th>Layout faces</th><th>File pyramid l0</th><th>Ratio</th></tr>
+<tr><td>Vehicles &#215;15 (3 bodies + 12 wheels)</td><td>78,114</td><td>78,114</td><td><b>1.00&#215; exact</b></td></tr>
+<tr><td>studio-cyclorama / studio-floor / fx-emissive-orb</td><td>3,470</td><td>3,470</td><td><b>1.00&#215; exact</b></td></tr>
+<tr><td>rig-key-fixture vs Barn_Door_Fresnel_Fixture</td><td>56,624</td><td>2,006</td><td>28.2&#215;</td></tr>
+<tr><td>rig-umbrella-fixture vs Parabolic_Umbrella_Modifier</td><td>48,148</td><td>1,244</td><td><b>38.7&#215;</b></td></tr>
+<tr><td>rig-accent-fixture vs (fresnel-class file)</td><td>45,870</td><td>&#8776;2,006</td><td>&#8776;23&#215;</td></tr>
+<tr><td>rig-rim-fixture vs Rim_LED_Panel_Fixture</td><td>41,744</td><td>1,380</td><td>30.3&#215;</td></tr>
+<tr><td>rig-cam-a-tripod vs Cinema_Tripod_A</td><td>27,854</td><td>2,200</td><td>12.7&#215;</td></tr>
+<tr><td>rig-dolly-track-straight vs Straight_Cinema_Dolly_Track</td><td>29,136</td><td>1,980</td><td>14.7&#215;</td></tr>
+<tr><td>rig-cam-a-body vs Cinema_Camera_A</td><td>19,760</td><td>4,100</td><td>4.8&#215;</td></tr>
+<tr><td>prop-workstation vs Tether_Workstation_Desk</td><td>12,092</td><td>720</td><td>16.8&#215;</td></tr>
+<tr><td>prop-grip-cases vs Grip_Cases_Floor_Mats</td><td>12,620</td><td>404</td><td>31.2&#215;</td></tr>
+<tr><td>studio-ceiling vs Ribbed_Ceiling_Truss</td><td>13,972</td><td>1,812</td><td>7.7&#215;</td></tr>
+<tr><td><b>Totals</b></td><td><b>525,032</b></td><td><b>121,022</b></td><td>4.3&#215; overall; <b>environment-only 446,918 vs 39,438 = 11.3&#215;</b></td></tr>
+</table>
+<p class="muted">Two unmatched layout props (prop-cstand-flag 25,976 + prop-cstand-reflector 33,052) have no L1 file at all;
+several files (4_Bogie dolly carriage, Curved track) have no layout counterpart. Per-object digest time scales linearly
+with faces (rig-key-fixture 56,624 faces = 17.67 ms; top-4 fixtures = 59.8 of the 163 ms total).</p>
+
+<h3>B. Root cause &#8212; two generations of the same scene</h3>
+<table>
+<tr><th>Fact</th><th>Evidence</th></tr>
+<tr><td>Pyramids preserve density exactly on both sides</td><td>layout <code>pyr_l0 == faces</code> for all 38 appends; file l0 = extraction triangle count (121,019 &#8776; 121,022 summed)</td></tr>
+<tr><td>Layout fixtures = full GLB imports, no decimation</td><td><code>ConstructStudioKitSurface(&quot;FresnelSpotLight.glb&quot;)</code> pushes every cached GLB triangle (<code>WorkspaceProceduralSurface.cpp:5090</code>); 44 git-tracked GLBs at <code>Content/Geometry/StudioKit/</code></td></tr>
+<tr><td>Layout fixture titles have <b>no</b> matching files</td><td>layout DisplayTitle &quot;StudioKit 2kW Fresnel Spot Light&quot; &#8594; no <code>StudioKit_2kW_*</code> file exists among the 93; file names (&quot;Barn_Door_Fresnel_Fixture&quot;) follow an older naming scheme</td></tr>
+<tr><td>Files are stale Gen-1 artifacts</td><td><code>BakeLobbyToDisk</code> (procedural layout &#8594; export, <code>AutoSpaceSpaceResourceRepository.cpp:206</code>) has <b>no in-repo caller</b> &#8212; content was staged once and never re-exported; single-commit history (107244f) prevents dating the split</td></tr>
+<tr><td>Editor disk-open shows Gen-1, app shows Gen-2</td><td><code>LoadLobbyFromDisk</code> &#8594; <code>AutoSpaceEditorSceneAdapter.cpp:163</code>; <code>InitializeSceneLayout</code> &#8594; runtime lifecycle :137/:163 + editor :198</td></tr>
+</table>
+
+<h3>C. Options (density decision)</h3>
+<table>
+<tr><th>Option</th><th>Effect</th><th>Cost / risk</th></tr>
+<tr><td><b>A. Re-bake files from current layout</b></td><td>Parity restored at Gen-2 density; editor view = app view; also the natural vehicle for the approved checksum format-v2 re-bake (one bake event covers both)</td><td>Content/Geometry grows &#8776;3&#8211;4&#215; (L1 env 39k &#8594; 447k tris); load path extraction/bounds/decode rise &#8776;load 34.5 &#8594; &#8776;50&#8211;60 ms; needs a bake entry point (none exists in-repo)</td></tr>
+<tr><td><b>B. Accept the generation split</b></td><td>Zero work; app (Gen-2) stays canonical; files remain a legacy view</td><td>Editor disk-open keeps showing stale, lower-detail lobby; parity gap stays undocumented in-product (would be recorded here only)</td></tr>
+<tr><td><b>C. Slim the layout to file density</b></td><td>Layout 658 &#8594; &#8776;350&#8211;400 ms estimated (digest 163&#8594;&#8776;50, builder &#8776;proportional, pyramid retrieve &#8776;&#8531;); load path untouched</td><td><b>Visible detail reduction</b> on fixtures/tripods/props in the app &#8212; requires visual sign-off (screenshots A/B) per no-shortcuts rule</td></tr>
+</table>
+<p class="muted">Repro: <code>/tmp/containersplit</code> GEOSTAT lines; <code>/tmp/layout_appends.txt</code> (38 APPEND rows);
+placement list via <code>grep -a &apos;.GeometrySpace&apos; Content/Worlds/Lobbies/StudioLobby1Cyclorama.WorldSpace</code>.
+Instrumentation reverted; L1 fingerprint <code>0x203f8688278a5056</code> and layout-complete re-verified after revert.</p>
+</section>
+
 <footer>
-Level-Loading Research · Frontier <code>arena/e6fa901f-frontier @ f79f3132</code> · generated 2026-12-21, S0-updated 2026-12-21 after approved S1–S5 implementation · §15 added same day (S4/S5 final + P3–P6/S8 verdicts) · companion artifacts: <code>level_loading_improvements.patch</code> (applied as commit <code>978106f</code>) · archive results §14
+Level-Loading Research · Frontier <code>arena/e6fa901f-frontier @ f79f3132</code> · generated 2026-12-21, S0-updated 2026-12-21 after approved S1–S5 implementation · §15 added same day (S4/S5 final + P3–P6/S8 verdicts) · §16 + §17 added same day (phase breakdown, headroom, density-parity findings; instrumentation reverted) · companion artifacts: <code>level_loading_improvements.patch</code> (applied as commit <code>978106f</code>) · archive results §14
 </footer>
 </div>
 
