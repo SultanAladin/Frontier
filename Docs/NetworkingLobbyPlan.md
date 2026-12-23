@@ -116,7 +116,7 @@ Roughly, in dependency order:
 Deterministic local logic (readiness, history parsing/bounds, portable config,
 lobby/session settings validation, search filters, tag derivation/matching,
 app-settings parsing, UI translation fallback) is covered by
-VisualProof/Networking/LobbyChecks.cpp. Windows builds, real SDK platform
+Exhibits/Networking/LobbyChecks.cpp. Windows builds, real SDK platform
 startup, and extracted native UI rendering passed in CI.
 **Not verified:** authenticated lobby creation, lobby/session search results,
 member session joins, RTC audio transmission, session start/end with a real

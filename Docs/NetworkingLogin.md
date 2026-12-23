@@ -222,7 +222,7 @@ the platform. It refuses an SDK lifetime owned by another subsystem rather than 
 
 ## Executed evidence
 
-See `VisualProof/Networking/SdkChecks.log` and `SdkBuildEvidence.json` for actual captured results and hashes.
+See `Exhibits/Networking/SdkChecks.log` and `SdkBuildEvidence.json` for actual captured results and hashes.
 The older `LocalChecks.log` is the earlier SDK-independent check, not the latest evidence.
 
 - Compiled and linked the console and project shared library against the downloaded EOS SDK using Linux g++.
@@ -342,7 +342,7 @@ With the Linux runtime in `SDK/Bin` and matching headers in `SDK/Include`:
 ```bash
 python3 Frontier/Projects/Project-Networking/Build/ToolchainSequence.py \
   --sdk-root /path/to/SDK --slate-root /path/to/Slate
-python3 VisualProof/Networking/RunChecks.py --slate-root /path/to/Slate
+python3 Exhibits/Networking/RunChecks.py --slate-root /path/to/Slate
 ```
 
 The checker strips credential environment variables, exercises the real SDK, and never starts player login.
@@ -381,7 +381,7 @@ download link. Each release targets the exact source commit on this session bran
 ### Windows build result
 
 Actions run `37583886172` completed successfully for source commit
-`1a430f3fc2c59ea1083380f6283623da119de1f8`. `VisualProof/Networking/WindowsActions.json` records the
+`1a430f3fc2c59ea1083380f6283623da119de1f8`. `Exhibits/Networking/WindowsActions.json` records the
 reported job and step results. The package contains the runner-generated `WindowsChecks.log` and
 `BuildEvidence.json`; these are distinct from the earlier Linux-only results above.
 
@@ -396,7 +396,7 @@ Actions run `37587675861` passed for source commit `87186b4cd69433d351e661ce591d
 The native GLFW/ImGui window rendered on the Windows runner using CI-only Mesa software OpenGL. Its screenshot,
 SDK startup results, and missing-input refusal evidence are included in the ZIP under `Build/Output`.
 The extracted ZIP was also launched successfully. Player authentication was not attempted.
-`VisualProof/Networking/WindowActions.json` records the successful job and steps.
+`Exhibits/Networking/WindowActions.json` records the successful job and steps.
 
 Current GUI download:
 https://github.com/c7egoist/Frontier/releases/download/networking-test-37587675861/Project-Networking-Windows-x64.zip
@@ -446,7 +446,7 @@ implemented; an expired session must sign in again. Never use this client's stat
 Actions run `37590703228` passed for source commit `1ea2afbe168e4651b2fd13819674b2c8f4364ddd`.
 It includes a same-process SDK initialization/retry/final-shutdown regression, unauthenticated social guards,
 real Windows GUI rendering with CI-only Mesa, and launch checks from the extracted ZIP.
-`VisualProof/Networking/SocialActions.json` records the successful job results.
+`Exhibits/Networking/SocialActions.json` records the successful job results.
 Actual player login, friends retrieval and Epic overlay display are still not verified by CI.
 
 Latest download:

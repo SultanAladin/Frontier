@@ -5,7 +5,7 @@ on:
     paths:
       - '.github/workflows/networking-windows.yml'
       - 'Frontier/Projects/Project-Networking/**'
-      - 'VisualProof/Networking/**'
+      - 'Exhibits/Networking/**'
       - 'Docs/NetworkingLogin.md'
       - 'Docs/NetworkingLobbyPlan.md'
       - 'Docs/XsollaStorePlan.md'
@@ -125,22 +125,22 @@ jobs:
                 ($Lifecycle -match 'EOS_AlreadyConfigured')) { throw 'Unexpected SDK reinitialization' }
             & "$Output/LoginHost.exe"
             if ($LASTEXITCODE -ne 2) { throw 'Missing-secret refusal did not fail closed' }
-            $Check = "$env:GITHUB_WORKSPACE/VisualProof/Networking/LoginSequenceChecks.cpp"
+            $Check = "$env:GITHUB_WORKSPACE/Exhibits/Networking/LoginSequenceChecks.cpp"
             & cl.exe /nologo /std:c++20 /MD /EHsc /W4 /utf-8 $Check "/Fe:$Output/LoginSequenceChecks.exe" "/Fo:$Output/LoginSequenceChecks.obj"
             if ($LASTEXITCODE -ne 0) { throw 'Login checks compilation failed' }
             & "$Output/LoginSequenceChecks.exe"
             if ($LASTEXITCODE -ne 0) { throw 'Login checks failed' }
-            & cl.exe /nologo /std:c++20 /MD /EHsc /W4 /utf-8 "$env:GITHUB_WORKSPACE/VisualProof/Networking/LobbyChecks.cpp" "/Fe:$Output/LobbyChecks.exe" "/Fo:$Output/LobbyChecks.obj"
+            & cl.exe /nologo /std:c++20 /MD /EHsc /W4 /utf-8 "$env:GITHUB_WORKSPACE/Exhibits/Networking/LobbyChecks.cpp" "/Fe:$Output/LobbyChecks.exe" "/Fo:$Output/LobbyChecks.obj"
             if ($LASTEXITCODE -ne 0) { throw 'Lobby/history checks compilation failed' }
             & "$Output/LobbyChecks.exe"
             if ($LASTEXITCODE -ne 0) { throw 'Lobby/history checks failed' }
-            & cl.exe /nologo /std:c++20 /MD /EHsc /W4 /utf-8 "$env:GITHUB_WORKSPACE/VisualProof/Networking/TransportChecks.cpp" "/Fe:$Output/TransportChecks.exe" "/Fo:$Output/TransportChecks.obj"
+            & cl.exe /nologo /std:c++20 /MD /EHsc /W4 /utf-8 "$env:GITHUB_WORKSPACE/Exhibits/Networking/TransportChecks.cpp" "/Fe:$Output/TransportChecks.exe" "/Fo:$Output/TransportChecks.obj"
             if ($LASTEXITCODE -ne 0) { throw 'Transport checks compilation failed' }
             & "$Output/TransportChecks.exe"
             if ($LASTEXITCODE -ne 0) { throw 'Transport checks failed' }
             & "$Output/LoginHost.exe" --transport-check
             if ($LASTEXITCODE -ne 0) { throw 'Linked transport self-test failed' }
-            & cl.exe /nologo /std:c++20 /MD /EHsc /W4 /utf-8 "$env:GITHUB_WORKSPACE/VisualProof/Networking/XsollaChecks.cpp" "/Fe:$Output/XsollaChecks.exe" "/Fo:$Output/XsollaChecks.obj"
+            & cl.exe /nologo /std:c++20 /MD /EHsc /W4 /utf-8 "$env:GITHUB_WORKSPACE/Exhibits/Networking/XsollaChecks.cpp" "/Fe:$Output/XsollaChecks.exe" "/Fo:$Output/XsollaChecks.obj"
             if ($LASTEXITCODE -ne 0) { throw 'Xsolla checks compilation failed' }
             & "$Output/XsollaChecks.exe"
             if ($LASTEXITCODE -ne 0) { throw 'Xsolla checks failed' }
