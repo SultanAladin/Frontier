@@ -1295,6 +1295,13 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Procedural/Arboreal/TreeConstruction.cpp
     Engine/GeometrySpace/Procedural/Arboreal/TreeSpeciesRegistry.cpp
     Engine/GeometrySpace/Procedural/Arboreal/VascularSolver.cpp
+    Engine/GeometrySpace/Procedural/Structural/AssemblyAudit.cpp
+    Engine/GeometrySpace/Procedural/Structural/BuildingAssembly.cpp
+    Engine/GeometrySpace/Procedural/Structural/EnclosureConstruction.cpp
+    Engine/GeometrySpace/Procedural/Structural/LoosePlastic.cpp
+    Engine/GeometrySpace/Procedural/Structural/StockSurface.cpp
+    Engine/GeometrySpace/Procedural/Structural/StoreroomGenerator.cpp
+    Engine/GeometrySpace/Procedural/Shanty/ShantyGenerator.cpp
     Engine/GeometrySpace/Analysis/CurvatureAnalysis.cpp
     Engine/GeometrySpace/Analysis/StretchMeasurement.cpp
     Engine/GeometrySpace/Selection/ComponentSelectionMask.cpp
