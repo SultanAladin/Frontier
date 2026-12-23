@@ -15,8 +15,11 @@
 | [`DirectLighting/`](DirectLighting/README.md) | Visibility-Gated Clipped-Polygon Linearly Transformed Cosine (LTC) Quad Area Lights, Shadow Lab, & 2-Scale (0.25 m / 2.2 m) Chassis & Specular AO |
 | [`Gizmo/`](Gizmo/README.md) | Modular 3D & 2D Slate GizmoPRO manipulator reusable across UV, Geometry, Material, Vector & World workspaces |
 | [`GlobalIllumination/`](GlobalIllumination/README.md) | Dual-Engine Non-GI World Render Sequence (`MatCap` & `OpenPbrDirect`) + Shadow Lab + BVH4 / Sky Specular Reflections & Abbe Glass |
+| [`Instrumentation/`](Instrumentation/README.md) | Post-world 3D cockpit/instrument surface register & Vulkan rasterizer (`CockpitSurfaceRegister`, `VulkanInstrumentSurfaceRasterizer`) |
 | [`Picking/`](Picking/README.md) | Unified 3D & 2D GPU R32G32B32A32_UINT visibility pick query supporting 1x1 cursor readback and marquee/brush VRAM reduction |
 | [`Rasterization/`](Rasterization/README.md) | Native Vulkan 1.2+ swapchain & offscreen presenter executing ImGuiOverlayRasterization.slang over GLFW OS windows or headless targets |
+| `SurfelGi/` | Surfel GI lattice sampler, LOD containment, toroidal surfel clipmap, unified luminaire packer, and `SurfelGiRasterization` (11 files) |
+| [`Texturing/`](Texturing/README.md) | Vulkan texture paint rasterizer (`VulkanTexturePaintRasterizer`) |
 | [`UV/`](UV/README.md) | Vulkan .slang 3D Surface/MatCap + 2D UDIM UVTile + 3D/2D TransformGizmo MRT rasterizer with GPU Selection & Stretch compute |
 | [`Vector/`](Vector/README.md) | Pure Vulkan 1.3 + .slang VectorGraphics GPU rasterizer driven by ThorVG symbolic DOM/typography paths + Planar2D TransformGizmo + R32G32B32A32_UINT picking. |
 | [`Visibility/`](Visibility/README.md) | Two-Phase GPU/CPU Cluster Visibility Culler: Frustum + Normal-Cone + Continuous LOD Cut + Hi-Z Split (>=4 px HW vs <4 px SW) |

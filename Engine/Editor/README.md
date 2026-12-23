@@ -1,6 +1,6 @@
 # 🧩 `Engine/Editor/` — Editor Explorer
 
-> **TL;DR**: `Engine/Editor/` (compiled **only** under `FRONTIER_PROFILE_EDITOR=1`; excluded from `Development` and `Shipping`) houses **`Explorer/`** (`ProjectBrowser` and `ContentBrowser`).
+> **TL;DR**: `Engine/Editor/` (compiled **only** under `FRONTIER_PROFILE_EDITOR=1`; excluded from `Development` and `Shipping`) houses **`Explorer/`** (`ProjectBrowser` and `ContentBrowser`) and **`Inspectors/`** (89 entity/lighting/atmosphere/material/camera inspector files).
 
 ---
 
@@ -9,6 +9,7 @@
 | Directory | Files | Responsibilities |
 | :--- | :--- | :--- |
 | **`Explorer/`** | `ProjectBrowser.{h,cpp}`, `ContentBrowser.{h,cpp}` | Launcher/project hub (`ProjectBrowser`: theme toggle, search, sort, revision/zoom/fit bar, project thumbnails) and editor wrapper around `ContentBrowserPanel` |
+| **`Inspectors/`** | 89 `.h/.cpp` files (e.g., `AnalyticPrimitiveInspector`, `AreaLightInspector`, `AtmosphereInspector`, `CameraInspector`, `CloudInspector`, ...) | Property inspector panels for scene entities, lights, atmosphere, cameras, and materials |
 
 ---
 

@@ -660,4 +660,35 @@ Frontier/
    - `*Exchange` (`InputExchange`, `WorkspaceExchange`) performs live bi-directional runtime transfer across OS or open workspaces (never placed inside `Engine/Interchange/`).
 3. **100% GPU `.slang` Viewport Overlays**: Grids (`NavigationOverlay`), gizmos (`TransformGizmo`, `UVTransformGizmo`), UVTile overlays (`UVTileRasterization`), and debug shapes/lines (`Engine/Annotation/*`) render exclusively on the GPU via `.slang` shaders — never on CPU and never via ImGui lists.
 4. **Cross-Platform Portability**: All `Engine/` modules target **Windows**, **Linux (X11/Wayland)**, **Android (NDK)**, and **Headless (`PlatformWindowStub`)**.
-5. **Mandatory `Exhibits/Images/` Visual Snapshots**: Every `Exhibits/*Validation` target renders deterministic CPU `.png` visual snapshots into `Exhibits/Images/<Domain>/`.
+5. **Mandatory `Exhibits/Images/` Visual Snapshots**: When present, `Exhibits/*Validation` targets render deterministic CPU `.png` visual snapshots into `Exhibits/Images/<Domain>/` (not currently checked in on this branch).
+
+---
+
+## Active Checkout Layout Reconciliation (`SultanAladin/Frontier`)
+
+This document's main tree above was synced from `egoistinbox-hue/Frontier@2d34c6d`. The current checkout adds or retains the following active directories and reflects the cleanup commits `ba2774d`, `542d8e5`, `eeb0ee1`, and `90e5a57`:
+
+| Path | Current Contents / Status |
+| :--- | :--- |
+| `Engine/DistanceFieldSpace/` | Local signed distance volumes, compiled surface fields, and articulated capsule rigs (6 files). |
+| `Engine/ParticleSpace/` | Particle simulator, spatial hash, carrier solids, XPBD builder, and GPU renderer (19 files, wired in `CMakeLists.txt`). |
+| `Engine/Serialization/` | Sectioned document container codecs, `MemoryMappedFileView`, atomic writer, `ContentHashCalculator`, and dependency-order ledger (23 files, wired in `CMakeLists.txt`). |
+| `Engine/Tools/` | `DefaultContentGenerator` deterministic `.Space` content generator & verifier (3 files). |
+| `Engine/World/` | SoA `WorldInstanceRegister`, `CategoryInstances`, `PortalProjection`, and `WorldSceneSyncAdapter` (9 files). |
+| `Engine/WorldPartition/` | `RegionCatalogue`, `RegionManifestToml`, `RegionReplication`, `RegionFieldSampler`, `WorldPartitionDivision`, and `WorldBundleTransition` (13 files). |
+| `Engine/GeometrySpace/Deformation/` | Cage embedding, deformable/tire surface builders, and vertex motion atlas baker/player (21 files). |
+| `Engine/GeometrySpace/Procedural/` | `ProceduralGeometry.{h,cpp}` plus `Arboreal/` (v2, 22 species), `Botanical/`, `Herbaceous/` (31 species), `Shanty/`, and `Structural/` (45 refs in `CMakeLists.txt`). |
+| `Engine/Codecs/Simulation/` | `FluidGridCodec`, `ForceFieldCodec`, `ParticleSpaceCodec`, `SoftBodyCodec`, `VertexAtlasCodec`. |
+| `Engine/Components/Instrumentation/` | Cockpit/console/HUD encoders and `FrontierOs*` UI components. |
+| `Engine/Editor/Inspectors/` | Entity/light/atmosphere/material/camera inspector panels (89 files). |
+| `Engine/GeometricRaster/{Instrumentation,SurfelGi,Texturing}/` | Instrument surface rasterizer, surfel GI lattice/clipmap, and texture paint rasterizer. |
+| `Engine/Shaders/{Botanical,Deformable,DistanceField,Fluid,ForceFields,Instrumentation,ParticleSpace,SurfelGi,Texturing}/` | Active `.slang` shader directories present alongside the core shader folders. |
+| `Engine/SimulationSpace/{Deformable,EffectLayers,Fluid,ForceFields,Policies}/` | Active simulation subsystems alongside `PhysicsSpace/`. |
+| `Engine/Workspaces/Simulation/` | Simulation workspace host, session, timeline, outliner, inspector, and drawer panes (13 files). |
+| `EngineContent/` | Actual subdirs: `Defaults/`, `EnvironmentArchives/`, `Icons/`, `MaterialArchives/`, `PatternArchives/`, `Photometry/` (`MatCaps/`, `FontsArchives/`, and `Geometry/` are not in this checkout). |
+| `Projects/` | `AutoSpace/`, `Untitled/`, `CMakeLists.txt`. |
+| `Docs/` | Performance/portal reports (`LobbyLoadingWorldSwitching*`, `ModularWorldsPortalEnvironmentsReport.md`), `SwampTreeSystem.html` + `swamp-trees/`, `NetworkingLobbyPlan.md`, `NetworkingLogin.md`, plus older Oct 2026 notes. |
+| `Exhibits/` | Includes `ArborealGrowth/`, `HerbaceousGrowth/`, `ShantyBuildings/`, `MotionLab/` (`eeb0ee1`), `Networking/` (moved from `VisualProof/Networking/` in `542d8e5`), `DensityAB/`, `WorldPartition/`, and prior validation exhibits. |
+| `Experimental/` | Includes `AncientChineseTown/`, `Customizable3DCoinInterface/`, `ProceduralSwampTerrain/`, `Research/{LevelLoading,LoadingPerfBench,ModularWorldEnvMicroTest}/`, plus existing prototypes. |
+| `SourceImages/` | Reference source images committed at base `e1ce562`. |
+| Removed paths | Legacy nested `Frontier/` overlay (incl. `Project-Networking`) and `.github/workflows/networking-windows.yml` (`90e5a57`); `VisualProof/` (`542d8e5`); `Finalizing/HollowMire/` (`542d8e5`); root `.zip` archives and `GAME_RULES_README.md` (`ba2774d`). |

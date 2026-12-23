@@ -34,19 +34,19 @@ writing code, `.slang` shaders, build scripts, or documentation.
 | **`ComponentEditor`** | [`Engine/Workspaces/ComponentEditor/README.md`](Engine/Workspaces/ComponentEditor/README.md) |
 | **Non-Linear Revision DAG (`Revision/`)** | [`Engine/Workspaces/Revision/README.md`](Engine/Workspaces/Revision/README.md) |
 | **Direct World Renderer & Unified Atmosphere** | [`Engine/GeometricRaster/GlobalIllumination/README.md`](Engine/GeometricRaster/GlobalIllumination/README.md) · [`Engine/GeometricRaster/Atmosphere/README.md`](Engine/GeometricRaster/Atmosphere/README.md) |
-| **HTML Reference Studios & MatCap Stock** | [`Experimental/README.md`](Experimental/README.md) · [`EngineContent/MatCaps/README.md`](EngineContent/MatCaps/README.md) |
+| **Procedural Generators (`Arboreal` v2, `Botanical`, `Herbaceous`, `Shanty`, `Structural`)** | [`Engine/GeometrySpace/Procedural/README.md`](Engine/GeometrySpace/Procedural/README.md) |
+| **HTML Reference Studios & Exhibits** | [`Experimental/README.md`](Experimental/README.md) · [`Exhibits/README.md`](Exhibits/README.md) |
 
 ### 1.2 Removed Simplifications Queued for Ground-Up Redo
 
-⚠️ Prior C++ implementations of **GI / SDF**, **Fluid**, **ForceField / VectorField**, and **Particle**
-were stripped from `Engine/` (`63db120`, `daed305`) because they introduced simplified approximations,
-reinvented non-matching UIs, misrepresented rendering output, and broke shared engine components.
-**We are redoing these four domains cleanly from the ground up — never resurrect simplified stubs.**
+> **Checkout status (`SultanAladin/Frontier`)**: This branch was synced for governance docs from `egoistinbox-hue/Frontier@2d34c6d`, but **keeps active code** in `Engine/DistanceFieldSpace/`, `Engine/ParticleSpace/`, `Engine/Serialization/`, `Engine/Tools/`, `Engine/World/`, `Engine/WorldPartition/`, `Engine/SimulationSpace/{Deformable,EffectLayers,Fluid,ForceFields,Policies}/`, and `Engine/GeometrySpace/Procedural/`. Fork-only paths `Experimental/RemovedSdfGi/`, `Experimental/SdfLightingDemoCpp/`, `Experimental/DeterministicPathTracer/`, and `EngineContent/MatCaps/` are **not** present in this checkout.
+
+⚠️ On the upstream governance fork, prior C++ implementations of **GI / SDF**, **Fluid**, **ForceField / VectorField**, and **Particle** were stripped (`63db120`, `daed305`) because they introduced simplified approximations, reinvented non-matching UIs, misrepresented rendering output, and broke shared engine components. **Never introduce simplified stubs when refactoring or replacing these domains.**
 
 | Queued Redo Domain | Preserved Reference & Status |
 | :--- | :--- |
-| **SDF Shadows · SDF GI · Emissive GI · Path Tracing** *(Priority Redo — [`WorldRenderingRedoPlan.md`](Documentation/Plans/WorldRenderingRedoPlan.md))* | Byte-exact engine sources, `VoxelSdfClipmap`, `DeterministicIntegrators`, `ControlVehicleSurfaceLoader`, validation suites, and 16+ rendered proof sheets preserved in [`Experimental/RemovedSdfGi/README.md`](Experimental/RemovedSdfGi/README.md), alongside [`Experimental/SdfLightingDemoCpp/`](Experimental/SdfLightingDemoCpp/) and [`Experimental/DeterministicPathTracer/README.md`](Experimental/DeterministicPathTracer/README.md). Locked execution order: **(0)** purge all residual SDF / SDF-baking code from `Engine/`; **(1st)** Standalone Direct PBR (`MatCap` + `OpenPbrDirect`, zero GI, zero SDF); **(2nd)** Real-Time GI (`StokesContour` + `SurfelRadiosity`) using **Shadow Candidate 1** (`HybridConeShadow`) on `GtxLowEnd` and **exact `BVH4` / `RayQuery` shadows (`0 MB` SDF)** on `HighEnd`; **(3rd)** Unified **Deterministic Path Tracer** for both Games & Final Scene Rendering (differing strictly by settings). |
-| **Fluid · ForceField / VectorField · Particle** | Removed from `Engine/` and `Experimental/` (`daed305`). Paused until explicitly scheduled by the user; when redone, must pass every gate in **§2.1** (exact HTML UI & exact solver/shader parity — zero simplified billboard substitutes). |
+| **SDF Shadows · SDF GI · Emissive GI · Path Tracing** *(Priority Redo — [`WorldRenderingRedoPlan.md`](Documentation/Plans/WorldRenderingRedoPlan.md))* | Upstream baseline (`Experimental/RemovedSdfGi/`, `Experimental/SdfLightingDemoCpp/`, `Experimental/DeterministicPathTracer/`) is **not** stored in this checkout; this branch retains `Engine/DistanceFieldSpace/`, `Engine/GeometricRaster/SurfelGi/`, and `Engine/Shaders/{DistanceField,SurfelGi}/`. Locked execution order: **(0)** purge residual SDF / SDF-baking code when scheduled; **(1st)** Standalone Direct PBR (`MatCap` + `OpenPbrDirect`, zero GI, zero SDF); **(2nd)** Real-Time GI (`StokesContour` + `SurfelRadiosity`); **(3rd)** Unified **Deterministic Path Tracer** for both Games & Final Scene Rendering (differing strictly by settings). |
+| **Fluid · ForceField / VectorField · Particle** | Retained on this branch in `Engine/ParticleSpace/`, `Engine/SimulationSpace/{Fluid,ForceFields}/`, and `Engine/Shaders/{Fluid,ForceFields,ParticleSpace}/` (wired in `CMakeLists.txt`). Any future redo must pass every gate in **§2.1**. |
 
 ---
 

@@ -4,6 +4,12 @@
 
 ---
 
+## Subdirectories
+
+| Directory | Summary |
+| :--- | :--- |
+| `Simulation/` | Simulation container codecs: `FluidGridCodec`, `ForceFieldCodec`, `ParticleSpaceCodec`, `SoftBodyCodec`, and `VertexAtlasCodec` (10 files) |
+
 ## Files
 
 | File | Purpose |

@@ -1,5 +1,7 @@
 # Lobby, match and voice extension
 
+> **Checkout status (`2026-12-23`)**: The legacy nested overlay `Frontier/Projects/Project-Networking/` and `.github/workflows/networking-windows.yml` were removed in `90e5a57`. Networking evidence/captures remain under `Exhibits/Networking/` (moved from `VisualProof/Networking/` in `542d8e5`). References to `Project-Networking/` below are historical provenance.
+
 ## Observed milestone
 The owner's latest screenshot shows real `LOGIN_VERIFIED auth=success
 connect=success`, a successful friends query, and loaded profile details. This is

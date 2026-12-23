@@ -4,6 +4,8 @@ Single authoritative roadmap and milestone status board for **Frontier**.
 Deferred items live in [Backlog.md](Backlog.md); architectural invariants live in
 [ImportantNotes.md](ImportantNotes.md).
 
+> **Checkout reconciliation (`SultanAladin/Frontier`)**: This tracker was synced from `egoistinbox-hue/Frontier@2d34c6d`. Fork-only paths cited below (`Experimental/RemovedSdfGi/`, `Experimental/ProjectZeroEditor/`, `Experimental/UVEditor/`, `EngineContent/FontsArchives/`, `EngineContent/Geometry/`, `Exhibits/Images/`) are **not** present in this checkout. Active local additions on this branch include `Engine/GeometrySpace/Procedural/{Arboreal,Herbaceous,Shanty,Structural}/`, `Engine/ParticleSpace/`, `Engine/Serialization/`, `Engine/World/`, `Engine/WorldPartition/`, `Exhibits/{ArborealGrowth,HerbaceousGrowth,ShantyBuildings,MotionLab,Networking}/`, and `Projects/{AutoSpace,Untitled}/`.
+
 ---
 
 ## Milestone Overview

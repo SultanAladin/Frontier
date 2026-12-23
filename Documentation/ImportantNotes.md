@@ -3,6 +3,8 @@
 Durable engineering rules, non-negotiable architectural invariants, and reference policies for
 **Frontier**. Newest and highest-severity mandates sit at the top.
 
+> **Checkout reconciliation (`SultanAladin/Frontier`)**: Synced from `egoistinbox-hue/Frontier@2d34c6d`. Fork-only paths referenced below (`Experimental/RemovedSdfGi/`, `Experimental/SdfLightingDemoCpp/`, `Experimental/ProjectZeroEditor/`, `Exhibits/Images/`) are **not** present in this checkout; see `Documentation/FolderStructure.md` for the active layout.
+
 ---
 
 ## 🔴 0. MANDATORY CONTINUOUS `git commit` + `git push` — CLOUD SANDBOX RESET PROTECTION (2026-11-20)

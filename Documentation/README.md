@@ -45,5 +45,8 @@
 | **Component Editor** | **[../Engine/Workspaces/ComponentEditor/README.md](../Engine/Workspaces/ComponentEditor/README.md)** |
 | **Non-Linear Revision DAG (`Revision/`)** | **[../Engine/Workspaces/Revision/README.md](../Engine/Workspaces/Revision/README.md)** |
 | **Direct World Renderer & Unified Atmosphere** | **[../Engine/GeometricRaster/GlobalIllumination/README.md](../Engine/GeometricRaster/GlobalIllumination/README.md)** · **[../Engine/GeometricRaster/Atmosphere/README.md](../Engine/GeometricRaster/Atmosphere/README.md)** |
-| **SDF / GI Redo Baseline *(Priority Redo)*** | **[../Experimental/RemovedSdfGi/README.md](../Experimental/RemovedSdfGi/README.md)** · **[../Experimental/DeterministicPathTracer/README.md](../Experimental/DeterministicPathTracer/README.md)** |
-| **HTML Reference Prototypes & MatCaps** | **[../Experimental/README.md](../Experimental/README.md)** · **[../EngineContent/MatCaps/README.md](../EngineContent/MatCaps/README.md)** |
+| **Engine Module Index (28 domains)** | **[../Engine/README.md](../Engine/README.md)** · **[../Engine/GeometrySpace/Procedural/README.md](../Engine/GeometrySpace/Procedural/README.md)** |
+| **Exhibits & Experimental Prototypes** | **[../Exhibits/README.md](../Exhibits/README.md)** · **[../Experimental/README.md](../Experimental/README.md)** |
+| **Recent Technical Reports & Networking Docs** | **[../Docs/LobbyLoadingWorldSwitchingPerfReport.md](../Docs/LobbyLoadingWorldSwitchingPerfReport.md)** · **[../Docs/ModularWorldsPortalEnvironmentsReport.md](../Docs/ModularWorldsPortalEnvironmentsReport.md)** · **[../Docs/NetworkingLobbyPlan.md](../Docs/NetworkingLobbyPlan.md)** · **[../Docs/NetworkingLogin.md](../Docs/NetworkingLogin.md)** |
+
+> Note: Fork-only references (`Experimental/RemovedSdfGi/`, `Experimental/DeterministicPathTracer/`, `EngineContent/MatCaps/`) are not present in this checkout.

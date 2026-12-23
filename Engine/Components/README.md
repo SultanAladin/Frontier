@@ -15,6 +15,7 @@
 | [`Controls/`](Controls/README.md) | Reusable capsule buttons, weight/scope chips, bordered circular icon buttons, segmented bars, and quick discs |
 | [`Diagnostics/`](Diagnostics/README.md) | Reusable tactile schematic infographic canvas (Optical Bokeh Aperture selector, Wind Rose compass, Force Field reach & Release Cone diagrams) |
 | [`Docking/`](Docking/README.md) | Shared workspace dock container enforcing intra-application multi-window docking and OS window tear-off. |
+| `Instrumentation/` | Instrument cluster, center console HMI, windshield HUD encoders, and `FrontierOs*` 3D/UI components (34 files) |
 | [`Motion/`](Motion/README.md) | Unified 3-detent (Closed / Half / Full) touch-like drag settle physics & elastic clamping shared by pull-down/pull-up drawers |
 | [`Notch/`](Notch/README.md) | Top-edge trapezoidal pull-down notch ("Frontier") with elastic carry, axis lock, and flick physics |
 | [`Panes/`](Panes/README.md) | Interactive pan/zoom Assembly Sequence canvas visualizing ComponentClass hierarchy & physics construction flow with Bezier wires |

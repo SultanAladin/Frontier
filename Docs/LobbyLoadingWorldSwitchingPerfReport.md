@@ -98,7 +98,7 @@ Frontier currently has **three distinct loading/transition paths**:
 
 ## 3. Baseline Measurements (Prior Repo Report + New Reproducible Runs)
 
-### 3.1 Prior Q3 Baseline Reported in `level_loading_research.html` §19 (Commit `d86aa06`, full app harness)
+### 3.1 Prior Q3 Baseline Reported in `Experimental/Research/LevelLoading/level_loading_research.html` §19 (Commit `d86aa06`, full app harness)
 - Procedural `InitializeSceneLayout` (warm, post-Q1): `~508 ms` (was `658 ms`; level-procedural build `~290 ms` remaining).
 - Disk-backed Gen-2 warm loads (`LoadLobbyFromDisk`, smooth persistence ON): **L1 `~76 ms`** (off `91.9 / 95.4 ms`), **L2 `31.6 ms`**, **L3 `49.1 ms`**, **L4 `11.4 ms`**.
 - Golden Gen-2 fingerprints: L1 `0xbf38461dc54fb6c2`, L2 `0xca77cdb830248047`, L3 `0x740f29bd6cf8307a`, L4 `0x897d6b4b55eef7b6`.

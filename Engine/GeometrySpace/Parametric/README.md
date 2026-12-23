@@ -72,6 +72,7 @@ Engine/GeometrySpace/Parametric/          (production library; headers included 
 ├── Sketch/               SketchSolver (SolveSketch, rank-revealing QR diagnosis), SketchProfile (loops, area), SketchRepository (18 sketches)
 ├── Feature/              ProfileSweep (extrude, revolve), PathSweep (pipe, loft, sweep), TopologicalNaming (history names, ResolveReference), FeatureNetwork (RegenerateFeatureTree, checkpoints), ReplayFingerprint (step digests), FeatureRepository (7 trees)
 ├── Audit/                ModelAudit (T1–T6, G1–G6), EnclosedVolume (divergence-theorem quadrature), IntersectionAudit (I1–I6), TessellationAudit (N1–N7)
+├── Diagnostics/          OperationTrace (parametric kernel operation tracing; see Diagnostics/README.md)
 └── Inspection/           SpecimenRepository, IntersectionRepository, InspectionEncoding, IntersectionEncoding, BooleanEncoding, TessellationEncoding, BlendEncoding, FaceOperationEncoding, FeatureEncoding, JsonWriter.h
 
 Exhibits/GeometryProcessing/       (evidence; reuses the library, never copies it)

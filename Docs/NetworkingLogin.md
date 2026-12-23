@@ -1,3 +1,5 @@
+> **Checkout status (`2026-12-23`)**: The legacy nested overlay `Frontier/Projects/Project-Networking/` and `.github/workflows/networking-windows.yml` were removed in `90e5a57`. Retained platform-refusal evidence and captures live under `Exhibits/Networking/` (moved from `VisualProof/Networking/` in `542d8e5`). Commands, CI notes, and workflow references below describe that removed historical overlay.
+
 ## Photon transport slice (current)
 
 After EOS login the app now selects a multiplayer transport and shows it on the

@@ -18,7 +18,9 @@
 | `MaterialWorkspace` | `FrontierMaterial` | `Engine/Workspaces/Material/` | Dynamic OpenPBR recipes, procedural & transition layer stack, `ContentBrowser` thumbnails | [Material/README.md](Material/README.md) |
 | `ComponentEditor` | Hosted inside `FrontierEditor` / `DesktopWorkspaceLaunch` | `Engine/Workspaces/ComponentEditor/` | Modular actor/vehicle class assembly, constraints, lights, response curves & Vulkan preview | [ComponentEditor/README.md](ComponentEditor/README.md) |
 
-Supporting workspace module: [Revision/README.md](Revision/README.md) (`ContentRegion`, `NonLinearHistory`, `OperationRecorder`, `CursorResolution`, `RevisionTracker`, `RevisionExtension`).
+Supporting workspace modules:
+- [Revision/README.md](Revision/README.md) (`ContentRegion`, `NonLinearHistory`, `OperationRecorder`, `CursorResolution`, `RevisionTracker`, `RevisionExtension`).
+- `Simulation/` (`SimulationWorkspaceHost`, `SimulationWorkspaceSession`, `SimulationDrawerPane`, `SimulationInspectorPane`, `SimulationOutlinerPane`, `SimulationTimelinePane`, `SimulationWorkspaceAppearance`; 13 files).
 
 ---
 
