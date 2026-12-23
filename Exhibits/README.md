@@ -23,8 +23,5 @@ See `Documentation/Rules/Evidence.md` at repository root.
 - `Networking/`: Platform-refusal evidence and networking captures (moved from `VisualProof/Networking/` in `542d8e5`).
 - `DensityAB/`: Density A/B comparison artifacts.
 - `WorldPartition/`: World partition and portal bundle validation & docs.
-- `ControlCentre/`: typography/theme interactions, downloaded font inventory, Windows package inspection.
-- `UIFoundation/`: historical first-batch foundation, lifecycle, glyph, and CPU raster evidence.
-- Additional domain exhibits: `CompleteRenderer/`, `ContentBrowser/`, `Diagnostics/`, `Docking/`, `EnvironmentPipeline/`, `GeometryPipeline/`, `IlluminationChain/`, `IndirectIllumination/`, `LogStream/`, `Notifications/`, `ProjectBrowser/`, `ProjectSpace/`, `RenderInfrastructure/`, `Renderer/`, `RendererPlanning/`, `SceneDirectory/`, `SpaceFormats/`, `TextureStudio/`.
 
-> Note: `Exhibits/Images/` is not currently populated on this branch; older reference docs under `EnvironmentPipeline/`, `GeometryPipeline/`, `IlluminationChain/`, `IndirectIllumination/`, `LogStream/`, and `SceneDirectory/` predate removal of the nested `Frontier/` overlay (`90e5a57`).
+> Note: `Exhibits/AutoSpaceWorkspaceValidation.cpp` is the active CMake-registered validation source present in this checkout. Legacy Oct-2026 exhibit folders were removed in cleanup.
