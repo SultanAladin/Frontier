@@ -52,6 +52,7 @@ private:
         float    Length       = 1.0f; // [m]   - Horizontal run
         float    Radius       = 0.1f; // [m]   - Proximal radius
         float    Descent      = 0.5f; // [m]   - Distance over which the insertion height fades
+        float    Hidden       = 0.0f; // [m]   - Initial run still inside the swollen foot of the bole
         float    Aspect       = 1.0f; // [-]   - Section aspect at the insertion
         uint32_t ForkLevel    = 0u;   // [idx] - Recursion depth
     };
@@ -75,6 +76,7 @@ struct PropRootProfile
     GrowthInterval ForkCount      { 1.4f, 1.0f };     // [cnt] - Secondary arches per arch
     uint32_t       ForkLevels     = 2u;               // [cnt] - Fork recursion depth
     float          SuspendedShare = 0.10f;            // [0-1] - Young arches that have not reached the ground yet
+    bool           EveryStemEnabled = false;          // [-]   - Repeat for all freestanding stems of a clump instead of the leading bole only
 };
 
 class PropRootGrowth final : public IGrowthRule
@@ -165,6 +167,8 @@ struct PneumatophoreProfile
     GrowthInterval Height    { 0.50f, 0.38f }; // [m]   - Height above ground
     float          Stoutness = 0.17f;          // [-]   - Proximal radius relative to height
     float          TwinShare = 0.35f;          // [0-1] - Knees fused with a smaller neighbour
+    float          Slenderest = 0.035f;        // [m]   - Radius added to every knee; a few millimetres yields the pencils of black mangrove
+    float          Crowding  = 1.0f;           // [-]   - Distance kept between neighbours
 };
 
 class PneumatophoreGrowth final : public IGrowthRule

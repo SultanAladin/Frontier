@@ -22,7 +22,7 @@ namespace Frontier::GeometrySpace::Arboreal
 
 std::span<const GrowthParameterEntry> QueryGrowthParameters() noexcept
 {
-    static constexpr std::array<GrowthParameterEntry, 12u> Table =
+    static constexpr std::array<GrowthParameterEntry, 13u> Table =
     {{
         { "stature",         "Stature",         "Proportions",  0.50f, 1.50f, &GrowthConfiguration::Stature        },
         { "girth",           "Girth",           "Proportions",  0.60f, 1.60f, &GrowthConfiguration::Girth          },
@@ -35,6 +35,7 @@ std::span<const GrowthParameterEntry> QueryGrowthParameters() noexcept
         { "root_exposure",   "Root exposure",   "Roots",        0.00f, 2.00f, &GrowthConfiguration::RootExposure   },
         { "foliage_density", "Foliage density", "Foliage",      0.00f, 1.60f, &GrowthConfiguration::FoliageDensity },
         { "leaf_scale",      "Leaf scale",      "Foliage",      0.60f, 1.60f, &GrowthConfiguration::LeafScale      },
+        { "fruiting",        "Fruiting",        "Foliage",      0.00f, 2.00f, &GrowthConfiguration::Fruiting       },
         { "autumn_tint",     "Autumn tint",     "Foliage",      0.00f, 1.00f, &GrowthConfiguration::AutumnTint     },
     }};
     return Table;

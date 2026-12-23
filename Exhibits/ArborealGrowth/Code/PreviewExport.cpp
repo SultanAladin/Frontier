@@ -9,13 +9,17 @@
 
 #include "Engine/GeometrySpace/Procedural/Arboreal/TreeConstruction.h"
 #include "Engine/GeometrySpace/Procedural/Arboreal/TreeSpeciesRegistry.h"
+#include "Engine/GeometrySpace/Procedural/Herbaceous/PlantSpeciesRegistry.h"
+#include "Engine/GeometrySpace/Procedural/Herbaceous/StandConstruction.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <string>
 #include <vector>
 
+using namespace Frontier::GeometrySpace;
 using namespace Frontier::GeometrySpace::Arboreal;
 
 //------------------------------------------------------------------------------------------------------------------------
@@ -36,19 +40,26 @@ struct PreviewPart
     std::vector<uint32_t> Edges      {}; // [idx] - Polygon edges without quad diagonals
 };
 
-GrowthConfiguration      PendingConfiguration {};
-TreeStatistics           LatestStatistics     {};
-std::vector<PreviewPart> LatestParts(2u);      // [-] - 0 wood, 1 foliage
-std::string              TextFootprint        {};     // [-] - Backing store of the latest published text
+constexpr uint32_t TreeLibrary        = 0u;  // [idx] - Every other index addresses the plant library
+constexpr uint8_t  FruitCategory      = 7u;  // [idx] - Follows the last LimbCategory
+constexpr uint8_t  PlantCategoryStart = 16u; // [idx] - Offset separating plant organs from limb categories
+
+GrowthConfiguration            PendingTree      {};
+Herbaceous::StandConfiguration PendingStand     {};
+std::array<float, 10u>         LatestStatistics {};
+std::vector<PreviewPart>       LatestParts(2u);     // [-] - 0 wood or stems, 1 foliage
+std::string                    TextFootprint    {}; // [-] - Backing store of the latest published text
 
 [[nodiscard]] uint8_t EncodeUnit(float Operand) noexcept
 {
     return static_cast<uint8_t>(std::clamp(Operand, 0.0f, 1.0f) * 255.0f + 0.5f);
 }
 
-void PackSurface(const PolygonSurface& Surface, const LimbNetwork& Limbs, bool FoliageCondition, PreviewPart& Part)
+// Append one surface to a part. Resolve returns category, order and hash for the limb or organ behind a vertex.
+template <typename ResolverType>
+void PackSurface(const PolygonSurface& Surface, const ResolverType& Resolve, bool FoliageCondition, PreviewPart& Part)
 {
-    Part = {};
+    const uint32_t FirstVertex = static_cast<uint32_t>(Part.Positions.size() / 3u);
     Part.Positions.reserve(Surface.Vertices.size() * 3u);
     Part.Normals.reserve(Surface.Vertices.size() * 4u);
     Part.Pigments.reserve(Surface.Vertices.size() * 4u);
@@ -58,23 +69,23 @@ void PackSurface(const PolygonSurface& Surface, const LimbNetwork& Limbs, bool F
     const auto EncodeAlbedo = [](float Operand) { return EncodeUnit(std::sqrt(std::max(0.0f, Operand))); };
     for (const SurfaceVertex& Entry : Surface.Vertices)
     {
-        const Limb& Bearer = Limbs.QueryLimb(Entry.LimbIndex);
+        const std::array<uint8_t, 3u> Traits = Resolve(Entry.LimbIndex);
         Part.Positions.insert(Part.Positions.end(), { Entry.Position.X, Entry.Position.Y, Entry.Position.Z });
         Part.Normals.insert(Part.Normals.end(), { EncodeSigned(Entry.Normal.X), EncodeSigned(Entry.Normal.Y), EncodeSigned(Entry.Normal.Z), int8_t { 0 } });
         Part.Pigments.insert(Part.Pigments.end(), { EncodeAlbedo(Entry.Albedo.X), EncodeAlbedo(Entry.Albedo.Y), EncodeAlbedo(Entry.Albedo.Z), EncodeUnit(Entry.Exposure) });
-        Part.Attributes.insert(Part.Attributes.end(), { static_cast<uint8_t>(Bearer.Category), Bearer.RamificationOrder, static_cast<uint8_t>(Bearer.StreamSalt), uint8_t { 0 } });
+        Part.Attributes.insert(Part.Attributes.end(), { Traits[0], Traits[1], Traits[2], uint8_t { 0 } });
     }
     for (const SurfaceFace& Entry : Surface.Faces)
     {
-        Part.Triangles.insert(Part.Triangles.end(), { Entry.Corners[0], Entry.Corners[1], Entry.Corners[2] });
+        Part.Triangles.insert(Part.Triangles.end(), { FirstVertex + Entry.Corners[0], FirstVertex + Entry.Corners[1], FirstVertex + Entry.Corners[2] });
         const uint32_t CornerCount = Entry.Corners[3] == VacantCorner ? 3u : 4u;
-        if (CornerCount == 4u) Part.Triangles.insert(Part.Triangles.end(), { Entry.Corners[0], Entry.Corners[2], Entry.Corners[3] });
+        if (CornerCount == 4u) Part.Triangles.insert(Part.Triangles.end(), { FirstVertex + Entry.Corners[0], FirstVertex + Entry.Corners[2], FirstVertex + Entry.Corners[3] });
         for (uint32_t CornerIndex = 0u; CornerIndex < CornerCount; ++CornerIndex)
         {
             const uint32_t Origin      = Entry.Corners[CornerIndex];
             const uint32_t Destination = Entry.Corners[(CornerIndex + 1u) % CornerCount];
             // 📝 Closed wood visits every edge twice in opposite directions; leaf sheets have open margins and keep all edges
-            if (FoliageCondition || Origin < Destination) Part.Edges.insert(Part.Edges.end(), { Origin, Destination });
+            if (FoliageCondition || Origin < Destination) Part.Edges.insert(Part.Edges.end(), { FirstVertex + Origin, FirstVertex + Destination });
         }
     }
 }
@@ -93,52 +104,95 @@ void PackSurface(const PolygonSurface& Surface, const LimbNetwork& Limbs, bool F
 
 #define ARBOREAL_EXPORT(Symbol) extern "C" __attribute__((export_name(#Symbol), used))
 
-ARBOREAL_EXPORT(QuerySpeciesCount) uint32_t QuerySpeciesCount()
+// 📝 Library 0 holds the trees, library 1 the swamp plants; both answer the same questions
+ARBOREAL_EXPORT(QuerySpeciesCount) uint32_t QuerySpeciesCount(uint32_t Library)
 {
-    return static_cast<uint32_t>(TreeSpeciesRegistry::Global().QuerySpecies().size());
+    return static_cast<uint32_t>(Library == TreeLibrary ? TreeSpeciesRegistry::Global().QuerySpecies().size() : Herbaceous::PlantSpeciesRegistry::Global().QuerySpecies().size());
 }
 
-// Field: 0 token, 1 vernacular name, 2 botanical name, 3 habit summary.
-ARBOREAL_EXPORT(QuerySpeciesText) const char* QuerySpeciesText(uint32_t SpeciesIndex, uint32_t Field)
+// Field: 0 token, 1 vernacular name, 2 botanical name, 3 habit summary, 4 assemblage.
+ARBOREAL_EXPORT(QuerySpeciesText) const char* QuerySpeciesText(uint32_t Library, uint32_t SpeciesIndex, uint32_t Field)
 {
-    const TreeSpecies& Species = *TreeSpeciesRegistry::Global().QuerySpecies()[SpeciesIndex];
-    const std::string* Texts[] = { &Species.Token, &Species.VernacularName, &Species.BotanicalName, &Species.HabitSummary };
-    return PublishText(*Texts[std::min(Field, 3u)]);
+    const auto Select = [Field](const auto& Species)
+    {
+        const std::string* Texts[] = { &Species.Token, &Species.VernacularName, &Species.BotanicalName, &Species.HabitSummary, &Species.Assemblage };
+        return PublishText(*Texts[std::min(Field, 4u)]);
+    };
+    return Library == TreeLibrary ? Select(*TreeSpeciesRegistry::Global().QuerySpecies()[SpeciesIndex]) : Select(*Herbaceous::PlantSpeciesRegistry::Global().QuerySpecies()[SpeciesIndex]);
 }
 
-ARBOREAL_EXPORT(QueryParameterCount) uint32_t QueryParameterCount()
+// Report whether a tree species bears fruit, so front ends can hide controls without effect.
+ARBOREAL_EXPORT(QueryFruitBearing) uint32_t QueryFruitBearing(uint32_t Library, uint32_t SpeciesIndex)
 {
-    return static_cast<uint32_t>(QueryGrowthParameters().size());
+    return Library == TreeLibrary && TreeSpeciesRegistry::Global().QuerySpecies()[SpeciesIndex]->Fruiting.Blueprint != nullptr ? 1u : 0u;
+}
+
+ARBOREAL_EXPORT(QueryParameterCount) uint32_t QueryParameterCount(uint32_t Library)
+{
+    return static_cast<uint32_t>(Library == TreeLibrary ? QueryGrowthParameters().size() : Herbaceous::QueryStandParameters().size());
 }
 
 // Field: 0 key, 1 label, 2 group.
-ARBOREAL_EXPORT(QueryParameterText) const char* QueryParameterText(uint32_t ParameterIndex, uint32_t Field)
+ARBOREAL_EXPORT(QueryParameterText) const char* QueryParameterText(uint32_t Library, uint32_t ParameterIndex, uint32_t Field)
 {
-    const GrowthParameterEntry& Entry = QueryGrowthParameters()[ParameterIndex];
-    return PublishText(Field == 0u ? Entry.Key : (Field == 1u ? Entry.Label : Entry.Group));
+    const auto Select = [Field](const auto& Entry) { return PublishText(Field == 0u ? Entry.Key : (Field == 1u ? Entry.Label : Entry.Group)); };
+    return Library == TreeLibrary ? Select(QueryGrowthParameters()[ParameterIndex]) : Select(Herbaceous::QueryStandParameters()[ParameterIndex]);
 }
 
 // Field: 0 minimum, 1 maximum, 2 typical setting.
-ARBOREAL_EXPORT(QueryParameterBound) float QueryParameterBound(uint32_t ParameterIndex, uint32_t Field)
+ARBOREAL_EXPORT(QueryParameterBound) float QueryParameterBound(uint32_t Library, uint32_t ParameterIndex, uint32_t Field)
 {
-    const GrowthParameterEntry& Entry = QueryGrowthParameters()[ParameterIndex];
-    return Field == 0u ? Entry.Minimum : (Field == 1u ? Entry.Maximum : GrowthConfiguration {}.*Entry.Field);
+    const auto Select = [Field](const auto& Entry, float Typical) { return Field == 0u ? Entry.Minimum : (Field == 1u ? Entry.Maximum : Typical); };
+    if (Library == TreeLibrary)
+    {
+        const GrowthParameterEntry& Entry = QueryGrowthParameters()[ParameterIndex];
+        return Select(Entry, GrowthConfiguration {}.*Entry.Field);
+    }
+    const Herbaceous::StandParameterEntry& Entry = Herbaceous::QueryStandParameters()[ParameterIndex];
+    return Select(Entry, Herbaceous::StandConfiguration {}.*Entry.Field);
 }
 
-ARBOREAL_EXPORT(ConfigureParameter) void ConfigureParameter(uint32_t ParameterIndex, float Setting)
+ARBOREAL_EXPORT(ConfigureParameter) void ConfigureParameter(uint32_t Library, uint32_t ParameterIndex, float Setting)
 {
-    PendingConfiguration.*QueryGrowthParameters()[ParameterIndex].Field = Setting;
+    if (Library == TreeLibrary) PendingTree.*QueryGrowthParameters()[ParameterIndex].Field = Setting;
+    else                        PendingStand.*Herbaceous::QueryStandParameters()[ParameterIndex].Field = Setting;
 }
 
-ARBOREAL_EXPORT(GrowTree) uint32_t GrowTree(uint32_t SpeciesIndex, uint32_t Seed, uint32_t Detail)
+ARBOREAL_EXPORT(GrowSpecimen) void GrowSpecimen(uint32_t Library, uint32_t SpeciesIndex, uint32_t Seed, uint32_t Detail)
 {
-    PendingConfiguration.Seed   = Seed;
-    PendingConfiguration.Detail = static_cast<DetailTier>(std::min(Detail, 2u));
-    const TreeGeometry Geometry = ConstructTree(*TreeSpeciesRegistry::Global().QuerySpecies()[SpeciesIndex], PendingConfiguration);
-    LatestStatistics            = Geometry.Statistics;
-    PackSurface(Geometry.Wood, Geometry.Limbs, false, LatestParts[0]);
-    PackSurface(Geometry.Foliage, Geometry.Limbs, true, LatestParts[1]);
-    return LatestStatistics.WoodTriangles + LatestStatistics.FoliageTriangles;
+    const DetailTier Tier = static_cast<DetailTier>(std::min(Detail, 2u));
+    const auto       Count = [](uint32_t Entry) { return static_cast<float>(Entry); };
+    LatestParts.assign(2u, {});
+    if (Library == TreeLibrary)
+    {
+        PendingTree.Seed   = Seed;
+        PendingTree.Detail = Tier;
+        const TreeGeometry    Geometry = ConstructTree(*TreeSpeciesRegistry::Global().QuerySpecies()[SpeciesIndex], PendingTree);
+        const TreeStatistics& Entry    = Geometry.Statistics;
+        const auto            Resolve  = [&](uint32_t LimbIndex)
+        {
+            const Limb& Bearer = Geometry.Limbs.QueryLimb(LimbIndex);
+            return std::array<uint8_t, 3u> { static_cast<uint8_t>(Bearer.Category), Bearer.RamificationOrder, static_cast<uint8_t>(Bearer.StreamSalt) };
+        };
+        LatestStatistics = { Count(Entry.LimbCount), Count(Entry.LeafCount), Count(Entry.WoodTriangles), Count(Entry.FoliageTriangles + Entry.FruitTriangles), Count(Entry.WeldedJunctions), Count(Entry.FruitCount), 0.0f, Entry.Height, Entry.Spread, Count(Entry.FruitTriangles) };
+        PackSurface(Geometry.Wood, Resolve, false, LatestParts[0]);
+        PackSurface(Geometry.Foliage, Resolve, true, LatestParts[1]);
+        PackSurface(Geometry.Fruit, [](uint32_t) { return std::array<uint8_t, 3u> { FruitCategory, uint8_t { 0 }, uint8_t { 0 } }; }, true, LatestParts[1]);
+        return;
+    }
+
+    PendingStand.Seed   = Seed;
+    PendingStand.Detail = Tier;
+    const Herbaceous::StandGeometry    Geometry = Herbaceous::ConstructStand(*Herbaceous::PlantSpeciesRegistry::Global().QuerySpecies()[SpeciesIndex], PendingStand);
+    const Herbaceous::StandStatistics& Entry    = Geometry.Statistics;
+    const auto                         Resolve  = [&](uint32_t OrganIndex)
+    {
+        const Herbaceous::OrganEntry& Organ = Geometry.Organs[OrganIndex];
+        return std::array<uint8_t, 3u> { static_cast<uint8_t>(PlantCategoryStart + static_cast<uint8_t>(Organ.Category)), uint8_t { 0 }, static_cast<uint8_t>(Organ.ShootIndex) };
+    };
+    LatestStatistics = { Count(Entry.ShootCount), Count(Entry.LaminaCount), Count(Entry.StemTriangles), Count(Entry.FoliageTriangles), 0.0f, Count(Entry.BloomCount), Entry.WaterElevation, Entry.Height, Entry.Spread, 0.0f };
+    PackSurface(Geometry.Stems, Resolve, false, LatestParts[0]);
+    PackSurface(Geometry.Foliage, Resolve, true, LatestParts[1]);
 }
 
 // Stream: 0 positions, 1 normals, 2 pigments, 3 attributes, 4 triangle corners, 5 polygon edges.
@@ -157,15 +211,8 @@ ARBOREAL_EXPORT(MeasureStream) uint32_t MeasureStream(uint32_t PartIndex, uint32
     return static_cast<uint32_t>(Extents[std::min(Stream, 5u)]);
 }
 
-// Field: 0 limbs, 1 leaves, 2 wood triangles, 3 foliage triangles, 4 welded junctions, 5 freestanding limbs, 6 retired limbs, 7 height, 8 spread.
+// Field: 0 limbs or shoots, 1 leaves, 2 wood or stem triangles, 3 foliage triangles, 4 welded junctions, 5 flowers or fruits, 6 water elevation, 7 height, 8 spread, 9 fruit triangles, which close the foliage stream.
 ARBOREAL_EXPORT(QueryStatistic) float QueryStatistic(uint32_t Field)
 {
-    const TreeStatistics& Entry = LatestStatistics;
-    const float Table[] =
-    {
-        static_cast<float>(Entry.LimbCount),        static_cast<float>(Entry.LeafCount),       static_cast<float>(Entry.WoodTriangles),
-        static_cast<float>(Entry.FoliageTriangles), static_cast<float>(Entry.WeldedJunctions), static_cast<float>(Entry.FreestandingLimbs),
-        static_cast<float>(Entry.RetiredLimbs),     Entry.Height,                              Entry.Spread,
-    };
-    return Table[std::min(Field, 8u)];
+    return LatestStatistics[std::min(Field, 9u)];
 }

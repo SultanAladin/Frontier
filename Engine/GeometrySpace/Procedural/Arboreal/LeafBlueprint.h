@@ -115,6 +115,7 @@ public:
     {
         return 1.1f * static_cast<float>(Profile.PairCount) * Profile.NeedleLength * Profile.NeedleWidth;
     }
+    [[nodiscard]] uint32_t EstimateTriangles() const noexcept override { return 5u * Profile.PairCount; }
 
 private:
     SprayProfile Profile {};

@@ -82,6 +82,7 @@ private:
         Axis3D PatternPoint {};     // [m]   - Seamless pattern coordinates
         float  Cavity       = 0.0f; // [0-1] - Furrow depth
         float  Exfoliation  = 0.0f; // [0-1] - Shed bark
+        float  Sheath       = 0.0f; // [0-1] - Living crownshaft
     };
 
     // Where a lateral pierces the bark of its support

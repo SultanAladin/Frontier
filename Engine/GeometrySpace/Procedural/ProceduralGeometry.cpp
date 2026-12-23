@@ -6,6 +6,7 @@
 
 #include "Engine/GeometrySpace/Procedural/ProceduralGeometry.h"
 #include "Engine/GeometrySpace/Procedural/Arboreal/ArborealGenerator.h"
+#include "Engine/GeometrySpace/Procedural/Herbaceous/HerbaceousGenerator.h"
 #include "Engine/GeometrySpace/Primitives/AnalyticPrimitives.h"
 #include "Engine/Constants/MathConstants.h"
 #include "Engine/Constants/EngineConstants.h"
@@ -860,6 +861,7 @@ void ProceduralGeometryRegistry::RegisterBuiltinGenerators()
     (void)RegisterGenerator(std::make_unique<ProceduralBuildingGenerator>());
     (void)RegisterGenerator(std::make_unique<ProceduralTyreGenerator>());
     (void)Arboreal::RegisterArborealGenerators(*this);
+    (void)Herbaceous::RegisterHerbaceousGenerators(*this);
 }
 
 bool ProceduralGeometryRegistry::RegisterGenerator(std::unique_ptr<IProceduralGeometryGenerator> Generator)

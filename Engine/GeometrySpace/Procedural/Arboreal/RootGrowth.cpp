@@ -21,6 +21,11 @@ namespace Frontier::GeometrySpace::Arboreal
 namespace
 {
 
+// 📝 Longest root, in diameters. Runners lie on the soil, stilts carry load, droppers only hang
+constexpr float SurfaceSlenderness = 30.0f;  // [-] - Runners over the soil
+constexpr float StiltSlenderness   = 58.0f;  // [-] - Arches and pillars standing in the ground
+constexpr float HangingSlenderness = 210.0f; // [-] - Free droppers under tension
+
 // Locate the leading bole: the first limb borne by the ground.
 [[nodiscard]] uint32_t LocateLeadingBole(const GrowthSite& Site) noexcept
 {
@@ -89,12 +94,13 @@ void SurfaceRootGrowth::GrowRun(GrowthSite& Site, const RootRun& Run, GrowthRand
     {
         const float ρ        = static_cast<float>(StepIndex) * Δρ;
         const float Fraction = std::min(1.0f, ρ / Run.Length);
-        const float Freedom  = EvaluateRamp(0.0f, Run.Descent * 1.4f, ρ);
+        const float Outside  = std::max(0.0f, ρ - Run.Hidden);
+        const float Freedom  = EvaluateRamp(0.0f, Run.Descent * 1.4f, Outside);
         Azimuth += EvaluateWander(Phase + ρ * 1.1f, MeanderSeed) * Profile.Meander * RadiansPerDegree * Δρ * (0.35f + 0.65f * Freedom) * Site.Configuration.Gnarl;
         X       += std::cos(Azimuth) * Δρ;
         Y       += std::sin(Azimuth) * Δρ;
 
-        const float Descent = InsertionHeight * std::exp(-std::pow(ρ / std::max(0.05f, Run.Descent), 1.5f));
+        const float Descent = InsertionHeight * std::exp(-std::pow(Outside / std::max(0.05f, Run.Descent), 1.5f));
         const float Heave   = Profile.Undulation * EvaluateWander(Phase + ρ * 0.85f, HeaveSeed) * Freedom * (1.0f - EvaluateRamp(0.6f, 0.95f, Fraction));
         Path.push_back({ X, Y, Site.EvaluateGround(X, Y) + EvaluateRide(Fraction) + Descent + Heave });
     }
@@ -130,7 +136,8 @@ void SurfaceRootGrowth::GrowRun(GrowthSite& Site, const RootRun& Run, GrowthRand
             Fork.Descent      = 0.35f;
             Fork.Aspect       = Blend(1.0f, Run.Aspect, 0.35f);
             Fork.ForkLevel    = Run.ForkLevel + 1u;
-            if (Fork.Length > 0.35f) GrowRun(Site, Fork, Random.Derive(8u + ForkIndex));
+            Fork.Radius       = std::max(Fork.Radius, 0.5f * Fork.Length / SurfaceSlenderness);
+            if (Fork.Length > 0.35f && Fork.Radius < 0.8f * Run.Radius) GrowRun(Site, Fork, Random.Derive(8u + ForkIndex));
             Side = -Side;
         }
         Fraction += Random.NextBetween(0.13f, 0.24f);
@@ -153,8 +160,10 @@ void SurfaceRootGrowth::Grow(GrowthSite& Site, GrowthRandom Random) const
         Run.SupportIndex = BoleIndex;
         Run.SupportArc   = ResolveArcAtElevation(Site, BoleIndex, Profile.Emergence * Settings.Stature * Vigour);
         Run.Azimuth      = Lobe.Azimuth;
+        // 📝 Reach counts from the bark, not from the pith: a swollen foot would otherwise swallow its own roots
+        Run.Hidden       = 0.92f * Site.EvaluateFootRadius(Lobe.Azimuth, Profile.Emergence * Settings.Stature * Vigour);
         Run.Length       = std::max(0.8f, Stream.SampleInterval(Profile.Reach)) * Settings.Stature * Vigour * (0.35f + 0.65f * Settings.RootExposure)
-                         + Site.Character.BoleRadius;
+                         + Run.Hidden;
         Run.Radius       = Site.Character.BoleRadius * Stream.SampleInterval(Profile.RadiusRatio) * Vigour * (0.6f + 0.4f * Settings.RootExposure);
         Run.Descent      = Profile.DescentLength * Settings.Stature * (0.6f + 0.4f * Settings.BasalFlare);
         Run.Aspect       = Profile.SectionAspect;
@@ -166,9 +175,18 @@ void SurfaceRootGrowth::Grow(GrowthSite& Site, GrowthRandom Random) const
 //                                                        PROP ROOTS
 //------------------------------------------------------------------------------------------------------------------------
 
-void PropRootGrowth::GrowArch(GrowthSite& Site, const RootArch& Arch, GrowthRandom Random) const
+void PropRootGrowth::GrowArch(GrowthSite& Site, const RootArch& Request, GrowthRandom Random) const
 {
-    const LimbSample Origin     = Site.Limbs.EvaluateSample(Arch.SupportIndex, Arch.SupportArc);
+    const LimbSample Origin = Site.Limbs.EvaluateSample(Request.SupportIndex, Request.SupportArc);
+
+    // 📝 A longer arch must be a stouter arch; where the bearing root is too slim to allow that, the arch lands closer instead
+    RootArch    Arch    = Request;
+    const float Drop    = std::max(0.12f, Origin.Position.Z - Site.EvaluateGround(Origin.Position.X, Origin.Position.Y));
+    const float Ceiling = Arch.ForkLevel > 0u ? 0.80f * Site.Limbs.QueryLimb(Arch.SupportIndex).PrescribedRadius : 0.55f * Site.Character.BoleRadius;
+    Arch.Radius = std::min(std::max(Arch.Radius, 0.5f * 1.12f * (Arch.Reach + Drop) / StiltSlenderness), Ceiling);
+    Arch.Reach  = std::min(Arch.Reach, std::max(0.12f, 2.0f * StiltSlenderness * Arch.Radius / 1.12f - Drop));
+    if ((Arch.Reach + Drop) > 2.6f * StiltSlenderness * Arch.Radius) return;
+
     const float      Ground     = Site.EvaluateGround(Origin.Position.X + std::cos(Arch.Azimuth) * Arch.Reach, Origin.Position.Y + std::sin(Arch.Azimuth) * Arch.Reach);
     const float      Insertion  = std::max(0.12f, Origin.Position.Z - Ground);
     const float      Extent     = Arch.Reach + Insertion;
@@ -191,8 +209,8 @@ void PropRootGrowth::GrowArch(GrowthSite& Site, const RootArch& Arch, GrowthRand
         const float Parameter = Finish * static_cast<float>(StepIndex) / static_cast<float>(StepCount);
         const float Envelope  = std::sin(π * std::min(1.0f, Parameter * 1.02f));
         const float Distance  = Arch.Reach * Blend(Parameter, std::sin(0.5f * π * Parameter), 0.45f);
-        const float Sway      = EvaluateWander(Phase + Extent * Parameter * 1.3f, SwaySeed) * 0.075f * Extent * Envelope * Site.Configuration.Gnarl;
-        const float Heave     = EvaluateWander(Phase + Extent * Parameter * 1.5f, HeaveSeed) * 0.045f * Extent * Envelope * Site.Configuration.Gnarl;
+        const float Sway      = EvaluateWander(Phase + Extent * Parameter * 1.3f, SwaySeed) * 0.042f * Extent * Envelope * Site.Configuration.Gnarl;
+        const float Heave     = EvaluateWander(Phase + Extent * Parameter * 1.5f, HeaveSeed) * 0.022f * Extent * Envelope * Site.Configuration.Gnarl;
         const float Height    = Insertion * (1.0f - std::pow(Parameter, Steepness)) + Bow * Envelope + Heave;
         Axis3D      Position  = Origin.Position + Outward * Distance + Sideways * Sway;
         Position.Z            = Ground + Height;
@@ -242,26 +260,34 @@ void PropRootGrowth::GrowArch(GrowthSite& Site, const RootArch& Arch, GrowthRand
 
 void PropRootGrowth::Grow(GrowthSite& Site, GrowthRandom Random) const
 {
-    const uint32_t             BoleIndex = LocateLeadingBole(Site);
-    const GrowthConfiguration& Settings  = Site.Configuration;
-    if (BoleIndex == AbsoluteBoundaryIndex) return;
+    const uint32_t             LeadingIndex = LocateLeadingBole(Site);
+    const uint32_t             LimbCount    = Site.Limbs.QueryLimbCount();
+    const GrowthConfiguration& Settings     = Site.Configuration;
+    if (LeadingIndex == AbsoluteBoundaryIndex) return;
 
-    const uint32_t ArchCount = ScaleCount(Random.SampleCount(Profile.Count), Settings.RootExposure);
-    float          Azimuth   = Random.NextUnit() * τ;
-    for (uint32_t ArchIndex = 0u; ArchIndex < ArchCount; ++ArchIndex)
+    for (uint32_t BoleIndex = LeadingIndex; BoleIndex < (Profile.EveryStemEnabled ? LimbCount : LeadingIndex + 1u); ++BoleIndex)
     {
-        GrowthRandom Stream = Random.Derive(ArchIndex);
-        Azimuth            += DivergenceAngle + 0.5f * Stream.NextSigned();
+        const Limb& Bole = Site.Limbs.QueryLimb(BoleIndex);
+        if (Bole.Category != LimbCategory::Bole || Bole.SupportIndex != AbsoluteBoundaryIndex) continue;
 
-        const float Elevation = std::max(0.16f, Profile.Elevation.Mean + Profile.Elevation.Deviation * Stream.NextSigned()) * Settings.Stature;
-        const float Climb     = Elevation / std::max(0.1f, Profile.Elevation.Mean * Settings.Stature);
-        RootArch Arch {};
-        Arch.SupportIndex = BoleIndex;
-        Arch.SupportArc   = ResolveArcAtElevation(Site, BoleIndex, Elevation);
-        Arch.Azimuth      = Azimuth;
-        Arch.Reach        = std::max(0.25f, Profile.Reach.Mean + Profile.Reach.Deviation * Stream.NextSigned()) * Settings.Stature * (0.40f + 0.60f * Climb);
-        Arch.Radius       = std::max(0.005f, Stream.SampleInterval(Profile.Radius)) * Settings.Girth * Settings.Stature;
-        GrowArch(Site, Arch, Stream.Derive(1u));
+        GrowthRandom   Private   = BoleIndex == LeadingIndex ? Random : Random.Derive(65536u + BoleIndex);
+        const uint32_t ArchCount = ScaleCount(Private.SampleCount(Profile.Count), Settings.RootExposure);
+        float          Azimuth   = Private.NextUnit() * τ;
+        for (uint32_t ArchIndex = 0u; ArchIndex < ArchCount; ++ArchIndex)
+        {
+            GrowthRandom Stream = Private.Derive(ArchIndex);
+            Azimuth            += DivergenceAngle + 0.5f * Stream.NextSigned();
+
+            const float Elevation = std::max(0.16f, Profile.Elevation.Mean + Profile.Elevation.Deviation * Stream.NextSigned()) * Settings.Stature;
+            const float Climb     = Elevation / std::max(0.1f, Profile.Elevation.Mean * Settings.Stature);
+            RootArch Arch {};
+            Arch.SupportIndex = BoleIndex;
+            Arch.SupportArc   = ResolveArcAtElevation(Site, BoleIndex, Elevation);
+            Arch.Azimuth      = Azimuth;
+            Arch.Reach        = std::max(0.25f, Profile.Reach.Mean + Profile.Reach.Deviation * Stream.NextSigned()) * Settings.Stature * (0.40f + 0.60f * std::min(1.1f, Climb));
+            Arch.Radius       = std::max(0.005f, Stream.SampleInterval(Profile.Radius)) * Settings.Girth * Settings.Stature;
+            GrowArch(Site, Arch, Stream.Derive(1u));
+        }
     }
 }
 
@@ -298,7 +324,9 @@ void AerialRootGrowth::Grow(GrowthSite& Site, GrowthRandom Random) const
             const bool       Pillar    = PillarGrown && DropperIndex == 0u;
             if (Drop < 1.0f) continue;
 
-            const float    Length    = Pillar ? Drop + 0.35f : Drop * std::clamp(Stream.SampleInterval(Profile.HangingShare), 0.08f, 0.9f);
+            const float    Sampled   = (Pillar ? std::max(0.02f, Stream.SampleInterval(Profile.PillarRadius)) : std::max(0.004f, Stream.SampleInterval(Profile.Radius))) * Settings.Girth;
+            const float    Radius    = Pillar ? std::max(Sampled, 0.5f * Drop / StiltSlenderness) : Sampled;
+            const float    Length    = Pillar ? Drop + 0.35f : std::min(2.0f * HangingSlenderness * Radius, Drop * std::clamp(Stream.SampleInterval(Profile.HangingShare), 0.08f, 0.9f));
             const uint32_t StepCount = std::clamp(static_cast<uint32_t>(std::ceil(Length / 0.16f)), 5u, 90u);
             const float    Δz        = Length / static_cast<float>(StepCount);
             const uint32_t SwaySeedX = Stream.NextBits();
@@ -324,7 +352,7 @@ void AerialRootGrowth::Grow(GrowthSite& Site, GrowthRandom Random) const
             Root.SupportArcLength  = ArcLength;
             Root.Category          = LimbCategory::AerialRoot;
             Root.RamificationOrder = 2u;
-            Root.PrescribedRadius  = (Pillar ? std::max(0.02f, Stream.SampleInterval(Profile.PillarRadius)) : std::max(0.003f, Stream.SampleInterval(Profile.Radius))) * Settings.Girth;
+            Root.PrescribedRadius  = Radius;
             Root.TipRadius         = Pillar ? 1.45f * Root.PrescribedRadius : 0.35f * Root.PrescribedRadius;
             Root.TaperExponent     = Pillar ? 0.35f : 0.8f;
             Root.StreamSalt        = Stream.NextBits();
@@ -446,7 +474,7 @@ void PneumatophoreGrowth::Grow(GrowthSite& Site, GrowthRandom Random) const
     const auto RaiseKnee = [&](float X, float Y, float Height, GrowthRandom Private)
     {
         const float    Ground    = Site.EvaluateGround(X, Y);
-        const float    Radius    = (0.035f + Profile.Stoutness * std::pow(Height, 0.8f)) * Private.NextBetween(0.78f, 1.28f);
+        const float    Radius    = (Profile.Slenderest + Profile.Stoutness * std::pow(Height, 0.8f)) * Private.NextBetween(0.78f, 1.28f);
         const uint32_t SwaySeedX = Private.NextBits();
         const uint32_t SwaySeedY = Private.NextBits();
         const float    LeanX     = 0.16f * Private.NextSigned();
@@ -490,7 +518,7 @@ void PneumatophoreGrowth::Grow(GrowthSite& Site, GrowthRandom Random) const
 
         const bool Occupied = std::any_of(Discs.begin(), Discs.end(), [&](const OccupiedDisc& Disc)
         {
-            return std::hypot(Disc.X - X, Disc.Y - Y) < 1.5f * Disc.Radius + 0.12f + 0.16f * Height;
+            return std::hypot(Disc.X - X, Disc.Y - Y) < (1.5f * Disc.Radius + 0.12f + 0.16f * Height) * Profile.Crowding;
         });
         if (Occupied) continue;
 

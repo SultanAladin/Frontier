@@ -9,105 +9,13 @@
 
 #include "Engine/GeometrySpace/Procedural/Arboreal/LeafBlueprint.h"
 
+#include "Engine/GeometrySpace/Procedural/Arboreal/LeafGeometry.h"
+
 #include <algorithm>
 #include <array>
 
 namespace Frontier::GeometrySpace::Arboreal
 {
-
-//------------------------------------------------------------------------------------------------------------------------
-//                                                   INTERNAL FUNCTIONS
-//------------------------------------------------------------------------------------------------------------------------
-
-namespace
-{
-
-// 📝 Local basis of a leaf: Heading runs toward the tip, Facing is the upper side, Sideways completes the right-hand set
-struct LeafBasis
-{
-    Axis3D Origin   {}; // [m] - Current position
-    Axis3D Heading  {}; // [-] - Toward the tip
-    Axis3D Facing   {}; // [-] - Upper side
-    Axis3D Sideways {}; // [-] - Right-hand margin
-};
-
-[[nodiscard]] LeafBasis FormulateBasis(const LeafSite& Site) noexcept
-{
-    LeafBasis Basis {};
-    Basis.Origin   = Site.Position;
-    Basis.Heading  = Site.Heading;
-    Basis.Facing   = NormalizeAxis(RejectFrom(Site.Facing, Site.Heading), SelectPerpendicular(Site.Heading));
-    Basis.Sideways = EvaluateCross(Basis.Heading, Basis.Facing);
-    return Basis;
-}
-
-// Pitch the leaf about its sideways axis; positive angles bend the tip toward the lower side.
-void PitchBasis(LeafBasis& Basis, float θ) noexcept
-{
-    const float  Cosine  = std::cos(θ);
-    const float  Sine    = std::sin(θ);
-    const Axis3D Heading = Basis.Heading * Cosine - Basis.Facing * Sine;
-    Basis.Facing         = Basis.Facing * Cosine + Basis.Heading * Sine;
-    Basis.Heading        = Heading;
-}
-
-[[nodiscard]] uint32_t AppendLeafVertex(
-    PolygonSurface& Target,
-    const LeafSite& Site,
-    Axis3D          Position,
-    Axis3D          Pigment,
-    UVAxes          Parameter)
-{
-    SurfaceVertex Entry {};
-    Entry.Position  = Position;
-    Entry.Albedo    = Pigment;
-    Entry.Parameter = Parameter;
-    Entry.Exposure  = Site.Exposure;
-    Entry.LimbIndex = Site.LimbIndex;
-    return Target.AppendVertex(Entry);
-}
-
-// Model the stalk as a three-sided tapering tube that sags under the blade. Advances Basis to the blade foot.
-void ConstructPetiole(
-    PolygonSurface& Target,
-    const LeafSite& Site,
-    LeafBasis&      Basis,
-    float           Length,
-    float           Radius,
-    float           Sag,
-    Axis3D          Pigment,
-    uint32_t        SegmentCount)
-{
-    constexpr uint32_t Sides = 3u; // [cnt] - Prism sides
-    std::array<uint32_t, Sides> Preceding {};
-    for (uint32_t RowIndex = 0u; RowIndex <= SegmentCount; ++RowIndex)
-    {
-        const float Fraction = static_cast<float>(RowIndex) / static_cast<float>(SegmentCount);
-        std::array<uint32_t, Sides> Present {};
-        for (uint32_t SideIndex = 0u; SideIndex < Sides; ++SideIndex)
-        {
-            const float  θ      = τ * static_cast<float>(SideIndex) / static_cast<float>(Sides);
-            const Axis3D Offset = Basis.Facing * std::cos(θ) - Basis.Sideways * std::sin(θ);
-            Present[SideIndex]  = AppendLeafVertex(Target, Site, Basis.Origin + Offset * (Radius * Blend(1.35f, 0.85f, Fraction)), Pigment, { 0.5f, -Fraction });
-        }
-        if (RowIndex > 0u)
-        {
-            for (uint32_t SideIndex = 0u; SideIndex < Sides; ++SideIndex)
-            {
-                const uint32_t Successor = (SideIndex + 1u) % Sides;
-                Target.AppendQuad(Preceding[SideIndex], Preceding[Successor], Present[Successor], Present[SideIndex]);
-            }
-        }
-        Preceding = Present;
-        if (RowIndex < SegmentCount)
-        {
-            PitchBasis(Basis, Sag / static_cast<float>(SegmentCount));
-            Basis.Origin = Basis.Origin + Basis.Heading * (Length / static_cast<float>(SegmentCount));
-        }
-    }
-}
-
-} // namespace
 
 //------------------------------------------------------------------------------------------------------------------------
 //                                                      SIMPLE LAMINA

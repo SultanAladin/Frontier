@@ -40,7 +40,7 @@ void Confirm(bool Condition, const char* Expectation, const char* Subject)
 [[nodiscard]] uint64_t DigestGeometry(const TreeGeometry& Geometry)
 {
     uint64_t Digest = 0xCBF29CE484222325ull;
-    for (const PolygonSurface* Surface : { &Geometry.Wood, &Geometry.Foliage })
+    for (const PolygonSurface* Surface : { &Geometry.Wood, &Geometry.Foliage, &Geometry.Fruit })
     {
         for (const SurfaceVertex& Entry : Surface->Vertices)
         {
@@ -61,6 +61,33 @@ void Confirm(bool Condition, const char* Expectation, const char* Subject)
         if (!Finite) return false;
     }
     return true;
+}
+
+// 📝 No limb may be longer than its girth can plausibly carry. The ceilings are length : diameter; a dropper under tension may be slimmest
+void ValidateProportions(const TreeGeometry& Geometry, const TreeSpecies& Species)
+{
+    for (uint32_t LimbIndex = 0u; LimbIndex < Geometry.Limbs.QueryLimbCount(); ++LimbIndex)
+    {
+        const Limb& Entry   = Geometry.Limbs.QueryLimb(LimbIndex);
+        const float Length  = Geometry.Limbs.MeasureLength(LimbIndex);
+        const float Ratio   = Length / (2.0f * Geometry.Limbs.ExtractStations(LimbIndex).front().Radius);
+        float       Ceiling = 200.0f;
+        switch (Entry.Category)
+        {
+            case LimbCategory::Bole:        Ceiling = Entry.Termination == LimbTermination::Rounded ? 105.0f : 52.0f; break; // 📝 Palm stems are the slimmest columns in nature
+            case LimbCategory::Bough:       Ceiling = Length > 2.0f ? 105.0f : 150.0f; break;
+            case LimbCategory::SurfaceRoot: Ceiling = 40.0f;  break;
+            case LimbCategory::PropRoot:    Ceiling = 135.0f; break;
+            case LimbCategory::AerialRoot:  Ceiling = 225.0f; break;
+            default:                        break;
+        }
+        if (Ratio > Ceiling)
+        {
+            std::printf("  limb %u, category %u: %.2f m long, ratio %.0f\n", LimbIndex, static_cast<uint32_t>(Entry.Category), static_cast<double>(Length), static_cast<double>(Ratio));
+            Confirm(false, "limb girth suits limb length", Species.Token.c_str());
+            return;
+        }
+    }
 }
 
 // 📝 A rule defined outside the engine: one tilted, leafless pole. It proves that new habits need no pipeline change
@@ -101,9 +128,12 @@ void ValidateSpecies(const TreeSpecies& Species)
 
         Confirm(Audit.ClosedManifoldCondition(), "wood is a closed, consistently wound manifold", Species.Token.c_str());
         Confirm(Audit.ComponentCount == Counted.FreestandingLimbs + 1u, "every closed surface is accounted for", Species.Token.c_str());
-        Confirm(FiniteCondition(Geometry.Wood) && FiniteCondition(Geometry.Foliage), "vertices are finite with unit normals", Species.Token.c_str());
+        Confirm(FiniteCondition(Geometry.Wood) && FiniteCondition(Geometry.Foliage) && FiniteCondition(Geometry.Fruit), "vertices are finite with unit normals", Species.Token.c_str());
         Confirm(Counted.RetiredLimbs * 20u < Counted.LimbCount, "fewer than 5 % of limbs are lost", Species.Token.c_str());
-        Confirm(Species.Foliage.Blueprint == nullptr || Counted.LeafCount > 1500u, "living species carry a full canopy", Species.Token.c_str());
+        Confirm(Species.Foliage.Blueprint == nullptr || Counted.FoliageTriangles > 6000u, "living species carry a full canopy", Species.Token.c_str());
+        Confirm(Species.Fruiting.Blueprint == nullptr || Counted.FruitCount > 0u || Seed > 1u, "fruit-bearing species carry fruit", Species.Token.c_str());
+        Confirm(!Species.Assemblage.empty(), "species belongs to a group", Species.Token.c_str());
+        ValidateProportions(Geometry, Species);
 
         if (Seed == 1u)
         {
@@ -134,7 +164,7 @@ void ValidateEngineIntegration()
         Confirm(!Asset.EnsureUpToDate(), "unchanged parameters hit the asset memory", TypeToken.c_str());
         const ProceduralGeometryOutput& Output = Asset.QueryOutput();
         Confirm(Output.Network.VerifyNetworkIntegrity(), "half-edge network passes VerifyNetworkIntegrity", TypeToken.c_str());
-        Confirm(Output.SubParts.size() == 4u && Output.TriangleCount > 1000u, "four part groups are published", TypeToken.c_str());
+        Confirm(Output.SubParts.size() == 5u && Output.TriangleCount > 1000u, "five part groups are published", TypeToken.c_str());
         std::printf("%-26s engine network: %7u vertices, %7u triangles, %.1f m tall\n", TypeToken.c_str(), Output.VertexCount, Output.TriangleCount, static_cast<double>(Output.DimensionsMeters().Z));
     }
 }
@@ -150,6 +180,22 @@ void ValidateExtension()
     Confirm(!Registry.RegisterSpecies(Species), "duplicate tokens are rejected", "extension");
     const SurfaceAudit Audit = AuditSurface(ConstructTree(*Registry.FindSpecies("leaning_pole"), {}).Wood);
     Confirm(Audit.ClosedManifoldCondition() && Audit.ComponentCount == 1u, "external rule yields a closed surface", "extension");
+}
+
+// 📝 Spindly stems used to appear in about one willow out of twenty, so proportions are checked over many individuals
+void ValidateManySeeds()
+{
+    for (const std::unique_ptr<const TreeSpecies>& Species : TreeSpeciesRegistry::Global().QuerySpecies())
+    {
+        for (uint32_t Seed = 7u; Seed <= 60u; ++Seed)
+        {
+            GrowthConfiguration Configuration {};
+            Configuration.Seed           = Seed;
+            Configuration.Detail         = DetailTier::Distant;
+            Configuration.FoliageDensity = 0.0f;
+            ValidateProportions(ConstructTree(*Species, Configuration), *Species);
+        }
+    }
 }
 
 void ValidateConfigurationExtremes()
@@ -184,6 +230,7 @@ int main()
     for (const std::unique_ptr<const TreeSpecies>& Species : TreeSpeciesRegistry::Global().QuerySpecies()) ValidateSpecies(*Species);
     ValidateEngineIntegration();
     ValidateExtension();
+    ValidateManySeeds();
     ValidateConfigurationExtremes();
     std::printf("%s: %u failed expectations\n", FailureCount == 0u ? "PASSED" : "FAILED", FailureCount);
     return FailureCount == 0u ? 0 : 1;

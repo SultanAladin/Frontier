@@ -52,6 +52,8 @@ struct SwellingProfile
     float ShoulderShape  = 1.30f; // [-]   - Higher values tighten the bottle neck
     float RelativeSwell  = 0.0f;  // [-]   - Additional growth relative to the wood radius (may be negative)
     float LobeModulation = 0.18f; // [0-1] - How much the buttress lobes show through
+    float BellyFraction  = 0.04f; // [0-1] - Share of the height that keeps its full width; larger values turn a skirt into a bottle
+    float SoilTuck       = 0.0f;  // [0-1] - Narrowing toward the soil line below the belly
 };
 
 class BasalSwelling final : public ISurfaceRelief
@@ -152,6 +154,74 @@ public:
 
 private:
     SheddingProfile Profile {};
+};
+
+//------------------------------------------------------------------------------------------------------------------------
+//                                                      FROND SCARS
+//------------------------------------------------------------------------------------------------------------------------
+
+// 📝 Palms carry no bark plates: old frond bases criss-cross the upper bole and weather down to faint rings below
+struct FrondScarProfile
+{
+    float BootHeight  = 0.055f; // [m]   - Outward reach of a split frond base
+    float BootStart   = 0.45f;  // [0-1] - Share of the bole height below which boots have fallen
+    float Pitch       = 0.15f;  // [m]   - Vertical distance between boot rows
+    float BootCount   = 7.0f;   // [cnt] - Boots around the bole
+    float RingDepth   = 0.006f; // [m]   - Depth of the weathered rings
+};
+
+class FrondScar final : public ISurfaceRelief
+{
+public:
+    explicit FrondScar(FrondScarProfile Settings) : Profile(Settings) {}
+    void Accumulate(const ReliefQuery& Query, ReliefSample& Sample) const noexcept override;
+
+private:
+    FrondScarProfile Profile {};
+};
+
+//------------------------------------------------------------------------------------------------------------------------
+//                                                    MEDIAL SWELLING
+//------------------------------------------------------------------------------------------------------------------------
+
+// 📝 Royal palms store water and starch halfway up, which gives the bole its column-like entasis
+struct MedialProfile
+{
+    float Swell  = 0.18f; // [-]   - Additional radius at the widest point
+    float Centre = 0.45f; // [0-1] - Position along the bole
+    float Extent = 0.22f; // [0-1] - Half height of the swelling
+};
+
+class MedialSwelling final : public ISurfaceRelief
+{
+public:
+    explicit MedialSwelling(MedialProfile Settings) : Profile(Settings) {}
+    void Accumulate(const ReliefQuery& Query, ReliefSample& Sample) const noexcept override;
+
+private:
+    MedialProfile Profile {};
+};
+
+//------------------------------------------------------------------------------------------------------------------------
+//                                                       CROWNSHAFT
+//------------------------------------------------------------------------------------------------------------------------
+
+// 📝 Smooth green column of clasping leaf sheaths between bole and fronds. ⚠️ List it last: it covers every relief below it
+struct CrownshaftProfile
+{
+    float Length = 1.5f;  // [m] - Height of the sheath column
+    float Bulge  = 0.24f; // [-] - Swelling at its foot relative to the bole radius
+    float Waist  = 0.18f; // [-] - Narrowing toward the fronds relative to the bole radius
+};
+
+class Crownshaft final : public ISurfaceRelief
+{
+public:
+    explicit Crownshaft(CrownshaftProfile Settings) : Profile(Settings) {}
+    void Accumulate(const ReliefQuery& Query, ReliefSample& Sample) const noexcept override;
+
+private:
+    CrownshaftProfile Profile {};
 };
 
 } // namespace Frontier::GeometrySpace::Arboreal

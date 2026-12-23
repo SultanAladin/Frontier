@@ -34,7 +34,8 @@ struct BoleProfile
     GrowthInterval  StemDivergence   { 24.0f, 7.0f };           // [°]   - Opening between co-dominant stems
     GrowthInterval  StemVigour       { 0.86f, 0.10f };          // [-]   - Length of further stems relative to the leader
     TropismProfile  Tropism          {};                        // [-]   - Bending behaviour
-    LimbTermination Termination      = LimbTermination::Tapered; // [-]  - Hollow or Snapped grows a standing dead snag
+    LimbTermination Termination      = LimbTermination::Tapered; // [-]  - Hollow or Snapped grows a dead snag, Rounded a palm that bears fronds at its tip
+    float           TipShare         = 0.66f;                   // [-]   - Tip radius relative to Radius for every termination except Tapered
     GrowthInterval  LobeCount        { 6.0f, 2.0f };            // [cnt] - Buttress lobes shared with reliefs and roots
 };
 

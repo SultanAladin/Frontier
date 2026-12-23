@@ -23,7 +23,7 @@ ExposureField::ExposureField(Axis3D Minimum, Axis3D Maximum)
 {
     const Axis3D Extent  = Maximum - Minimum;
     const float  Longest = std::max({ Extent.X, Extent.Y, Extent.Z, 1.0f });
-    CellExtent = std::clamp(Longest / 44.0f, 0.12f, 0.60f);
+    CellExtent = std::clamp(Longest / 44.0f, 0.03f, 0.60f);
     Origin     = Minimum - Axis3D { CellExtent, CellExtent, CellExtent } * 1.5f;
     CountX     = static_cast<int32_t>(Extent.X / CellExtent) + 4;
     CountY     = static_cast<int32_t>(Extent.Y / CellExtent) + 4;
@@ -218,6 +218,22 @@ FoliagePlan ArrangeFoliage(
         }
     }
 
+    // 📝 Extreme settings multiply across every tier. Thin an oversized crown evenly and enlarge the survivors instead of exhausting memory
+    const std::size_t LeafCeiling = Foliated ? FoliageTriangleCeiling / std::max(1u, Foliage.Blueprint->EstimateTriangles()) : 0u;
+    if (Plan.Leaves.size() > LeafCeiling)
+    {
+        const std::size_t Inserted = Plan.Leaves.size();
+        const float       Growth   = std::sqrt(static_cast<float>(Inserted) / static_cast<float>(LeafCeiling));
+        for (std::size_t LeafIndex = 0u; LeafIndex < LeafCeiling; ++LeafIndex)
+        {
+            const std::size_t Source = LeafIndex * Inserted / LeafCeiling;
+            Plan.Leaves[LeafIndex]        = Plan.Leaves[Source];
+            Plan.Leaves[LeafIndex].Scale *= Growth;
+            TipShares[LeafIndex]          = TipShares[Source];
+        }
+        Plan.Leaves.resize(LeafCeiling);
+    }
+
     // ② Let the canopy shade itself
     ExposureField Field(Minimum, Maximum);
     if (Foliated)
@@ -242,7 +258,38 @@ FoliagePlan ArrangeFoliage(
     }
     Plan.Leaves.resize(Kept);
 
-    // ④ Light the wood with the same field; relief cavities already sit in Exposure
+    // ④ Hang fruit: below the crown of every palm stem, or scattered over the twigs of all other trees
+    const FruitingProfile& Fruiting = Site.Species.Fruiting;
+    const float            Abundance = Site.Configuration.Fruiting;
+    for (uint32_t LimbIndex = 0u; Fruiting.Blueprint != nullptr && Abundance > 0.0f && LimbIndex < Site.Limbs.QueryLimbCount(); ++LimbIndex)
+    {
+        const Limb& Entry = Site.Limbs.QueryLimb(LimbIndex);
+        if (!Entry.LeafBearingEnabled || Welder.QueryRetired(LimbIndex)) continue;
+
+        GrowthRandom Stream    = Random.Derive(0xF2017000ull + LimbIndex);
+        const float  Length    = Site.Limbs.MeasureLength(LimbIndex);
+        const bool   PalmStem  = Entry.Category == LimbCategory::Bole && Entry.Termination == LimbTermination::Rounded;
+        const float  FirstTurn = Stream.NextUnit() * τ;
+        uint32_t     Clusters  = 0u;
+        if (PalmStem) Clusters = static_cast<uint32_t>(static_cast<float>(Stream.SampleCount(Fruiting.CrownClusters)) * Abundance + 0.5f);
+        else if (Entry.Category == LimbCategory::Twig) Clusters = Stream.NextChance(Fruiting.TwigShare * Abundance) ? 1u : 0u;
+        for (uint32_t ClusterIndex = 0u; ClusterIndex < Clusters; ++ClusterIndex)
+        {
+            const float      ArcLength = PalmStem ? std::clamp(Length - Stream.SampleInterval(Fruiting.CrownDepth) * Site.Configuration.Stature, 0.4f * Length, Length) : Length * Stream.NextBetween(0.45f, 0.92f);
+            const LimbSample Shoot     = Site.Limbs.EvaluateSample(LimbIndex, ArcLength);
+            const float      Azimuth   = FirstTurn + τ * (static_cast<float>(ClusterIndex) + 0.25f * Stream.NextSigned()) / static_cast<float>(Clusters);
+            LeafSite         Cluster   {};
+            Cluster.Heading   = FormulateLateral(Shoot.Heading, { 1.0f, 0.0f, 0.0f }, std::max(4.0f, Stream.SampleInterval(Fruiting.InsertionAngle)) * RadiansPerDegree, Azimuth);
+            Cluster.Position  = Shoot.Position + NormalizeAxis(RejectFrom(Cluster.Heading, Shoot.Heading), Cluster.Heading) * (0.85f * Shoot.Radius);
+            Cluster.Facing    = NormalizeAxis(RejectFrom(SkywardAxis, Cluster.Heading), SelectPerpendicular(Cluster.Heading));
+            Cluster.Scale     = std::max(0.5f, Stream.SampleInterval(Fruiting.Scale)) * (PalmStem ? Site.Configuration.Stature : 1.0f);
+            Cluster.Exposure  = std::max(0.25f, Field.EvaluateExposure(Cluster.Position + Cluster.Heading * 0.3f));
+            Cluster.LimbIndex = LimbIndex;
+            Plan.Clusters.push_back(Cluster);
+        }
+    }
+
+    // ⑤ Light the wood with the same field; relief cavities already sit in Exposure
     for (SurfaceVertex& Entry : Wood.Vertices)
     {
         Entry.Exposure *= Field.EvaluateExposure(Entry.Position + Entry.Normal * 0.12f);

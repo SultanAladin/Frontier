@@ -51,10 +51,16 @@ TreeGeometry ConstructTree(const TreeSpecies& Species, const GrowthConfiguration
         Species.Foliage.Blueprint->ConstructLeaf(Plan.Leaves[LeafIndex], Resolution.LeafResolution, LeafStream.Derive(LeafIndex), Geometry.Foliage);
     }
 
+    const GrowthRandom FruitStream = Random.Derive(8192u);
+    for (std::size_t ClusterIndex = 0u; ClusterIndex < Plan.Clusters.size(); ++ClusterIndex)
+    {
+        Geometry.Statistics.FruitCount += Species.Fruiting.Blueprint->ConstructCluster(Plan.Clusters[ClusterIndex], Resolution.LeafResolution, FruitStream.Derive(ClusterIndex), Geometry.Fruit);
+    }
+
     // ⑤ Bounds and statistics
     Geometry.Minimum = Geometry.Wood.Vertices.front().Position;
     Geometry.Maximum = Geometry.Minimum;
-    for (const PolygonSurface* Surface : { &Geometry.Wood, &Geometry.Foliage })
+    for (const PolygonSurface* Surface : { &Geometry.Wood, &Geometry.Foliage, &Geometry.Fruit })
     {
         for (const SurfaceVertex& Entry : Surface->Vertices)
         {
@@ -66,6 +72,7 @@ TreeGeometry ConstructTree(const TreeSpecies& Species, const GrowthConfiguration
     Geometry.Statistics.LeafCount         = static_cast<uint32_t>(Plan.Leaves.size());
     Geometry.Statistics.WoodTriangles     = Geometry.Wood.CountTriangles();
     Geometry.Statistics.FoliageTriangles  = Geometry.Foliage.CountTriangles();
+    Geometry.Statistics.FruitTriangles    = Geometry.Fruit.CountTriangles();
     Geometry.Statistics.WeldedJunctions   = Welds.WeldedJunctions;
     Geometry.Statistics.FreestandingLimbs = Welds.FreestandingLimbs;
     Geometry.Statistics.RetiredLimbs      = Welds.RetiredLimbs;

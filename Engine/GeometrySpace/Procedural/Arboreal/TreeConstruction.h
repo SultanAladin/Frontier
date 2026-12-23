@@ -29,6 +29,8 @@ struct TreeStatistics
     uint32_t FoliageTriangles  = 0u;   // [cnt] - Laminae, needles and petioles
     uint32_t WeldedJunctions   = 0u;   // [cnt] - Laterals sharing vertices with their support
     uint32_t FreestandingLimbs = 0u;   // [cnt] - Separate closed surfaces such as knees
+    uint32_t FruitCount        = 0u;   // [cnt] - Individually modelled fruits
+    uint32_t FruitTriangles    = 0u;   // [cnt] - Fruits, bunches and bracts
     uint32_t RetiredLimbs      = 0u;   // [cnt] - Limbs too short to leave their support
     float    Height            = 0.0f; // [m]   - Highest point above ground
     float    Spread            = 0.0f; // [m]   - Mean horizontal crown diameter
@@ -38,6 +40,7 @@ struct TreeGeometry
 {
     PolygonSurface Wood       {}; // [-] - Closed quad surface of every woody limb
     PolygonSurface Foliage    {}; // [-] - Open two-sided leaf sheets
+    PolygonSurface Fruit      {}; // [-] - Fruits with their stalks and bracts
     LimbNetwork    Limbs      {}; // [-] - Growth topology behind SurfaceVertex::LimbIndex
     TreeStatistics Statistics {};
     Axis3D         Minimum    {}; // [m] - Lower bounds

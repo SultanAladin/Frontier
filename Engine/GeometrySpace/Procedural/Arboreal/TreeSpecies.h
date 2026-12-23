@@ -54,6 +54,7 @@ struct ReliefQuery
     float             Elevation;    // [m]   - Height above ground
     float             Azimuth;      // [rad] - Compass direction the surface faces
     float             Radius;       // [m]   - Wood radius before relief
+    float             LimbLength;   // [m]   - Length of the whole limb
 };
 
 struct ReliefSample
@@ -61,6 +62,7 @@ struct ReliefSample
     float Displacement = 0.0f; // [m]   - Outward offset added to the wood radius
     float Cavity       = 0.0f; // [0-1] - Depth inside a furrow or flute; darkens the pigment
     float Exfoliation  = 0.0f; // [0-1] - Bark shed down to bare sapwood
+    float Sheath       = 0.0f; // [0-1] - Covered by a living leaf sheath instead of bark
 };
 
 // 📝 Reliefs are summed, so buttress, swelling and bark layers stack without knowing about each other
@@ -101,6 +103,9 @@ public:
 
     // Estimate the one-sided lamina area at Scale 1; feeds the light-extinction field.
     [[nodiscard]] virtual float EstimateLaminaArea() const noexcept = 0;
+
+    // Estimate the triangles of one hero-tier leaf; bounds the memory a crown may take.
+    [[nodiscard]] virtual uint32_t EstimateTriangles() const noexcept { return 48u; }
 };
 
 //------------------------------------------------------------------------------------------------------------------------
@@ -113,6 +118,30 @@ enum class LeafArrangement : uint8_t
     Distichous = 1u, // [-] - Two flat ranks left and right of the twig
     Decussate  = 2u, // [-] - Opposite pairs, each pair turned a quarter
     Rosette    = 3u, // [-] - Whorled cluster at the twig tip
+};
+
+// 💡 Fruit is independent of leaves: any species can bear any cluster, on palm crowns or scattered over its twigs
+class IFruitBlueprint
+{
+public:
+    virtual ~IFruitBlueprint() = default;
+
+    // Model one cluster with its stalk. Site.Heading points away from the bearing limb. Returns the number of fruits.
+    virtual uint32_t ConstructCluster(
+        const LeafSite& Site,
+        float           Resolution,
+        GrowthRandom    Random,
+        PolygonSurface& Target) const = 0;
+};
+
+struct FruitingProfile
+{
+    std::shared_ptr<const IFruitBlueprint> Blueprint      {};              // [-]   - Null grows no fruit
+    GrowthInterval                         CrownClusters  { 0.0f, 0.0f };  // [cnt] - Clusters around the tip of every palm stem
+    GrowthInterval                         CrownDepth     { 0.30f, 0.10f }; // [m]  - Distance of these clusters below the stem tip
+    float                                  TwigShare      = 0.0f;          // [0-1] - Twigs bearing one cluster (all other trees)
+    GrowthInterval                         InsertionAngle { 60.0f, 12.0f }; // [°]  - Opening between limb and stalk
+    GrowthInterval                         Scale          { 1.0f, 0.14f }; // [-]   - Cluster size
 };
 
 struct FoliageProfile
@@ -144,6 +173,7 @@ struct BarkPigmentProfile
     Axis3D StainPigment   {};      // [0-1] - Waterlogged foot of the tree and roots
     Axis3D LichenPigment  {};      // [0-1] - Crustose patches
     Axis3D SapwoodPigment {};      // [0-1] - Exposed wood on snapped ends and shed bark
+    Axis3D SheathPigment  {};      // [0-1] - Smooth living crownshaft of feather palms
     float  StainElevation = 0.6f;  // [m]   - Height reached by the water stain
     float  LichenCoverage = 0.15f; // [0-1] - Share of bark carrying patches
 };
@@ -155,6 +185,8 @@ struct VascularProfile
     float TwigRadius     = 0.0028f; // [m]   - Radius of a terminal shoot
     float ShootsPerMetre = 3.0f;    // [1/m] - Unmodelled side shoots; keeps unbranched wood tapering
     float BoleTaper      = 0.16f;   // [0-1] - Additional linear taper of the bole
+    float StemSafety     = 3.2f;    // [-]   - Length at which a stem would buckle under its own weight, relative to its real length
+    float LimbSafety     = 3.4f;    // [-]   - Same margin for boughs; pendulous species need less
 };
 
 struct TreeSpecies
@@ -163,10 +195,12 @@ struct TreeSpecies
     std::string VernacularName {}; // [-] - Everyday name
     std::string BotanicalName  {}; // [-] - Scientific name
     std::string HabitSummary   {}; // [-] - One-line description of the growth habit
+    std::string Assemblage     {}; // [-] - Group shown in species lists ("Palms")
 
     std::vector<std::shared_ptr<const IGrowthRule>>    GrowthSequence {}; // [-] - Executed in order; later rules see earlier limbs
     std::vector<std::shared_ptr<const ISurfaceRelief>> SurfaceReliefs {}; // [-] - Summed at every wood vertex
     FoliageProfile                                     Foliage        {};
+    FruitingProfile                                    Fruiting       {};
     BarkPigmentProfile                                 BarkPigment    {};
     VascularProfile                                    Vascular       {};
 };

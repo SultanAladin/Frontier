@@ -49,7 +49,7 @@ private:
 // Translate inspector parameters into a growth configuration; absent keys keep their typical setting.
 [[nodiscard]] GrowthConfiguration InterpretParameters(const ProceduralParameterSet& Params);
 
-// Convert finished geometry into the engine's half-edge network. Part groups: 0 bole, 1 boughs and twigs, 2 roots, 3 foliage.
+// Convert finished geometry into the engine's half-edge network. Part groups: 0 bole, 1 boughs and twigs, 2 roots, 3 foliage, 4 fruit.
 // 📝 Leaves are single sheets; TwoSidedFoliage adds mirrored sheets for passes that cull back faces.
 void ConvertToPolygonNetwork(const TreeGeometry& Geometry, bool TwoSidedFoliage, PolygonNetwork& Network);
 

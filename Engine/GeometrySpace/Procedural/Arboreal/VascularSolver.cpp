@@ -141,7 +141,37 @@ void SolveLimbRadii(GrowthSite& Site)
         }
     }
 
-    // ④ Keep every lateral slimmer than its support. Supports precede laterals, so one forward sweep settles the network
+    // ④ Raise limbs that could not carry their own length, then hand the added girth on to whatever bears them
+    for (uint32_t LimbIndex = LimbCount; LimbIndex-- > 0u;)
+    {
+        const Limb& Entry = Limbs.QueryLimb(LimbIndex);
+        if (!PipeFedCondition(Entry)) continue;
+
+        const std::span<LimbStation> Region = Limbs.ExtractStations(LimbIndex);
+        const float                  Length = Region.back().ArcLength;
+        if (Entry.Category != LimbCategory::Twig)
+        {
+            const float Safety = Entry.Category == LimbCategory::Bole ? Vascular.StemSafety : Vascular.LimbSafety;
+            for (LimbStation& Station : Region)
+            {
+                Station.Radius = std::max(Station.Radius, EvaluateSelfSupportingRadius(Length - Station.ArcLength, Safety));
+            }
+        }
+        for (uint32_t Cursor = Offsets[LimbIndex]; Cursor < Offsets[LimbIndex + 1u]; ++Cursor)
+        {
+            const Limb& Lateral = Limbs.QueryLimb(Laterals[Cursor]);
+            if (!PipeFedCondition(Lateral) && Lateral.Category != LimbCategory::AerialRoot) continue;
+            const float Sought = Limbs.ExtractStations(Laterals[Cursor]).front().Radius / LateralRadiusCeiling;
+            for (LimbStation& Station : Region)
+            {
+                // 📝 The first station past the insertion is raised too, so interpolation at the joint cannot dip below Sought
+                Station.Radius = std::max(Station.Radius, Sought);
+                if (Station.ArcLength > Lateral.SupportArcLength) break;
+            }
+        }
+    }
+
+    // ⑤ Keep every lateral slimmer than its support. Supports precede laterals, so one forward sweep settles the network
     for (uint32_t LimbIndex = 0u; LimbIndex < LimbCount; ++LimbIndex)
     {
         const Limb& Entry = Limbs.QueryLimb(LimbIndex);

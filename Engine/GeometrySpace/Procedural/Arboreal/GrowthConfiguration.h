@@ -49,6 +49,7 @@ struct GrowthConfiguration
     float      RootExposure   = 1.0f;             // [-]    - Reach and count of roots above ground
     float      FoliageDensity = 1.0f;             // [-]    - Leaves per twig
     float      LeafScale      = 1.0f;             // [-]    - Lamina size
+    float      Fruiting       = 1.0f;             // [-]    - Fruit clusters
     float      AutumnTint     = 0.0f;             // [0-1]  - Shift toward the species' senescent pigment
 
     std::function<float(float, float)> GroundElevation {}; // [m] - Optional terrain height at (X, Y) relative to the tree; empty = flat

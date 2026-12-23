@@ -27,6 +27,7 @@ constexpr uint16_t BolePartGroup    = 0u; // [idx] - Trunk and co-dominant stems
 constexpr uint16_t BoughPartGroup   = 1u; // [idx] - Boughs and twigs
 constexpr uint16_t RootPartGroup    = 2u; // [idx] - Surface, prop and aerial roots, knees
 constexpr uint16_t FoliagePartGroup = 3u; // [idx] - Leaves
+constexpr uint16_t FruitPartGroup   = 4u; // [idx] - Fruits, bunches, bracts
 
 [[nodiscard]] uint16_t ResolvePartGroup(LimbCategory Category) noexcept
 {
@@ -43,11 +44,12 @@ constexpr uint16_t FoliagePartGroup = 3u; // [idx] - Leaves
 void AppendSurface(
     const PolygonSurface& Surface,
     const LimbNetwork&    Limbs,
-    bool                  FoliageCondition,
+    uint16_t              SheetGroup,
     bool                  MirrorEnabled,
     PolygonNetwork&       Network)
 {
-    const uint32_t FirstVertex = static_cast<uint32_t>(Network.Vertices.size());
+    const bool     FoliageCondition = SheetGroup >= FoliagePartGroup; // 📝 Wood derives its group per limb instead
+    const uint32_t FirstVertex      = static_cast<uint32_t>(Network.Vertices.size());
     for (const SurfaceVertex& Entry : Surface.Vertices) (void)Network.AppendVertex(Entry.Position);
 
     FaceShadingAssignment Shading {};
@@ -80,7 +82,7 @@ void AppendSurface(
         }
         Shading.AlbedoLinearRGB  = Albedo;
         const uint32_t LimbIndex = Surface.Vertices[Entry.Corners[0]].LimbIndex;
-        const uint16_t PartGroup = FoliageCondition ? FoliagePartGroup : ResolvePartGroup(Limbs.QueryLimb(LimbIndex).Category);
+        const uint16_t PartGroup = FoliageCondition ? SheetGroup : ResolvePartGroup(Limbs.QueryLimb(LimbIndex).Category);
         (void)Network.AppendFace({ Loop.data(), CornerCount }, { Parameters.data(), CornerCount }, Shading, 0u, PartGroup);
     }
 }
@@ -106,14 +108,18 @@ GrowthConfiguration InterpretParameters(const ProceduralParameterSet& Params)
 void ConvertToPolygonNetwork(const TreeGeometry& Geometry, bool TwoSidedFoliage, PolygonNetwork& Network)
 {
     const std::size_t Sheets      = TwoSidedFoliage ? 2u : 1u;
-    const std::size_t VertexCount = Geometry.Wood.Vertices.size() + Sheets * Geometry.Foliage.Vertices.size();
-    const std::size_t FaceCount   = Geometry.Wood.Faces.size() + Sheets * Geometry.Foliage.Faces.size();
+    const std::size_t VertexCount = Geometry.Wood.Vertices.size() + Sheets * (Geometry.Foliage.Vertices.size() + Geometry.Fruit.Vertices.size());
+    const std::size_t FaceCount   = Geometry.Wood.Faces.size() + Sheets * (Geometry.Foliage.Faces.size() + Geometry.Fruit.Faces.size());
     Network.Reset();
     Network.ReserveStorage(static_cast<uint32_t>(VertexCount), static_cast<uint32_t>(4u * FaceCount), static_cast<uint32_t>(FaceCount));
 
-    AppendSurface(Geometry.Wood, Geometry.Limbs, false, false, Network);
-    AppendSurface(Geometry.Foliage, Geometry.Limbs, true, false, Network);
-    if (TwoSidedFoliage) AppendSurface(Geometry.Foliage, Geometry.Limbs, true, true, Network);
+    AppendSurface(Geometry.Wood, Geometry.Limbs, BolePartGroup, false, Network);
+    for (const bool MirrorEnabled : { false, true })
+    {
+        if (MirrorEnabled && !TwoSidedFoliage) break;
+        AppendSurface(Geometry.Foliage, Geometry.Limbs, FoliagePartGroup, MirrorEnabled, Network);
+        AppendSurface(Geometry.Fruit, Geometry.Limbs, FruitPartGroup, MirrorEnabled, Network);
+    }
 
     Network.LinkOppositeEdges();
     Network.RecomputeNormals();
@@ -170,6 +176,7 @@ bool ArborealGenerator::Generate(const ProceduralParameterSet& Params, Procedura
         { "Boughs",  "ArborealBark",    BoughPartGroup,   1001u },
         { "Roots",   "ArborealRoot",    RootPartGroup,    1002u },
         { "Foliage", "ArborealFoliage", FoliagePartGroup, 1003u },
+        { "Fruit",   "ArborealFruit",   FruitPartGroup,   1004u },
     };
     OutResult.BoundsMin     = Geometry.Minimum;
     OutResult.BoundsMax     = Geometry.Maximum;

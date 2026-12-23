@@ -125,6 +125,9 @@ public:
 
     [[nodiscard]] float EvaluateGround(float X, float Y) const;
 
+    // Evaluate the distance from pith to bark at the foot of the bole, including buttress and swelling reliefs.
+    [[nodiscard]] float EvaluateFootRadius(float Azimuth, float Elevation) const noexcept;
+
     // Evaluate how far the crown reaches toward Azimuth at Elevation relative to a symmetric crown (≈ 0.5 – 1.5).
     [[nodiscard]] float EvaluateIrregularity(float Azimuth, float Elevation, float Strength) const noexcept;
 

@@ -1281,13 +1281,16 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Procedural/Botanical/BotanicalWorldPartition.cpp
     Engine/GeometrySpace/Procedural/Botanical/BotanicalThumbnailBaker.cpp
     Engine/GeometrySpace/Procedural/Arboreal/ArborealGenerator.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/CompoundLeafBlueprint.cpp
     Engine/GeometrySpace/Procedural/Arboreal/CrownGrowth.cpp
     Engine/GeometrySpace/Procedural/Arboreal/FoliageArrangement.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/FruitBlueprint.cpp
     Engine/GeometrySpace/Procedural/Arboreal/GrowthConfiguration.cpp
     Engine/GeometrySpace/Procedural/Arboreal/GrowthSite.cpp
     Engine/GeometrySpace/Procedural/Arboreal/LeafBlueprint.cpp
     Engine/GeometrySpace/Procedural/Arboreal/LimbNetwork.cpp
     Engine/GeometrySpace/Procedural/Arboreal/LimbSurfaceWelder.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/PalmGrowth.cpp
     Engine/GeometrySpace/Procedural/Arboreal/PolygonSurface.cpp
     Engine/GeometrySpace/Procedural/Arboreal/RootGrowth.cpp
     Engine/GeometrySpace/Procedural/Arboreal/SurfaceRelief.cpp
@@ -1295,6 +1298,17 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Procedural/Arboreal/TreeConstruction.cpp
     Engine/GeometrySpace/Procedural/Arboreal/TreeSpeciesRegistry.cpp
     Engine/GeometrySpace/Procedural/Arboreal/VascularSolver.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/BloomBlueprint.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/FernBlueprint.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/FloatletBlueprint.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/HerbaceousGenerator.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/LaminaBlueprint.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/PlantSite.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/PlantSpeciesRegistry.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/ShootGrowth.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/StandConfiguration.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/StandConstruction.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/SwampPlantLibrary.cpp
     Engine/GeometrySpace/Procedural/Structural/AssemblyAudit.cpp
     Engine/GeometrySpace/Procedural/Structural/BuildingAssembly.cpp
     Engine/GeometrySpace/Procedural/Structural/EnclosureConstruction.cpp

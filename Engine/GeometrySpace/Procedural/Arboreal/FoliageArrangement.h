@@ -54,9 +54,12 @@ private:
 //                                                    PUBLIC FUNCTIONS
 //------------------------------------------------------------------------------------------------------------------------
 
+inline constexpr std::size_t FoliageTriangleCeiling = 6000000u; // [cnt] - Largest foliage budget of one tree
+
 struct FoliagePlan
 {
-    std::vector<LeafSite> Leaves {}; // [-] - Every leaf that survived shading, ready for ILeafBlueprint
+    std::vector<LeafSite> Leaves   {}; // [-] - Every leaf that survived shading, ready for ILeafBlueprint
+    std::vector<LeafSite> Clusters {}; // [-] - Insertions of fruit clusters, ready for IFruitBlueprint
 };
 
 // Arrange leaves on all living shoots that reached the surface, then write sky exposure into the wood vertices.

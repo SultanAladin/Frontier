@@ -72,8 +72,8 @@ void BoleGrowth::Grow(GrowthSite& Site, GrowthRandom Random) const
     Leader.Category           = LimbCategory::Bole;
     Leader.Termination        = Profile.Termination;
     Leader.PrescribedRadius   = Radius;
-    Leader.TipRadius          = Profile.Termination == LimbTermination::Tapered ? Site.Species.Vascular.TwigRadius : 0.66f * Radius;
-    Leader.LeafBearingEnabled = Profile.Termination == LimbTermination::Tapered;
+    Leader.TipRadius          = Profile.Termination == LimbTermination::Tapered ? Site.Species.Vascular.TwigRadius : Profile.TipShare * Radius;
+    Leader.LeafBearingEnabled = Profile.Termination == LimbTermination::Tapered || Profile.Termination == LimbTermination::Rounded;
     Leader.StreamSalt         = Random.Derive(2u).NextBits();
     const uint32_t LeaderIndex = Site.Limbs.AppendLimb(Leader, LeaderPath);
     for (const Axis3D& Position : Exposed) Site.Crowding.Deposit(Position, 1.5f);
@@ -92,7 +92,8 @@ void BoleGrowth::Grow(GrowthSite& Site, GrowthRandom Random) const
         StemTracing.Deflections = {};
         StemTracing.Origin      = Insertion.Position;
         StemTracing.Heading     = FormulateLateral(SkywardAxis, { 1.0f, 0.0f, 0.0f }, Opening, Azimuth);
-        StemTracing.Length      = LeaderLength * std::clamp(Stream.SampleInterval(Profile.StemVigour), 0.45f, 1.05f);
+        StemTracing.Length      = LeaderLength * std::clamp(Stream.SampleInterval(Profile.StemVigour), 0.45f, 1.05f) * Blend(1.0f, 0.82f, EvaluateRamp(0.45f, 0.80f, Opening));
+        StemTracing.Tropism.ProximalLift += 9.0f * EvaluateRamp(0.35f, 0.75f, Opening); // 📝 Light above pulls a spreading stem upright within its first metres
 
         Limb Stem             = Leader;
         Stem.SupportIndex     = LeaderIndex;
@@ -241,9 +242,9 @@ void CrownGrowth::RamifyLimb(
         }
         else if (BoleBorne)
         {
-            // 📝 A stem that wandered out of the envelope still feeds its own small crown, otherwise it would starve into a bare whip
+            // 📝 Every stem owns a crown of its own inside the shared one. A leaning stem would otherwise leave the envelope and starve into a bare whip
             const float Reach    = MeasureReach(Site, Extent, Origin.Position, Heading, Tier.MaximumLength * Stature);
-            const float Fallback = 0.42f * Extent.Radius * (1.0f - 0.75f * Insertion.Fraction);
+            const float Fallback = 0.68f * Extent.Radius * std::sqrt(std::max(0.0f, 1.04f - Insertion.Fraction));
             Length = std::max(Reach, Fallback) * Stream.NextBetween(0.72f, 1.10f) * LengthFactor;
         }
         else

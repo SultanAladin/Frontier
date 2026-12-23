@@ -69,8 +69,12 @@ void BasalSwelling::Accumulate(const ReliefQuery& Query, ReliefSample& Sample) c
     const float Relative = std::max(0.0f, Query.Elevation) / (Profile.SwellHeight * Settings.Stature);
     if (Relative >= 1.0f) return;
 
-    const float Shoulder = std::pow(1.0f - EvaluateRamp(0.04f, 1.0f, Relative), Profile.ShoulderShape);
-    const float Ridge    = EvaluateLobes(Query.Site, Query.Azimuth, 0.0f);
+    const float Belly    = std::max(0.02f, Profile.BellyFraction);
+    const float Tuck     = 1.0f - Profile.SoilTuck * EvaluateRamp(Belly, 0.0f, Relative);
+    const float Shoulder = std::pow(1.0f - EvaluateRamp(Belly, 1.0f, Relative), Profile.ShoulderShape) * Tuck;
+    // 📝 Ribs run up the belly and dissolve on the neck, wandering a little so they never read as a fluted column
+    const float Sway     = 0.22f * EvaluateWander(Query.Elevation * 0.9f + Query.Azimuth, Query.Site.Character.AsymmetrySeed);
+    const float Ridge    = EvaluateLobes(Query.Site, Query.Azimuth, Sway);
     const float Lobing   = 1.0f + Profile.LobeModulation * (Ridge - 0.5f) * 2.0f;
     Sample.Displacement += (Profile.SwellRadius * Settings.Stature + Profile.RelativeSwell * Query.Radius) * Settings.BasalFlare * Shoulder * Lobing;
     Sample.Cavity       += Profile.LobeModulation * (1.0f - Ridge) * Shoulder * 0.8f;
@@ -138,6 +142,50 @@ void BarkShedding::Accumulate(const ReliefQuery& Query, ReliefSample& Sample) co
     const float    Bare    = EvaluateRamp(1.0f - Profile.Coverage - 0.05f, 1.0f - Profile.Coverage + 0.05f, Noise + 0.12f * EvaluateRamp(0.4f, 6.0f, Query.Elevation));
     Sample.Displacement -= Profile.Thickness * Bare * EvaluateRamp(0.01f, 0.12f, Query.Radius);
     Sample.Exfoliation   = std::max(Sample.Exfoliation, Bare);
+}
+
+void FrondScar::Accumulate(const ReliefQuery& Query, ReliefSample& Sample) const noexcept
+{
+    if (!BoleCondition(Query)) return;
+
+    const uint32_t Seed     = Query.Site.Character.AsymmetrySeed ^ 0xB007u;
+    const float    Height   = Query.ArcLength / std::max(0.2f, Query.LimbLength);
+    const float    Row      = Query.Elevation / Profile.Pitch;
+    const float    RowIndex = std::floor(Row);
+    const float    Climb    = Row - RowIndex;
+    const float    Column   = Query.Azimuth / τ * std::floor(Profile.BootCount) + 0.5f * RowIndex;
+    const float    Across   = std::abs(Column - std::floor(Column) - 0.5f) * 2.0f;
+
+    // 📝 A boot widens downward and ends in a ledge; its upper half splits into the familiar lattice
+    const float Shed  = EvaluateRamp(Profile.BootStart - 0.10f, Profile.BootStart + 0.10f, Height + 0.10f * EvaluateLatticeNoise({ std::cos(Query.Azimuth), std::sin(Query.Azimuth), Query.Elevation * 1.4f }, Seed));
+    const float Boot  = EvaluateRamp(1.0f - 0.45f * Climb, 0.35f - 0.30f * Climb, Across) * Blend(0.45f, 1.0f, Climb);
+    const float Ring  = EvaluateRamp(0.22f, 0.0f, std::abs(Climb - 0.5f));
+    Sample.Displacement += Profile.BootHeight * Shed * (Boot - 0.25f) - Profile.RingDepth * (1.0f - Shed) * Ring;
+    Sample.Cavity       += 0.80f * Shed * (1.0f - Boot) + 0.55f * (1.0f - Shed) * Ring;
+}
+
+void MedialSwelling::Accumulate(const ReliefQuery& Query, ReliefSample& Sample) const noexcept
+{
+    if (!BoleCondition(Query)) return;
+    const float Offset = (Query.ArcLength / std::max(0.2f, Query.LimbLength) - Profile.Centre) / Profile.Extent;
+    Sample.Displacement += Query.Radius * Profile.Swell * std::exp(-Offset * Offset);
+}
+
+void Crownshaft::Accumulate(const ReliefQuery& Query, ReliefSample& Sample) const noexcept
+{
+    if (!BoleCondition(Query)) return;
+    const float Extent = Profile.Length * Query.Site.Configuration.Stature;
+    const float Climb  = (Query.ArcLength - (Query.LimbLength - Extent)) / Extent;
+    const float Cover  = EvaluateRamp(-0.012f, 0.012f, Climb);
+    if (Cover <= 0.0f) return;
+
+    // 📝 The outermost sheath wraps around with one overlapping edge that spirals up the column
+    const float Seam   = std::exp(-std::pow(WrapAngle(Query.Azimuth - 1.7f * Climb) / 0.09f, 2.0f));
+    const float Column = Query.Radius * (Profile.Bulge * std::exp(-3.2f * std::max(0.0f, Climb)) - Profile.Waist * Climb + 0.05f + 0.035f * Seam);
+    Sample.Displacement = Blend(Sample.Displacement, Column, Cover);
+    Sample.Cavity       = Blend(Sample.Cavity, 0.35f * Seam, Cover);
+    Sample.Exfoliation *= 1.0f - Cover;
+    Sample.Sheath       = Cover;
 }
 
 } // namespace Frontier::GeometrySpace::Arboreal

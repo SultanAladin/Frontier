@@ -148,6 +148,7 @@ LimbSurfaceWelder::SectionPoint LimbSurfaceWelder::EvaluateSection(
         Point.Position.Z - Site.EvaluateGround(Point.Position.X, Point.Position.Y),
         std::atan2(Outward.Y, Outward.X),
         Basis.Radius,
+        Network.MeasureLength(LimbIndex),
     };
     for (const std::shared_ptr<const ISurfaceRelief>& Layer : Site.Species.SurfaceReliefs)
     {
@@ -156,6 +157,7 @@ LimbSurfaceWelder::SectionPoint LimbSurfaceWelder::EvaluateSection(
     Point.Position    = Point.Position + Outward * (std::max(-0.55f * Basis.Radius, Relief.Displacement) * ReliefWeight);
     Point.Cavity      = Saturate(Relief.Cavity) * ReliefWeight;
     Point.Exfoliation = Relief.Exfoliation;
+    Point.Sheath      = Relief.Sheath;
     return Point;
 }
 
@@ -211,6 +213,7 @@ Axis3D LimbSurfaceWelder::EvaluatePigment(uint32_t LimbIndex, const SectionPoint
     const float Lichen      = EvaluateRamp(1.0f - Bark.LichenCoverage, 1.0f - Bark.LichenCoverage + 0.10f, LichenNoise) * (1.0f - Point.Cavity) * (1.0f - Youth);
     Pigment = Blend(Pigment, Bark.LichenPigment, 0.70f * Lichen);
     Pigment = Blend(Pigment, Bark.SapwoodPigment * (1.0f + 0.22f * Grain + 0.10f * Mottle), Point.Exfoliation);
+    Pigment = Blend(Pigment, Bark.SheathPigment * (1.0f + 0.10f * Mottle), Point.Sheath);
 
     // 📝 The water line is uneven: stain climbs higher inside flutes than on exposed ridges
     const float Stain = EvaluateRamp(Bark.StainElevation * (1.15f + 0.8f * Mottle + 0.35f * Point.Cavity), 0.02f, Elevation);

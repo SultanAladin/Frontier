@@ -98,6 +98,17 @@ float GrowthSite::EvaluateGround(float X, float Y) const
     return Configuration.GroundElevation ? Configuration.GroundElevation(X, Y) : 0.0f;
 }
 
+float GrowthSite::EvaluateFootRadius(float Azimuth, float Elevation) const noexcept
+{
+    Limb Bole {};
+    Bole.Category = LimbCategory::Bole;
+    ReliefSample      Relief {};
+    const float       Radius = Character.BoleRadius;
+    const ReliefQuery Query { *this, Bole, { Radius * std::cos(Azimuth), Radius * std::sin(Azimuth), Elevation }, Elevation, Elevation, Azimuth, Radius, std::max(1.0f, Character.TreeHeight) };
+    for (const std::shared_ptr<const ISurfaceRelief>& Layer : Species.SurfaceReliefs) Layer->Accumulate(Query, Relief);
+    return std::max(0.4f * Radius, Radius + Relief.Displacement);
+}
+
 float GrowthSite::EvaluateIrregularity(float Azimuth, float Elevation, float Strength) const noexcept
 {
     const float  Relative = Elevation / std::max(0.5f, Character.TreeHeight);
