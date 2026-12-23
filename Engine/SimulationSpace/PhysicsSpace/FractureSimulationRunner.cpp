@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numeric>
 
 namespace Frontier::SimulationSpace::PhysicsSpace
 {
@@ -21,6 +22,10 @@ void FractureSimulationRunner::Clear() noexcept
     BodyStates.clear();
     BondStates.clear();
     InitialCentroids.clear();
+    Islands.clear();
+    IslandOf.clear();
+    FragmentHulls.clear();
+    FragmentMassKg.clear();
     GroundToken = {};
     if (Physics.QueryInitialized())
     {
@@ -41,7 +46,8 @@ bool FractureSimulationRunner::LoadPartitionResult(
     SimConfig.FixedStepHz        = std::clamp(Params.FixedStepHz, 30.0f, 240.0f);
     SimConfig.MaxSubstepsPerTick = 8u;
     SimConfig.SolverThreadCount  = 0u;
-    SimConfig.MaxRigidBodies     = std::max<uint32_t>(1024u, static_cast<uint32_t>(Partition.Fragments.size()) * 2u + 64u);
+    SimConfig.MaxRigidBodies     = std::max<uint32_t>(1024u, static_cast<uint32_t>(Partition.Fragments.size()) * 2u + Params.SpareBodyCount);
+    if (Params.BondingMode == FractureBondingMode::CohesiveIslands) SimConfig.TempAllocatorBytes = 48u * 1024u * 1024u; // Large compounds meet in many manifolds at once
 
     Physics.~PhysicsExtension();
     new (&Physics) PhysicsExtension(SimConfig);
@@ -49,6 +55,8 @@ bool FractureSimulationRunner::LoadPartitionResult(
     {
         return false;
     }
+
+    if (Params.BondingMode == FractureBondingMode::CohesiveIslands && !Params.GroundEnabled) return LoadCohesiveIslands(Partition);
 
     // RHR +Z Up static ground slab whose top surface sits at GroundPlaneZ
     RigidBodyDescriptor GroundDesc {};
@@ -65,6 +73,8 @@ bool FractureSimulationRunner::LoadPartitionResult(
         Clear();
         return false;
     }
+
+    if (Params.BondingMode == FractureBondingMode::CohesiveIslands) return LoadCohesiveIslands(Partition);
 
     BodyStates.reserve(Partition.Fragments.size());
     InitialCentroids.reserve(Partition.Fragments.size());
@@ -239,6 +249,190 @@ bool FractureSimulationRunner::LoadPartitionResult(
     return true;
 }
 
+//------------------------------------------------------------------------------------------------------------------------
+//                                                    COHESIVE ISLANDS
+//------------------------------------------------------------------------------------------------------------------------
+
+bool FractureSimulationRunner::LoadCohesiveIslands(const GeometrySpace::Fracture::FracturePartitionResult& Partition)
+{
+    const uint32_t Count = static_cast<uint32_t>(Partition.Fragments.size());
+    std::vector<Mathematics::Axis3D> Shrunk;
+    for (const auto& Fragment : Partition.Fragments)
+    {
+        // Hulls stay in rest space, so every island shares one origin and a fragment never needs its own offset
+        Shrunk.clear();
+        for (const Mathematics::Axis3D& Vertex : Fragment.Polyhedron.Vertices) Shrunk.push_back(Fragment.Centroid + (Vertex - Fragment.Centroid) * (1.0f - ActiveParams.HullShrinkShare));
+        const float MassKg = static_cast<float>(std::max(0.02, Fragment.MassKg));
+        FragmentHulls.push_back(Physics.IssueCollisionHull(Shrunk, MassKg, 0.02f));
+        FragmentMassKg.push_back(MassKg);
+        InitialCentroids.push_back(Fragment.Centroid);
+        FractureBodyTransformPose State {};
+        State.FragmentIndex  = Fragment.Index;
+        State.PositionMeters = Fragment.Centroid;
+        BodyStates.push_back(State);
+    }
+    for (uint32_t BondIndex = 0u; BondIndex < Partition.Bonds.size(); ++BondIndex)
+    {
+        const auto& Bond = Partition.Bonds[BondIndex];
+        FractureBondCondition State {};
+        State.BondIndex = BondIndex;
+        State.IndexA    = Bond.IndexA;
+        State.IndexB    = Bond.IndexB;
+        State.Intact    = ActiveParams.EnableBonds && !Bond.BrokenOnImpact && Bond.IndexA < Count && Bond.IndexB < Count;
+        BondStates.push_back(State);
+    }
+
+    std::vector<uint32_t> Everything(Count);
+    std::iota(Everything.begin(), Everything.end(), 0u);
+    IslandOf.assign(Count, 0u);
+    for (auto& Members : GroupFragments(Everything))
+    {
+        FractureIslandReading Island {};
+        Island.Fragments      = std::move(Members);
+        Island.PositionMeters = ActiveParams.SolidWorldOffsetM;
+        Island.Orientation    = ActiveParams.SolidOrientation;
+        if (!FormIslandBody(Island)) continue;
+        for (const uint32_t Fragment : Island.Fragments) IslandOf[Fragment] = static_cast<uint32_t>(Islands.size());
+        Islands.push_back(std::move(Island));
+    }
+    Loaded = !Islands.empty();
+    RefreshSnapshots();
+    return Loaded;
+}
+
+bool FractureSimulationRunner::FormIslandBody(FractureIslandReading& Island) noexcept
+{
+    std::vector<CollisionHullToken> Hulls;
+    Hulls.reserve(Island.Fragments.size());
+    Island.MassKg = 0.0f;
+    for (const uint32_t Fragment : Island.Fragments)
+    {
+        Island.MassKg += FragmentMassKg[Fragment];
+        if (FragmentHulls[Fragment].Valid()) Hulls.push_back(FragmentHulls[Fragment]);
+    }
+    RigidBodyDescriptor Desc {};
+    Desc.MotionCategory   = RigidMotionCategory::Dynamic;
+    Desc.CollisionChannel = static_cast<uint16_t>(CollisionLayerChannel::DynamicSolid);
+    Desc.PositionMeters   = Island.PositionMeters;
+    Desc.Orientation      = Island.Orientation;
+    Desc.LinearVelocity   = Island.LinearVelocity;
+    Desc.AngularVelocity  = Island.AngularVelocity;
+    Desc.ExplicitMassKg   = Island.MassKg;
+    Desc.LinearDamping    = ActiveParams.LinearDamping;
+    Desc.AngularDamping   = ActiveParams.AngularDamping;
+    Desc.AllowSleep       = false; // Afloat structures are never at rest
+    Desc.Shape.Friction    = ActiveParams.Friction;
+    Desc.Shape.Restitution = ActiveParams.Restitution;
+    if (!Hulls.empty())
+    {
+        Desc.Shape.ShapeCategory = CollisionShapeCategory::CompoundHull;
+        Desc.Shape.CompoundHulls = Hulls;
+        Island.Token = Physics.IssueRigidBody(Desc);
+    }
+    return Island.Token.Valid();
+}
+
+std::vector<std::vector<uint32_t>> FractureSimulationRunner::GroupFragments(const std::vector<uint32_t>& Candidates) const
+{
+    std::vector<uint32_t> Link(FragmentHulls.size());
+    std::iota(Link.begin(), Link.end(), 0u);
+    const auto Resolve = [&](uint32_t Fragment)
+    {
+        while (Link[Fragment] != Fragment) Fragment = Link[Fragment] = Link[Link[Fragment]];
+        return Fragment;
+    };
+    for (const FractureBondCondition& Bond : BondStates)
+    {
+        if (Bond.Intact) Link[Resolve(Bond.IndexA)] = Resolve(Bond.IndexB);
+    }
+    std::vector<std::vector<uint32_t>> Groups;
+    std::vector<int32_t>               GroupOf(Link.size(), -1);
+    for (const uint32_t Fragment : Candidates)
+    {
+        const uint32_t Lead = Resolve(Fragment);
+        if (GroupOf[Lead] < 0)
+        {
+            GroupOf[Lead] = static_cast<int32_t>(Groups.size());
+            Groups.emplace_back();
+        }
+        Groups[static_cast<std::size_t>(GroupOf[Lead])].push_back(Fragment);
+    }
+    const auto Weigh = [&](const std::vector<uint32_t>& Members) { return std::accumulate(Members.begin(), Members.end(), 0.0f, [&](float Total, uint32_t Fragment) { return Total + FragmentMassKg[Fragment]; }); };
+    std::stable_sort(Groups.begin(), Groups.end(), [&](const auto& A, const auto& B) { return Weigh(A) > Weigh(B); });
+    return Groups;
+}
+
+void FractureSimulationRunner::BreakBond(uint32_t BondIndex) noexcept
+{
+    if (BondIndex < BondStates.size()) BondStates[BondIndex].Intact = false;
+}
+
+std::vector<FractureSplitEntry> FractureSimulationRunner::SeparateIslands()
+{
+    std::vector<FractureSplitEntry> Splits;
+    const uint32_t Before = static_cast<uint32_t>(Islands.size());
+    for (uint32_t Slot = 0u; Slot < Before; ++Slot)
+    {
+        std::vector<std::vector<uint32_t>> Groups = GroupFragments(Islands[Slot].Fragments);
+        if (Groups.size() < 2u) continue;
+        const FractureIslandReading Source = Islands[Slot];
+        for (std::size_t g = Groups.size(); g > 1u && Islands.size() + Groups.size() - 1u > ActiveParams.IslandCeiling; --g)
+        {
+            Groups.front().insert(Groups.front().end(), Groups.back().begin(), Groups.back().end()); // The lightest pieces stay aboard
+            Groups.pop_back();
+        }
+        if (Groups.size() < 2u) continue;
+        FractureSplitEntry Split { Slot, {} };
+        (void)Physics.ReclaimRigidBody(Source.Token);
+        for (std::size_t g = 0u; g < Groups.size(); ++g)
+        {
+            FractureIslandReading Piece = Source;
+            Piece.Token     = {};
+            Piece.Fragments = std::move(Groups[g]);
+            if (!FormIslandBody(Piece)) continue;
+            // Same motion field as the body it left: v = v0 + w x (c - c0)
+            const Mathematics::Axis3D Centre = Physics.InspectBodyReading(Piece.Token).CentreOfMassMeters;
+            Piece.CentreOfMass   = Centre;
+            Piece.LinearVelocity = Source.LinearVelocity + Mathematics::EvaluateCross(Source.AngularVelocity, Centre - Source.CentreOfMass);
+            Physics.AssignBodyVelocity(Piece.Token, Piece.LinearVelocity, Piece.AngularVelocity);
+            const uint32_t Target = g == 0u ? Slot : static_cast<uint32_t>(Islands.size());
+            for (const uint32_t Fragment : Piece.Fragments) IslandOf[Fragment] = Target;
+            if (g == 0u) Islands[Slot] = std::move(Piece);
+            else
+            {
+                Islands.push_back(std::move(Piece));
+                Split.Released.push_back(Target);
+            }
+        }
+        Splits.push_back(std::move(Split));
+    }
+    if (!Splits.empty()) RefreshSnapshots();
+    return Splits;
+}
+
+uint32_t FractureSimulationRunner::QueryIslandOf(uint32_t FragmentIndex) const noexcept { return FragmentIndex < IslandOf.size() ? IslandOf[FragmentIndex] : 0u; }
+
+void FractureSimulationRunner::ApplyIslandLoad(uint32_t Island, const Mathematics::Axis3D& ForceNewtons, const Mathematics::Axis3D& TorqueNm) noexcept
+{
+    if (Island >= Islands.size()) return;
+    Physics.ApplyForce(Islands[Island].Token, ForceNewtons);
+    Physics.ApplyTorque(Islands[Island].Token, TorqueNm);
+}
+
+void FractureSimulationRunner::ApplyIslandImpulse(uint32_t Island, const Mathematics::Axis3D& ImpulseNs, const Mathematics::Axis3D& WorldPointMeters) noexcept
+{
+    if (Island >= Islands.size()) return;
+    Physics.ApplyImpulseAtPoint(Islands[Island].Token, ImpulseNs, WorldPointMeters);
+}
+
+void FractureSimulationRunner::AssignIslandVelocity(uint32_t Island, const Mathematics::Axis3D& Linear, const Mathematics::Axis3D& Angular) noexcept
+{
+    if (Island >= Islands.size()) return;
+    Islands[Island].LinearVelocity  = Linear;
+    Islands[Island].AngularVelocity = Angular;
+    Physics.AssignBodyVelocity(Islands[Island].Token, Linear, Angular);
+}
+
 void FractureSimulationRunner::Step(double ΔtSeconds) noexcept
 {
     if (!Loaded || ΔtSeconds <= 0.0)
@@ -274,6 +468,32 @@ void FractureSimulationRunner::TriggerImpactImpulse(
 
 void FractureSimulationRunner::RefreshSnapshots() noexcept
 {
+    if (ActiveParams.BondingMode == FractureBondingMode::CohesiveIslands)
+    {
+        for (FractureIslandReading& Island : Islands)
+        {
+            const RigidBodyReading Reading = Physics.InspectBodyReading(Island.Token);
+            if (!Reading.Resident) continue;
+            Island.PositionMeters  = Reading.PositionMeters;
+            Island.Orientation     = Reading.Orientation;
+            Island.CentreOfMass    = Reading.CentreOfMassMeters;
+            Island.LinearVelocity  = Reading.LinearVelocity;
+            Island.AngularVelocity = Reading.AngularVelocity;
+            for (const uint32_t Fragment : Island.Fragments)
+            {
+                FractureBodyTransformPose& State = BodyStates[Fragment];
+                State.Token           = Island.Token;
+                State.Orientation     = Island.Orientation;
+                State.PositionMeters  = Island.PositionMeters + RigidBodyDynamics::RotateByQuaternion(Island.Orientation, InitialCentroids[Fragment]);
+                State.LinearVelocity  = Island.LinearVelocity + Mathematics::EvaluateCross(Island.AngularVelocity, State.PositionMeters - Island.CentreOfMass);
+                State.AngularVelocity = Island.AngularVelocity;
+                State.KineticEnergyJ  = Reading.KineticEnergyJoules * FragmentMassKg[Fragment] / std::max(Island.MassKg, 1.0e-3f);
+                State.PeakImpulseNs   = Reading.PeakContactImpulseNs;
+                State.Awake           = Reading.Awake;
+            }
+        }
+        return;
+    }
     for (auto& State : BodyStates)
     {
         if (!State.Token.Valid()) continue;

@@ -1301,6 +1301,8 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Procedural/Arboreal/TreeSpeciesRegistry.cpp
     Engine/GeometrySpace/Procedural/Arboreal/VascularSolver.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/BloomBlueprint.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/BractSurface.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/BroadLamina.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/FernBlueprint.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/FernCrown.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/FernLibrary.cpp
@@ -1311,12 +1313,17 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Procedural/Herbaceous/MarshFlowerBlueprint.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/PlantSite.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/PlantSpeciesRegistry.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/RhizomeGrowth.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/SedgeBlueprint.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/SegmentSurface.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/SheathedCrown.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/SheathSurface.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/ShootGrowth.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/StandConfiguration.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/StandConstruction.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/SwampPlantLibrary.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/TropicalInflorescence.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/TropicalLibrary.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/WetlandLibrary.cpp
     Engine/GeometrySpace/Procedural/Structural/AssemblyAudit.cpp
     Engine/GeometrySpace/Procedural/Structural/BuildingAssembly.cpp
@@ -1325,6 +1332,30 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Procedural/Structural/StockSurface.cpp
     Engine/GeometrySpace/Procedural/Structural/StoreroomGenerator.cpp
     Engine/GeometrySpace/Procedural/Shanty/ShantyGenerator.cpp
+    Engine/GeometrySpace/Fracture/FibrousSplintering.cpp
+    Engine/GeometrySpace/Procedural/Nautical/FigureheadSculpture.cpp
+    Engine/GeometrySpace/Procedural/Nautical/GroundField.cpp
+    Engine/GeometrySpace/Procedural/Nautical/HullConstruction.cpp
+    Engine/GeometrySpace/Procedural/Nautical/HullForm.cpp
+    Engine/GeometrySpace/Procedural/Nautical/OutfitConstruction.cpp
+    Engine/GeometrySpace/Procedural/Nautical/ProwConstruction.cpp
+    Engine/GeometrySpace/Procedural/Nautical/RigConstruction.cpp
+    Engine/GeometrySpace/Procedural/Nautical/SternConstruction.cpp
+    Engine/GeometrySpace/Procedural/Nautical/TimberLedger.cpp
+    Engine/GeometrySpace/Procedural/Nautical/VesselConstruction.cpp
+    Engine/GeometrySpace/Procedural/Nautical/VesselRegistry.cpp
+    Engine/GeometrySpace/Procedural/Nautical/VesselSpecification.cpp
+    Engine/GeometrySpace/Procedural/Nautical/WreckConstruction.cpp
+    Engine/GeometrySpace/Procedural/Nautical/WreckRegistry.cpp
+    Engine/SimulationSpace/Deformable/RiggingDynamics.cpp
+    Engine/SimulationSpace/Fluid/OceanSpectrum.cpp
+    Engine/SimulationSpace/StructuralSpace/BakedEventPlayback.cpp
+    Engine/SimulationSpace/StructuralSpace/BondedStructure.cpp
+    Engine/SimulationSpace/StructuralSpace/BondedStructureSolver.cpp
+    Engine/SimulationSpace/StructuralSpace/PrebakedWreck.cpp
+    Engine/SimulationSpace/StructuralSpace/VesselDamage.cpp
+    Engine/SimulationSpace/StructuralSpace/VesselDestruction.cpp
+    Engine/SimulationSpace/StructuralSpace/VesselStructure.cpp
     Engine/GeometrySpace/Analysis/CurvatureAnalysis.cpp
     Engine/GeometrySpace/Analysis/StretchMeasurement.cpp
     Engine/GeometrySpace/Selection/ComponentSelectionMask.cpp
@@ -2235,4 +2266,21 @@ if(FRONTIER_VEGETATION_VALIDATION AND NOT ANDROID)
     foreach(SUITE_NAME ArborealGrowthValidation HerbaceousGrowthValidation VegetationPortraitValidation)
         add_test(NAME ${SUITE_NAME} COMMAND ${SUITE_NAME})
     endforeach()
+endif()
+
+#------------------------------------------------------------------------------------------------------------------------
+#                                         SHIPWRIGHT VALIDATION (CTEST TARGETS)
+#------------------------------------------------------------------------------------------------------------------------
+
+# 📝 Kept apart from the exhibit list above, so these suites also build with -DBUILD_TESTING=OFF. EXCLUDE_FROM_ALL leaves the default build unchanged
+option(FRONTIER_SHIPWRIGHT_VALIDATION "Declare the consolidated ship port validation suite and portrait tool" ON)
+if(FRONTIER_SHIPWRIGHT_VALIDATION AND NOT ANDROID)
+    enable_testing()
+
+    add_executable(ShipwrightValidation EXCLUDE_FROM_ALL
+        Exhibits/ShipwrightYard/Code/ShipwrightValidation.cpp
+    )
+    target_compile_definitions(ShipwrightValidation PRIVATE "FRONTIER_REPO_ROOT_DIR=\"${CMAKE_SOURCE_DIR}\"")
+    target_link_libraries(ShipwrightValidation PRIVATE FrontierEngine Threads::Threads)
+    add_test(NAME ShipwrightValidation COMMAND ShipwrightValidation)
 endif()

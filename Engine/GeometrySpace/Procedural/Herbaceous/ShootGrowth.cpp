@@ -26,17 +26,6 @@ using namespace Arboreal;
 namespace
 {
 
-// Tilt a pose away from Axis toward Radial; the upper side keeps facing the axis.
-[[nodiscard]] LeafBasis FormulateTilted(Axis3D Origin, Axis3D Axis, Axis3D Radial, float Opening) noexcept
-{
-    LeafBasis Basis {};
-    Basis.Origin   = Origin;
-    Basis.Heading  = NormalizeAxis(Axis * std::cos(Opening) + Radial * std::sin(Opening), Axis);
-    Basis.Facing   = NormalizeAxis(Axis * std::sin(Opening) - Radial * std::cos(Opening), Radial * -1.0f);
-    Basis.Sideways = EvaluateCross(Basis.Heading, Basis.Facing);
-    return Basis;
-}
-
 // Pigment of a stem at one height: pale or dark foot below water, living colour above.
 [[nodiscard]] Axis3D EvaluateStemPigment(const PlantSite& Site, Axis3D Position) noexcept
 {

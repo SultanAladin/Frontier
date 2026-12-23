@@ -52,6 +52,7 @@
 #include <atomic>
 #include <cmath>
 #include <mutex>
+#include <unordered_set>
 
 namespace Frontier::SimulationSpace::PhysicsSpace
 {
@@ -143,6 +144,21 @@ namespace BroadPhaseLayers
     inline constexpr JPH::uint            LayerCount = 2u;
 } // namespace BroadPhaseLayers
 
+// 📝 The object layer carries the channel in its low five bits and the channels closed by RigidBodyDescriptor::CollideWithMask above them, so a
+//    refused pair never reaches the narrow phase. A body with an open mask keeps exactly its channel ordinal
+constexpr uint32_t LayerChannelBits = 5u;
+constexpr uint32_t LayerChannelMask = (1u << LayerChannelBits) - 1u;
+static_assert(static_cast<uint32_t>(CollisionLayerChannel::Count) + LayerChannelBits <= sizeof(JPH::ObjectLayer) * 8u, "Every channel needs one closing bit in the object layer.");
+
+[[nodiscard]] constexpr JPH::ObjectLayer EncodeObjectLayer(uint32_t Channel, uint32_t CollideWithMask) noexcept
+{
+    const uint32_t Closed = ~CollideWithMask & ((1u << static_cast<uint32_t>(CollisionLayerChannel::Count)) - 1u);
+    return static_cast<JPH::ObjectLayer>(Channel | (Closed << LayerChannelBits));
+}
+
+[[nodiscard]] constexpr uint32_t ExtractChannel(JPH::ObjectLayer Layer) noexcept { return static_cast<uint32_t>(Layer) & LayerChannelMask; }
+[[nodiscard]] constexpr bool     QueryChannelClosed(JPH::ObjectLayer Layer, uint32_t Channel) noexcept { return ((static_cast<uint32_t>(Layer) >> (LayerChannelBits + Channel)) & 1u) != 0u; }
+
 class FrontierBroadPhaseLayerInterface final : public JPH::BroadPhaseLayerInterface
 {
 public:
@@ -153,7 +169,7 @@ public:
 
     JPH::BroadPhaseLayer GetBroadPhaseLayer(JPH::ObjectLayer Layer) const override
     {
-        if (Layer == static_cast<JPH::ObjectLayer>(CollisionLayerChannel::StaticEnvironment))
+        if (ExtractChannel(Layer) == static_cast<uint32_t>(CollisionLayerChannel::StaticEnvironment))
         {
             return BroadPhaseLayers::NonMoving;
         }
@@ -178,7 +194,7 @@ class ChannelVsBroadPhaseFilter final : public JPH::ObjectVsBroadPhaseLayerFilte
 public:
     bool ShouldCollide(JPH::ObjectLayer Layer1, JPH::BroadPhaseLayer Layer2) const override
     {
-        if (Layer1 == static_cast<JPH::ObjectLayer>(CollisionLayerChannel::StaticEnvironment))
+        if (ExtractChannel(Layer1) == static_cast<uint32_t>(CollisionLayerChannel::StaticEnvironment))
         {
             return Layer2 == BroadPhaseLayers::Moving;
         }
@@ -191,18 +207,20 @@ class ChannelLayerPairFilter final : public JPH::ObjectLayerPairFilter
 public:
     bool ShouldCollide(JPH::ObjectLayer LayerA, JPH::ObjectLayer LayerB) const override
     {
-        constexpr JPH::ObjectLayer StaticCh  = static_cast<JPH::ObjectLayer>(CollisionLayerChannel::StaticEnvironment);
-        constexpr JPH::ObjectLayer SensorCh  = static_cast<JPH::ObjectLayer>(CollisionLayerChannel::SensorTrigger);
+        constexpr uint32_t StaticCh = static_cast<uint32_t>(CollisionLayerChannel::StaticEnvironment);
+        constexpr uint32_t SensorCh = static_cast<uint32_t>(CollisionLayerChannel::SensorTrigger);
+        const uint32_t     ChannelA = ExtractChannel(LayerA);
+        const uint32_t     ChannelB = ExtractChannel(LayerB);
 
-        if (LayerA == StaticCh && LayerB == StaticCh)
+        if (ChannelA == StaticCh && ChannelB == StaticCh)
         {
             return false;
         }
-        if (LayerA == SensorCh && LayerB == SensorCh)
+        if (ChannelA == SensorCh && ChannelB == SensorCh)
         {
             return false;
         }
-        return true;
+        return !QueryChannelClosed(LayerA, ChannelB) && !QueryChannelClosed(LayerB, ChannelA);
     }
 };
 
@@ -216,11 +234,7 @@ public:
 
     bool ShouldCollide(JPH::ObjectLayer Layer) const override
     {
-        if (Layer >= 32u)
-        {
-            return false;
-        }
-        return (AllowedMask & (1u << Layer)) != 0u;
+        return (AllowedMask & (1u << ExtractChannel(Layer))) != 0u; // Queries see a body by its channel, whatever it refuses to touch
     }
 
 private:
@@ -282,6 +296,13 @@ struct BodySlotEntry
     float                ProxyRadius       = 0.5f;
     uint32_t             ProxyShapeCode    = 0u;
     bool                 Occupied          = false;
+};
+
+struct CollisionHullSlotEntry
+{
+    JPH::ShapeRefC Shape      {};
+    uint32_t       Generation = 1u;
+    bool           Occupied   = false;
 };
 
 struct ConstraintSlotEntry
@@ -367,6 +388,9 @@ struct PhysicsExtension::JoltSimulationRuntime final : public JPH::ContactListen
     std::unique_ptr<JPH::TempAllocatorImpl> TempAllocator {};
     std::unique_ptr<JPH::JobSystem>         JobSystem     {};
     std::unique_ptr<JPH::PhysicsSystem>     JoltWorld     {};
+
+    std::vector<CollisionHullSlotEntry> HullSlots         {};
+    std::vector<uint32_t>            RecycledHullSlots    {};
 
     std::vector<BodySlotEntry>       BodySlots            {};
     std::vector<uint32_t>            RecycledBodySlots    {};
@@ -1355,6 +1379,38 @@ struct PhysicsExtension::JoltSimulationRuntime final : public JPH::ContactListen
         (void)TriggerOverlapExchange.PublishCopy(Published, SimulatedSeconds, CompletedSteps);
     }
 
+    // 📝 Honours ConstraintDescriptor::DisableSelfCollide. The pair list is refreshed once per step and only read while Jolt solves
+    std::unordered_set<uint64_t> SuppressedPairs {};
+
+    [[nodiscard]] static uint64_t PairKey(JPH::BodyID First, JPH::BodyID Second) noexcept
+    {
+        const uint64_t A = First.GetIndexAndSequenceNumber();
+        const uint64_t B = Second.GetIndexAndSequenceNumber();
+        return A < B ? (A << 32u) | B : (B << 32u) | A;
+    }
+
+    void RefreshSuppressedPairs()
+    {
+        SuppressedPairs.clear();
+        for (const ConstraintSlotEntry& Slot : ConstraintSlots)
+        {
+            if (!Slot.Occupied || !Slot.Intact || !Slot.Descriptor.DisableSelfCollide) continue;
+            if (!VerifyBodyResident(Slot.Descriptor.FirstBody) || !VerifyBodyResident(Slot.Descriptor.SecondBody)) continue;
+            SuppressedPairs.insert(PairKey(BodySlots[Slot.Descriptor.FirstBody.SlotIndex - 1u].JoltId, BodySlots[Slot.Descriptor.SecondBody.SlotIndex - 1u].JoltId));
+        }
+    }
+
+    JPH::ValidateResult OnContactValidate(
+        const JPH::Body& Body1,
+        const JPH::Body& Body2,
+        JPH::RVec3Arg,
+        const JPH::CollideShapeResult&) override
+    {
+        return !SuppressedPairs.empty() && SuppressedPairs.contains(PairKey(Body1.GetID(), Body2.GetID()))
+            ? JPH::ValidateResult::RejectAllContactsForThisBodyPair
+            : JPH::ValidateResult::AcceptAllContactsForThisBodyPair;
+    }
+
     void OnContactAdded(
         const JPH::Body&            Body1,
         const JPH::Body&            Body2,
@@ -1547,6 +1603,7 @@ void PhysicsExtension::Tick(double Δt) noexcept
     while (Runtime->AccumulatedSeconds + 1.0e-9 >= FixedStep && Substeps < MaxSteps)
     {
         Runtime->StepConstraintDrivers(static_cast<float>(FixedStep));
+        Runtime->RefreshSuppressedPairs();
         Runtime->JoltWorld->Update(
             static_cast<float>(FixedStep),
             1,
@@ -1746,6 +1803,36 @@ RigidBodyToken PhysicsExtension::IssueRigidBody(const RigidBodyDescriptor& Descr
         }
         case CollisionShapeCategory::CompoundHull:
         {
+            if (!Descriptor.Shape.CompoundHulls.empty())
+            {
+                JPH::StaticCompoundShapeSettings HullCompound {};
+                JPH::ShapeRefC                   SoleHull     {};
+                uint32_t                         HullCount    = 0u;
+                for (const CollisionHullToken& HullToken : Descriptor.Shape.CompoundHulls)
+                {
+                    if (!HullToken.Valid() || HullToken.SlotIndex > Runtime->HullSlots.size()) continue;
+                    const CollisionHullSlotEntry& HullEntry = Runtime->HullSlots[HullToken.SlotIndex - 1u];
+                    if (!HullEntry.Occupied || HullEntry.Generation != HullToken.Generation) continue;
+                    SoleHull = HullEntry.Shape;
+                    HullCompound.AddShape(JPH::Vec3::sZero(), JPH::Quat::sIdentity(), HullEntry.Shape);
+                    ++HullCount;
+                }
+                if (HullCount == 0u) return {};
+                if (HullCount == 1u)
+                {
+                    ShapeRef = SoleHull;
+                }
+                else
+                {
+                    auto CompoundResult = HullCompound.Create();
+                    if (CompoundResult.HasError()) return {};
+                    ShapeRef = CompoundResult.Get();
+                }
+                const JPH::Vec3 Reach = ShapeRef->GetLocalBounds().GetExtent();
+                ProxyExtents = { std::max(Reach.GetX(), 1.0e-3f), std::max(Reach.GetY(), 1.0e-3f), std::max(Reach.GetZ(), 1.0e-3f) };
+                ProxyCode    = 1u;
+                break;
+            }
             if (Descriptor.Shape.ConvexVertices.size() < 4u || Descriptor.Shape.CompoundHullVertexCounts.empty())
             {
                 return {};
@@ -1881,7 +1968,7 @@ RigidBodyToken PhysicsExtension::IssueRigidBody(const RigidBodyDescriptor& Descr
         ToJoltRVec3(Descriptor.PositionMeters),
         ToJoltQuat(Descriptor.Orientation),
         JoltMotion,
-        ChannelLayer);
+        EncodeObjectLayer(ChannelLayer, Descriptor.CollideWithMask));
 
     const PhysicsMaterialSpecification& SurfMat = Runtime->MaterialRegister.InspectMaterial(Descriptor.PhysicsMaterialId);
     const float EffectiveFriction    = (Descriptor.PhysicsMaterialId != 0u) ? SurfMat.DynamicFriction : Descriptor.Shape.Friction;
@@ -1948,6 +2035,7 @@ RigidBodyToken PhysicsExtension::IssueRigidBody(const RigidBodyDescriptor& Descr
     Entry.Descriptor.Shape.ConvexVertices           = {};
     Entry.Descriptor.Shape.CompoundHullVertexCounts = {};
     Entry.Descriptor.Shape.MeshTriangles            = {};
+    Entry.Descriptor.Shape.CompoundHulls            = {};
     Entry.Generation       = Generation;
     Entry.EffectiveMassKg  = MassKg;
     Entry.PeakImpulseNs    = 0.0f;
@@ -1957,6 +2045,56 @@ RigidBodyToken PhysicsExtension::IssueRigidBody(const RigidBodyDescriptor& Descr
     Entry.Occupied         = true;
 
     return { SlotIndex, Generation };
+}
+
+CollisionHullToken PhysicsExtension::IssueCollisionHull(
+    std::span<const Mathematics::Axis3D> VerticesMeters,
+    float                                MassKg,
+    float                                ConvexRadiusMeters) noexcept
+{
+    if (!Runtime || !Runtime->Initialized || VerticesMeters.size() < 4u) return {};
+    JPH::Array<JPH::Vec3> Points;
+    Points.reserve(VerticesMeters.size());
+    for (const Mathematics::Axis3D& Vertex : VerticesMeters) Points.push_back(ToJoltVec3(Vertex));
+    JPH::ConvexHullShapeSettings HullSettings(Points, std::max(ConvexRadiusMeters, 0.001f));
+    HullSettings.SetDensity(1.0f);
+    auto UnitResult = HullSettings.Create();
+    if (UnitResult.HasError()) return {};
+    // 📝 The volume is known only once the hull exists, so the density that yields the requested mass is applied in a second step
+    const float UnitMassKg = UnitResult.Get()->GetMassProperties().mMass;
+    if (!(UnitMassKg > 0.0f)) return {};
+    JPH::ConvexHullShapeSettings WeightedSettings(Points, std::max(ConvexRadiusMeters, 0.001f));
+    WeightedSettings.SetDensity(std::max(MassKg / UnitMassKg, 1.0e-3f));
+    auto WeightedResult = WeightedSettings.Create();
+    if (WeightedResult.HasError()) return {};
+
+    uint32_t ZeroIdx = 0u;
+    if (!Runtime->RecycledHullSlots.empty())
+    {
+        ZeroIdx = Runtime->RecycledHullSlots.back();
+        Runtime->RecycledHullSlots.pop_back();
+    }
+    else
+    {
+        ZeroIdx = static_cast<uint32_t>(Runtime->HullSlots.size());
+        Runtime->HullSlots.emplace_back();
+    }
+    CollisionHullSlotEntry& Entry = Runtime->HullSlots[ZeroIdx];
+    Entry.Shape    = WeightedResult.Get();
+    Entry.Occupied = true;
+    return { ZeroIdx + 1u, Entry.Generation };
+}
+
+bool PhysicsExtension::ReclaimCollisionHull(CollisionHullToken Token) noexcept
+{
+    if (!Runtime || !Token.Valid() || Token.SlotIndex > Runtime->HullSlots.size()) return false;
+    CollisionHullSlotEntry& Entry = Runtime->HullSlots[Token.SlotIndex - 1u];
+    if (!Entry.Occupied || Entry.Generation != Token.Generation) return false;
+    Entry.Shape      = nullptr; // Bodies already built from this hull keep their own reference
+    Entry.Occupied   = false;
+    Entry.Generation = (Entry.Generation + 1u == 0u) ? 1u : (Entry.Generation + 1u);
+    Runtime->RecycledHullSlots.push_back(Token.SlotIndex - 1u);
+    return true;
 }
 
 bool PhysicsExtension::ReclaimRigidBody(RigidBodyToken Token) noexcept
@@ -2016,8 +2154,18 @@ RigidBodyReading PhysicsExtension::InspectBodyReading(RigidBodyToken Token) cons
     Snap.Awake                = Bodies.IsActive(Entry.JoltId);
     Snap.Resident             = true;
 
+    Snap.CentreOfMassMeters   = FromJoltRVec3(Bodies.GetCenterOfMassPosition(Entry.JoltId));
+
+    // 🔴 Translational plus rotational: a toppling mast or a tumbling shard carries most of its energy in the second term
     const float SpeedSq = Vel.LengthSq();
     Snap.KineticEnergyJoules = 0.5f * Entry.EffectiveMassKg * SpeedSq;
+    if (Entry.Descriptor.MotionCategory == RigidMotionCategory::Dynamic && Ang.LengthSq() > 0.0f)
+    {
+        const JPH::Mat44 InverseInertia = Bodies.GetInverseInertia(Entry.JoltId);
+        const JPH::Mat44 Inertia        = InverseInertia.Inversed3x3();
+        const float      SpinEnergy     = 0.5f * Ang.Dot(Inertia.Multiply3x3(Ang));
+        if (std::isfinite(SpinEnergy) && SpinEnergy > 0.0f) Snap.KineticEnergyJoules += SpinEnergy;
+    }
     return Snap;
 }
 

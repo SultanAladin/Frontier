@@ -7,17 +7,21 @@
 //                                                        INCLUDES
 //------------------------------------------------------------------------------------------------------------------------
 
+#include "Engine/GeometrySpace/Procedural/Herbaceous/BroadLamina.h"
 #include "Engine/GeometrySpace/Procedural/Herbaceous/FernBlueprint.h"
 #include "Engine/GeometrySpace/Procedural/Herbaceous/HerbaceousGenerator.h"
 #include "Engine/GeometrySpace/Procedural/Herbaceous/PlantSite.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <memory>
 #include <set>
 #include <string>
+#include <utility>
 
 using namespace Frontier::GeometrySpace;
 using namespace Frontier::GeometrySpace::Herbaceous;
@@ -163,13 +167,15 @@ void ValidateRegister()
     const PlantSpeciesRegistry& Registry = PlantSpeciesRegistry::Global();
     for (const char* Token : { "ostrich_fern", "bracken", "royal_fern", "western_sword_fern", "giant_sword_fern", "birds_nest_fern", "northern_maidenhair", "southern_maidenhair", "soft_tree_fern", "coin_spot_tree_fern", "wheki_tree_fern",
                                "soft_rush", "common_spikerush", "softstem_bulrush", "papyrus", "whitetop_sedge", "fringed_sedge", "bottlebrush_sedge", "woolgrass", "tussock_sedge", "broadleaf_cattail", "narrowleaf_cattail", "american_burreed",
-                               "pickerelweed", "white_water_lily", "victoria_water_lily", "american_lotus", "sacred_lotus", "golden_club", "swamp_lantern", "yellow_pitcher_plant", "cardinal_flower" })
+                               "pickerelweed", "white_water_lily", "victoria_water_lily", "american_lotus", "sacred_lotus", "golden_club", "swamp_lantern", "yellow_pitcher_plant", "cardinal_flower",
+                               "dessert_banana", "japanese_banana", "ethiopian_banana", "travellers_palm", "crane_flower", "hanging_lobster_claw", "macaw_flower", "swiss_cheese_plant", "giant_taro", "kris_plant", "taro", "arrowleaf_elephant_ear",
+                               "tree_philodendron", "velvet_philodendron", "flamingo_flower", "angel_wings", "titan_arum", "torch_ginger", "beehive_ginger", "indian_shot", "rattlesnake_plant", "peacock_plant", "bat_flower" })
     {
         Confirm(Registry.FindSpecies(Token) != nullptr, "requested species is registered", Token);
     }
     std::set<std::string> ScientificNames;
     for (const std::unique_ptr<const PlantSpecies>& Species : Registry.QuerySpecies()) Confirm(ScientificNames.insert(Species->BotanicalName).second, "no scientific name appears twice", Species->Token);
-    Confirm(Registry.QuerySpecies().size() == 54u, "twenty earlier plants, eighteen ferns and sixteen wetland species are registered", "register");
+    Confirm(Registry.QuerySpecies().size() == 77u, "twenty earlier plants, eighteen ferns, sixteen wetland and twenty-three tropical species are registered", "register");
 }
 
 // 📝 Croziers are real fronds: the same blueprint, still coiled. A coiled frond must stay well inside the reach of its opened self
@@ -240,6 +246,150 @@ void ValidateCinematicTier()
     }
 }
 
+// Count the closed loops formed by open edges: one per undivided sheet, one more for every hole in it.
+[[nodiscard]] uint32_t CountOpenLoops(const PolygonSurface& Surface)
+{
+    std::map<std::pair<uint32_t, uint32_t>, uint32_t> Usage;
+    for (const Arboreal::SurfaceFace& Entry : Surface.Faces)
+    {
+        const uint32_t CornerCount = Entry.Corners[3] == Arboreal::VacantCorner ? 3u : 4u;
+        for (uint32_t CornerIndex = 0u; CornerIndex < CornerCount; ++CornerIndex)
+        {
+            const uint32_t Origin      = Entry.Corners[CornerIndex];
+            const uint32_t Destination = Entry.Corners[(CornerIndex + 1u) % CornerCount];
+            ++Usage[{ std::min(Origin, Destination), std::max(Origin, Destination) }];
+        }
+    }
+    std::map<uint32_t, uint32_t> Links;
+    const auto Resolve = [&](uint32_t Vertex)
+    {
+        while (Links[Vertex] != Vertex) Vertex = Links[Vertex];
+        return Vertex;
+    };
+    for (const auto& [Edge, Count] : Usage)
+    {
+        if (Count != 1u) continue;
+        Links.try_emplace(Edge.first, Edge.first);
+        Links.try_emplace(Edge.second, Edge.second);
+        Links[Resolve(Edge.first)] = Resolve(Edge.second);
+    }
+    uint32_t Loops = 0u;
+    for (const auto& [Vertex, Link] : Links) Loops += Vertex == Link ? 1u : 0u;
+    return Loops;
+}
+
+// Mean height of the leaf tips above the middle of their blades.
+[[nodiscard]] float MeasureTipRise(const StandGeometry& Geometry)
+{
+    std::map<uint32_t, std::array<float, 4u>> Blades; // [-] - Height sum, vertex count, greatest climb, height of the tip
+    for (const Arboreal::SurfaceVertex& Entry : Geometry.Foliage.Vertices)
+    {
+        if (Geometry.Organs[Entry.LimbIndex].Category != OrganCategory::Lamina) continue;
+        std::array<float, 4u>& Blade = Blades[Entry.LimbIndex];
+        Blade[0] += Entry.Position.Z;
+        Blade[1] += 1.0f;
+        if (Entry.Parameter.V >= Blade[2])
+        {
+            Blade[2] = Entry.Parameter.V;
+            Blade[3] = Entry.Position.Z;
+        }
+    }
+    float Rise = 0.0f;
+    for (const auto& [Organ, Blade] : Blades) Rise += Blade[3] - Blade[0] / Blade[1];
+    return Rise / static_cast<float>(std::max<std::size_t>(1u, Blades.size()));
+}
+
+// 📝 Tropical species are told apart by anatomy, so the anatomy is measured instead of the outline of one picture
+void ValidateTropicalAnatomy()
+{
+    const PlantSpeciesRegistry& Registry = PlantSpeciesRegistry::Global();
+    const auto Construct = [&](const char* Token, const auto& Adjust)
+    {
+        StandConfiguration Configuration {};
+        Configuration.Detail = DetailTier::Standard;
+        Adjust(Configuration);
+        return ConstructStand(*Registry.FindSpecies(Token), Configuration);
+    };
+    const auto Typical = [](StandConfiguration&) {};
+
+    // ① Elephant ears: taro hangs from a stalk that ends inside the blade, giant taro points at the sky
+    Confirm(MeasureTipRise(Construct("taro", Typical)) < -0.04f, "taro blades hang with their tips down", "taro");
+    Confirm(MeasureTipRise(Construct("giant_taro", Typical)) > 0.02f, "giant taro blades point upward", "giant_taro");
+
+    // ② Heterophylly: young swiss cheese leaves are entire, adult ones have windows
+    {
+        const PlantSpecies&      Species = *Registry.FindSpecies("swiss_cheese_plant");
+        const StandConfiguration Configuration {};
+        BroadProfile             Profile {};
+        Profile.Length   = 0.56f;
+        Profile.Venation = FormulateArrowVenation({ .VeinCount = 9u });
+        Profile.Division = { .SplitDepth = 0.68f, .WindowShare = 1.0f, .JuvenileScale = 0.42f, .AdultScale = 0.74f };
+        const BroadLamina Blade(Profile);
+        const auto CountLoops = [&](float Scale)
+        {
+            PlantSite  Site(Species, Configuration);
+            LaminaSite Leaf {};
+            Leaf.Basis.Heading  = { 1.0f, 0.0f, 0.0f };
+            Leaf.Basis.Facing   = { 0.0f, 0.0f, 1.0f };
+            Leaf.Basis.Sideways = Arboreal::EvaluateCross(Leaf.Basis.Heading, Leaf.Basis.Facing);
+            Leaf.Pigment        = { 0.1f, 0.2f, 0.05f };
+            Leaf.Scale          = Scale;
+            Blade.ConstructLamina(Site, Leaf, GrowthRandom(5u));
+            return CountOpenLoops(Site.Foliage);
+        };
+        Confirm(CountLoops(0.35f) == 2u, "juvenile blades are two undivided halves", "swiss_cheese_plant");
+        Confirm(CountLoops(1.00f) >= 8u, "adult blades have windows beside the midrib", "swiss_cheese_plant");
+    }
+
+    // ③ Wind shreds banana leaves; without wind damage every half stays whole
+    const auto CountEdges = [](const StandGeometry& Geometry) { return Arboreal::AuditSurface(Geometry.Foliage).BoundaryEdges; };
+    const uint32_t Calm   = CountEdges(Construct("ethiopian_banana", [](StandConfiguration& Settings) { Settings.WindDamage = 0.0f; Settings.Flowering = 0.0f; }));
+    const uint32_t Stormy = CountEdges(Construct("ethiopian_banana", [](StandConfiguration& Settings) { Settings.WindDamage = 2.5f; Settings.Flowering = 0.0f; }));
+    Confirm(Stormy > Calm + 200u, "wind damage opens tears", "ethiopian_banana");
+
+    // ④ The traveller's palm is a flat fan, the bananas are not
+    const auto MeasureFlatness = [](const StandGeometry& Geometry)
+    {
+        double SumX = 0.0, SumY = 0.0, SumXX = 0.0, SumYY = 0.0, SumXY = 0.0;
+        for (const Arboreal::SurfaceVertex& Entry : Geometry.Foliage.Vertices)
+        {
+            SumX  += Entry.Position.X; SumY += Entry.Position.Y;
+            SumXX += Entry.Position.X * Entry.Position.X; SumYY += Entry.Position.Y * Entry.Position.Y; SumXY += Entry.Position.X * Entry.Position.Y;
+        }
+        const double Count = static_cast<double>(Geometry.Foliage.Vertices.size());
+        const double XX    = SumXX / Count - SumX * SumX / (Count * Count);
+        const double YY    = SumYY / Count - SumY * SumY / (Count * Count);
+        const double XY    = SumXY / Count - SumX * SumY / (Count * Count);
+        const double Root  = std::sqrt(0.25 * (XX - YY) * (XX - YY) + XY * XY);
+        return (0.5 * (XX + YY) + Root) / std::max(1.0e-9, 0.5 * (XX + YY) - Root);
+    };
+    Confirm(MeasureFlatness(Construct("travellers_palm", Typical)) > 12.0, "the fan grows in one plane", "travellers_palm");
+    Confirm(MeasureFlatness(Construct("ethiopian_banana", Typical)) < 4.0, "the crown surrounds its stem", "ethiopian_banana");
+
+    // ⑤ Growth habits: the Ethiopian banana stands alone, both true bananas sucker, titan arum pairs one flower with one leaf
+    Confirm(Construct("ethiopian_banana", Typical).Statistics.ShootCount == 1u, "no suckers", "ethiopian_banana");
+    Confirm(Construct("dessert_banana", Typical).Statistics.ShootCount >= 3u && Construct("japanese_banana", Typical).Statistics.ShootCount >= 5u, "bananas grow in clumps", "bananas");
+    Confirm(Construct("titan_arum", Typical).Statistics.BloomCount == 1u, "one inflorescence stands beside the leaf", "titan_arum");
+
+    // ⑥ Root systems lie below the soil and can be left out; flowers appear in flowering stands
+    for (const std::unique_ptr<const PlantSpecies>& Species : Registry.QuerySpecies())
+    {
+        if (Species->Assemblage != "Banana relatives" && Species->Assemblage != "Aroids" && Species->Assemblage != "Heliconias and gingers" && Species->Assemblage != "Prayer plants and bat flowers") continue;
+        const auto CountRoots = [](const StandGeometry& Geometry)
+        {
+            return std::count_if(Geometry.Stems.Vertices.begin(), Geometry.Stems.Vertices.end(), [&](const Arboreal::SurfaceVertex& Entry) { return Geometry.Organs[Entry.LimbIndex].Category == OrganCategory::Root && Entry.Position.Z < -0.005f; });
+        };
+        uint32_t Blooms = 0u;
+        for (uint32_t Seed = 1u; Seed <= 6u; ++Seed) Blooms += Construct(Species->Token.c_str(), [&](StandConfiguration& Settings) { Settings.Seed = Seed; Settings.Detail = DetailTier::Distant; }).Statistics.BloomCount;
+        // 📝 Aerial roots belong to the stem and still reach the soil once the root system is left out
+        const auto Rooted = CountRoots(Construct(Species->Token.c_str(), Typical));
+        const auto Bare   = CountRoots(Construct(Species->Token.c_str(), [](StandConfiguration& Settings) { Settings.RootSystem = 0.0f; }));
+        Confirm(Rooted > 100, "roots grow into the soil", Species->Token);
+        Confirm(Bare < Rooted || Species->Token == "velvet_philodendron", "the root system can be left out", Species->Token);
+        Confirm(Blooms > 0u || Species->Token == "peacock_plant" || Species->Token == "kris_plant", "stands flower", Species->Token);
+    }
+}
+
 void ValidateEngineIntegration()
 {
     const ProceduralGeometryRegistry& Registry = ProceduralGeometryRegistry::Global();
@@ -284,6 +434,7 @@ int main()
     ValidateRegister();
     ValidateVernation();
     ValidateSubmersion();
+    ValidateTropicalAnatomy();
     ValidateCinematicTier();
     ValidateEngineIntegration();
     ValidateExtension();

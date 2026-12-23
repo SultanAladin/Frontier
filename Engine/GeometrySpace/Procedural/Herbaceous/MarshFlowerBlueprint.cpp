@@ -31,7 +31,8 @@ void SpadixBloom::ConstructBloom(PlantSite& Site, const BloomSite& Bloom, Growth
     const uint32_t  FirstVertex = static_cast<uint32_t>(Site.Foliage.Vertices.size());
     const uint32_t  FirstFace   = static_cast<uint32_t>(Site.Foliage.Faces.size());
     const uint32_t  SpadixOrgan = Site.RegisterOrgan(OrganCategory::Fertile, Bloom.ShootIndex);
-    const LeafBasis Pose        = Bloom.Basis;
+    LeafBasis       Pose        = Bloom.Basis;
+    PitchBasis(Pose, -Profile.SpadixTilt * RadiansPerDegree);
     const float     Length      = Profile.SpadixLength * Bloom.Scale * Random.NextBetween(0.85f, 1.15f);
     const float     Radius      = Profile.SpadixRadius * Bloom.Scale;
     const float     Collar      = Profile.CollarLength * Bloom.Scale * Random.NextBetween(0.8f, 1.2f);
@@ -44,11 +45,18 @@ void SpadixBloom::ConstructBloom(PlantSite& Site, const BloomSite& Bloom, Growth
         Stations.push_back({ Pose.Origin + Pose.Heading * (0.25f * Collar), Profile.CollarRadius * Bloom.Scale, Profile.CollarPigment });
         Stations.push_back({ Pose.Origin + Pose.Heading * (0.96f * Collar), 1.02f * Profile.CollarRadius * Bloom.Scale, Profile.CollarPigment });
     }
-    const uint32_t RowCount = Site.ResolveSegments(14u, 6u);
+    const auto EvaluateGirth = [&](float Extent, float s)
+    {
+        // 📝 The sterile zone is the waist of the spadix; the spathe is constricted at the same height
+        const float Waist = Profile.SterileShare > 0.0f ? 0.30f * std::exp(-std::pow((s - Profile.FemaleShare - 0.5f * Profile.SterileShare) / (0.55f * Profile.SterileShare), 2.0f)) : 0.0f;
+        return Extent * std::sqrt(std::max(0.02f, 1.0f - std::pow(s, 6.0f))) * Blend(1.0f, Profile.Taper, s) * (1.0f - Waist);
+    };
+    const uint32_t RowCount = Site.ResolveSegments(Profile.Spathe != nullptr ? 30u : 14u, 6u);
     for (uint32_t RowIndex = 0u; RowIndex <= RowCount; ++RowIndex)
     {
-        const float s = static_cast<float>(RowIndex) / static_cast<float>(RowCount);
-        Stations.push_back({ Pose.Origin + Pose.Heading * (Collar + Length * s), std::max(0.0006f, 0.90f * Radius * std::sqrt(std::max(0.02f, 1.0f - std::pow(s, 6.0f))) * Blend(1.0f, 0.80f, s)), Profile.SpadixPigment * 0.72f });
+        const float s      = static_cast<float>(RowIndex) / static_cast<float>(RowCount);
+        const bool  Smooth = Profile.AppendixShare > 0.0f && s > 1.0f - Profile.AppendixShare;
+        Stations.push_back({ Pose.Origin + Pose.Heading * (Collar + Length * s), std::max(0.0006f, EvaluateGirth((Smooth ? 1.0f : 0.90f) * Radius, s)), Smooth ? Profile.AppendixPigment : Profile.SpadixPigment * 0.72f });
     }
     Site.ConstructTube(Stations, Site.ResolveSegments(14u, 6u), SpadixOrgan);
     const uint32_t FloretCount = Site.ResolveSegments(Profile.FloretCount, 40u);
@@ -58,12 +66,23 @@ void SpadixBloom::ConstructBloom(PlantSite& Site, const BloomSite& Bloom, Growth
         const float  s      = (static_cast<float>(FloretIndex) + 0.5f) / static_cast<float>(FloretCount);
         const float  Turn   = DivergenceAngle * static_cast<float>(FloretIndex);
         const Axis3D Radial = Pose.Facing * std::cos(Turn) + Pose.Sideways * std::sin(Turn);
-        const float  Girth  = Radius * std::sqrt(std::max(0.02f, 1.0f - std::pow(s, 6.0f))) * Blend(1.0f, 0.80f, s);
-        AppendGrain(Site, Pose.Origin + Pose.Heading * (Collar + Length * s) + Radial * (0.88f * Girth), Radial, Floret, 0.85f, Profile.SpadixPigment * Random.NextBetween(0.84f, 1.16f), SpadixOrgan);
+        const float  Girth  = EvaluateGirth(Radius, s);
+        if (Profile.AppendixShare > 0.0f && s > 1.0f - Profile.AppendixShare) break;
+        const Axis3D Colour = s < Profile.FemaleShare ? Profile.FemalePigment : Profile.SpadixPigment;
+        AppendGrain(Site, Pose.Origin + Pose.Heading * (Collar + Length * s) + Radial * (0.88f * Girth), Radial, Floret, Profile.FloretRelief, Colour * Random.NextBetween(0.84f, 1.16f), SpadixOrgan);
     }
 
-    // ② Hood: a boat that clasps the stalk at its foot and opens toward the front
-    if (Profile.SpatheLength > 0.0f)
+    // ② Rolled spathe of the tropical arums. Its inner side faces the spadix
+    if (Profile.Spathe != nullptr)
+    {
+        LeafBasis Foot = Bloom.Basis;
+        PitchBasis(Foot, Profile.SpatheTilt * RadiansPerDegree);
+        Foot.Origin = Foot.Origin - Foot.Facing * (Profile.SpatheTilt < 45.0f ? 1.15f * Profile.SpadixRadius * Bloom.Scale : 0.0f) - Bloom.Basis.Heading * (0.006f * Bloom.Scale);
+        AppendBract(Site, *Profile.Spathe, Foot, Bloom.Scale, Random, RegisterBract(Site, *Profile.Spathe, OrganCategory::Petal, Bloom.ShootIndex));
+    }
+
+    // ③ Hood: a boat that clasps the stalk at its foot and opens toward the front
+    if (Profile.SpatheLength > 0.0f && Profile.Spathe == nullptr)
     {
         const uint32_t SpatheOrgan = Site.RegisterOrgan(OrganCategory::Petal, Bloom.ShootIndex);
         const float    Hood        = Profile.SpatheLength * Bloom.Scale * Random.NextBetween(0.90f, 1.10f);

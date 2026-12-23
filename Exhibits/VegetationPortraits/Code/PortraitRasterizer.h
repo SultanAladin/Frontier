@@ -40,9 +40,10 @@ enum class TissueCategory : uint8_t
 
 struct PortraitVertex
 {
-    Axis3D Position {};     // [m]   - World position
-    Axis3D Normal   {};     // [-]   - Smooth normal
-    Axis3D Albedo   {};     // [0-1] - Scene-linear pigment
+    Axis3D Position  {};    // [m]   - World position
+    Axis3D Normal    {};    // [-]   - Smooth normal
+    Axis3D Albedo    {};    // [0-1] - Scene-linear pigment
+    Axis3D Underside {};    // [0-1] - Pigment seen from the lower side of a sheet
 };
 
 struct PortraitTriangle
@@ -90,6 +91,10 @@ public:
     template <typename ResolverType>
     void AppendSurface(const PolygonSurface& Surface, Axis3D Offset, const ResolverType& Resolve);
 
+    // Append sheets whose lower side has a pigment of its own. Shade receives limb index and upper pigment and returns the lower one.
+    template <typename ResolverType, typename UndersideType>
+    void AppendSurface(const PolygonSurface& Surface, Axis3D Offset, const ResolverType& Resolve, const UndersideType& Shade);
+
     [[nodiscard]] Axis3D QueryMinimum() const noexcept { return Minimum; }
     [[nodiscard]] Axis3D QueryMaximum() const noexcept { return Maximum; }
     [[nodiscard]] std::size_t CountTriangles() const noexcept { return Triangles.size(); }
@@ -111,12 +116,18 @@ private:
 template <typename ResolverType>
 void PortraitScene::AppendSurface(const PolygonSurface& Surface, Axis3D Offset, const ResolverType& Resolve)
 {
+    AppendSurface(Surface, Offset, Resolve, [](uint32_t, Axis3D Upper) { return Upper; });
+}
+
+template <typename ResolverType, typename UndersideType>
+void PortraitScene::AppendSurface(const PolygonSurface& Surface, Axis3D Offset, const ResolverType& Resolve, const UndersideType& Shade)
+{
     const uint32_t FirstVertex = static_cast<uint32_t>(Vertices.size());
     Vertices.reserve(Vertices.size() + Surface.Vertices.size());
     for (const GeometrySpace::Arboreal::SurfaceVertex& Entry : Surface.Vertices)
     {
         const Axis3D Position = Entry.Position + Offset;
-        Vertices.push_back({ Position, Entry.Normal, Entry.Albedo });
+        Vertices.push_back({ Position, Entry.Normal, Entry.Albedo, Shade(Entry.LimbIndex, Entry.Albedo) });
         Minimum = { std::min(Minimum.X, Position.X), std::min(Minimum.Y, Position.Y), std::min(Minimum.Z, Position.Z) };
         Maximum = { std::max(Maximum.X, Position.X), std::max(Maximum.Y, Position.Y), std::max(Maximum.Z, Position.Z) };
     }

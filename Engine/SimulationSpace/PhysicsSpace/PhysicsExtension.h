@@ -72,6 +72,13 @@ public:
     void AssignGravity(const Mathematics::Axis3D& GravityMps2) noexcept;
     void ConfigureFixedStepHz(float FixedStepHz) noexcept;
 
+    // Precooked convex hulls. The mass is spread evenly over the hull, and compounds inherit the combined centre of mass and inertia
+    [[nodiscard]] CollisionHullToken IssueCollisionHull(
+        std::span<const Mathematics::Axis3D> VerticesMeters,
+        float                                MassKg,
+        float                                ConvexRadiusMeters = 0.01f) noexcept;
+    bool ReclaimCollisionHull(CollisionHullToken Token) noexcept;
+
     // Rigid body lifecycle & actuation
     [[nodiscard]] RigidBodyToken    IssueRigidBody(const RigidBodyDescriptor& Descriptor) noexcept;
     bool                            ReclaimRigidBody(RigidBodyToken Token) noexcept;

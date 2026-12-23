@@ -105,8 +105,10 @@ class DeterministicRandomStream
 {
 public:
     explicit DeterministicRandomStream(uint32_t Seed = 42u) noexcept;
-    [[nodiscard]] double NextDouble() noexcept;
-    [[nodiscard]] float  NextFloat() noexcept;
+    [[nodiscard]] static DeterministicRandomStream ResumeRegister(uint32_t RawRegister) noexcept; // Continue from an exact register instead of scrambling a seed
+    [[nodiscard]] uint32_t NextBits() noexcept;                                                   // 32 uniform bits
+    [[nodiscard]] double   NextDouble() noexcept;
+    [[nodiscard]] float    NextFloat() noexcept;
 
 private:
     uint32_t Register = 1u;

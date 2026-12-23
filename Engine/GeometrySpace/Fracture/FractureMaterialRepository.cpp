@@ -89,13 +89,25 @@ DeterministicRandomStream::DeterministicRandomStream(uint32_t Seed) noexcept
     if (Register == 0u) Register = 1u;
 }
 
-double DeterministicRandomStream::NextDouble() noexcept
+DeterministicRandomStream DeterministicRandomStream::ResumeRegister(uint32_t RawRegister) noexcept
+{
+    DeterministicRandomStream Stream;
+    Stream.Register = RawRegister;
+    return Stream;
+}
+
+uint32_t DeterministicRandomStream::NextBits() noexcept
 {
     Register += 0x6D2B79F5u;
     uint32_t T = Register;
     T = (T ^ (T >> 15u)) * (T | 1u);
     T ^= T + (T ^ (T >> 7u)) * (T | 61u);
-    return static_cast<double>(T ^ (T >> 14u)) / 4294967296.0;
+    return T ^ (T >> 14u);
+}
+
+double DeterministicRandomStream::NextDouble() noexcept
+{
+    return static_cast<double>(NextBits()) / 4294967296.0;
 }
 
 float DeterministicRandomStream::NextFloat() noexcept

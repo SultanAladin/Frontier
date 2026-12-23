@@ -20,6 +20,8 @@
 #include <cstdlib>
 #include <string>
 #include <unordered_map>
+#include <utility>
+#include <vector>
 
 using namespace Frontier;
 using namespace Frontier::GeometrySpace;
@@ -72,7 +74,7 @@ int main(int ArgumentCount, char** Arguments)
 {
     if (ArgumentCount < 3)
     {
-        std::printf("usage: vegetation_portrait <arboreal|herbaceous>.<token> <file.png> [seed= detail= yaw= pitch= fov= distance= fx= fy= fz= isolate= along= side= under= width= height= sky= staff= <parameter>=]\n");
+        std::printf("usage: vegetation_portrait <arboreal|herbaceous>.<token> <file.png> [seed= detail= yaw= pitch= fov= distance= fx= fy= fz= organ= pick= zoom= soil= isolate= along= side= under= width= height= sky= staff= <parameter>=]\n");
         return 2;
     }
     const std::string                      Identity = Arguments[1];
@@ -99,6 +101,9 @@ int main(int ArgumentCount, char** Arguments)
     Axis3D           StudyNormal {};
     Axis3D           StudyFocus  {};
     Axis3D           StudyAcross {};
+    bool             OrganAimed  = false;
+    Axis3D           OrganLower  {  1.0e9f,  1.0e9f,  1.0e9f };
+    Axis3D           OrganUpper  { -1.0e9f, -1.0e9f, -1.0e9f };
     if (Identity.starts_with("arboreal."))
     {
         const Arboreal::TreeSpecies* Species = Arboreal::TreeSpeciesRegistry::Global().FindSpecies(Token);
@@ -145,6 +150,11 @@ int main(int ArgumentCount, char** Arguments)
                 default:                                return TissueCategory::Opaque;
             }
         };
+        const auto Shade = [&](uint32_t OrganIndex, Axis3D Upper)
+        {
+            const Herbaceous::OrganEntry& Organ = Geometry.Organs[OrganIndex];
+            return Arboreal::Blend(Upper, Organ.Underside, Organ.UndersideShare);
+        };
         const int32_t Isolated = static_cast<int32_t>(Read("isolate", -1.0f));
         if (Isolated >= 0)
         {
@@ -179,7 +189,7 @@ int main(int ArgumentCount, char** Arguments)
             const PolygonSurface Stalk  = Extract(Geometry.Stems);
             const PolygonSurface Tissue = Extract(Geometry.Foliage);
             Scene.AppendSurface(Stalk, {}, Resolve);
-            Scene.AppendSurface(Tissue, {}, Resolve);
+            Scene.AppendSurface(Tissue, {}, Resolve, Shade);
             Axis3D Mean {};
             for (const Arboreal::SurfaceVertex& Entry : Tissue.Vertices) Mean = Mean + Entry.Normal;
             Studied      = true;
@@ -200,8 +210,42 @@ int main(int ArgumentCount, char** Arguments)
         else
         {
             Scene.AppendSurface(Geometry.Stems, {}, Resolve);
-            Scene.AppendSurface(Geometry.Foliage, {}, Resolve);
+            Scene.AppendSurface(Geometry.Foliage, {}, Resolve, Shade);
         }
+        if (Read("organ", -1.0f) >= 0.0f)
+        {
+            // 📝 Organs of the requested category compete by surface; pick=0 frames the largest one while the rest of the stand stays visible
+            std::vector<std::pair<float, uint32_t>> Ranking;
+            std::vector<float>                      Extents(Geometry.Organs.size(), 0.0f);
+            for (const PolygonSurface* Surface : { &Geometry.Stems, &Geometry.Foliage })
+            {
+                for (const Arboreal::SurfaceFace& Entry : Surface->Faces)
+                {
+                    const Axis3D First = Surface->Vertices[Entry.Corners[0]].Position;
+                    Extents[Surface->Vertices[Entry.Corners[0]].LimbIndex] += Arboreal::EvaluateLength(Arboreal::EvaluateCross(Surface->Vertices[Entry.Corners[1]].Position - First, Surface->Vertices[Entry.Corners[2]].Position - First));
+                }
+            }
+            for (uint32_t OrganIndex = 0u; OrganIndex < Extents.size(); ++OrganIndex)
+            {
+                if (static_cast<uint32_t>(Geometry.Organs[OrganIndex].Category) == static_cast<uint32_t>(Read("organ", 0.0f))) Ranking.push_back({ Extents[OrganIndex], OrganIndex });
+            }
+            std::sort(Ranking.rbegin(), Ranking.rend());
+            const std::size_t Picked = static_cast<std::size_t>(Read("pick", 0.0f));
+            if (Picked < Ranking.size())
+            {
+                OrganAimed = true;
+                for (const PolygonSurface* Surface : { &Geometry.Stems, &Geometry.Foliage })
+                {
+                    for (const Arboreal::SurfaceVertex& Entry : Surface->Vertices)
+                    {
+                        if (Entry.LimbIndex != Ranking[Picked].second) continue;
+                        OrganLower = { std::min(OrganLower.X, Entry.Position.X), std::min(OrganLower.Y, Entry.Position.Y), std::min(OrganLower.Z, Entry.Position.Z) };
+                        OrganUpper = { std::max(OrganUpper.X, Entry.Position.X), std::max(OrganUpper.Y, Entry.Position.Y), std::max(OrganUpper.Z, Entry.Position.Z) };
+                    }
+                }
+            }
+        }
+        if (Read("soil", 1.0f) < 0.5f) Settings.GroundEnabled = false;
         Settings.WaterEnabled   = Geometry.Statistics.WaterElevation > 0.01f;
         Settings.WaterElevation = Geometry.Statistics.WaterElevation;
         std::printf("%s: %.2f m x %.2f m, %u shoots, %u leaves, %u blooms, %u + %u tris", Token.c_str(), static_cast<double>(Geometry.Statistics.Height), static_cast<double>(Geometry.Statistics.Spread), Geometry.Statistics.ShootCount, Geometry.Statistics.LaminaCount, Geometry.Statistics.BloomCount, Geometry.Statistics.StemTriangles, Geometry.Statistics.FoliageTriangles);
@@ -227,6 +271,11 @@ int main(int ArgumentCount, char** Arguments)
     const float Aspect = static_cast<float>(Settings.Width) / static_cast<float>(Settings.Height);
     Camera.Distance    = Read("distance", 0.54f * std::max(Tall + 0.35f * Broad * std::sin(Camera.Pitch), Broad / Aspect) / std::tan(0.5f * Camera.FieldOfView) + 0.28f * Broad);
     Camera.Focus       = { Read("fx", 0.5f * (Minimum.X + Maximum.X)), Read("fy", 0.5f * (Minimum.Y + Maximum.Y)), Read("fz", 0.5f * (std::max(Minimum.Z, 0.0f) + Maximum.Z)) };
+    if (OrganAimed)
+    {
+        Camera.Focus    = (OrganLower + OrganUpper) * 0.5f;
+        Camera.Distance = 0.62f * Arboreal::EvaluateLength(OrganUpper - OrganLower) / std::tan(0.5f * Camera.FieldOfView) / Read("zoom", 1.0f);
+    }
     if (Studied)
     {
         const float Side = Read("under", 0.0f) > 0.0f ? -1.0f : 1.0f;

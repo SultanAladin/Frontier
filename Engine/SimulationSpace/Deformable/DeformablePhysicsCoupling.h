@@ -15,6 +15,7 @@
 #include "Engine/SimulationSpace/PhysicsSpace/BroadphaseSolver.h"
 
 #include <array>
+#include <functional>
 #include <span>
 
 namespace Frontier::SimulationSpace::Deformable
@@ -29,6 +30,11 @@ struct DeformableExternalCoupling
     std::span<const ForceFields::ForceModelGpuRecord>  ForceRecords {};
     std::span<const PhysicsSpace::RigidColliderProxy>  RigidProxies {};
     uint32_t                                           ForceChannelMask = 0xFFFFFFFFu;
+    std::function<float(float, float)>                 GroundHeight  {}; // [m] - Terrain under a plan position; empty keeps the flat ground plane
+    std::function<float(float, float)>                 WaterHeight   {}; // [m] - Free surface over a plan position; empty means dry
+    float                                              WaterCeiling  = 0.0f; // [m]     - Points above this height skip the water query
+    float                                              WaterDrag     = 3.2f; // [1/s]   - Velocity decay below the surface
+    float                                              WaterLift     = 10.4f;// [m/s^2] - Buoyant acceleration below the surface
 };
 
 struct DeformableCouplingFeedback

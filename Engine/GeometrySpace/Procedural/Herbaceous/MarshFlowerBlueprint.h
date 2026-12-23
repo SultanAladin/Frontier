@@ -9,7 +9,10 @@
 //                                                        INCLUDES
 //------------------------------------------------------------------------------------------------------------------------
 
+#include "Engine/GeometrySpace/Procedural/Herbaceous/BractSurface.h"
 #include "Engine/GeometrySpace/Procedural/Herbaceous/PlantSpecies.h"
+
+#include <memory>
 
 namespace Frontier::GeometrySpace::Herbaceous
 {
@@ -32,6 +35,18 @@ struct SpadixProfile
     Axis3D   SpadixPigment {};        // [0-1] - Flowers
     Axis3D   CollarPigment {};        // [0-1] - Bleached stalk
     Axis3D   SpathePigment {};        // [0-1] - Hood
+
+    // 📝 Tropical arums: a rolled spathe replaces the hood, and the spadix is divided into zones from its foot to its tip
+    std::shared_ptr<const BractProfile> Spathe {};              // [-]   - Rolled spathe; empty keeps the hood
+    float                               SpatheTilt    = 0.0f;   // [°]   - Angle between stalk and spathe; near 90 it lies flat behind the spadix
+    float                               SpadixTilt    = 0.0f;   // [°]   - Angle between stalk and spadix, away from the spathe
+    float                               Taper         = 0.80f;  // [-]   - Girth at the tip relative to the foot
+    float                               FemaleShare   = 0.0f;   // [0-1] - Lower zone of pistils
+    float                               SterileShare  = 0.0f;   // [0-1] - Narrow zone above them
+    float                               AppendixShare = 0.0f;   // [0-1] - Smooth sterile tip without flowers
+    float                               FloretRelief  = 0.85f;  // [-]   - Elongation of the flowers away from the axis
+    Axis3D                              FemalePigment   {};     // [0-1] - Pistils
+    Axis3D                              AppendixPigment {};     // [0-1] - Sterile tip
 };
 
 class SpadixBloom final : public IBloomBlueprint

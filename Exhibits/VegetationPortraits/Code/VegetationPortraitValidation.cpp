@@ -110,10 +110,15 @@ int main()
             const Herbaceous::OrganCategory Category = Geometry.Organs[OrganIndex].Category;
             return Category == Herbaceous::OrganCategory::Lamina ? TissueCategory::Lamina : (Category == Herbaceous::OrganCategory::Petal ? TissueCategory::Petal : TissueCategory::Opaque);
         };
+        const auto Shade = [&](uint32_t OrganIndex, Axis3D Upper)
+        {
+            const Herbaceous::OrganEntry& Organ = Geometry.Organs[OrganIndex];
+            return Arboreal::Blend(Upper, Organ.Underside, Organ.UndersideShare);
+        };
         PortraitScene    Scene    {};
         PortraitSettings Settings {};
         Scene.AppendSurface(Geometry.Stems, {}, Resolve);
-        Scene.AppendSurface(Geometry.Foliage, {}, Resolve);
+        Scene.AppendSurface(Geometry.Foliage, {}, Resolve, Shade);
         Settings.WaterEnabled   = Geometry.Statistics.WaterElevation > 0.01f;
         Settings.WaterElevation = Geometry.Statistics.WaterElevation;
         RenderPortrait(Scene, Settings, Species->Token);

@@ -1,6 +1,6 @@
 # `Engine/GeometrySpace/Procedural/`
 
-> **TL;DR**: Extensible procedural geometry framework (`IProceduralGeometryGenerator`, `ProceduralGeometryRegistry`, `ProceduralGeometryAsset`) hosting 5 generator subsystems wired into `CMakeLists.txt` (45 references).
+> **TL;DR**: Extensible procedural geometry framework (`IProceduralGeometryGenerator`, `ProceduralGeometryRegistry`, `ProceduralGeometryAsset`) hosting 6 generator subsystems wired into `CMakeLists.txt`.
 
 ---
 
@@ -11,11 +11,12 @@
 | `ProceduralGeometry.{h,cpp}` | Core registry, domain enum (`Analytic`, `ParametricSurface`, `Botanical`, `Architectural`, `Automotive`), and generator registration hooks |
 | `Arboreal/` | Tree generator v2 (27 species: `SwampTreeLibrary`, `RedwoodLibrary`; `ArborealGenerator`, `CrownGrowth`, `PalmGrowth`, `RootGrowth`, `LimbSurfaceWelder`, `VascularSolver`, `LeafBlueprint`, `CompoundLeafBlueprint`, `ConiferBlueprint`, `FruitBlueprint`) — validated by `Exhibits/ArborealGrowth/` |
 | `Botanical/` | Botanical species schema, thin-leaf SDF, welded manifold, thumbnail baker, and world partition helpers (`BotanicalGenerator`) |
-| `Herbaceous/` | Plant generator (54 species: `SwampPlantLibrary`, `FernLibrary`, `WetlandLibrary`; `HerbaceousGenerator`, `FernBlueprint`, `FernCrown`, `FrondAxis`, `SegmentSurface`, `SedgeBlueprint`, `MarshFlowerBlueprint`, `BloomBlueprint`, `FloatletBlueprint`, `LaminaBlueprint`, `ShootGrowth`, `StandConstruction`) — validated by `Exhibits/HerbaceousGrowth/`; portraits by `Exhibits/VegetationPortraits/` |
+| `Herbaceous/` | Plant generator (77 species: `SwampPlantLibrary`, `FernLibrary`, `WetlandLibrary`, `TropicalLibrary`; `HerbaceousGenerator`, `FernBlueprint`, `FernCrown`, `FrondAxis`, `SegmentSurface`, `SedgeBlueprint`, `MarshFlowerBlueprint`, `BloomBlueprint`, `FloatletBlueprint`, `LaminaBlueprint`, `ShootGrowth`, `SheathedCrown`, `RhizomeGrowth`, `SheathSurface`, `BroadLamina`, `BractSurface`, `TropicalInflorescence`, `StandConstruction`) — validated by `Exhibits/HerbaceousGrowth/`; portraits by `Exhibits/VegetationPortraits/` |
+| `Nautical/` | Consolidated Shipwright port (`21` vessels, `14` wreck sites, figureheads, hull/prow/stern/rig/outfit, `GroundField`, `WreckConstruction`) — validated by `Exhibits/ShipwrightYard/` |
 | `Shanty/` | Procedural shanty building generator (`ShantyGenerator`) — validated by `Exhibits/ShantyBuildings/` |
 | `Structural/` | Structural framing & enclosure builders (`BuildingAssembly`, `EnclosureConstruction`, `LoosePlastic`, `StockSurface`, `StoreroomGenerator`, `AssemblyAudit`, `ConstructionAlgebra`) |
 
 ## Build & Verification
 
-- Registered in root `CMakeLists.txt` (`20` `Arboreal/*.cpp`, `18` `Herbaceous/*.cpp`, `6` `Structural/*.cpp`, `1` `Shanty/ShantyGenerator.cpp`, plus `Botanical/` and `ProceduralGeometry.cpp`).
-- Standalone validation suites: `Exhibits/ArborealGrowth/Code/ArborealGrowthValidation.cpp` (27 species, passed), `Exhibits/HerbaceousGrowth/Code/HerbaceousGrowthValidation.cpp` (54 species, passed), `Exhibits/ShantyBuildings/Code/ShantyBuildingsValidation.cpp` (`317/320`; pre-existing `Extended shack` `p5` rafter overload `37/40`, max `util 1.18`).
+- Registered in root `CMakeLists.txt` (`20` `Arboreal/*.cpp`, `25` `Herbaceous/*.cpp`, `14` `Nautical/*.cpp`, `6` `Structural/*.cpp`, `1` `Shanty/ShantyGenerator.cpp`, plus `Botanical/` and `ProceduralGeometry.cpp`).
+- Standalone validation suites: `Exhibits/ArborealGrowth/Code/ArborealGrowthValidation.cpp` (27 species, passed), `Exhibits/HerbaceousGrowth/Code/HerbaceousGrowthValidation.cpp` (77 species, passed), `Exhibits/ShipwrightYard/Code/ShipwrightValidation.cpp`, `Exhibits/ShantyBuildings/Code/ShantyBuildingsValidation.cpp` (`317/320`; pre-existing `Extended shack` `p5` rafter overload `37/40`, max `util 1.18`).

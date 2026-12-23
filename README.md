@@ -7,7 +7,7 @@
 ## Interactive Demos, Exhibits & Reports
 
 - **Frontier Motion Lab (`Exhibits/MotionLab/`)**: Three.js creature/robot viewer, Desert rock formations (`Desert/`), tests, and tools.
-- **Swamp Tree Gallery (`Docs/SwampTreeSystem.html`)**: Rendered v1 (8-species) reference gallery (`Docs/swamp-trees/`). `Arboreal` v2 (27 species) and `Herbaceous` (54 species) live in `Engine/GeometrySpace/Procedural/{Arboreal,Herbaceous}/`.
+- **Swamp Tree Gallery (`Docs/SwampTreeSystem.html`)**: Rendered v1 (8-species) reference gallery (`Docs/swamp-trees/`). `Arboreal` v2 (27 species) and `Herbaceous` (77 species) live in `Engine/GeometrySpace/Procedural/{Arboreal,Herbaceous}/`.
 - **Loading & World-Switching Reports (`Docs/LobbyLoadingWorldSwitchingReport.html`, `Docs/LobbyLoadingWorldSwitchingPerfReport.md`, `Docs/ModularWorldsPortalEnvironmentsReport.md`)**: `AutoSpace` benchmark & architecture analysis.
 - **Experimental Prototypes (`Experimental/`)**: Staged demos and research (`AncientChineseTown/`, `Customizable3DCoinInterface/`, `ProceduralSwampTerrain/`, `Research/LevelLoading/`, `Research/LoadingPerfBench/`, etc.).
 
@@ -29,7 +29,7 @@
 | `Documentation/AgenticInstructions/` | Mandatory skill protocols (`SKILL-CompactOutputProtocol`, `SKILL-Emoji`, `SKILL-Naming`, `SKILL-Formatting`). |
 | **[Engine/Workspaces/README.md](Engine/Workspaces/README.md)** | Master index of all 9 registered host workspaces (`WorkspaceCapabilityRegister`), UI controls, hotkeys & C++ naming audit. |
 | **[Engine/Lifecycle/README.md](Engine/Lifecycle/README.md)** · **[Engine/Editor/README.md](Engine/Editor/README.md)** | Application lifecycles, 9 standalone desktop executables (`Frontier*Launch.cpp`), World Editor & `Explorer/`. |
-| **[Experimental/README.md](Experimental/README.md)** · **[Exhibits/README.md](Exhibits/README.md)** | Staged HTML/JS prototypes, research benchmarks, and validation/exhibit suites (incl. `ArborealGrowth`, `HerbaceousGrowth`, `ShantyBuildings`, `MotionLab`, `Networking`). |
+| **[Experimental/README.md](Experimental/README.md)** · **[Exhibits/README.md](Exhibits/README.md)** | Staged HTML/JS prototypes, research benchmarks, and validation/exhibit suites (incl. `ArborealGrowth`, `HerbaceousGrowth`, `ShantyBuildings`, `ShipwrightYard`, `MotionLab`, `Networking`). |
 
 ---
 
@@ -77,7 +77,7 @@ ctest --test-dir Build/Editor --output-on-failure
 | **`DistanceFieldSpace/`** | Local signed distance volumes, compiled surface fields, and articulated capsule rigs (`LocalSignedDistanceVolume`, `CompiledSurfaceField`, `ArticulatedCapsuleRig`). |
 | **`Editor/`** | **Excluded from `Development` and `Shipping` builds.** [`Explorer/`](Engine/Editor/README.md) (`ProjectBrowser`, `ContentBrowser`) and `Inspectors/`. |
 | **`GeometricRaster/`** | Vulkan 1.3 timeline-semaphore interchange (`VulkanInterchange`), 64-bit visibility rasterization, `SolarShadowSequence`, `SpecularReflectionSequence`, `MatCap` & `OpenPbrDirect` world renderers (`TieredWorldRenderSequence`, `VulkanWorldRenderSequence`), unified [`Atmosphere/`](Engine/GeometricRaster/Atmosphere/README.md) (`PlanetaryClouds`, 3-LUT Sky, Sun/Moons/Stars, Fog, LensFlare), post-world 3D [`Instrumentation/`](Engine/GeometricRaster/Instrumentation/README.md) (`CockpitSurfaceRegister`), `SurfelGi/`, `Texturing/`, GPU baking, vector/UV rasterizers, and `TransformGizmo`. |
-| **`GeometrySpace/`** | Half-edge `PolygonNetwork` (`FacePartitionRegister`), analytic/sweep solids, curvature & stretch analysis, topological selection, cage/VAT deformation (`Deformation/`), 6-solver Voronoi/convex fracture (`Fracture/`), procedural generators ([`Procedural/`](Engine/GeometrySpace/Procedural/README.md): `Arboreal` v2, `Botanical`, `Herbaceous`, `Shanty`, `Structural`), and exact B-rep/NURBS CAD (`Parametric/`, see [Engine/GeometrySpace/Parametric/README.md](Engine/GeometrySpace/Parametric/README.md)). |
+| **`GeometrySpace/`** | Half-edge `PolygonNetwork` (`FacePartitionRegister`), analytic/sweep solids, curvature & stretch analysis, topological selection, cage/VAT deformation (`Deformation/`), 6-solver Voronoi/convex fracture (`Fracture/`, incl. `FibrousSplintering`), procedural generators ([`Procedural/`](Engine/GeometrySpace/Procedural/README.md): `Arboreal` v2, `Botanical`, `Herbaceous`, `Nautical`, `Shanty`, `Structural`), and exact B-rep/NURBS CAD (`Parametric/`, see [Engine/GeometrySpace/Parametric/README.md](Engine/GeometrySpace/Parametric/README.md)). |
 | **`Input/`** | Input lifecycle (`InputExtension`), bi-directional OS↔Engine signal/cursor/haptic exchange (`InputExchange`), and one-way ImGui signal forwarding. |
 | **`Interchange/`** | External format translation: Wavefront OBJ, glTF 2.0, STEP, binary `FCT1` vehicle streams (`IndexedTriangleStreamInterchange`), and CSS/SVG/Adobe/GIMP colour ramps (`ColourInterchange`). |
 | **`Lifecycle/`** | Profile-gated loops (`RuntimeLifecycle`, `WorkspaceLifecycle`, `EditorLifecycle` World Editor), `DesktopWorkspaceLaunch`, and 9 standalone desktop executables (`Frontier`, `FrontierEditor`, `FrontierUV`, `FrontierBaking`, `FrontierPattern`, `FrontierStamp`, `FrontierMaterial`, `FrontierFracture`, `FrontierSketcher`) — see [Engine/Lifecycle/README.md](Engine/Lifecycle/README.md). |

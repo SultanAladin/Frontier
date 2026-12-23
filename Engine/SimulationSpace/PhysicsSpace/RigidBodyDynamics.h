@@ -59,6 +59,16 @@ struct RigidBodyToken
     [[nodiscard]] constexpr bool operator==(const RigidBodyToken&) const noexcept = default;
 };
 
+// 💡 Precooked convex hull shared by any number of compound bodies. Building the hull once makes re-forming an island after a break cheap
+struct CollisionHullToken
+{
+    uint32_t SlotIndex  = 0u; // [idx]   - 1-based contiguous slot index (0 = invalid)
+    uint32_t Generation = 0u; // [count] - Monotonic generation stamp guarding against stale access
+
+    [[nodiscard]] constexpr bool Valid() const noexcept { return SlotIndex != 0u && Generation != 0u; }
+    [[nodiscard]] constexpr bool operator==(const CollisionHullToken&) const noexcept = default;
+};
+
 struct RigidOrientationQuaternion
 {
     float X = 0.0f; // [-] - Imaginary i component
@@ -79,6 +89,7 @@ struct RigidShapeDescriptor
     std::span<const Mathematics::Axis3D> ConvexVertices     {};                            // [m]      - Non-owning hull vertex span for ConvexHull / CompoundHull
     std::span<const uint32_t>            CompoundHullVertexCounts {};                      // [count]  - Vertex counts per sub-hull inside ConvexVertices
     std::span<const Mathematics::Axis3D> MeshTriangles      {};                            // [m]      - Non-owning triangle triplets (3*N) for TriangleMesh
+    std::span<const CollisionHullToken>  CompoundHulls      {};                            // [id]     - Precooked hulls for CompoundHull; each keeps its own mass, so heavy parts sit where they belong
     float                                DensityKgPerM3     = 2350.0f;                     // [kg/m^3] - Material bulk density
     float                                Friction           = 0.65f;                       // [-]      - Coulomb contact friction coefficient
     float                                Restitution        = 0.15f;                       // [0-1]    - Coefficient of restitution
@@ -120,6 +131,7 @@ struct RigidBodyReading
     float                      PeakContactImpulseNs = 0.0f;               // [N*s]   - Peak impulse experienced on last tick
     bool                       Awake                = false;              // [-]     - True while active in solver island
     bool                       Resident             = false;              // [-]     - True while registered in Jolt simulation
+    Mathematics::Axis3D        CentreOfMassMeters   { 0.0f, 0.0f, 0.0f }; // [m]     - World centre of mass; LinearVelocity is measured here
 };
 
 struct BakedColliderGeometry

@@ -18,6 +18,54 @@ namespace Frontier::SimulationSpace::Deformable
 {
 
 //------------------------------------------------------------------------------------------------------------------------
+//                                                   INTERNAL FUNCTIONS
+//------------------------------------------------------------------------------------------------------------------------
+
+namespace
+{
+
+// Press the wind onto every point of a sheet along its local normal. Returns the summed normal impulse [N*s].
+float ApplySheetPressure(DeformableBody& Body, const ClothSheetAttachment& Sheet, const DeformableSimulationConfiguration& Configuration, float h, float Time)
+{
+    constexpr float AirDensity = 1.225f; // [kg/m^3]
+    const uint32_t  Columns = Sheet.Columns, Rows = Sheet.Rows;
+    const float*    Pos = Body.Positions.data();
+    float*          Vel = Body.Velocities.data();
+    const std::array<float, 3>& Wind = Configuration.SheetWindMps;
+    const float Gust  = 1.0f + Configuration.GustShare * (0.35f * std::sin(Time * 0.7f + Sheet.FlutterPhase) + 0.25f * std::sin(Time * 2.3f + 3.0f * Sheet.FlutterPhase));
+    float       Total = 0.0f;
+    const auto  Slot  = [&](uint32_t Column, uint32_t Row) { return static_cast<size_t>(Sheet.StartPointIndex + Row * Columns + Column) * 3u; };
+    for (uint32_t Row = 0u; Row < Rows; ++Row)
+    {
+        for (uint32_t Column = 0u; Column < Columns; ++Column)
+        {
+            const uint32_t Point = Sheet.StartPointIndex + Row * Columns + Column;
+            if (Body.InverseMass[Point] <= 0.0f) continue;
+            const size_t o = Slot(Column, Row), l = Slot(Column > 0u ? Column - 1u : 0u, Row), r = Slot(std::min(Columns - 1u, Column + 1u), Row), a = Slot(Column, Row > 0u ? Row - 1u : 0u), b = Slot(Column, std::min(Rows - 1u, Row + 1u));
+            const float  Ux = Pos[r] - Pos[l], Uy = Pos[r + 1u] - Pos[l + 1u], Uz = Pos[r + 2u] - Pos[l + 2u], Vx = Pos[b] - Pos[a], Vy = Pos[b + 1u] - Pos[a + 1u], Vz = Pos[b + 2u] - Pos[a + 2u];
+            float        Nx = Uy * Vz - Uz * Vy, Ny = Uz * Vx - Ux * Vz, Nz = Ux * Vy - Uy * Vx;
+            const float  Length = std::sqrt(Nx * Nx + Ny * Ny + Nz * Nz);
+            if (Length < 1.0e-12f) continue;
+            Nx /= Length;
+            Ny /= Length;
+            Nz /= Length;
+            const float Reach = static_cast<float>(Row) / static_cast<float>(Rows), Flutter = Sheet.FlutterSpeedMps * std::sin(Time * Sheet.FlutterRate + static_cast<float>(Row) * 0.9f + static_cast<float>(Column) * 0.6f + Sheet.FlutterPhase) * Reach;
+            const float Rx = Wind[0] * Gust - Vel[o] - Wind[1] * 0.1f * Flutter, Ry = Wind[1] * Gust - Vel[o + 1u] + Wind[0] * 0.1f * Flutter, Rz = Wind[2] - Vel[o + 2u] + 0.3f * Flutter;
+            const float Head  = Rx * Nx + Ry * Ny + Rz * Nz;
+            const float Force = 0.5f * AirDensity * Sheet.PressureCoefficient * Head * std::fabs(Head) * Sheet.PanelAreaM2;
+            const float Kick  = Force * Body.InverseMass[Point] * h;
+            Vel[o]      += Nx * Kick;
+            Vel[o + 1u] += Ny * Kick;
+            Vel[o + 2u] += Nz * Kick;
+            Total       += std::fabs(Force) * h;
+        }
+    }
+    return Total;
+}
+
+} // namespace
+
+//------------------------------------------------------------------------------------------------------------------------
 //                                                  XPBD CONSTRAINT SOLVER
 //------------------------------------------------------------------------------------------------------------------------
 
@@ -54,12 +102,24 @@ DeformableCouplingFeedback XpbdConstraintSolver::Step(
     const float cz          = body.Collider.CenterMeters[2];
     const float cr          = body.Collider.RadiusMeters;
 
-    const float maxSpeed    = std::max(14.0f, std::fabs(cfg.TireSpinRadPerSec) * 2.8f + 14.0f);
+    const float maxSpeed    = cfg.MaximumSpeedMps > 0.0f ? cfg.MaximumSpeedMps : std::max(14.0f, std::fabs(cfg.TireSpinRadPerSec) * 2.8f + 14.0f);
     const float maxSpeed2   = maxSpeed * maxSpeed;
+
+    // 📝 UpAxis selects the vertical lane; the two plan lanes follow in ascending order
+    const size_t UpAxis     = std::min(cfg.UpAxisOrdinal, 2u);
+    const size_t PlanA      = UpAxis == 0u ? 1u : 0u;
+    const size_t PlanB      = UpAxis == 2u ? 1u : 2u;
+    const bool   ZUpWorld   = UpAxis == 2u;
 
     for (uint32_t s = 0u; s < substeps; ++s)
     {
         const float subT = simulationTimeSec + static_cast<float>(s) * h;
+
+        // 0a. Wind pressure on aerodynamic sheets: F = ½ρCₙ(v·n)|v·n|A per mass point, plus shed-vortex flutter
+        for (const ClothSheetAttachment& Sheet : body.ClothSheets)
+        {
+            if (Sheet.PressureCoefficient > 0.0f) totalFeedback.TotalNormalImpulse += ApplySheetPressure(body, Sheet, cfg, h, subT);
+        }
 
         // 0. Pneumatic XPBD & 3D Volumetric FEM tire co-rotating transport, Boyle bulge & centrifugal forces
         if (!body.PneumaticTires.empty() || !body.FemTires.empty())
@@ -84,12 +144,21 @@ DeformableCouplingFeedback XpbdConstraintSolver::Step(
                 pos[i3], pos[i3 + 1u], pos[i3 + 2u], subT, cfg, windPulse, externalCoupling);
             const float drag = (body.UnderwaterEnabled ? 3.2f : 1.55f) * aero[i];
             const float ax   = (wv[0] - vel[i3]) * drag;
-            const float ay   = cfg.GravityY + (wv[1] - vel[i3 + 1u]) * drag;
-            const float az   = (wv[2] - vel[i3 + 2u]) * drag;
+            const float ay   = (ZUpWorld ? 0.0f : cfg.GravityY) + (wv[1] - vel[i3 + 1u]) * drag;
+            const float az   = (ZUpWorld ? cfg.GravityY : 0.0f) + (wv[2] - vel[i3 + 2u]) * drag;
 
             vel[i3]      = (vel[i3] + ax * h) * damp;
             vel[i3 + 1u] = (vel[i3 + 1u] + ay * h) * damp;
             vel[i3 + 2u] = (vel[i3 + 2u] + az * h) * damp;
+            if (externalCoupling != nullptr && externalCoupling->WaterHeight && pos[i3 + UpAxis] < externalCoupling->WaterCeiling &&
+                pos[i3 + UpAxis] < externalCoupling->WaterHeight(pos[i3 + PlanA], pos[i3 + PlanB]))
+            {
+                const float Decay = std::exp(-externalCoupling->WaterDrag * h);
+                vel[i3]      *= Decay;
+                vel[i3 + 1u] *= Decay;
+                vel[i3 + 2u] *= Decay;
+                vel[i3 + UpAxis] += externalCoupling->WaterLift * h;
+            }
 
             const float sp2 = vel[i3] * vel[i3] + vel[i3 + 1u] * vel[i3 + 1u] + vel[i3 + 2u] * vel[i3 + 2u];
             if (sp2 > maxSpeed2)
@@ -156,9 +225,14 @@ DeformableCouplingFeedback XpbdConstraintSolver::Step(
             }
 
             const float C          = dist - c.RestLength;
+            const float share      = C < 0.0f ? c.CompressionShare : 1.0f; // Ropes pull but never push; cloth folds almost freely
+            if (share <= 0.0f)
+            {
+                return;
+            }
             const float kEff       = std::max(10.0f, c.Stiffness * stretchMult);
             const float alphaTilde = invH2 / kEff;
-            const float dl         = (-C - alphaTilde * body.DistanceDuals[k]) / (wSum + alphaTilde);
+            const float dl         = share * (-C - alphaTilde * body.DistanceDuals[k]) / (wSum + alphaTilde);
             body.DistanceDuals[k] += dl;
             const float corr       = dl / dist;
 
@@ -270,12 +344,13 @@ DeformableCouplingFeedback XpbdConstraintSolver::Step(
                 continue;
             }
             const size_t i3 = static_cast<size_t>(i) * 3u;
-            const float floorY = body.GroundY + rad[i];
-            if (pos[i3 + 1u] < floorY)
+            const bool  terrain = externalCoupling != nullptr && externalCoupling->GroundHeight;
+            const float floorY  = (terrain ? externalCoupling->GroundHeight(pos[i3 + PlanA], pos[i3 + PlanB]) : body.GroundY) + rad[i];
+            if (pos[i3 + UpAxis] < floorY)
             {
-                pos[i3 + 1u] = floorY;
-                prev[i3]      = prev[i3] * 0.8f + pos[i3] * 0.2f;
-                prev[i3 + 2u] = prev[i3 + 2u] * 0.8f + pos[i3 + 2u] * 0.2f;
+                pos[i3 + UpAxis] = floorY;
+                prev[i3 + PlanA] = prev[i3 + PlanA] * 0.8f + pos[i3 + PlanA] * 0.2f;
+                prev[i3 + PlanB] = prev[i3 + PlanB] * 0.8f + pos[i3 + PlanB] * 0.2f;
             }
             if (colOn)
             {

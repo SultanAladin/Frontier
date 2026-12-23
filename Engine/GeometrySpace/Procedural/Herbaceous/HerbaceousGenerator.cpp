@@ -67,7 +67,9 @@ void AppendSurface(const PolygonSurface& Surface, const std::vector<OrganEntry>&
             if (Lowest < 0.25f && Parameters[CornerIndex].U > 0.75f) Parameters[CornerIndex].U -= 1.0f;
         }
 
-        const uint16_t        PartGroup = ResolvePartGroup(Organs[Surface.Vertices[Entry.Corners[0]].LimbIndex].Category);
+        const OrganEntry&     Organ     = Organs[Surface.Vertices[Entry.Corners[0]].LimbIndex];
+        const uint16_t        PartGroup = ResolvePartGroup(Organ.Category);
+        if (MirrorEnabled) Albedo = Arboreal::Blend(Albedo, Organ.Underside, Organ.UndersideShare); // 📝 Mirrored sheets are the lower side of a leaf
         FaceShadingAssignment Shading   {};
         Shading.AlbedoLinearRGB = Albedo;
         Shading.Metallic        = 0.0f;

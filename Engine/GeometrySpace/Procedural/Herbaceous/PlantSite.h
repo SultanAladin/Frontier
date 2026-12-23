@@ -27,6 +27,10 @@ struct OrganEntry
 {
     OrganCategory Category   = OrganCategory::Lamina; // [-]   - Anatomical classification
     uint32_t      ShootIndex = 0u;                    // [idx] - Bearing shoot
+
+    // 📝 Sheets carry one pigment per vertex. Renderers and mirrored sheets blend toward this one on the lower side
+    Axis3D        Underside      {};     // [0-1] - Pigment of the lower side
+    float         UndersideShare = 0.0f; // [0-1] - 0 = both sides alike, 1 = the lower side ignores the vertex pigment
 };
 
 struct TubeStation
@@ -74,6 +78,9 @@ struct StandStatistics
 
 // Blend living tissue into dead tissue beyond the living share of a blade.
 [[nodiscard]] Axis3D WitherToward(const LaminaSite& Leaf, Axis3D Living, float Fraction) noexcept;
+
+// Tilt a pose away from Axis toward Radial; the upper side keeps facing the axis.
+[[nodiscard]] LeafBasis FormulateTilted(Axis3D Origin, Axis3D Axis, Axis3D Radial, float Opening) noexcept;
 
 class PlantSite
 {

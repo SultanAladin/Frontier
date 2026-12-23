@@ -81,6 +81,10 @@ struct DeformableSimulationConfiguration
     float    FemPoissonNu      = 0.44f;  // [-]   - 3D Neo-Hookean Poisson ratio (0.15..0.485)
     bool     UnderwaterEnabled = false;  // [-]   - Elevated aquatic drag & buoyancy regime
     bool     ColliderEnabled   = true;   // [-]   - Enables interactive sphere / curb collider
+    uint32_t UpAxisOrdinal     = 1u;     // [idx] - Axis gravity, ground and water act along: 1 = +Y presets, 2 = +Z engine world space
+    float    MaximumSpeedMps   = 0.0f;   // [m/s] - Point speed ceiling (0 = preset rule derived from tyre spin)
+    std::array<float, 3> SheetWindMps { 0.0f, 0.0f, 0.0f }; // [m/s] - Wind that presses on aerodynamic sheets
+    float    GustShare         = 0.0f;   // [-]   - Slow variation of that wind
 };
 
 //------------------------------------------------------------------------------------------------------------------------
@@ -108,6 +112,7 @@ struct DistanceConstraintEntry
     float    LiveStrain   = 0.0f;   // [-] |L / L0 - 1|
     bool     Structural   = true;   // [-] Primary strand/warp/weft vs diagonal shear
     bool     Severed      = false;  // [-] Torn/cut state
+    float    CompressionShare = 1.0f; // [0-1] Share of the correction applied while shorter than rest: 1 strut, 0.2 folding cloth, 0 rope
 };
 
 struct BendConstraintEntry
@@ -234,6 +239,11 @@ struct ClothSheetAttachment
     std::array<float, 3> ColourA         { 0.76f, 0.16f, 0.22f };
     std::array<float, 3> ColourB         { 0.95f, 0.58f, 0.20f };
     std::array<float, 3> MaterialPbr     { 0.68f, 0.48f, 0.0f };
+    float                PressureCoefficient = 0.0f; // [-]     - Normal force coefficient; 0 keeps the point drag model alone
+    float                PanelAreaM2         = 0.0f; // [m^2]   - Cloth area carried by one mass point
+    float                FlutterSpeedMps     = 0.0f; // [m/s]   - Cross-wind shed by the trailing edge
+    float                FlutterRate         = 5.1f; // [rad/s]
+    float                FlutterPhase        = 0.0f; // [rad]
 };
 
 struct StaticHardwareProp

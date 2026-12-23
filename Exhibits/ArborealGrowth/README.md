@@ -39,6 +39,10 @@ That branch already contains the first tree version, so the diff holds only what
 | Marsh herbs                 | Pickerelweed, broadleaf arrowhead, lizard's tail, blue flag iris, golden club, swamp lantern, yellow pitcher plant, cardinal flower |
 | Ferns                       | Ostrich, cinnamon, royal, giant leather, southern lady, giant sword, western sword, sensitive, marsh, Virginia chain, toothed swamp, bracken, northern and southern maidenhair, bird's-nest |
 | Tree ferns                  | Soft, coin-spot, wheki                                                                                                      |
+| Banana relatives            | Dessert, Japanese and Ethiopian banana, traveller's palm, crane flower                                                      |
+| Aroids                      | Swiss cheese plant, giant taro, kris plant, taro, arrowleaf elephant ear, tree and velvet philodendron, flamingo flower, angel wings, titan arum |
+| Heliconias and gingers      | Hanging lobster claw, macaw flower, torch ginger, beehive ginger, Indian shot                                               |
+| Prayer plants, bat flowers  | Rattlesnake plant, peacock plant, bat flower                                                                                |
 
 Fruit per palm: black berries (sabal, dwarf palmetto), orange to black berries (paurotis), red-purple drupes below the
 crownshaft (royal), purple-black tassels (açaí), scaly chestnut fruit (moriche), packed nut heads (nipa), small dates
@@ -58,9 +62,9 @@ Herbaceous  PlantSpecies → PlaceShoots   → IShootRule[] per shoot           
 | `ISurfaceRelief`   | Arboreal   | Displacement of wood                             | Buttress, swelling, furrows, frond scars, crownshaft and others                               |
 | `ILeafBlueprint`   | Arboreal   | One tree leaf                                    | `SimpleLamina`, `PalmateLamina`, `PinnateLeaf`, `FanFrond`, `FeatherFrond`, `NeedleSpray`, `CordSpray` and two earlier conifer sprays |
 | `IFruitBlueprint`  | Arboreal   | One fruit cluster                                | `Infructescence`, `FruitHead`, `ScaledCone`                                                                 |
-| `IShootRule`       | Herbaceous | One growth habit                                 | Rosette, culm, scape, floating mat, tussock, fern crown, rush tuft                                           |
-| `ILaminaBlueprint` | Herbaceous | One leaf, frond, fiddlehead or floating plant    | `RibbonLamina`, `PolarLamina`, `BladeLamina`, `FrondLamina`, `PedateLamina`, `StrapLamina`, `PitcherLamina`, three floatlets                 |
-| `IBloomBlueprint`  | Herbaceous | One flower or seed head                          | `WhorledBloom`, `VelvetSpike`, `FloretSpike`, `PanicleBloom`, `UmbelBloom`, `SedgeSpikes`, `BurrSpike`, `SpadixBloom`, `LippedSpike`                                   |
+| `IShootRule`       | Herbaceous | One growth habit                                 | Rosette, culm, scape, floating mat, tussock, fern crown, rush tuft, sheathed crown, scrambler, cord root, aerial root, titan |
+| `ILaminaBlueprint` | Herbaceous | One leaf, frond, fiddlehead or floating plant    | `RibbonLamina`, `PolarLamina`, `BladeLamina`, `FrondLamina`, `PedateLamina`, `StrapLamina`, `PitcherLamina`, `BroadLamina`, three floatlets |
+| `IBloomBlueprint`  | Herbaceous | One flower or seed head                          | `WhorledBloom`, `VelvetSpike`, `FloretSpike`, `PanicleBloom`, `UmbelBloom`, `SedgeSpikes`, `BurrSpike`, `SpadixBloom`, `LippedSpike`, `BractSpike`, `HandRaceme`, `CraneFlower`, `CannaRaceme`, `BatFlower` |
 
 `Herbaceous` reuses the random streams, vector algebra, surface type and light field of `Arboreal`, so it cannot be built
 without it. Neither pipeline names a species or a rule, so new ones need no pipeline change.

@@ -27,6 +27,16 @@ Axis3D WitherToward(const LaminaSite& Leaf, Axis3D Living, float Fraction) noexc
     return Blend(Living, Leaf.WitheredTint, 0.92f * EvaluateRamp(Front - 0.06f, Front + 0.10f, Fraction));
 }
 
+LeafBasis FormulateTilted(Axis3D Origin, Axis3D Axis, Axis3D Radial, float Opening) noexcept
+{
+    LeafBasis Basis {};
+    Basis.Origin   = Origin;
+    Basis.Heading  = NormalizeAxis(Axis * std::cos(Opening) + Radial * std::sin(Opening), Axis);
+    Basis.Facing   = NormalizeAxis(Axis * std::sin(Opening) - Radial * std::cos(Opening), Radial * -1.0f);
+    Basis.Sideways = EvaluateCross(Basis.Heading, Basis.Facing);
+    return Basis;
+}
+
 PlantSite::PlantSite(const PlantSpecies& SpeciesDefinition, const StandConfiguration& StandSettings)
     : Species(SpeciesDefinition)
     , Configuration(StandSettings)
@@ -57,7 +67,10 @@ float PlantSite::MeasureDepth(Axis3D Position) const
 
 uint32_t PlantSite::RegisterOrgan(OrganCategory Category, uint32_t ShootIndex)
 {
-    Organs.push_back({ Category, ShootIndex });
+    OrganEntry Entry {};
+    Entry.Category   = Category;
+    Entry.ShootIndex = ShootIndex;
+    Organs.push_back(Entry);
     return static_cast<uint32_t>(Organs.size() - 1u);
 }
 

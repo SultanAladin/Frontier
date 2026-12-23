@@ -44,6 +44,7 @@ enum class OrganCategory : uint8_t
     Fertile = 4u, // [-] - Spikes, plumes, stamens, fertile fronds
     Fruit   = 5u, // [-] - Pods and seed heads
     Stool   = 6u, // [-] - Tussocks, crowns, old leaf bases
+    Root    = 7u, // [-] - Corms, rhizomes, cord roots and aerial roots
 };
 
 enum class ShootAnchor : uint8_t
@@ -75,6 +76,7 @@ struct LaminaSite
     uint32_t  ShootIndex   = 0u;   // [idx] - Bearing shoot
     float     Age          = 0.5f; // [0-1] - 0 = newest leaf of the shoot, 1 = oldest
     float     Submersion   = 0.0f; // [m]   - Additional stalk needed to clear standing water
+    float     Breadth      = 1.0f; // [-]   - Width relative to the blueprint; leaves of young suckers are narrower
 };
 
 struct BloomSite

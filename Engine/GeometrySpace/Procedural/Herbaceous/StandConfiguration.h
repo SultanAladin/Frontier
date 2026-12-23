@@ -39,8 +39,10 @@ struct StandConfiguration
     float      LeafWidth   = 1.0f;             // [-]   - Width of laminae
     float      Arch        = 1.0f;             // [-]   - Bending of leaves and stems under their own weight
     float      Variation   = 1.0f;             // [-]   - Difference between neighbouring shoots
+    float      WindDamage  = 1.0f;             // [-]   - Tears in broad blades (bananas and their relatives)
     float      Flowering   = 1.0f;             // [-]   - Share of shoots in flower
     float      Senescence  = 0.0f;             // [0-1] - Yellowing, browning and withered tips
+    float      RootSystem  = 1.0f;             // [-]   - Extent of modelled corms, rhizomes and cord roots; 0 leaves them out
 
     std::function<float(float, float)> GroundElevation {}; // [m] - Optional terrain height at (X, Y) relative to the stand; empty = flat
     std::optional<float>               WaterElevation  {}; // [m] - Actual water surface relative to the stand; empty = typical depth × WaterDepth

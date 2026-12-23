@@ -276,6 +276,7 @@ std::vector<uint8_t> PortraitScene::Rasterize(const PortraitCamera& Camera, cons
                     Entry.Position = Landing;
                     Entry.Normal   = NormalizeAxis(A.Normal * WeightA + B.Normal * WeightB + C.Normal * WeightC, SkywardAxis);
                     Entry.Albedo   = A.Albedo * WeightA + B.Albedo * WeightB + C.Albedo * WeightC;
+                    if (Triangle.Tissue != TissueCategory::Opaque && EvaluateDot(Across, Direction) > 0.0f) Entry.Albedo = A.Underside * WeightA + B.Underside * WeightB + C.Underside * WeightC;
                     if (Triangle.Tissue != TissueCategory::Opaque && EvaluateDot(Entry.Normal, Direction) > 0.0f) Entry.Normal = Entry.Normal * -1.0f;
                 }
                 if (Settings.WaterEnabled && Entry.Occupied && Entry.Position.Z < Settings.WaterElevation && Lens.Z > Settings.WaterElevation)
