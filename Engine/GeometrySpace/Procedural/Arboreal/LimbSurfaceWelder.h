@@ -83,6 +83,7 @@ private:
         float  Cavity       = 0.0f; // [0-1] - Furrow depth
         float  Exfoliation  = 0.0f; // [0-1] - Shed bark
         float  Sheath       = 0.0f; // [0-1] - Living crownshaft
+        float  Char         = 0.0f; // [0-1] - Fire scar
     };
 
     // Where a lateral pierces the bark of its support
@@ -119,6 +120,7 @@ private:
     [[nodiscard]] float        EvaluateSurfaceRadius(uint32_t LimbIndex, float ArcLength, float θ) const noexcept;
     [[nodiscard]] float        EvaluateMeanRadius(uint32_t LimbIndex, float ArcLength) const noexcept;
     [[nodiscard]] float        EstimateSections(float Radius) const noexcept;
+    [[nodiscard]] float        EvaluateRefinement(uint32_t LimbIndex, float ArcLength) const noexcept;
     [[nodiscard]] Axis3D       EvaluatePigment(uint32_t LimbIndex, const SectionPoint& Point, float Radius) const noexcept;
     [[nodiscard]] bool         MeasurePiercing(uint32_t SupportIndex, uint32_t LateralIndex, PiercedEllipse& Ellipse) const noexcept;
 

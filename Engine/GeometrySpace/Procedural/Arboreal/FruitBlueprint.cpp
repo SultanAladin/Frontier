@@ -106,7 +106,7 @@ uint32_t Infructescence::ConstructCluster(const LeafSite& Site, float Resolution
     const float    Peduncle    = std::max(0.005f, Random.SampleInterval(Profile.PeduncleLength)) * Site.Scale;
     const float    Axis        = Profile.AxisLength * Site.Scale;
     const uint32_t StepCount   = Resolution > 0.7f ? 14u : 7u;
-    const uint32_t BranchCount = std::max(1u, static_cast<uint32_t>(static_cast<float>(Profile.BranchCount) * std::sqrt(Resolution) + 0.5f));
+    const uint32_t BranchCount = std::max(1u, static_cast<uint32_t>(static_cast<float>(Profile.BranchCount) * std::sqrt(std::min(1.0f, Resolution)) + 0.5f));
     const float    BareShare   = Peduncle / std::max(1.0e-4f, Peduncle + Axis);
 
     // ① Stalk and flowering axis
@@ -161,7 +161,7 @@ uint32_t Infructescence::ConstructCluster(const LeafSite& Site, float Resolution
         const std::vector<LeafBasis> Branch      = TraceStalk(Pose, Length, Profile.BranchSag * Random.NextBetween(0.8f, 1.2f) * RadiansPerDegree, BranchSteps);
         AppendStalk(Target, Site, Branch, TaperRadii(Branch.size(), Profile.BranchRadius, 0.5f * Profile.BranchRadius), Profile.StalkPigment, 3u);
 
-        const uint32_t Fruits = std::max(1u, static_cast<uint32_t>(static_cast<float>(Random.SampleCount(Profile.FruitsPerBranch, 1u)) * std::sqrt(Resolution) + 0.5f));
+        const uint32_t Fruits = std::max(1u, static_cast<uint32_t>(static_cast<float>(Random.SampleCount(Profile.FruitsPerBranch, 1u)) * std::sqrt(std::min(1.0f, Resolution)) + 0.5f));
         for (uint32_t FruitIndex = 0u; FruitIndex < Fruits; ++FruitIndex)
         {
             const float      Share   = Fruits > 1u ? Blend(Profile.BareShare, 1.0f, (static_cast<float>(FruitIndex) + 0.4f * Random.NextUnit()) / static_cast<float>(Fruits)) : 1.0f;
@@ -172,7 +172,7 @@ uint32_t Infructescence::ConstructCluster(const LeafSite& Site, float Resolution
             const Axis3D     Out     = Local.Facing * std::cos(Turn) + Local.Sideways * std::sin(Turn);
             const Axis3D     Foot    = Blend(Branch[Below].Origin, Branch[Below + 1u].Origin, Station - static_cast<float>(Below));
             const Axis3D     Toward  = Fruits > 1u ? NormalizeAxis(Out + Local.Heading * 0.35f - SkywardAxis * 0.25f, Out) : NormalizeAxis(Local.Heading - SkywardAxis * 0.6f, -SkywardAxis);
-            const float      Radius  = Profile.Fruit.Radius * std::sqrt(Site.Scale) * Random.NextBetween(0.84f, 1.10f) / std::sqrt(std::sqrt(Resolution));
+            const float      Radius  = Profile.Fruit.Radius * std::sqrt(Site.Scale) * Random.NextBetween(0.84f, 1.10f) / std::sqrt(std::sqrt(std::min(1.0f, Resolution)));
             ConstructFruit(Target, Site, Profile.Fruit, Foot + Toward * (0.6f * Profile.BranchRadius), Toward, Radius, Resolution, Random);
             ++FruitCount;
         }

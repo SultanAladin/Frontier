@@ -63,6 +63,7 @@ struct ReliefSample
     float Cavity       = 0.0f; // [0-1] - Depth inside a furrow or flute; darkens the pigment
     float Exfoliation  = 0.0f; // [0-1] - Bark shed down to bare sapwood
     float Sheath       = 0.0f; // [0-1] - Covered by a living leaf sheath instead of bark
+    float Char         = 0.0f; // [0-1] - Blackened by old ground fires
 };
 
 // 📝 Reliefs are summed, so buttress, swelling and bark layers stack without knowing about each other
@@ -174,6 +175,7 @@ struct BarkPigmentProfile
     Axis3D LichenPigment  {};      // [0-1] - Crustose patches
     Axis3D SapwoodPigment {};      // [0-1] - Exposed wood on snapped ends and shed bark
     Axis3D SheathPigment  {};      // [0-1] - Smooth living crownshaft of feather palms
+    Axis3D CharPigment    { 0.012f, 0.010f, 0.009f }; // [0-1] - Charred wood
     float  StainElevation = 0.6f;  // [m]   - Height reached by the water stain
     float  LichenCoverage = 0.15f; // [0-1] - Share of bark carrying patches
 };
@@ -187,6 +189,14 @@ struct VascularProfile
     float BoleTaper      = 0.16f;   // [0-1] - Additional linear taper of the bole
     float StemSafety     = 3.2f;    // [-]   - Length at which a stem would buckle under its own weight, relative to its real length
     float LimbSafety     = 3.4f;    // [-]   - Same margin for boughs; pendulous species need less
+};
+
+// 📝 Bark detail follows girth, which leaves giant boles too coarse where a lens can reach them. Refinement is spent near the ground
+struct WoodRefinementProfile
+{
+    float Basal     = 1.0f; // [-] - Multiplier on bark resolution at the soil
+    float Elevation = 4.0f; // [m] - Height over which that multiplier fades
+    float Upper     = 1.0f; // [-] - Multiplier on the rest of the bole
 };
 
 struct TreeSpecies
@@ -203,6 +213,7 @@ struct TreeSpecies
     FruitingProfile                                    Fruiting       {};
     BarkPigmentProfile                                 BarkPigment    {};
     VascularProfile                                    Vascular       {};
+    WoodRefinementProfile                              Refinement     {}; // [-] - Bark resolution of giant boles
 };
 
 } // namespace Frontier::GeometrySpace::Arboreal

@@ -78,6 +78,7 @@ struct RamificationProfile
     GrowthInterval  DistalAngle        { 45.0f, 10.0f }; // [°]   - Insertion angle near the support's tip
     GrowthInterval  LengthRatio        { 0.36f, 0.10f }; // [-]   - Longest lateral relative to its support (tiers above the first)
     GrowthInterval  AbsoluteLength     { 0.0f, 0.0f };   // [m]   - Overrides envelope and ratio when Mean > 0
+    float           BoleCrossing       = 0.0f;           // [-]   - Length added in bole radii: limbs begin at the pith, so short shoots on giant boles must first reach the bark
     float           LengthSkew         = 0.60f;          // [0-1] - Shortening toward the support's tip
     float           MinimumLength      = 0.20f;          // [m]   - Shorter laterals never develop
     float           MaximumLength      = 12.0f;          // [m]   - Upper bound

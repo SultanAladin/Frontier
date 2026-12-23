@@ -128,9 +128,9 @@ void PolarLamina::ConstructLamina(PlantSite& Site, const LaminaSite& Leaf, Growt
     const uint32_t FirstVertex = static_cast<uint32_t>(Site.Foliage.Vertices.size());
     const uint32_t FirstFace   = static_cast<uint32_t>(Site.Foliage.Faces.size());
     const uint32_t OrganIndex  = Site.RegisterOrgan(OrganCategory::Lamina, Leaf.ShootIndex);
-    const uint32_t RingCount   = Site.ResolveSegments(Profile.RingCount, 2u);
-    const uint32_t Refinement  = Site.ResolveSegments(Profile.Refinement, 1u);
     const float    Length      = Profile.Length * Leaf.Scale;
+    const uint32_t RingCount   = std::max(Site.ResolveSegments(Profile.RingCount, 2u), Site.ResolveDivisions(Length, 2u, 34u, 2.6f));
+    const uint32_t Refinement  = std::max(Site.ResolveSegments(Profile.Refinement, 1u), Site.ResolveDivisions(π * Length / static_cast<float>(Profile.Outline.size() - 1u), 1u, 26u, 2.6f));
     const float    Slimness    = Site.Configuration.LeafWidth * Random.NextBetween(0.92f, 1.08f);
     const float    Cup         = Random.SampleInterval(Profile.Cup);
     const float    Droop       = Random.SampleInterval(Profile.Droop) * Site.Configuration.Arch;
@@ -159,12 +159,14 @@ void PolarLamina::ConstructLamina(PlantSite& Site, const LaminaSite& Leaf, Growt
     {
         const float θ       = Angle * RadiansPerDegree;
         const float Reach   = EvaluateReach(std::abs(Angle)) * (1.0f + 0.035f * EvaluateLatticeNoise({ std::cos(θ) * 1.7f, std::sin(θ) * 1.7f, 0.3f }, MarginSeed));
-        const float Across  = std::sin(θ) * Reach * Share * Slimness;
-        const float Along   = std::cos(θ) * Reach * Share;
-        const float Radius  = Reach * Share;
+        const float Planar  = Share > Profile.RimStart ? Profile.RimStart + (Share - Profile.RimStart) * (1.0f - Profile.RimUpright) : Share;
+        const float Across  = std::sin(θ) * Reach * Planar * Slimness;
+        const float Along   = std::cos(θ) * Reach * Planar;
+        const float Radius  = Reach * Planar;
         const float Vein    = 0.5f + 0.5f * std::cos(θ * static_cast<float>(Profile.VeinCount));
         const float Height  = Cup * Radius * Radius + Profile.Fold * std::abs(Across) - Droop * Along * Along + Lean * Across
-                            + Profile.RimCurl * EvaluateRamp(0.86f, 1.0f, Share)
+                            + Profile.RimCurl * (Profile.RimUpright > 0.0f ? Saturate((Share - Profile.RimStart) / (1.0f - Profile.RimStart)) : EvaluateRamp(Profile.RimStart, 1.0f, Share))
+                            + Profile.Quilting * (1.0f - Vein) * std::pow(std::sin(9.0f * π * Share + 2.0f * Vein), 2.0f) * EvaluateRamp(1.0f, 0.92f, Share)
                             + Profile.Undulation * Share * Share * std::sin(θ * Profile.WaveCount + WavePhase)
                             - Profile.VeinRelief * Vein * EvaluateRamp(0.0f, 0.25f, Share);
         const Axis3D Living = HadamardMultiply(Leaf.Pigment, Blend(Blend({ 1.0f, 1.0f, 1.0f }, Profile.VeinTint, std::pow(Vein, 5.0f) * (1.0f - 0.55f * Share)), Profile.RimTint, EvaluateRamp(0.82f, 1.0f, Share)));
@@ -177,7 +179,11 @@ void PolarLamina::ConstructLamina(PlantSite& Site, const LaminaSite& Leaf, Growt
     uint32_t       Inner    = 0u;
     for (uint32_t RingIndex = 1u; RingIndex <= RingCount; ++RingIndex)
     {
-        const float    Share = std::pow(static_cast<float>(RingIndex) / static_cast<float>(RingCount), 0.85f);
+        // 📝 An upright rim needs rings of its own, or the wall would be a single band
+        const uint32_t WallCount = Profile.RimUpright > 0.0f ? std::max(1u, RingCount / 5u) : 0u;
+        const uint32_t FlatCount = RingCount - WallCount;
+        const float    Share     = WallCount == 0u ? std::pow(static_cast<float>(RingIndex) / static_cast<float>(RingCount), 0.85f)
+            : (RingIndex <= FlatCount ? Profile.RimStart * std::pow(static_cast<float>(RingIndex) / static_cast<float>(FlatCount), 0.85f) : Blend(Profile.RimStart, 1.0f, static_cast<float>(RingIndex - FlatCount) / static_cast<float>(WallCount)));
         const uint32_t Outer = static_cast<uint32_t>(Site.Foliage.Vertices.size());
         for (const float Direction : Directions) (void)Place(Direction, Share);
         for (uint32_t SectorIndex = 0u; SectorIndex < (Profile.ShieldEnabled ? SectorCount : SectorCount - 1u); ++SectorIndex)
@@ -188,6 +194,26 @@ void PolarLamina::ConstructLamina(PlantSite& Site, const LaminaSite& Leaf, Growt
         }
         Inner = Outer;
     }
+    Site.Foliage.EvaluateNormals(FirstVertex, FirstFace);
+    ++Site.Statistics.LaminaCount;
+}
+
+//------------------------------------------------------------------------------------------------------------------------
+//                                                      BLADE LAMINA
+//------------------------------------------------------------------------------------------------------------------------
+
+void BladeLamina::ConstructLamina(PlantSite& Site, const LaminaSite& Leaf, GrowthRandom Random) const
+{
+    const uint32_t   FirstVertex = static_cast<uint32_t>(Site.Foliage.Vertices.size());
+    const uint32_t   FirstFace   = static_cast<uint32_t>(Site.Foliage.Faces.size());
+    const uint32_t   OrganIndex  = Site.RegisterOrgan(OrganCategory::Lamina, Leaf.ShootIndex);
+    SegmentPlacement Place       {};
+    Place.Basis     = Leaf.Basis;
+    Place.Length    = Profile.Length * Leaf.Scale * Random.NextBetween(0.90f, 1.08f);
+    Place.HalfWidth = 0.5f * Place.Length * Profile.Tissue.Width * Site.Configuration.LeafWidth * Random.NextBetween(0.92f, 1.08f);
+    Place.Pigment   = Leaf.Pigment;
+    Place.Wither    = 0.92f;
+    AppendSegment(Site, Leaf, Profile.Tissue, Place, Random, OrganIndex, OrganIndex);
     Site.Foliage.EvaluateNormals(FirstVertex, FirstFace);
     ++Site.Statistics.LaminaCount;
 }

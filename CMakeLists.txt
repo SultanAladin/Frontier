@@ -1282,6 +1282,7 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Procedural/Botanical/BotanicalThumbnailBaker.cpp
     Engine/GeometrySpace/Procedural/Arboreal/ArborealGenerator.cpp
     Engine/GeometrySpace/Procedural/Arboreal/CompoundLeafBlueprint.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/ConiferBlueprint.cpp
     Engine/GeometrySpace/Procedural/Arboreal/CrownGrowth.cpp
     Engine/GeometrySpace/Procedural/Arboreal/FoliageArrangement.cpp
     Engine/GeometrySpace/Procedural/Arboreal/FruitBlueprint.cpp
@@ -1292,6 +1293,7 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Procedural/Arboreal/LimbSurfaceWelder.cpp
     Engine/GeometrySpace/Procedural/Arboreal/PalmGrowth.cpp
     Engine/GeometrySpace/Procedural/Arboreal/PolygonSurface.cpp
+    Engine/GeometrySpace/Procedural/Arboreal/RedwoodLibrary.cpp
     Engine/GeometrySpace/Procedural/Arboreal/RootGrowth.cpp
     Engine/GeometrySpace/Procedural/Arboreal/SurfaceRelief.cpp
     Engine/GeometrySpace/Procedural/Arboreal/SwampTreeLibrary.cpp
@@ -1300,15 +1302,22 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Procedural/Arboreal/VascularSolver.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/BloomBlueprint.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/FernBlueprint.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/FernCrown.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/FernLibrary.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/FloatletBlueprint.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/FrondAxis.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/HerbaceousGenerator.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/LaminaBlueprint.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/MarshFlowerBlueprint.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/PlantSite.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/PlantSpeciesRegistry.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/SedgeBlueprint.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/SegmentSurface.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/ShootGrowth.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/StandConfiguration.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/StandConstruction.cpp
     Engine/GeometrySpace/Procedural/Herbaceous/SwampPlantLibrary.cpp
+    Engine/GeometrySpace/Procedural/Herbaceous/WetlandLibrary.cpp
     Engine/GeometrySpace/Procedural/Structural/AssemblyAudit.cpp
     Engine/GeometrySpace/Procedural/Structural/BuildingAssembly.cpp
     Engine/GeometrySpace/Procedural/Structural/EnclosureConstruction.cpp
@@ -2201,4 +2210,29 @@ if(BUILD_TESTING)
             COMMAND FrontierPattern --frames=3
         )
     endif()
+endif()
+
+#------------------------------------------------------------------------------------------------------------------------
+#                                         VEGETATION VALIDATION (CTEST TARGETS)
+#------------------------------------------------------------------------------------------------------------------------
+
+# 📝 Kept apart from the exhibit list above, so these suites also build with -DBUILD_TESTING=OFF. EXCLUDE_FROM_ALL leaves the default build unchanged
+option(FRONTIER_VEGETATION_VALIDATION "Declare the tree and plant validation suites and the portrait tool" ON)
+if(FRONTIER_VEGETATION_VALIDATION AND NOT ANDROID)
+    enable_testing()
+
+    function(frontier_register_vegetation_suite SUITE_NAME)
+        add_executable(${SUITE_NAME} EXCLUDE_FROM_ALL ${ARGN})
+        target_compile_definitions(${SUITE_NAME} PRIVATE "FRONTIER_REPO_ROOT_DIR=\"${CMAKE_SOURCE_DIR}\"")
+        target_link_libraries(${SUITE_NAME} PRIVATE FrontierEngine Threads::Threads)
+    endfunction()
+
+    frontier_register_vegetation_suite(ArborealGrowthValidation     Exhibits/ArborealGrowth/Code/ArborealGrowthValidation.cpp)
+    frontier_register_vegetation_suite(HerbaceousGrowthValidation   Exhibits/HerbaceousGrowth/Code/HerbaceousGrowthValidation.cpp)
+    frontier_register_vegetation_suite(VegetationPortraitValidation Exhibits/VegetationPortraits/Code/VegetationPortraitValidation.cpp Exhibits/VegetationPortraits/Code/PortraitRasterizer.cpp)
+    frontier_register_vegetation_suite(VegetationPortrait           Exhibits/VegetationPortraits/Code/VegetationPortraitLaunch.cpp Exhibits/VegetationPortraits/Code/PortraitRasterizer.cpp)
+
+    foreach(SUITE_NAME ArborealGrowthValidation HerbaceousGrowthValidation VegetationPortraitValidation)
+        add_test(NAME ${SUITE_NAME} COMMAND ${SUITE_NAME})
+    endforeach()
 endif()

@@ -7,7 +7,7 @@
 ## Interactive Demos, Exhibits & Reports
 
 - **Frontier Motion Lab (`Exhibits/MotionLab/`)**: Three.js creature/robot viewer, Desert rock formations (`Desert/`), tests, and tools.
-- **Swamp Tree Gallery (`Docs/SwampTreeSystem.html`)**: Rendered v1 (8-species) reference gallery (`Docs/swamp-trees/`). `Arboreal` v2 (22 species) and `Herbaceous` (31 species) live in `Engine/GeometrySpace/Procedural/{Arboreal,Herbaceous}/`.
+- **Swamp Tree Gallery (`Docs/SwampTreeSystem.html`)**: Rendered v1 (8-species) reference gallery (`Docs/swamp-trees/`). `Arboreal` v2 (27 species) and `Herbaceous` (54 species) live in `Engine/GeometrySpace/Procedural/{Arboreal,Herbaceous}/`.
 - **Loading & World-Switching Reports (`Docs/LobbyLoadingWorldSwitchingReport.html`, `Docs/LobbyLoadingWorldSwitchingPerfReport.md`, `Docs/ModularWorldsPortalEnvironmentsReport.md`)**: `AutoSpace` benchmark & architecture analysis.
 - **Experimental Prototypes (`Experimental/`)**: Staged demos and research (`AncientChineseTown/`, `Customizable3DCoinInterface/`, `ProceduralSwampTerrain/`, `Research/LevelLoading/`, `Research/LoadingPerfBench/`, etc.).
 

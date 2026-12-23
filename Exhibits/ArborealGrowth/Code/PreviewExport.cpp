@@ -49,6 +49,7 @@ Herbaceous::StandConfiguration PendingStand     {};
 std::array<float, 10u>         LatestStatistics {};
 std::vector<PreviewPart>       LatestParts(2u);     // [-] - 0 wood or stems, 1 foliage
 std::string                    TextFootprint    {}; // [-] - Backing store of the latest published text
+bool                           EdgesEnabled     = true; // [-] - Wireframe edges; front ends without a wireframe save their memory
 
 [[nodiscard]] uint8_t EncodeUnit(float Operand) noexcept
 {
@@ -80,7 +81,7 @@ void PackSurface(const PolygonSurface& Surface, const ResolverType& Resolve, boo
         Part.Triangles.insert(Part.Triangles.end(), { FirstVertex + Entry.Corners[0], FirstVertex + Entry.Corners[1], FirstVertex + Entry.Corners[2] });
         const uint32_t CornerCount = Entry.Corners[3] == VacantCorner ? 3u : 4u;
         if (CornerCount == 4u) Part.Triangles.insert(Part.Triangles.end(), { FirstVertex + Entry.Corners[0], FirstVertex + Entry.Corners[2], FirstVertex + Entry.Corners[3] });
-        for (uint32_t CornerIndex = 0u; CornerIndex < CornerCount; ++CornerIndex)
+        for (uint32_t CornerIndex = 0u; CornerIndex < CornerCount && EdgesEnabled; ++CornerIndex)
         {
             const uint32_t Origin      = Entry.Corners[CornerIndex];
             const uint32_t Destination = Entry.Corners[(CornerIndex + 1u) % CornerCount];
@@ -88,6 +89,27 @@ void PackSurface(const PolygonSurface& Surface, const ResolverType& Resolve, boo
             if (FoliageCondition || Origin < Destination) Part.Edges.insert(Part.Edges.end(), { FirstVertex + Origin, FirstVertex + Destination });
         }
     }
+}
+
+// Keep only the faces of a contiguous organ region: one fern frond registers its tissue, spores and stalk in sequence.
+[[nodiscard]] PolygonSurface ExtractOrgans(const PolygonSurface& Surface, uint32_t FirstOrgan, uint32_t LastOrgan)
+{
+    PolygonSurface        Kept {};
+    std::vector<uint32_t> Links(Surface.Vertices.size(), VacantCorner);
+    for (const SurfaceFace& Entry : Surface.Faces)
+    {
+        const uint32_t Organ = Surface.Vertices[Entry.Corners[0]].LimbIndex;
+        if (Organ < FirstOrgan || Organ > LastOrgan) continue;
+        SurfaceFace Face = Entry;
+        for (uint32_t& Corner : Face.Corners)
+        {
+            if (Corner == VacantCorner) continue;
+            if (Links[Corner] == VacantCorner) Links[Corner] = Kept.AppendVertex(Surface.Vertices[Corner]);
+            Corner = Links[Corner];
+        }
+        Kept.Faces.push_back(Face);
+    }
+    return Kept;
 }
 
 [[nodiscard]] const char* PublishText(std::string_view Text)
@@ -160,14 +182,14 @@ ARBOREAL_EXPORT(ConfigureParameter) void ConfigureParameter(uint32_t Library, ui
 
 ARBOREAL_EXPORT(GrowSpecimen) void GrowSpecimen(uint32_t Library, uint32_t SpeciesIndex, uint32_t Seed, uint32_t Detail)
 {
-    const DetailTier Tier = static_cast<DetailTier>(std::min(Detail, 2u));
+    const DetailTier Tier = static_cast<DetailTier>(std::min(Detail, 3u));
     const auto       Count = [](uint32_t Entry) { return static_cast<float>(Entry); };
     LatestParts.assign(2u, {});
     if (Library == TreeLibrary)
     {
         PendingTree.Seed   = Seed;
         PendingTree.Detail = Tier;
-        const TreeGeometry    Geometry = ConstructTree(*TreeSpeciesRegistry::Global().QuerySpecies()[SpeciesIndex], PendingTree);
+        TreeGeometry          Geometry = ConstructTree(*TreeSpeciesRegistry::Global().QuerySpecies()[SpeciesIndex], PendingTree);
         const TreeStatistics& Entry    = Geometry.Statistics;
         const auto            Resolve  = [&](uint32_t LimbIndex)
         {
@@ -176,7 +198,9 @@ ARBOREAL_EXPORT(GrowSpecimen) void GrowSpecimen(uint32_t Library, uint32_t Speci
         };
         LatestStatistics = { Count(Entry.LimbCount), Count(Entry.LeafCount), Count(Entry.WoodTriangles), Count(Entry.FoliageTriangles + Entry.FruitTriangles), Count(Entry.WeldedJunctions), Count(Entry.FruitCount), 0.0f, Entry.Height, Entry.Spread, Count(Entry.FruitTriangles) };
         PackSurface(Geometry.Wood, Resolve, false, LatestParts[0]);
+        Geometry.Wood = {}; // 📝 Every surface is released once packed; browsers on small devices have little memory
         PackSurface(Geometry.Foliage, Resolve, true, LatestParts[1]);
+        Geometry.Foliage = {};
         PackSurface(Geometry.Fruit, [](uint32_t) { return std::array<uint8_t, 3u> { FruitCategory, uint8_t { 0 }, uint8_t { 0 } }; }, true, LatestParts[1]);
         return;
     }
@@ -193,6 +217,75 @@ ARBOREAL_EXPORT(GrowSpecimen) void GrowSpecimen(uint32_t Library, uint32_t Speci
     LatestStatistics = { Count(Entry.ShootCount), Count(Entry.LaminaCount), Count(Entry.StemTriangles), Count(Entry.FoliageTriangles), 0.0f, Count(Entry.BloomCount), Entry.WaterElevation, Entry.Height, Entry.Spread, 0.0f };
     PackSurface(Geometry.Stems, Resolve, false, LatestParts[0]);
     PackSurface(Geometry.Foliage, Resolve, true, LatestParts[1]);
+}
+
+// Toggle the polygon edge stream.
+ARBOREAL_EXPORT(ConfigureEdges) void ConfigureEdges(uint32_t Enabled)
+{
+    EdgesEnabled = Enabled != 0u;
+}
+
+// Grow one organ at natural density. Trees: Study 0 = foliage spray, 1 = fruit cluster. Plants: Study 0 = one mature leaf of the stand.
+// Returns 0 when the species has no such organ.
+ARBOREAL_EXPORT(GrowStudy) uint32_t GrowStudy(uint32_t Library, uint32_t SpeciesIndex, uint32_t Seed, uint32_t Study)
+{
+    constexpr float MacroResolution = 2.5f; // [-] - Every needle, scale and awl leaf modelled on its own
+    LatestParts.assign(2u, {});
+    if (Library == TreeLibrary)
+    {
+        const TreeSpecies& Species = *TreeSpeciesRegistry::Global().QuerySpecies()[SpeciesIndex];
+        const GrowthRandom Random(Seed);
+        PolygonSurface     Organ {};
+        LeafSite           Site  {};
+        Site.Facing  = { 0.0f, 0.0f, 1.0f };
+        Site.Pigment = Species.Foliage.SunPigment;
+        uint32_t Count = 1u;
+        if (Study == 0u)
+        {
+            if (Species.Foliage.Blueprint == nullptr) return 0u;
+            Species.Foliage.Blueprint->ConstructLeaf(Site, MacroResolution, Random.Derive(1u), Organ);
+            PackSurface(Organ, [](uint32_t) { return std::array<uint8_t, 3u> { static_cast<uint8_t>(LimbCategory::Twig), uint8_t { 0 }, uint8_t { 0 } }; }, true, LatestParts[1]);
+        }
+        else
+        {
+            if (Species.Fruiting.Blueprint == nullptr) return 0u;
+            Count = Species.Fruiting.Blueprint->ConstructCluster(Site, MacroResolution, Random.Derive(3u), Organ);
+            PackSurface(Organ, [](uint32_t) { return std::array<uint8_t, 3u> { FruitCategory, uint8_t { 0 }, uint8_t { 0 } }; }, true, LatestParts[1]);
+        }
+        LatestStatistics    = {};
+        LatestStatistics[1] = static_cast<float>(Count);
+        LatestStatistics[3] = static_cast<float>(Organ.CountTriangles());
+        return 1u;
+    }
+
+    PendingStand.Seed   = Seed;
+    PendingStand.Detail = DetailTier::Cinematic;
+    const Herbaceous::StandGeometry Geometry = Herbaceous::ConstructStand(*Herbaceous::PlantSpeciesRegistry::Global().QuerySpecies()[SpeciesIndex], PendingStand);
+    std::vector<uint32_t> Laminae;
+    for (uint32_t OrganIndex = 0u; OrganIndex < Geometry.Organs.size(); ++OrganIndex)
+    {
+        if (Geometry.Organs[OrganIndex].Category == Herbaceous::OrganCategory::Lamina) Laminae.push_back(OrganIndex);
+    }
+    if (Laminae.empty()) return 0u;
+    const uint32_t       Selected = Laminae[Laminae.size() * 2u / 5u];
+    const PolygonSurface Stalk    = ExtractOrgans(Geometry.Stems, Selected, Selected + 2u);
+    const PolygonSurface Tissue   = ExtractOrgans(Geometry.Foliage, Selected, Selected + 2u);
+    const auto           Resolve  = [&](uint32_t OrganIndex) { return std::array<uint8_t, 3u> { static_cast<uint8_t>(PlantCategoryStart + static_cast<uint8_t>(Geometry.Organs[OrganIndex].Category)), uint8_t { 0 }, uint8_t { 0 } }; };
+    PackSurface(Stalk, Resolve, false, LatestParts[0]);
+    PackSurface(Tissue, Resolve, true, LatestParts[1]);
+    LatestStatistics    = {};
+    LatestStatistics[1] = 1.0f;
+    LatestStatistics[2] = static_cast<float>(Stalk.CountTriangles());
+    LatestStatistics[3] = static_cast<float>(Tissue.CountTriangles());
+    return 1u;
+}
+
+// Release the streams of the latest specimen once the front end has copied them.
+ARBOREAL_EXPORT(ReleaseSpecimen) void ReleaseSpecimen()
+{
+    LatestParts.clear();
+    LatestParts.shrink_to_fit();
+    LatestParts.resize(2u);
 }
 
 // Stream: 0 positions, 1 normals, 2 pigments, 3 attributes, 4 triangle corners, 5 polygon edges.

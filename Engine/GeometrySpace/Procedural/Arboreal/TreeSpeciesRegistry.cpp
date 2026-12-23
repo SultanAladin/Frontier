@@ -9,6 +9,7 @@
 
 #include "Engine/GeometrySpace/Procedural/Arboreal/TreeSpeciesRegistry.h"
 
+#include "Engine/GeometrySpace/Procedural/Arboreal/RedwoodLibrary.h"
 #include "Engine/GeometrySpace/Procedural/Arboreal/SwampTreeLibrary.h"
 
 #include <utility>
@@ -26,6 +27,7 @@ TreeSpeciesRegistry& TreeSpeciesRegistry::Global()
     {
         TreeSpeciesRegistry Registry {};
         RegisterSwampTreeLibrary(Registry);
+        RegisterRedwoodLibrary(Registry);
         return Registry;
     }();
     return Shared;

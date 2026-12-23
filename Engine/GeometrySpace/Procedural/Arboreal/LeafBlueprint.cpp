@@ -231,7 +231,7 @@ void DistichousSpray::ConstructLeaf(const LeafSite& Site, float Resolution, Grow
 {
     const uint32_t FirstVertex = static_cast<uint32_t>(Target.Vertices.size());
     const uint32_t FirstFace   = static_cast<uint32_t>(Target.Faces.size());
-    const uint32_t PairCount   = std::max(5u, static_cast<uint32_t>(static_cast<float>(Profile.PairCount) * Resolution * Random.NextBetween(0.85f, 1.12f) + 0.5f));
+    const uint32_t PairCount   = std::max(5u, static_cast<uint32_t>(static_cast<float>(Profile.PairCount) * std::min(1.0f, Resolution) * Random.NextBetween(0.85f, 1.12f) + 0.5f));
     const float    Thickening  = static_cast<float>(Profile.PairCount) / static_cast<float>(PairCount); // 📝 Fewer needles grow wider at coarse tiers
     const float    Length      = Profile.Length * Site.Scale;
     const float    Curl        = Random.SampleInterval(Profile.CurlAngle) * RadiansPerDegree;

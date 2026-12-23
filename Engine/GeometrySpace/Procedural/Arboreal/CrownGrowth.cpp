@@ -265,6 +265,8 @@ void CrownGrowth::RamifyLimb(
             SnappedRadius        = 0.0115f * std::pow(std::max(0.2f, Length - Retained), 1.05f);
             Length               = std::max(0.16f, Retained);
         }
+        const float Crossing = BoleBorne ? Tier.BoleCrossing * Site.Character.BoleRadius : 0.0f;
+        Length += Crossing;
 
         // ⑤ Plan the next tier first, so the path can recoil away from each strong lateral it will bear
         std::vector<PlannedInsertion>  Successors;
@@ -275,7 +277,7 @@ void CrownGrowth::RamifyLimb(
             Successors = PlanInsertions(
                 Site,
                 NextTier,
-                NextTier.ProximalBare * Length,
+                Crossing + NextTier.ProximalBare * (Length - Crossing),
                 (1.0f - NextTier.DistalBare) * Length,
                 Length,
                 Stream.Derive(3u));

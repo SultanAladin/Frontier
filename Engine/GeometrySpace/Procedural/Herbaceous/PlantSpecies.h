@@ -73,6 +73,8 @@ struct LaminaSite
     Axis3D    WitheredTint {};     // [0-1] - Dead tissue
     float     Withering    = 0.0f; // [0-1] - Share of the blade that has died back from the tip
     uint32_t  ShootIndex   = 0u;   // [idx] - Bearing shoot
+    float     Age          = 0.5f; // [0-1] - 0 = newest leaf of the shoot, 1 = oldest
+    float     Submersion   = 0.0f; // [m]   - Additional stalk needed to clear standing water
 };
 
 struct BloomSite

@@ -46,6 +46,16 @@ struct ArcProfile
     uint32_t StepCount = 8u;   // [cnt] - Segments
 };
 
+// 📝 Departures from a round stem: the groove along a fern stipe, the three edges of a sedge culm, the flat stalk of an aroid
+struct StemSection
+{
+    float    GrooveDepth = 0.0f;  // [-]   - Depth of the furrow on the upper side relative to the radius
+    float    GrooveWidth = 0.55f; // [rad] - Half opening of that furrow
+    float    Flatness    = 1.0f;  // [-]   - Extent along Facing relative to Sideways
+    uint32_t EdgeCount   = 0u;    // [cnt] - Rounded edges, 3 = sedge
+    float    EdgeRelief  = 0.0f;  // [-]   - Prominence of the edges relative to the radius
+};
+
 struct StandStatistics
 {
     uint32_t ShootCount       = 0u;   // [cnt] - Individuals
@@ -79,6 +89,7 @@ public:
     StandStatistics           Statistics     {};
     float                     WaterElevation = 0.0f; // [m]   - Water surface; equals the ground where the site is dry
     float                     Resolution     = 1.0f; // [0-1] - Geometric resolution of the active detail tier
+    float                     EdgeTarget     = 0.0030f; // [m] - Preferred edge length of leaf tissue at the active tier
 
     [[nodiscard]] float    EvaluateGround(float X, float Y) const;
     [[nodiscard]] float    MeasureDepth(Axis3D Position) const;
@@ -86,6 +97,9 @@ public:
 
     // Scale a hero-tier segment count to the active tier.
     [[nodiscard]] uint32_t ResolveSegments(uint32_t HeroCount, uint32_t Minimum) const noexcept;
+
+    // Divide an extent so that edges stay near EdgeTarget. Coarseness above 1 permits longer edges.
+    [[nodiscard]] uint32_t ResolveDivisions(float Extent, uint32_t Minimum, uint32_t Maximum, float Coarseness = 1.0f) const noexcept;
 
     // Claim a disc of open water near Wanted. Overlaps are avoided where space allows; Layer grows when pads must stack.
     [[nodiscard]] Axis3D ClaimWaterSurface(Axis3D Wanted, float Radius, GrowthRandom& Random);
@@ -101,6 +115,15 @@ public:
 
     // Loft a closed tube with rounded ends through at least two stations.
     void ConstructTube(std::span<const TubeStation> Stations, uint32_t SideCount, uint32_t OrganIndex);
+
+    // Loft a closed stem with a shaped section. Facing of every pose marks the upper side of the section.
+    void ConstructSectionedStem(
+        std::span<const LeafBasis> Poses,
+        std::span<const float>     Radii,
+        std::span<const Axis3D>    Pigments,
+        const StemSection&         Section,
+        uint32_t                   SideCount,
+        uint32_t                   OrganIndex);
 
     // Append one sheet vertex. Exposure is written later by the light solve.
     uint32_t AppendSheetVertex(Axis3D Position, Axis3D Pigment, Arboreal::UVAxes Parameter, uint32_t OrganIndex);

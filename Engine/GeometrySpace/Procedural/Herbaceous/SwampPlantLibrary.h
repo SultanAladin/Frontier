@@ -46,19 +46,6 @@ namespace Frontier::GeometrySpace::Herbaceous
 [[nodiscard]] PlantSpecies FormulateLizardsTail();    // Saururus cernuus         - heart leaves, nodding white tails
 [[nodiscard]] PlantSpecies FormulateBlueFlagIris();   // Iris virginica           - sword fans, violet-blue flowers
 
-// Ferns
-[[nodiscard]] PlantSpecies FormulateCinnamonFern();   // Osmundastrum cinnamomeum - vase of lobed fronds, cinnamon fertile fronds
-[[nodiscard]] PlantSpecies FormulateRoyalFern();      // Osmunda regalis          - open bipinnate fronds
-[[nodiscard]] PlantSpecies FormulateLeatherFern();    // Acrostichum danaeifolium - giant leathery fronds
-[[nodiscard]] PlantSpecies FormulateOstrichFern();    // Matteuccia struthiopteris - shuttlecock of plumes
-[[nodiscard]] PlantSpecies FormulateLadyFern();       // Athyrium asplenioides    - lacy, twice divided
-[[nodiscard]] PlantSpecies FormulateSwordFern();      // Nephrolepis biserrata    - long pendulous fronds
-[[nodiscard]] PlantSpecies FormulateSensitiveFern();  // Onoclea sensibilis       - broad lobes, bead sticks
-[[nodiscard]] PlantSpecies FormulateMarshFern();      // Thelypteris palustris    - slender colony
-[[nodiscard]] PlantSpecies FormulateChainFern();      // Woodwardia virginica     - dark stalks in standing water
-[[nodiscard]] PlantSpecies FormulateSwampFern();      // Telmatoblechnum serrulatum - stiff toothed ladders
-[[nodiscard]] PlantSpecies FormulateWhekiTreeFern();  // Dicksonia squarrosa      - tree fern with bristling trunk
-
 void RegisterSwampPlantLibrary(PlantSpeciesRegistry& Registry);
 
 } // namespace Frontier::GeometrySpace::Herbaceous

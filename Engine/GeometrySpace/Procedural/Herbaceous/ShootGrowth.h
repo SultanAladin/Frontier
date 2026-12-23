@@ -183,33 +183,4 @@ private:
     TussockProfile Profile {};
 };
 
-//------------------------------------------------------------------------------------------------------------------------
-//                                                         CAUDEX
-//------------------------------------------------------------------------------------------------------------------------
-
-// 📝 Crown of a fern: a short root-felted stem bristling with the stubs of old fronds. Tall caudices become tree ferns
-struct CaudexProfile
-{
-    GrowthInterval Height      { 0.07f, 0.02f };    // [m]   - Stem above the soil
-    float          Radius      = 0.045f;            // [m]   - Stem without stubs
-    uint32_t       StubCount   = 60u;               // [cnt] - Broken frond bases
-    float          StubLength  = 0.050f;            // [m]   - Broken frond bases
-    float          StubRadius  = 0.0048f;           // [m]   - Broken frond bases
-    uint32_t       RootCount   = 26u;               // [cnt] - Wiry roots running into the mud
-    float          RootReach   = 0.13f;             // [m]   - Reach of the roots
-    Axis3D         Pigment     {};                  // [0-1] - Root felt
-    Axis3D         StubPigment {};                  // [0-1] - Stubs
-};
-
-class CaudexGrowth final : public IShootRule
-{
-public:
-    explicit CaudexGrowth(CaudexProfile Settings) : Profile(Settings) {}
-    [[nodiscard]] std::string_view QueryRuleToken() const noexcept override { return "caudex"; }
-    void Grow(PlantSite& Site, ShootSite& Shoot, GrowthRandom Random) const override;
-
-private:
-    CaudexProfile Profile {};
-};
-
 } // namespace Frontier::GeometrySpace::Herbaceous

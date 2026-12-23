@@ -19,7 +19,9 @@ namespace Frontier::GeometrySpace::Arboreal
 //------------------------------------------------------------------------------------------------------------------------
 
 [[nodiscard]] TreeSpecies FormulateBaldCypress();     // Taxodium distichum  - fluted buttress, knees, flat feathery crown
+[[nodiscard]] TreeSpecies FormulatePondCypress();     // Taxodium ascendens   - ribbed skirt, domed knees, upright thread foliage
 [[nodiscard]] TreeSpecies FormulateWaterTupelo();     // Nyssa aquatica      - bottle-shaped foot, straight bole, broad leaves
+[[nodiscard]] TreeSpecies FormulateSwampTupelo();     // Nyssa biflora        - conical ribbed foot, level boughs, small scarlet-turning leaves
 [[nodiscard]] TreeSpecies FormulateRedMangrove();     // Rhizophora mangle   - stilt roots, droppers, leaf rosettes
 [[nodiscard]] TreeSpecies FormulateSwampLiveOak();    // Quercus virginiana  - short bole, massive sprawling boughs
 [[nodiscard]] TreeSpecies FormulateBlackWillow();     // Salix nigra         - leaning stems, hanging whips, narrow leaves

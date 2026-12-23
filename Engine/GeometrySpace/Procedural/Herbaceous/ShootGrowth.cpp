@@ -130,6 +130,7 @@ void RosetteGrowth::Grow(PlantSite& Site, ShootSite& Shoot, GrowthRandom Random)
 
         LaminaSite Leaf {};
         Leaf.ShootIndex   = Shoot.ShootIndex;
+        Leaf.Age          = Age;
         Leaf.Scale        = Stature * std::max(0.35f, Profile.LeafScale.Mean + Profile.LeafScale.Deviation * Wildness * Stream.NextSigned()) * Blend(0.70f, 1.0f, EvaluateRamp(0.0f, 0.30f, Age));
         Leaf.Pigment      = Site.SelectLaminaPigment(Age, Stream, Leaf.Withering);
         if (Profile.LaminaPigment.has_value()) Leaf.Pigment = *Profile.LaminaPigment * Stream.NextBetween(0.86f, 1.14f);
@@ -395,60 +396,6 @@ void TussockGrowth::Grow(PlantSite& Site, ShootSite& Shoot, GrowthRandom Random)
     }
 
     Shoot.Position = Shoot.Position + SkywardAxis * (0.96f * Height);
-}
-
-//------------------------------------------------------------------------------------------------------------------------
-//                                                         CAUDEX
-//------------------------------------------------------------------------------------------------------------------------
-
-void CaudexGrowth::Grow(PlantSite& Site, ShootSite& Shoot, GrowthRandom Random) const
-{
-    const float    Stature    = Site.Configuration.Stature * Shoot.Vigour;
-    const float    Height     = std::max(0.02f, Random.SampleInterval(Profile.Height)) * Stature + 0.6f * std::max(0.0f, Site.WaterElevation - Shoot.Position.Z);
-    const float    Radius     = Profile.Radius * std::sqrt(Stature);
-    const uint32_t OrganIndex = Site.RegisterOrgan(OrganCategory::Stool, Shoot.ShootIndex);
-    ConstructPedestal(Site, Shoot.Position, Height, Radius, Profile.Pigment, Random.NextBits(), OrganIndex);
-
-    // ① Stubs follow the same golden spiral as the living fronds; the newest stand highest and most upright
-    const uint32_t StubCount = Site.ResolveSegments(Profile.StubCount, 8u);
-    for (uint32_t StubIndex = 0u; StubIndex < StubCount; ++StubIndex)
-    {
-        const float  Fraction = (static_cast<float>(StubIndex) + 0.5f) / static_cast<float>(StubCount);
-        const Axis3D Radial   = FormulateHorizontal(DivergenceAngle * static_cast<float>(StubIndex) + 0.2f * Random.NextSigned());
-        const float  Rise     = Blend(0.55f, 1.7f, Fraction);
-        const Axis3D Leaning  = NormalizeAxis(Radial + SkywardAxis * (Rise + 0.3f * Random.NextSigned()), Radial);
-        const Axis3D Foot     = Shoot.Position + SkywardAxis * (Height * Blend(0.05f, 0.97f, Fraction)) + Radial * (Radius * Blend(0.80f, 0.42f, Fraction * Fraction));
-        const float  Length   = Profile.StubLength * std::sqrt(Stature) * Random.NextBetween(0.55f, 1.35f);
-        const Axis3D Tint     = Profile.StubPigment * Random.NextBetween(0.65f, 1.25f);
-        const std::array<TubeStation, 4u> Stub
-        {{
-            { Foot, 1.25f * Profile.StubRadius, Tint * 0.55f },
-            { Foot + Leaning * (0.45f * Length), Profile.StubRadius, Tint * 0.85f },
-            { Foot + Leaning * (0.88f * Length) + SkywardAxis * (0.10f * Length), 0.78f * Profile.StubRadius, Tint },
-            { Foot + Leaning * Length + SkywardAxis * (0.14f * Length), 0.42f * Profile.StubRadius, Tint * 1.5f },
-        }};
-        Site.ConstructTube(Stub, Site.ResolveSegments(6u, 3u), OrganIndex);
-    }
-
-    // ② Wiry roots clasp the foot and dive into the mud
-    for (uint32_t RootIndex = 0u; RootIndex < Site.ResolveSegments(Profile.RootCount, 4u); ++RootIndex)
-    {
-        const Axis3D Radial = FormulateHorizontal(Random.NextUnit() * τ);
-        const Axis3D Swerve = FormulateHorizontal(Random.NextUnit() * τ) * (0.25f * Profile.RootReach);
-        const float  Reach  = Profile.RootReach * Stature * Random.NextBetween(0.5f, 1.2f);
-        const Axis3D Foot   = Shoot.Position + Radial * (0.85f * Radius) + SkywardAxis * (std::min(0.05f, 0.5f * Height) * Random.NextBetween(0.3f, 1.0f));
-        const Axis3D Middle = Shoot.Position + Radial * (Radius + 0.45f * Reach) + Swerve * 0.5f;
-        const Axis3D Finish = Shoot.Position + Radial * (Radius + Reach) + Swerve;
-        const std::array<TubeStation, 4u> Root
-        {{
-            { Foot, 0.0022f, Profile.Pigment * 0.8f },
-            { Blend(Foot, Middle, 0.6f), 0.0019f, Profile.Pigment * 0.7f },
-            { { Middle.X, Middle.Y, Site.EvaluateGround(Middle.X, Middle.Y) + 0.001f }, 0.0016f, Profile.Pigment * 0.65f },
-            { { Finish.X, Finish.Y, Site.EvaluateGround(Finish.X, Finish.Y) - 0.012f }, 0.0008f, Profile.Pigment * 0.6f },
-        }};
-        Site.ConstructTube(Root, 4u, OrganIndex);
-    }
-    Shoot.Position = Shoot.Position + SkywardAxis * (0.93f * Height);
 }
 
 } // namespace Frontier::GeometrySpace::Herbaceous

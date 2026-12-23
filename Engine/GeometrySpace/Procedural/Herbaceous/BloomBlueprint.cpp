@@ -167,10 +167,10 @@ void VelvetSpike::ConstructBloom(PlantSite& Site, const BloomSite& Bloom, Growth
     const std::array<TubeStation, 5u> Male
     {{
         { Summit, 0.0020f * Bloom.Scale, Profile.MalePigment * 0.8f },
-        { Summit + Pose.Heading * (0.16f * Profile.MaleLength * Bloom.Scale), 0.0020f * Bloom.Scale, Profile.MalePigment * 0.8f },
-        { Summit + Pose.Heading * (0.24f * Profile.MaleLength * Bloom.Scale), Profile.MaleRadius * Bloom.Scale, Profile.MalePigment },
-        { Summit + Pose.Heading * (0.75f * Profile.MaleLength * Bloom.Scale), 0.8f * Profile.MaleRadius * Bloom.Scale, Profile.MalePigment * 1.1f },
-        { Summit + Pose.Heading * (Profile.MaleLength * Bloom.Scale), 0.25f * Profile.MaleRadius * Bloom.Scale, Profile.MalePigment },
+        { Summit + Pose.Heading * ((0.16f * Profile.MaleLength + Profile.BareGap) * Bloom.Scale), 0.0020f * Bloom.Scale, Profile.MalePigment * 0.8f },
+        { Summit + Pose.Heading * ((0.24f * Profile.MaleLength + Profile.BareGap) * Bloom.Scale), Profile.MaleRadius * Bloom.Scale, Profile.MalePigment },
+        { Summit + Pose.Heading * ((0.75f * Profile.MaleLength + Profile.BareGap) * Bloom.Scale), 0.8f * Profile.MaleRadius * Bloom.Scale, Profile.MalePigment * 1.1f },
+        { Summit + Pose.Heading * ((Profile.MaleLength + Profile.BareGap) * Bloom.Scale), 0.25f * Profile.MaleRadius * Bloom.Scale, Profile.MalePigment },
     }};
     Site.ConstructTube(Male, Site.ResolveSegments(7u, 3u), OrganIndex);
 

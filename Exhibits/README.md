@@ -16,8 +16,9 @@ See `Documentation/Rules/Evidence.md` at repository root.
 
 ## Current exhibits & validations
 
-- `ArborealGrowth/`: `Arboreal` swamp tree generator validation & preview export (v2, 22 species).
-- `HerbaceousGrowth/`: `Herbaceous` plant generator validation (31 species).
+- `ArborealGrowth/`: `Arboreal` tree generator validation & preview export (v2, 27 species incl. three redwoods).
+- `HerbaceousGrowth/`: `Herbaceous` plant generator validation (54 species incl. 18 ferns).
+- `VegetationPortraits/`: CPU rasterizer that writes a lit `.png` of every fern, redwood and wetland plant into `Exhibits/Images/Vegetation/`.
 - `ShantyBuildings/`: `Shanty` / `Structural` generator validation (`317/320`; `Extended shack` `p5` rafter overload `37/40`, max `util 1.18`) & preview export.
 - `MotionLab/`: Three.js creature/robot viewer, Desert rock formations (`Desert/`), tests, and tools (imported from `egoistm1inbox/Frontier@068a70b`).
 - `Networking/`: Platform-refusal evidence and networking captures (moved from `VisualProof/Networking/` in `542d8e5`).

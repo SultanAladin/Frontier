@@ -9,8 +9,9 @@
 
 #include "Engine/GeometrySpace/Procedural/Arboreal/SwampTreeLibrary.h"
 
-#include "Engine/ColourSpace/TransferFunction.h"
+#include "Engine/GeometrySpace/Procedural/Arboreal/PigmentDecoding.h"
 #include "Engine/GeometrySpace/Procedural/Arboreal/CompoundLeafBlueprint.h"
+#include "Engine/GeometrySpace/Procedural/Arboreal/ConiferBlueprint.h"
 #include "Engine/GeometrySpace/Procedural/Arboreal/CrownGrowth.h"
 #include "Engine/GeometrySpace/Procedural/Arboreal/FruitBlueprint.h"
 #include "Engine/GeometrySpace/Procedural/Arboreal/LeafBlueprint.h"
@@ -29,13 +30,6 @@ namespace Frontier::GeometrySpace::Arboreal
 
 namespace
 {
-
-// Decode a display-referred 0xRRGGBB colour picked from reference photographs into scene-linear pigment.
-[[nodiscard]] Axis3D DecodePigment(uint32_t Triplet) noexcept
-{
-    const auto Decode = [](uint32_t Channel) { return ColourSpace::DecodePiecewiseSrgbChannel(static_cast<float>(Channel & 0xFFu) / 255.0f); };
-    return { Decode(Triplet >> 16u), Decode(Triplet >> 8u), Decode(Triplet) };
-}
 
 // 📝 Flutes shared by living cypress and its snag
 [[nodiscard]] ButtressProfile FormulateCypressButtress() noexcept
@@ -118,18 +112,19 @@ TreeSpecies FormulateBaldCypress()
     };
     Species.Foliage =
     {
-        .Blueprint = std::make_shared<DistichousSpray>(SprayProfile {}), .Arrangement = LeafArrangement::Distichous, .LeavesPerTwig = { 6.5f, 1.8f }, .ReferenceLength = 0.30f,
-        .BareFraction = 0.08f, .TipCrowding = 0.05f, .InsertionAngle = { 50.0f, 14.0f }, .Scale = { 1.0f, 0.24f }, .LightOrientation = 0.72f, .HangAngle = 18.0f, .ShadeTolerance = 0.05f,
+        .Blueprint = std::make_shared<NeedleSpray>(NeedleSprayProfile { .Length = 0.150f, .BranchletPairs = 0u, .NeedleSpacing = 0.0034f, .NeedleLength = 0.0190f, .NeedleWidth = 0.0017f, .NeedleAngle = 60.0f, .IncrementCount = 1u, .IncrementWaist = 0.40f, .RankLift = 8.0f, .Keel = 0.12f,
+                                                                       .CurlAngle = { 30.0f, 24.0f }, .ShootRadius = 0.0006f, .CrownStride = 2.5f, .ShootTint = { 1.05f, 0.95f, 0.62f } }),
+        .Arrangement = LeafArrangement::Distichous, .LeavesPerTwig = { 9.5f, 2.2f }, .ReferenceLength = 0.30f,
+        .BareFraction = 0.08f, .TipCrowding = 0.05f, .InsertionAngle = { 50.0f, 14.0f }, .Scale = { 1.55f, 0.28f }, .LightOrientation = 0.72f, .HangAngle = 18.0f, .ShadeTolerance = 0.05f,
         .SunPigment = DecodePigment(0x6E8E3Eu), .ShadePigment = DecodePigment(0x3F602Cu), .YoungPigment = DecodePigment(0x98B254u), .SenescentPigment = DecodePigment(0xA85C28u),
         .SenescentShare = 0.03f, .PigmentVariation = 0.16f,
     };
     Species.Fruiting =
     {
-        .Blueprint = std::make_shared<Infructescence>(InfructescenceProfile
+        .Blueprint = std::make_shared<ScaledCone>(ConeProfile
         {
-            .Fruit = { .Radius = 0.0135f, .Elongation = 1.02f, .ScaleRelief = 0.07f, .RipeShare = 0.4f, .Pigment = DecodePigment(0x7E9A5Cu), .RipePigment = DecodePigment(0x8A6A42u), .CalyxPigment = DecodePigment(0x6A5A3Au) },
-            .PeduncleLength = { 0.006f, 0.003f }, .PeduncleRadius = 0.0016f, .PeduncleSag = 70.0f, .AxisLength = 0.004f, .BranchCount = 2u, .BranchLength = 0.012f, .BranchAngle = 45.0f, .BranchSag = 40.0f, .BranchRadius = 0.0016f,
-            .FruitsPerBranch = { 1.0f, 0.0f }, .StalkPigment = DecodePigment(0x6A5A3Au),
+            .Length = 0.0265f, .Width = 0.0260f, .ScaleCount = 16u, .Gape = 0.10f, .Furrow = 0.18f, .StalkLength = { 0.007f, 0.003f }, .StalkRadius = 0.0013f, .ClusterCount = { 1.5f, 0.8f }, .RipeShare = 0.40f,
+            .Pigment = DecodePigment(0x7E9A5Cu), .RipePigment = DecodePigment(0x8A6A42u), .SeamPigment = DecodePigment(0x4A4228u), .StalkPigment = DecodePigment(0x6A5A3Au),
         }),
         .TwigShare = 0.10f, .InsertionAngle = { 60.0f, 20.0f },
     };
@@ -138,6 +133,7 @@ TreeSpecies FormulateBaldCypress()
         .RidgePigment = DecodePigment(0x9A8A7Au), .FurrowPigment = DecodePigment(0x5A4234u), .TwigPigment = DecodePigment(0x7A5E46u), .StainPigment = DecodePigment(0x4A4034u),
         .LichenPigment = DecodePigment(0xA2A892u), .SapwoodPigment = DecodePigment(0xC4B6A0u), .StainElevation = 0.95f, .LichenCoverage = 0.20f,
     };
+    Species.Refinement = { .Basal = 1.7f, .Elevation = 2.6f };
     Species.Vascular = { .PipeExponent = 2.3f, .TwigRadius = 0.0026f, .ShootsPerMetre = 3.0f, .BoleTaper = 0.34f };
     return Species;
 }
@@ -225,7 +221,176 @@ TreeSpecies FormulateWaterTupelo()
         .RidgePigment = DecodePigment(0x8E857Au), .FurrowPigment = DecodePigment(0x4A4038u), .TwigPigment = DecodePigment(0x6E5642u), .StainPigment = DecodePigment(0x4C463Au),
         .LichenPigment = DecodePigment(0xA8AE9Eu), .SapwoodPigment = DecodePigment(0xC8BCA8u), .StainElevation = 1.10f, .LichenCoverage = 0.24f,
     };
+    Species.Refinement = { .Basal = 1.7f, .Elevation = 2.8f };
     Species.Vascular = { .PipeExponent = 2.3f, .TwigRadius = 0.0028f, .ShootsPerMetre = 2.5f, .BoleTaper = 0.26f };
+    return Species;
+}
+
+//------------------------------------------------------------------------------------------------------------------------
+//                                                      POND CYPRESS
+//------------------------------------------------------------------------------------------------------------------------
+
+TreeSpecies FormulatePondCypress()
+{
+    TreeSpecies Species {};
+    Species.Token          = "pond_cypress";
+    Species.VernacularName = "Pond cypress";
+    Species.BotanicalName  = "Taxodium ascendens";
+    Species.HabitSummary   = "Slender cypress of still, acid ponds: ribbed skirt, thick shaggy bark, low domed knees and a sparse flat crown of upright green threads";
+    Species.Assemblage     = "Conifers";
+
+    CrownProfile Crown {};
+    Crown.Envelope = { .Radius = { 2.9f, 0.45f }, .BasalFraction = 0.50f, .WidestFraction = 0.66f, .LowerReach = 0.46f, .UpperExponent = 3.8f, .Irregularity = 0.50f };
+    Crown.Tiers =
+    {
+        {
+            .Spacing = { 0.34f, 0.20f }, .DistalCrowding = 0.55f, .DistalBare = 0.01f, .ProximalAngle = { 84.0f, 12.0f }, .DistalAngle = { 58.0f, 14.0f }, .MinimumLength = 0.45f, .MaximumLength = 5.0f, .EpitonyBias = 0.0f, .AbortShare = 0.12f,
+            .SnappedShare = 0.06f, .StepLength = 0.14f,
+            .Tropism = { .Sinuosity = 34.0f, .Wavelength = 1.0f, .CrookDensity = 0.55f, .CrookAngle = 36.0f, .ProximalLift = 4.0f, .MedialLift = -2.0f, .DistalLift = 6.0f, .Plagiotropism = 0.35f, .CrowdingAvoidance = 18.0f, .InsertionRecoil = 0.55f },
+        },
+        {
+            .Spacing = { 0.20f, 0.08f }, .ProximalBare = 0.20f, .ProximalAngle = { 62.0f, 14.0f }, .DistalAngle = { 42.0f, 12.0f }, .LengthRatio = { 0.42f, 0.13f }, .LengthSkew = 0.55f, .MinimumLength = 0.24f, .MaximumLength = 1.9f, .EpitonyBias = 0.5f, .StepLength = 0.10f,
+            .Tropism = { .Sinuosity = 46.0f, .Wavelength = 0.6f, .CrookDensity = 0.7f, .CrookAngle = 28.0f, .MedialLift = 4.0f, .DistalLift = 10.0f, .Plagiotropism = 0.40f, .CrowdingAvoidance = 18.0f, .InsertionRecoil = 0.5f },
+        },
+        {
+            .Spacing = { 0.115f, 0.04f }, .ProximalBare = 0.10f, .ProximalAngle = { 56.0f, 12.0f }, .DistalAngle = { 40.0f, 10.0f }, .LengthRatio = { 0.38f, 0.12f }, .MinimumLength = 0.13f, .MaximumLength = 0.50f, .EpitonyBias = 0.6f, .StepLength = 0.07f,
+            .Tropism = { .Sinuosity = 40.0f, .Wavelength = 0.35f, .MedialLift = 8.0f, .DistalLift = 14.0f, .CrowdingAvoidance = 0.0f },
+        },
+    };
+    CrownProfile Stubs {};
+    Stubs.BareEnabled = true;
+    Stubs.Envelope    = { .BasalFraction = 0.22f, .UpperFraction = 0.52f };
+    Stubs.Tiers       = { { .Spacing = { 1.1f, 0.7f }, .ProximalAngle = { 86.0f, 12.0f }, .DistalAngle = { 78.0f, 12.0f }, .AbsoluteLength = { 0.8f, 0.45f }, .MinimumLength = 0.20f, .MaximumLength = 1.5f, .SnappedShare = 1.0f, .SnappedRetention = { 0.36f, 0.22f },
+                            .StepLength = 0.07f, .Tropism = { .Sinuosity = 40.0f, .Wavelength = 0.5f, .MedialLift = -8.0f, .CrowdingAvoidance = 0.0f } } };
+    Species.GrowthSequence =
+    {
+        std::make_shared<BoleGrowth>(BoleProfile
+        {
+            .Height = { 16.0f, 2.4f }, .Radius = { 0.235f, 0.04f }, .LeanAngle = { 1.4f, 1.6f }, .ForkFraction = { 0.84f, 0.06f }, .LeaderDeflection = { 30.0f, 18.0f },
+            .Tropism = { .Sinuosity = 3.4f, .Wavelength = 3.6f, .CrookDensity = 0.07f, .CrookAngle = 10.0f, .CrowdingAvoidance = 0.0f }, .LobeCount = { 11.0f, 2.0f },
+        }),
+        std::make_shared<CrownGrowth>(Crown),
+        std::make_shared<CrownGrowth>(Stubs),
+        std::make_shared<SurfaceRootGrowth>(SurfaceRootProfile { .Reach = { 1.1f, 0.5f }, .RadiusRatio = { 0.42f, 0.10f }, .Emergence = 0.14f, .DescentLength = 0.50f, .ExposedShare = 0.36f, .Undulation = 0.03f, .Meander = 26.0f, .SectionAspect = 1.2f, .ForkShare = 0.5f, .ForkLevels = 1u }),
+        std::make_shared<PneumatophoreGrowth>(PneumatophoreProfile { .Count = { 9.0f, 5.0f }, .Distance = { 1.9f, 1.0f }, .Height = { 0.17f, 0.11f }, .Stoutness = 0.46f, .TwinShare = 0.30f, .Slenderest = 0.030f }),
+    };
+    Species.SurfaceReliefs =
+    {
+        std::make_shared<BasalSwelling>(SwellingProfile { .SwellRadius = 0.36f, .SwellHeight = 2.5f, .ShoulderShape = 1.55f, .LobeModulation = 0.34f, .BellyFraction = 0.05f }),
+        std::make_shared<ButtressFluting>(ButtressProfile { .FlareRadius = 0.13f, .FlareHeight = 0.9f, .ValleyDepth = 0.82f, .FluteClimb = 1.7f, .FluteDepth = 0.13f, .Twist = 0.03f }),
+        std::make_shared<StemUndulation>(UndulationProfile { .Amplitude = 0.04f, .Frequency = 1.5f, .BurlHeight = 0.12f, .BurlShare = 0.12f }),
+        std::make_shared<BarkFurrow>(FurrowProfile { .Depth = 0.017f, .Frequency = 10.5f, .Elongation = 8.0f, .CrackWidth = 0.23f, .FullRadius = 0.22f }),
+    };
+    Species.Foliage =
+    {
+        // 📝 Deciduous branchlets stand upright like green threads; their awl leaves stay pressed to the shoot
+        .Blueprint = std::make_shared<CordSpray>(CordSprayProfile { .Length = 0.145f, .BranchletCount = 6u, .BranchletLength = 0.115f, .BranchletAngle = 26.0f, .SecondaryCount = 0u, .PlanarEnabled = false, .Rise = 62.0f, .CordRadius = 0.0006f, .LeafLength = 0.0060f,
+                                                                    .LeafWidth = 0.0010f, .LeafSpacing = 0.0017f, .LeafSpread = 9.0f, .CrownStride = 11.0f }),
+        .Arrangement = LeafArrangement::Spiral, .LeavesPerTwig = { 9.0f, 2.2f }, .ReferenceLength = 0.28f, .BareFraction = 0.08f, .TipCrowding = 0.10f, .InsertionAngle = { 44.0f, 16.0f }, .Scale = { 1.05f, 0.24f }, .LightOrientation = 0.4f, .HangAngle = 0.0f,
+        .ShadeTolerance = 0.03f,
+        .SunPigment = DecodePigment(0x7C9A48u), .ShadePigment = DecodePigment(0x4E7034u), .YoungPigment = DecodePigment(0xA2BC5Eu), .SenescentPigment = DecodePigment(0xA85C28u), .SenescentShare = 0.03f, .PigmentVariation = 0.15f,
+    };
+    Species.Fruiting =
+    {
+        .Blueprint = std::make_shared<ScaledCone>(ConeProfile
+        {
+            .Length = 0.0215f, .Width = 0.0210f, .ScaleCount = 14u, .Gape = 0.10f, .Furrow = 0.16f, .StalkLength = { 0.006f, 0.003f }, .StalkRadius = 0.0011f, .ClusterCount = { 1.3f, 0.7f }, .RipeShare = 0.35f,
+            .Pigment = DecodePigment(0x86A05Au), .RipePigment = DecodePigment(0x7E5E3Cu), .SeamPigment = DecodePigment(0x4A4426u), .StalkPigment = DecodePigment(0x6A5A3Au),
+        }),
+        .TwigShare = 0.09f, .InsertionAngle = { 60.0f, 20.0f },
+    };
+    Species.BarkPigment =
+    {
+        .RidgePigment = DecodePigment(0xA39688u), .FurrowPigment = DecodePigment(0x634836u), .TwigPigment = DecodePigment(0x7C6048u), .StainPigment = DecodePigment(0x5E4A38u), .LichenPigment = DecodePigment(0xAEB49Cu),
+        .SapwoodPigment = DecodePigment(0xC2B29Au), .StainElevation = 0.85f, .LichenCoverage = 0.26f,
+    };
+    Species.Refinement = { .Basal = 1.9f, .Elevation = 2.2f };
+    Species.Vascular = { .PipeExponent = 2.3f, .TwigRadius = 0.0023f, .ShootsPerMetre = 3.0f, .BoleTaper = 0.36f, .StemSafety = 2.6f };
+    return Species;
+}
+
+//------------------------------------------------------------------------------------------------------------------------
+//                                                      SWAMP TUPELO
+//------------------------------------------------------------------------------------------------------------------------
+
+TreeSpecies FormulateSwampTupelo()
+{
+    TreeSpecies Species {};
+    Species.Token          = "swamp_tupelo";
+    Species.VernacularName = "Swamp tupelo";
+    Species.BotanicalName  = "Nyssa biflora";
+    Species.HabitSummary   = "Straight blackwater tupelo with a ribbed conical foot, blocky bark, level branches and small glossy leaves that turn scarlet";
+    Species.Assemblage     = "Broadleaf trees";
+
+    CrownProfile Crown {};
+    Crown.Envelope = { .Radius = { 3.5f, 0.5f }, .BasalFraction = 0.44f, .WidestFraction = 0.40f, .LowerReach = 0.62f, .UpperExponent = 1.9f, .Irregularity = 0.40f };
+    Crown.Tiers =
+    {
+        {
+            // 📝 Boughs leave the bole almost at right angles, unlike the ascending crown of water tupelo
+            .Spacing = { 0.32f, 0.15f }, .DistalCrowding = 0.62f, .DistalBare = 0.01f, .ProximalAngle = { 90.0f, 10.0f }, .DistalAngle = { 54.0f, 11.0f }, .MinimumLength = 0.50f, .MaximumLength = 5.4f, .EpitonyBias = 0.0f, .StepLength = 0.15f,
+            .Tropism = { .Sinuosity = 24.0f, .Wavelength = 1.1f, .CrookDensity = 0.35f, .CrookAngle = 28.0f, .ProximalLift = 2.0f, .MedialLift = 1.0f, .DistalLift = 7.0f, .Plagiotropism = 0.25f, .CrowdingAvoidance = 18.0f, .InsertionRecoil = 0.5f },
+        },
+        {
+            .Spacing = { 0.21f, 0.08f }, .ProximalBare = 0.20f, .ProximalAngle = { 66.0f, 12.0f }, .DistalAngle = { 46.0f, 11.0f }, .LengthRatio = { 0.40f, 0.12f }, .LengthSkew = 0.58f, .MinimumLength = 0.30f, .MaximumLength = 2.2f, .StepLength = 0.10f,
+            .Tropism = { .Sinuosity = 38.0f, .Wavelength = 0.7f, .CrookDensity = 0.5f, .CrookAngle = 26.0f, .MedialLift = 2.0f, .DistalLift = 8.0f, .CrowdingAvoidance = 20.0f, .InsertionRecoil = 0.5f },
+        },
+        {
+            .Spacing = { 0.118f, 0.04f }, .ProximalBare = 0.16f, .ProximalAngle = { 64.0f, 12.0f }, .DistalAngle = { 46.0f, 10.0f }, .LengthRatio = { 0.36f, 0.12f }, .MinimumLength = 0.13f, .MaximumLength = 0.50f, .StepLength = 0.07f,
+            .Tropism = { .Sinuosity = 42.0f, .Wavelength = 0.35f, .ProximalLift = 6.0f, .DistalLift = 12.0f, .CrowdingAvoidance = 0.0f },
+        },
+    };
+    CrownProfile Stubs {};
+    Stubs.BareEnabled = true;
+    Stubs.Envelope    = { .BasalFraction = 0.24f, .UpperFraction = 0.46f };
+    Stubs.Tiers       = { { .Spacing = { 1.3f, 0.8f }, .ProximalAngle = { 90.0f, 10.0f }, .DistalAngle = { 84.0f, 10.0f }, .AbsoluteLength = { 0.8f, 0.4f }, .MinimumLength = 0.20f, .MaximumLength = 1.5f, .SnappedShare = 1.0f, .SnappedRetention = { 0.34f, 0.20f },
+                            .StepLength = 0.07f, .Tropism = { .Sinuosity = 34.0f, .Wavelength = 0.5f, .MedialLift = -8.0f, .CrowdingAvoidance = 0.0f } } };
+    Species.GrowthSequence =
+    {
+        std::make_shared<BoleGrowth>(BoleProfile
+        {
+            .Height = { 19.0f, 2.4f }, .Radius = { 0.245f, 0.04f }, .LeanAngle = { 1.6f, 1.6f }, .Tropism = { .Sinuosity = 3.2f, .Wavelength = 4.0f, .CrookDensity = 0.06f, .CrookAngle = 9.0f, .CrowdingAvoidance = 0.0f }, .LobeCount = { 8.0f, 2.0f },
+        }),
+        std::make_shared<CrownGrowth>(Crown),
+        std::make_shared<CrownGrowth>(Stubs),
+        std::make_shared<SurfaceRootGrowth>(SurfaceRootProfile { .Reach = { 1.6f, 0.7f }, .RadiusRatio = { 0.46f, 0.12f }, .Emergence = 0.20f, .DescentLength = 0.60f, .ExposedShare = 0.46f, .Undulation = 0.07f, .Meander = 36.0f, .SectionAspect = 1.2f, .ForkShare = 0.6f, .ForkLevels = 2u }),
+    };
+    Species.SurfaceReliefs =
+    {
+        std::make_shared<BasalSwelling>(SwellingProfile { .SwellRadius = 0.33f, .SwellHeight = 2.2f, .ShoulderShape = 1.45f, .LobeModulation = 0.42f, .BellyFraction = 0.06f }),
+        std::make_shared<ButtressFluting>(ButtressProfile { .FlareRadius = 0.16f, .FlareHeight = 0.55f, .ValleyDepth = 0.72f, .FluteClimb = 2.2f, .FluteDepth = 0.11f }),
+        std::make_shared<StemUndulation>(UndulationProfile { .Amplitude = 0.045f, .Frequency = 1.4f, .BurlHeight = 0.14f, .BurlShare = 0.12f }),
+        std::make_shared<BarkFurrow>(FurrowProfile { .Depth = 0.018f, .Frequency = 11.5f, .Elongation = 3.0f, .CrackWidth = 0.22f, .FullRadius = 0.22f }),
+    };
+    Species.Foliage =
+    {
+        .Blueprint = std::make_shared<SimpleLamina>(LaminaProfile
+        {
+            .Length = 0.082f, .WidthRatio = 0.36f, .WidestPosition = 0.62f, .BasalShape = 1.25f, .TipShape = 0.62f, .PetioleLength = 0.013f, .PetioleRadius = 0.0010f, .FoldAngle = 14.0f, .CurlAngle = { 22.0f, 20.0f }, .Undulation = 0.03f, .WaveCount = 1.5f, .SegmentCount = 6u,
+            .MidribTint = { 1.38f, 1.32f, 1.12f },
+        }),
+        .Arrangement = LeafArrangement::Spiral, .LeavesPerTwig = { 17.0f, 4.0f }, .ReferenceLength = 0.27f, .BareFraction = 0.25f, .TipCrowding = 0.85f, .InsertionAngle = { 54.0f, 15.0f }, .Scale = { 1.22f, 0.28f }, .LightOrientation = 0.66f, .HangAngle = 9.0f,
+        .ShadeTolerance = 0.06f,
+        .SunPigment = DecodePigment(0x5C8038u), .ShadePigment = DecodePigment(0x2E5226u), .YoungPigment = DecodePigment(0x8EAA50u), .SenescentPigment = DecodePigment(0xA82A1Eu), .SenescentShare = 0.04f, .PigmentVariation = 0.15f,
+    };
+    Species.Fruiting =
+    {
+        // 📝 Two flowers, two fruits on one stalk: the trait that names the species
+        .Blueprint = std::make_shared<Infructescence>(InfructescenceProfile
+        {
+            .Fruit = { .Radius = 0.0052f, .Elongation = 1.25f, .RipeShare = 0.85f, .Pigment = DecodePigment(0x5E6E3Au), .RipePigment = DecodePigment(0x1E2238u), .CalyxPigment = DecodePigment(0x4A4A30u) },
+            .PeduncleLength = { 0.036f, 0.008f }, .PeduncleRadius = 0.0008f, .PeduncleSag = 50.0f, .AxisLength = 0.003f, .BranchCount = 2u, .BranchLength = 0.005f, .BranchAngle = 38.0f, .BranchSag = 30.0f, .BranchRadius = 0.0008f,
+            .FruitsPerBranch = { 1.0f, 0.0f }, .StalkPigment = DecodePigment(0x6A7040u),
+        }),
+        .TwigShare = 0.22f, .InsertionAngle = { 64.0f, 18.0f },
+    };
+    Species.BarkPigment =
+    {
+        .RidgePigment = DecodePigment(0x8A8074u), .FurrowPigment = DecodePigment(0x3E342Cu), .TwigPigment = DecodePigment(0x7A5C44u), .StainPigment = DecodePigment(0x3E362Cu), .LichenPigment = DecodePigment(0xAAB0A0u),
+        .SapwoodPigment = DecodePigment(0xC4B6A0u), .StainElevation = 0.90f, .LichenCoverage = 0.26f,
+    };
+    Species.Refinement = { .Basal = 1.7f, .Elevation = 2.4f };
+    Species.Vascular = { .PipeExponent = 2.3f, .TwigRadius = 0.0022f, .ShootsPerMetre = 2.6f, .BoleTaper = 0.30f, .StemSafety = 2.8f };
     return Species;
 }
 
@@ -483,6 +648,7 @@ TreeSpecies FormulateBlackWillow()
         .RidgePigment = DecodePigment(0x7C6E60u), .FurrowPigment = DecodePigment(0x342A24u), .TwigPigment = DecodePigment(0x8E7446u), .StainPigment = DecodePigment(0x443C30u),
         .LichenPigment = DecodePigment(0x969C86u), .SapwoodPigment = DecodePigment(0xCDBB9Au), .StainElevation = 0.55f, .LichenCoverage = 0.20f,
     };
+    Species.Refinement = { .Basal = 1.5f, .Elevation = 2.4f };
     Species.Vascular = { .PipeExponent = 2.25f, .TwigRadius = 0.0024f, .ShootsPerMetre = 2.0f, .BoleTaper = 0.18f, .StemSafety = 3.6f, .LimbSafety = 3.7f };
     return Species;
 }
@@ -1668,7 +1834,9 @@ TreeSpecies FormulateCoconutPalm()
 void RegisterSwampTreeLibrary(TreeSpeciesRegistry& Registry)
 {
     Registry.RegisterSpecies(FormulateBaldCypress());
+    Registry.RegisterSpecies(FormulatePondCypress());
     Registry.RegisterSpecies(FormulateWaterTupelo());
+    Registry.RegisterSpecies(FormulateSwampTupelo());
     Registry.RegisterSpecies(FormulateRedMangrove());
     Registry.RegisterSpecies(FormulateSwampLiveOak());
     Registry.RegisterSpecies(FormulateBlackWillow());

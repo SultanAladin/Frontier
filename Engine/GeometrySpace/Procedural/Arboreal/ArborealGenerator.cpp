@@ -97,7 +97,7 @@ GrowthConfiguration InterpretParameters(const ProceduralParameterSet& Params)
 {
     GrowthConfiguration Configuration {};
     Configuration.Seed   = Params.GetSeed("seed", Configuration.Seed);
-    Configuration.Detail = static_cast<DetailTier>(std::min(Params.GetEnum("detail_tier", static_cast<uint32_t>(DetailTier::Hero)), 2u));
+    Configuration.Detail = static_cast<DetailTier>(std::min(Params.GetEnum("detail_tier", static_cast<uint32_t>(DetailTier::Hero)), 3u));
     for (const GrowthParameterEntry& Entry : QueryGrowthParameters())
     {
         Configuration.*Entry.Field = Params.GetFloat(Entry.Key, Configuration.*Entry.Field);
@@ -130,8 +130,8 @@ ArborealGenerator::ArborealGenerator(const TreeSpecies& SpeciesDefinition)
     , TypeToken("arboreal." + SpeciesDefinition.Token)
 {
     Schema.push_back({ "seed", "Tree seed", "", "Individual", ProceduralParameterType::Seed, 1.0f, 999999.0f, 1.0f, 1, false });
-    ProceduralParameterDescriptor Detail { "detail_tier", "Detail tier", "", "Individual", ProceduralParameterType::Enum, 0.0f, 2.0f, 2.0f, 2, false };
-    Detail.EnumLabels = { "Distant", "Standard", "Hero" };
+    ProceduralParameterDescriptor Detail { "detail_tier", "Detail tier", "", "Individual", ProceduralParameterType::Enum, 0.0f, 3.0f, 2.0f, 2, false };
+    Detail.EnumLabels = { "Distant", "Standard", "Hero", "Cinematic" };
     Schema.push_back(std::move(Detail));
 
     const GrowthConfiguration Typical {};

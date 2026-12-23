@@ -10,6 +10,7 @@
 //------------------------------------------------------------------------------------------------------------------------
 
 #include "Engine/GeometrySpace/Procedural/Herbaceous/PlantSpecies.h"
+#include "Engine/GeometrySpace/Procedural/Herbaceous/SegmentSurface.h"
 
 #include <utility>
 #include <vector>
@@ -74,6 +75,9 @@ struct PolarProfile
     float                    Fold         = 0.0f;           // [-]   - Rise of both halves above the midrib
     GrowthInterval           Droop        { 0.0f, 0.0f };   // [-]   - Fall of tip and rear lobes
     float                    RimCurl      = 0.0f;           // [-]   - Upturned outer rim
+    float                    RimStart     = 0.86f;          // [0-1] - Where that rim begins
+    float                    RimUpright   = 0.0f;           // [0-1] - 1 = the rim stands as a vertical wall (Victoria)
+    float                    Quilting     = 0.0f;           // [-]   - Tissue bulging between radial and cross veins
     float                    Undulation   = 0.015f;         // [-]   - Margin waves
     float                    WaveCount    = 5.0f;           // [cnt] - Margin waves around the leaf
     uint32_t                 VeinCount    = 14u;            // [cnt] - Radiating veins
@@ -94,6 +98,30 @@ private:
     [[nodiscard]] float EvaluateReach(float Angle) const noexcept;
 
     PolarProfile Profile {};
+};
+
+//------------------------------------------------------------------------------------------------------------------------
+//                                                      BLADE LAMINA
+//------------------------------------------------------------------------------------------------------------------------
+
+// 📝 Any simple leaf with a midvein and lateral veins. It shares the vein-aligned tissue of the ferns, so margins, relief and teeth
+//    stay resolved at every tier
+struct BladeProfile
+{
+    float          Length    = 0.220f;          // [m]   - Blade length
+    SegmentProfile Tissue    {};                // [-]   - Outline, veins, margin and relief
+};
+
+class BladeLamina final : public ILaminaBlueprint
+{
+public:
+    explicit BladeLamina(BladeProfile Settings) : Profile(Settings) {}
+
+    void ConstructLamina(PlantSite& Site, const LaminaSite& Leaf, GrowthRandom Random) const override;
+    [[nodiscard]] float EstimateRadius() const noexcept override { return 0.5f * Profile.Length; }
+
+private:
+    BladeProfile Profile {};
 };
 
 } // namespace Frontier::GeometrySpace::Herbaceous

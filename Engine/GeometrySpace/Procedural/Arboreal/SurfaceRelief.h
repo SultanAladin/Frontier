@@ -224,4 +224,28 @@ private:
     CrownshaftProfile Profile {};
 };
 
+//------------------------------------------------------------------------------------------------------------------------
+//                                                        FIRE SCAR
+//------------------------------------------------------------------------------------------------------------------------
+
+// 📝 Old sequoias carry a burnt, pointed hollow on the side where litter piled up; living bark rolls in from both edges
+struct FireScarProfile
+{
+    float Height   = 4.2f;  // [m]   - Point of the hollow
+    float HalfTurn = 0.42f; // [rad] - Half opening at the soil
+    float Depth    = 0.30f; // [-]   - Depth relative to the wood radius
+    float RimSwell = 0.05f; // [-]   - Rolled edge relative to the wood radius
+    float Share    = 0.7f;  // [0-1] - Individuals that burned
+};
+
+class FireScar final : public ISurfaceRelief
+{
+public:
+    explicit FireScar(FireScarProfile Settings) : Profile(Settings) {}
+    void Accumulate(const ReliefQuery& Query, ReliefSample& Sample) const noexcept override;
+
+private:
+    FireScarProfile Profile {};
+};
+
 } // namespace Frontier::GeometrySpace::Arboreal

@@ -87,7 +87,7 @@ StandConfiguration InterpretParameters(const ProceduralParameterSet& Params)
 {
     StandConfiguration Configuration {};
     Configuration.Seed   = Params.GetSeed("seed", Configuration.Seed);
-    Configuration.Detail = static_cast<DetailTier>(std::min(Params.GetEnum("detail_tier", static_cast<uint32_t>(DetailTier::Hero)), 2u));
+    Configuration.Detail = static_cast<DetailTier>(std::min(Params.GetEnum("detail_tier", static_cast<uint32_t>(DetailTier::Hero)), 3u));
     for (const StandParameterEntry& Entry : QueryStandParameters())
     {
         Configuration.*Entry.Field = Params.GetFloat(Entry.Key, Configuration.*Entry.Field);
@@ -116,8 +116,8 @@ HerbaceousGenerator::HerbaceousGenerator(const PlantSpecies& SpeciesDefinition)
     , TypeToken("herbaceous." + SpeciesDefinition.Token)
 {
     Schema.push_back({ "seed", "Stand seed", "", "Individual", ProceduralParameterType::Seed, 1.0f, 999999.0f, 1.0f, 1, false });
-    ProceduralParameterDescriptor Detail { "detail_tier", "Detail tier", "", "Individual", ProceduralParameterType::Enum, 0.0f, 2.0f, 2.0f, 2, false };
-    Detail.EnumLabels = { "Distant", "Standard", "Hero" };
+    ProceduralParameterDescriptor Detail { "detail_tier", "Detail tier", "", "Individual", ProceduralParameterType::Enum, 0.0f, 3.0f, 2.0f, 2, false };
+    Detail.EnumLabels = { "Distant", "Standard", "Hero", "Cinematic" };
     Schema.push_back(std::move(Detail));
 
     const StandConfiguration Typical {};

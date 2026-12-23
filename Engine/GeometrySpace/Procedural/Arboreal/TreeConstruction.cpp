@@ -48,6 +48,13 @@ TreeGeometry ConstructTree(const TreeSpecies& Species, const GrowthConfiguration
     const GrowthRandom LeafStream = Random.Derive(4096u);
     for (std::size_t LeafIndex = 0u; LeafIndex < Plan.Leaves.size(); ++LeafIndex)
     {
+        if (LeafIndex == 128u && Plan.Leaves.size() > 2048u)
+        {
+            // 📝 The first leaves reveal the size of all others. One reservation spares a giant crown from being copied while it doubles
+            const double Expected = 1.06 * static_cast<double>(Plan.Leaves.size()) / 128.0;
+            Geometry.Foliage.Vertices.reserve(static_cast<std::size_t>(Expected * static_cast<double>(Geometry.Foliage.Vertices.size())));
+            Geometry.Foliage.Faces.reserve(static_cast<std::size_t>(Expected * static_cast<double>(Geometry.Foliage.Faces.size())));
+        }
         Species.Foliage.Blueprint->ConstructLeaf(Plan.Leaves[LeafIndex], Resolution.LeafResolution, LeafStream.Derive(LeafIndex), Geometry.Foliage);
     }
 

@@ -27,7 +27,7 @@ constexpr uint32_t VacantVertex    = 0xFFFFFFFFu; // [idx] - Ring vertex that wa
 constexpr float    CollarSpread    = 1.32f;       // [-]   - Opening size relative to the lateral radius
 constexpr float    CollarSwelling  = 0.26f;       // [-]   - Bark swelling around an opening relative to the lateral radius
 
-constexpr std::array<uint32_t, 24u> SectionLadder {{ 3u, 4u, 5u, 6u, 7u, 8u, 10u, 12u, 14u, 16u, 20u, 24u, 28u, 32u, 40u, 48u, 56u, 64u, 80u, 96u, 112u, 128u, 160u, 192u }};
+constexpr std::array<uint32_t, 32u> SectionLadder {{ 3u, 4u, 5u, 6u, 7u, 8u, 10u, 12u, 14u, 16u, 20u, 24u, 28u, 32u, 40u, 48u, 56u, 64u, 80u, 96u, 112u, 128u, 160u, 192u, 224u, 256u, 320u, 384u, 448u, 512u, 640u, 768u }};
 
 // Round a desired column count up to the next rung, which keeps the number of transition rows low.
 [[nodiscard]] uint32_t ResolveRung(float Desired, uint32_t Minimum) noexcept
@@ -47,6 +47,7 @@ SurfaceResolution ResolveSurfaceResolution(DetailTier Detail) noexcept
     {
         case DetailTier::Distant:  return { 0.36f, 2.60f, 3u, 0.060f, 0.35f, 0.34f };
         case DetailTier::Standard: return { 0.64f, 1.55f, 3u, 0.020f, 0.60f, 0.72f };
+        case DetailTier::Cinematic: return { 1.45f, 0.68f, 5u, 0.006f, 1.30f, 1.00f };
         default:                   return { 1.00f, 1.00f, 4u, 0.009f, 1.00f, 1.00f };
     }
 }
@@ -158,6 +159,7 @@ LimbSurfaceWelder::SectionPoint LimbSurfaceWelder::EvaluateSection(
     Point.Cavity      = Saturate(Relief.Cavity) * ReliefWeight;
     Point.Exfoliation = Relief.Exfoliation;
     Point.Sheath      = Relief.Sheath;
+    Point.Char        = Saturate(Relief.Char);
     return Point;
 }
 
@@ -189,6 +191,15 @@ float LimbSurfaceWelder::EstimateSections(float Radius) const noexcept
     return Resolution.SectionScale * (1.9f + 168.0f * std::pow(Radius, 0.75f));
 }
 
+float LimbSurfaceWelder::EvaluateRefinement(uint32_t LimbIndex, float ArcLength) const noexcept
+{
+    const WoodRefinementProfile& Refinement = Site.Species.Refinement;
+    if (Network.QueryLimb(LimbIndex).Category != LimbCategory::Bole) return 1.0f;
+    const Axis3D Position  = Network.EvaluateSample(LimbIndex, ArcLength).Position;
+    const float  Elevation = std::max(0.0f, Position.Z - Site.EvaluateGround(Position.X, Position.Y));
+    return Blend(Refinement.Basal, Refinement.Upper, EvaluateRamp(0.35f * Refinement.Elevation, 1.65f * Refinement.Elevation, Elevation));
+}
+
 Axis3D LimbSurfaceWelder::EvaluatePigment(uint32_t LimbIndex, const SectionPoint& Point, float Radius) const noexcept
 {
     const BarkPigmentProfile& Bark      = Site.Species.BarkPigment;
@@ -214,6 +225,7 @@ Axis3D LimbSurfaceWelder::EvaluatePigment(uint32_t LimbIndex, const SectionPoint
     Pigment = Blend(Pigment, Bark.LichenPigment, 0.70f * Lichen);
     Pigment = Blend(Pigment, Bark.SapwoodPigment * (1.0f + 0.22f * Grain + 0.10f * Mottle), Point.Exfoliation);
     Pigment = Blend(Pigment, Bark.SheathPigment * (1.0f + 0.10f * Mottle), Point.Sheath);
+    Pigment = Blend(Pigment, Bark.CharPigment * (1.0f + 0.6f * Grain), Point.Char);
 
     // 📝 The water line is uneven: stain climbs higher inside flutes than on exposed ridges
     const float Stain = EvaluateRamp(Bark.StainElevation * (1.15f + 0.8f * Mottle + 0.35f * Point.Cavity), 0.02f, Elevation);
@@ -297,8 +309,9 @@ void LimbSurfaceWelder::ScheduleRings(uint32_t LimbIndex, float StartArc)
     {
         RingArcs.push_back(ArcLength);
         const float Radius   = EvaluateMeanRadius(LimbIndex, ArcLength);
+        const float Refined  = EvaluateRefinement(LimbIndex, ArcLength);
         const float Edge     = τ * Radius / std::max(4.0f, EstimateSections(Radius));
-        float       Interval = (std::clamp(1.50f * Edge, 0.044f, 0.058f) + 0.018f * EvaluateRamp(0.008f, 0.003f, Radius)) * Resolution.SpacingScale;
+        float       Interval = (std::clamp(1.50f * Edge, 0.044f, 0.058f) + 0.018f * EvaluateRamp(0.008f, 0.003f, Radius)) * Resolution.SpacingScale / Refined;
         if (Entry.Termination == LimbTermination::Rounded) Interval = std::min(Interval, 0.42f * Radius * Resolution.SpacingScale);
         if (ArcLength + 1.45f * Interval >= Length) break;
         ArcLength += Interval;
@@ -377,7 +390,7 @@ void LimbSurfaceWelder::ScheduleSections(uint32_t LimbIndex, uint32_t InitialSec
 
     const auto Desire = [&](uint32_t RingIndex)
     {
-        return ResolveRung(EstimateSections(EvaluateMeanRadius(LimbIndex, RingArcs[RingIndex])), Resolution.MinimumSections);
+        return ResolveRung(EvaluateRefinement(LimbIndex, RingArcs[RingIndex]) * EstimateSections(EvaluateMeanRadius(LimbIndex, RingArcs[RingIndex])), Resolution.MinimumSections);
     };
     RingSections[0] = InitialSections > 0u ? InitialSections : Desire(0u);
     for (uint32_t RingIndex = 0u; RingIndex + 1u < RingCount; ++RingIndex)

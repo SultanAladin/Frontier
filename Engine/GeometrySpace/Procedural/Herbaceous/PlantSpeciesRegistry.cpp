@@ -9,7 +9,9 @@
 
 #include "Engine/GeometrySpace/Procedural/Herbaceous/PlantSpeciesRegistry.h"
 
+#include "Engine/GeometrySpace/Procedural/Herbaceous/FernLibrary.h"
 #include "Engine/GeometrySpace/Procedural/Herbaceous/SwampPlantLibrary.h"
+#include "Engine/GeometrySpace/Procedural/Herbaceous/WetlandLibrary.h"
 
 #include <utility>
 
@@ -26,6 +28,8 @@ PlantSpeciesRegistry& PlantSpeciesRegistry::Global()
     {
         PlantSpeciesRegistry Registry {};
         RegisterSwampPlantLibrary(Registry);
+        RegisterFernLibrary(Registry);
+        RegisterWetlandLibrary(Registry);
         return Registry;
     }();
     return Shared;

@@ -23,9 +23,10 @@ namespace Frontier::GeometrySpace::Arboreal
 
 enum class DetailTier : uint8_t
 {
-    Distant  = 0u, // [-] - Background trees: coarse sections, a third of the leaves drawn larger
-    Standard = 1u, // [-] - Mid-range trees
-    Hero     = 2u, // [-] - Close-range trees: full bark relief and individually shaped leaves
+    Distant   = 0u, // [-] - Background trees: coarse sections, a third of the leaves drawn larger
+    Standard  = 1u, // [-] - Mid-range trees
+    Hero      = 2u, // [-] - Close-range trees: full bark relief and individually shaped leaves
+    Cinematic = 3u, // [-] - Macro shots: hero anatomy with finer bark, resolved veins and margins
 };
 
 //------------------------------------------------------------------------------------------------------------------------

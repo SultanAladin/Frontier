@@ -69,6 +69,7 @@ struct VelvetProfile
     float  Radius      = 0.0125f; // [m]   - Brown cylinder
     float  MaleLength  = 0.12f;   // [m]   - Upper spike
     float  MaleRadius  = 0.0040f; // [m]   - Upper spike
+    float  BareGap     = 0.0f;    // [m]   - Additional naked stem between both spikes (narrowleaf cattail)
     float  Fuzz        = 0.05f;   // [-]   - Surface roughness relative to Radius
     float  FluffShare  = 0.14f;   // [0-1] - Spikes bursting into seed fluff
     Axis3D Pigment     {};        // [0-1] - Cylinder

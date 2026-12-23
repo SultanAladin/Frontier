@@ -8,6 +8,7 @@
 //------------------------------------------------------------------------------------------------------------------------
 
 #include "Engine/GeometrySpace/Procedural/Arboreal/ArborealGenerator.h"
+#include "Engine/GeometrySpace/Procedural/Arboreal/ConiferBlueprint.h"
 #include "Engine/GeometrySpace/Procedural/Arboreal/CrownGrowth.h"
 #include "Engine/GeometrySpace/Procedural/Arboreal/LeafBlueprint.h"
 #include "Engine/GeometrySpace/Procedural/Arboreal/SurfaceRelief.h"
@@ -17,6 +18,8 @@
 #include <cstdio>
 #include <cstring>
 #include <memory>
+#include <set>
+#include <string>
 
 using namespace Frontier::GeometrySpace;
 using namespace Frontier::GeometrySpace::Arboreal;
@@ -138,13 +141,92 @@ void ValidateSpecies(const TreeSpecies& Species)
         if (Seed == 1u)
         {
             FirstDigest = Digest;
-            Confirm(DigestGeometry(ConstructTree(Species, Configuration)) == Digest, "equal seeds reproduce the tree exactly", Species.Token.c_str());
         }
         else
         {
             Confirm(Digest != FirstDigest, "different seeds grow different trees", Species.Token.c_str());
         }
     }
+    Confirm(DigestGeometry(ConstructTree(Species, {})) == FirstDigest, "equal seeds reproduce the tree exactly", Species.Token.c_str());
+}
+
+// 📝 Requested trees exist once. The dead cypress snag shares its species with the living tree and says so in its name
+void ValidateRegister()
+{
+    const TreeSpeciesRegistry& Registry = TreeSpeciesRegistry::Global();
+    for (const char* Token : { "coast_redwood", "giant_sequoia", "dawn_redwood", "bald_cypress", "pond_cypress", "water_tupelo", "swamp_tupelo", "black_willow" }) Confirm(Registry.FindSpecies(Token) != nullptr, "requested species is registered", Token);
+    std::set<std::string> ScientificNames;
+    for (const std::unique_ptr<const TreeSpecies>& Species : Registry.QuerySpecies()) Confirm(ScientificNames.insert(Species->BotanicalName).second, "no scientific name appears twice", Species->Token.c_str());
+    Confirm(Registry.QuerySpecies().size() == 27u, "twenty-two earlier trees, two swamp trees and three redwoods are registered", "register");
+}
+
+// 📝 Redwoods are defined by their dimensions. Height, girth at 1.4 m and bark resolution at eye level are checked on several individuals
+void ValidateRedwoods()
+{
+    struct Expectation
+    {
+        const char* Token;
+        float       LowestHeight;  // [m]
+        float       HighestHeight; // [m]
+        float       LeastDiameter; // [m] - Bark to bark at 1.4 m
+    };
+    for (const Expectation& Entry : { Expectation { "coast_redwood", 52.0f, 82.0f, 2.8f }, Expectation { "giant_sequoia", 45.0f, 70.0f, 4.6f }, Expectation { "dawn_redwood", 20.0f, 32.0f, 0.9f } })
+    {
+        for (uint32_t Seed = 1u; Seed <= 4u; ++Seed)
+        {
+            GrowthConfiguration Configuration {};
+            Configuration.Seed   = Seed;
+            Configuration.Detail = DetailTier::Standard;
+            const TreeGeometry Geometry = ConstructTree(*TreeSpeciesRegistry::Global().FindSpecies(Entry.Token), Configuration);
+            float Reach = 0.0f;
+            float Count = 0.0f;
+            for (const SurfaceVertex& Vertex : Geometry.Wood.Vertices)
+            {
+                if (Vertex.LimbIndex != 0u || std::abs(Vertex.Position.Z - 1.4f) > 0.10f) continue;
+                Reach += std::hypot(Vertex.Position.X, Vertex.Position.Y);
+                Count += 1.0f;
+            }
+            const float Diameter = 2.0f * Reach / std::max(1.0f, Count);
+            std::printf("%-16s %2u | %5.1f m tall | %4.2f m across at 1.4 m\n", Entry.Token, Seed, static_cast<double>(Geometry.Statistics.Height), static_cast<double>(Diameter));
+            Confirm(Geometry.Statistics.Height > Entry.LowestHeight && Geometry.Statistics.Height < Entry.HighestHeight, "redwood height lies inside its natural range", Entry.Token);
+            Confirm(Diameter > Entry.LeastDiameter, "redwood girth matches old growth", Entry.Token);
+        }
+        const TreeGeometry Geometry = ConstructTree(*TreeSpeciesRegistry::Global().FindSpecies(Entry.Token), {});
+        double Accumulated = 0.0;
+        double Edges       = 0.0;
+        for (const SurfaceFace& Face : Geometry.Wood.Faces)
+        {
+            const SurfaceVertex& First  = Geometry.Wood.Vertices[Face.Corners[0]];
+            const SurfaceVertex& Second = Geometry.Wood.Vertices[Face.Corners[1]];
+            if (First.LimbIndex != 0u || First.Position.Z < 0.5f || First.Position.Z > 2.0f) continue;
+            Accumulated += static_cast<double>(EvaluateLength(Second.Position - First.Position));
+            Edges       += 1.0;
+        }
+        std::printf("%-16s bark edge at eye level %.1f mm\n", Entry.Token, 1000.0 * Accumulated / std::max(1.0, Edges));
+        Confirm(Accumulated / std::max(1.0, Edges) < 0.034, "bark at eye level is resolved below 34 mm", Entry.Token);
+    }
+}
+
+// 📝 One blueprint serves crowns and macro shots: natural needle density must appear only when it is asked for
+void ValidateConiferOrgans()
+{
+    LeafSite Site {};
+    Site.Pigment = { 0.1f, 0.2f, 0.05f };
+    const auto Measure = [&](const ILeafBlueprint& Blueprint, float Resolution)
+    {
+        PolygonSurface Organ {};
+        Blueprint.ConstructLeaf(Site, Resolution, GrowthRandom(3u), Organ);
+        Confirm(FiniteCondition(Organ), "conifer organs are finite with unit normals", "conifer");
+        return Organ.CountTriangles();
+    };
+    const NeedleSpray Feather(NeedleSprayProfile {});
+    const CordSpray   Cord(CordSprayProfile {});
+    Confirm(Measure(Feather, 2.5f) > 8u * Measure(Feather, 1.0f) && Measure(Feather, 0.6f) < Measure(Feather, 1.0f), "needle sprays refine from crown to macro range", "conifer");
+    Confirm(Measure(Cord, 2.5f) > 8u * Measure(Cord, 1.0f), "awl cords refine from crown to macro range", "conifer");
+
+    PolygonSurface Cluster {};
+    const ScaledCone Cone(ConeProfile { .ScaleCount = 20u, .ClusterCount = { 2.0f, 0.0f } });
+    Confirm(Cone.ConstructCluster(Site, 2.5f, GrowthRandom(9u), Cluster) == 2u && FiniteCondition(Cluster) && Cluster.CountTriangles() > 2000u, "cones are built scale by scale", "conifer");
 }
 
 void ValidateEngineIntegration()
@@ -227,7 +309,11 @@ void ValidateConfigurationExtremes()
 
 int main()
 {
+    (void)std::setvbuf(stdout, nullptr, _IOLBF, 4096u); // 📝 Long runs stay readable when their output is redirected
     for (const std::unique_ptr<const TreeSpecies>& Species : TreeSpeciesRegistry::Global().QuerySpecies()) ValidateSpecies(*Species);
+    ValidateRegister();
+    ValidateRedwoods();
+    ValidateConiferOrgans();
     ValidateEngineIntegration();
     ValidateExtension();
     ValidateManySeeds();

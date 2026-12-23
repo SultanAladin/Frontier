@@ -188,4 +188,28 @@ void Crownshaft::Accumulate(const ReliefQuery& Query, ReliefSample& Sample) cons
     Sample.Sheath       = Cover;
 }
 
+void FireScar::Accumulate(const ReliefQuery& Query, ReliefSample& Sample) const noexcept
+{
+    if (!BoleCondition(Query)) return;
+
+    const uint32_t Seed  = Query.Site.Character.AsymmetrySeed ^ 0xF12Eu;
+    const uint32_t Trait = HashLattice(3, 5, 7, Seed);
+    if (static_cast<float>(Trait & 1023u) / 1023.0f > Profile.Share) return;
+
+    const float Height = Profile.Height * Query.Site.Configuration.Stature * (0.7f + 0.6f * static_cast<float>((Trait >> 10u) & 1023u) / 1023.0f);
+    const float Climb  = std::max(0.0f, Query.Elevation) / Height;
+    if (Climb >= 1.15f) return;
+
+    // 📝 A ragged gothic arch: wide at the soil, closing to a point
+    const float Bearing = τ * static_cast<float>(Trait >> 20u) / 4095.0f;
+    const float Ragged  = 0.10f * EvaluateLatticeNoise({ Query.Elevation * 1.7f, 0.4f, 0.9f }, Seed);
+    const float Opening = Profile.HalfTurn * std::sqrt(std::max(0.0f, 1.0f - Climb * Climb)) + Ragged * (1.0f - std::min(1.0f, Climb));
+    const float Turn    = std::abs(WrapAngle(Query.Azimuth - Bearing));
+    const float Inside  = EvaluateRamp(Opening + 0.05f, Opening - 0.09f, Turn) * EvaluateRamp(1.02f, 0.86f, Climb);
+    const float Rim     = std::exp(-std::pow((Turn - Opening - 0.06f) / 0.07f, 2.0f)) * EvaluateRamp(1.15f, 0.8f, Climb);
+    Sample.Displacement = Blend(Sample.Displacement, 0.25f * Sample.Displacement, Inside) - Query.Radius * Profile.Depth * Inside * Blend(1.0f, 0.55f, Climb) + Query.Radius * Profile.RimSwell * Rim;
+    Sample.Cavity      += 0.8f * Inside;
+    Sample.Char         = std::max(Sample.Char, 0.94f * Inside + 0.25f * Rim);
+}
+
 } // namespace Frontier::GeometrySpace::Arboreal

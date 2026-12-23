@@ -49,7 +49,7 @@ GrowthConfiguration ConstrainConfiguration(GrowthConfiguration Configuration) no
         float& Scalar = Configuration.*Entry.Field;
         Scalar        = std::isfinite(Scalar) ? std::clamp(Scalar, Entry.Minimum, Entry.Maximum) : Typical.*Entry.Field;
     }
-    Configuration.Detail = std::min(Configuration.Detail, DetailTier::Hero);
+    Configuration.Detail = std::min(Configuration.Detail, DetailTier::Cinematic);
     return Configuration;
 }
 

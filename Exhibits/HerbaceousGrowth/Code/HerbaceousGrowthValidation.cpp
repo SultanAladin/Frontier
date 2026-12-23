@@ -7,12 +7,17 @@
 //                                                        INCLUDES
 //------------------------------------------------------------------------------------------------------------------------
 
+#include "Engine/GeometrySpace/Procedural/Herbaceous/FernBlueprint.h"
 #include "Engine/GeometrySpace/Procedural/Herbaceous/HerbaceousGenerator.h"
+#include "Engine/GeometrySpace/Procedural/Herbaceous/PlantSite.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <memory>
+#include <set>
+#include <string>
 
 using namespace Frontier::GeometrySpace;
 using namespace Frontier::GeometrySpace::Herbaceous;
@@ -152,6 +157,89 @@ void ValidateFilm()
     Confirm(Site.ClaimFilm({ 0.009f, 0.0f, 0.0f }, 0.004f), "neighbouring plants fit side by side", "film");
 }
 
+// 📝 The expansion may neither lose nor duplicate a species: every token and every scientific name appears once
+void ValidateRegister()
+{
+    const PlantSpeciesRegistry& Registry = PlantSpeciesRegistry::Global();
+    for (const char* Token : { "ostrich_fern", "bracken", "royal_fern", "western_sword_fern", "giant_sword_fern", "birds_nest_fern", "northern_maidenhair", "southern_maidenhair", "soft_tree_fern", "coin_spot_tree_fern", "wheki_tree_fern",
+                               "soft_rush", "common_spikerush", "softstem_bulrush", "papyrus", "whitetop_sedge", "fringed_sedge", "bottlebrush_sedge", "woolgrass", "tussock_sedge", "broadleaf_cattail", "narrowleaf_cattail", "american_burreed",
+                               "pickerelweed", "white_water_lily", "victoria_water_lily", "american_lotus", "sacred_lotus", "golden_club", "swamp_lantern", "yellow_pitcher_plant", "cardinal_flower" })
+    {
+        Confirm(Registry.FindSpecies(Token) != nullptr, "requested species is registered", Token);
+    }
+    std::set<std::string> ScientificNames;
+    for (const std::unique_ptr<const PlantSpecies>& Species : Registry.QuerySpecies()) Confirm(ScientificNames.insert(Species->BotanicalName).second, "no scientific name appears twice", Species->Token);
+    Confirm(Registry.QuerySpecies().size() == 54u, "twenty earlier plants, eighteen ferns and sixteen wetland species are registered", "register");
+}
+
+// 📝 Croziers are real fronds: the same blueprint, still coiled. A coiled frond must stay well inside the reach of its opened self
+void ValidateVernation()
+{
+    FrondProfile Profile {};
+    Profile.Orders  = { { .PairCount = 18u, .Length = 0.10f }, { .PairCount = 14u, .Length = 0.012f } };
+    Profile.Segment = { .Width = 0.9f, .Adnation = 1.0f };
+    const FrondLamina        Frond(Profile);
+    const PlantSpecies&      Species = *PlantSpeciesRegistry::Global().FindSpecies("ostrich_fern");
+    const StandConfiguration Configuration {};
+    const auto Measure = [&](float Age)
+    {
+        PlantSite  Site(Species, Configuration);
+        LaminaSite Leaf {};
+        Leaf.Basis.Heading  = { 0.0f, 0.0f, 1.0f };
+        Leaf.Basis.Facing   = { 1.0f, 0.0f, 0.0f };
+        Leaf.Basis.Sideways = Arboreal::EvaluateCross(Leaf.Basis.Heading, Leaf.Basis.Facing);
+        Leaf.Pigment        = { 0.1f, 0.2f, 0.05f };
+        Leaf.Age            = Age;
+        Frond.ConstructLamina(Site, Leaf, GrowthRandom(5u));
+        float Highest = 0.0f;
+        for (const Arboreal::SurfaceVertex& Entry : Site.Stems.Vertices) Highest = std::max(Highest, Arboreal::EvaluateLength(Entry.Position));
+        return Highest;
+    };
+    const float Coiled  = Measure(0.02f);
+    const float Halfway = Measure(0.06f);
+    const float Opened  = Measure(0.60f);
+    Confirm(Coiled < Halfway && Halfway < Opened && Coiled < 0.45f * Opened, "fronds unroll from crozier to full length", "vernation");
+}
+
+// 📝 Ferns rooted below water lengthen their stalks; the green blade has to clear the surface whatever the depth
+void ValidateSubmersion()
+{
+    for (const char* Token : { "virginia_chain_fern", "marsh_fern", "toothed_swamp_fern" })
+    {
+        for (const float Elevation : { 0.10f, 0.45f })
+        {
+            StandConfiguration Configuration {};
+            Configuration.WaterElevation = Elevation;
+            const StandGeometry Geometry = ConstructStand(*PlantSpeciesRegistry::Global().FindSpecies(Token), Configuration);
+            std::size_t Tissue = 0u;
+            std::size_t Afloat = 0u;
+            for (const Arboreal::SurfaceVertex& Entry : Geometry.Foliage.Vertices)
+            {
+                if (Geometry.Organs[Entry.LimbIndex].Category != OrganCategory::Lamina) continue;
+                ++Tissue;
+                if (Entry.Position.Z > Elevation) ++Afloat;
+            }
+            Confirm(Afloat * 100u > Tissue * 97u, "emergent fern blades clear the water", Token);
+        }
+    }
+}
+
+// 📝 The macro tier refines surfaces without changing organs, so it must hold at least the triangles of the hero tier
+void ValidateCinematicTier()
+{
+    for (const std::unique_ptr<const PlantSpecies>& Species : PlantSpeciesRegistry::Global().QuerySpecies())
+    {
+        StandConfiguration Configuration {};
+        Configuration.LeafCount  = 0.3f;
+        Configuration.ShootCount = 0.2f;
+        const StandGeometry Heroic    = ConstructStand(*Species, Configuration);
+        Configuration.Detail          = DetailTier::Cinematic;
+        const StandGeometry Cinematic = ConstructStand(*Species, Configuration);
+        Confirm(SoundCondition(Cinematic), "the cinematic tier stays valid", Species->Token);
+        Confirm(Cinematic.Statistics.FoliageTriangles >= Heroic.Statistics.FoliageTriangles && Cinematic.Statistics.LaminaCount == Heroic.Statistics.LaminaCount, "the cinematic tier refines the same organs", Species->Token);
+    }
+}
+
 void ValidateEngineIntegration()
 {
     const ProceduralGeometryRegistry& Registry = ProceduralGeometryRegistry::Global();
@@ -189,9 +277,14 @@ void ValidateExtension()
 
 int main()
 {
+    (void)std::setvbuf(stdout, nullptr, _IOLBF, 4096u); // 📝 Long runs stay readable when their output is redirected
     for (const std::unique_ptr<const PlantSpecies>& Species : PlantSpeciesRegistry::Global().QuerySpecies()) ValidateSpecies(*Species);
     ValidateWater();
     ValidateFilm();
+    ValidateRegister();
+    ValidateVernation();
+    ValidateSubmersion();
+    ValidateCinematicTier();
     ValidateEngineIntegration();
     ValidateExtension();
     std::printf("%s: %u failed expectations\n", FailureCount == 0u ? "PASSED" : "FAILED", FailureCount);

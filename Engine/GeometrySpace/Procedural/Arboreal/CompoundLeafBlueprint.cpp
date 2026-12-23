@@ -24,7 +24,7 @@ void FanFrond::ConstructLeaf(const LeafSite& Site, float Resolution, GrowthRando
 {
     const uint32_t FirstVertex  = static_cast<uint32_t>(Target.Vertices.size());
     const uint32_t FirstFace    = static_cast<uint32_t>(Target.Faces.size());
-    const uint32_t SegmentCount = std::max(14u, static_cast<uint32_t>(static_cast<float>(Profile.SegmentCount) * Resolution + 0.5f));
+    const uint32_t SegmentCount = std::max(14u, static_cast<uint32_t>(static_cast<float>(Profile.SegmentCount) * std::min(1.0f, Resolution) + 0.5f));
     const uint32_t RowCount     = Resolution > 0.7f ? 7u : 4u;
     const float    Droop        = Profile.TipDroop * Random.NextBetween(0.7f, 1.3f) * RadiansPerDegree;
 
@@ -93,7 +93,7 @@ void FeatherFrond::ConstructLeaf(const LeafSite& Site, float Resolution, GrowthR
 {
     const uint32_t FirstVertex = static_cast<uint32_t>(Target.Vertices.size());
     const uint32_t FirstFace   = static_cast<uint32_t>(Target.Faces.size());
-    const uint32_t PairCount   = std::max(12u, static_cast<uint32_t>(static_cast<float>(Profile.LeafletPairs) * Resolution + 0.5f));
+    const uint32_t PairCount   = std::max(12u, static_cast<uint32_t>(static_cast<float>(Profile.LeafletPairs) * std::min(1.0f, Resolution) + 0.5f));
     const uint32_t RowCount    = Resolution > 0.7f ? 6u : 3u;
     const uint32_t RachisSteps = Resolution > 0.7f ? 30u : 14u;
     const float    Widening    = std::sqrt(static_cast<float>(Profile.LeafletPairs) / static_cast<float>(PairCount));
@@ -128,7 +128,7 @@ void FeatherFrond::ConstructLeaf(const LeafSite& Site, float Resolution, GrowthR
         const float     Outline  = Fraction < Profile.WidestPosition
             ? Blend(Profile.FootShare, 1.0f, EvaluateRamp(0.0f, Profile.WidestPosition, Fraction))
             : Blend(1.0f, Profile.TipShare, std::pow((Fraction - Profile.WidestPosition) / (1.0f - Profile.WidestPosition), 1.6f));
-        const bool      Spine    = PairIndex < static_cast<uint32_t>(static_cast<float>(Profile.SpinePairs) * Resolution);
+        const bool      Spine    = PairIndex < static_cast<uint32_t>(static_cast<float>(Profile.SpinePairs) * std::min(1.0f, Resolution));
         for (const float Side : { 1.0f, -1.0f })
         {
             const float     Row      = Saturate(FootShare + (1.0f - FootShare) * (Fraction + 0.25f * Random.NextSigned() / static_cast<float>(PairCount))) * static_cast<float>(StalkSteps);
@@ -225,7 +225,7 @@ void ScaleSpray::ConstructLeaf(const LeafSite& Site, float Resolution, GrowthRan
 {
     const uint32_t FirstVertex = static_cast<uint32_t>(Target.Vertices.size());
     const uint32_t FirstFace   = static_cast<uint32_t>(Target.Faces.size());
-    const uint32_t SideCount   = std::max(5u, static_cast<uint32_t>(static_cast<float>(Profile.SideCount) * Resolution + 0.5f));
+    const uint32_t SideCount   = std::max(5u, static_cast<uint32_t>(static_cast<float>(Profile.SideCount) * std::min(1.0f, Resolution) + 0.5f));
     const float    Thickening  = std::sqrt(static_cast<float>(Profile.SideCount) / static_cast<float>(SideCount));
     const float    Curl        = Random.SampleInterval(Profile.CurlAngle) * RadiansPerDegree;
     const float    HalfWidth   = 0.5f * Profile.AxisWidth * Thickening * std::sqrt(Site.Scale);

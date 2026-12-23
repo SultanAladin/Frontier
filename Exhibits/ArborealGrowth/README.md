@@ -5,8 +5,8 @@ Nothing uses a texture. Colour is a scene-linear pigment stored per vertex.
 
 | Module       | Path                                           | Species | Generator ids           |
 |--------------|------------------------------------------------|---------|-------------------------|
-| `Arboreal`   | `Engine/GeometrySpace/Procedural/Arboreal/`    | 22      | `arboreal.<token>`      |
-| `Herbaceous` | `Engine/GeometrySpace/Procedural/Herbaceous/`  | 31      | `herbaceous.<token>`    |
+| `Arboreal`   | `Engine/GeometrySpace/Procedural/Arboreal/`    | 27      | `arboreal.<token>`      |
+| `Herbaceous` | `Engine/GeometrySpace/Procedural/Herbaceous/`  | 54      | `herbaceous.<token>`    |
 
 Base: `SultanAladin/Frontier`, branch `arena/3b48aa68-frontier`, commit `b53161a`.
 That branch already contains the first tree version, so the diff holds only what changed since then.
@@ -27,15 +27,18 @@ That branch already contains the first tree version, so the diff holds only what
 
 | Group                       | Species                                                                                                                    |
 |-----------------------------|----------------------------------------------------------------------------------------------------------------------------|
-| Conifers                    | Bald cypress, Atlantic white cedar, cypress snag                                                                           |
-| Broadleaf trees             | Water tupelo, swamp live oak, black willow, swamp red maple, river birch, water hickory, pond apple                        |
+| Conifers                    | Bald cypress, pond cypress, Atlantic white cedar, cypress snag                                                             |
+| Redwoods                    | Coast redwood, giant sequoia, dawn redwood                                                                                 |
+| Broadleaf trees             | Water tupelo, swamp tupelo, swamp live oak, black willow, swamp red maple, river birch, water hickory, pond apple                        |
 | Mangroves and figs          | Red mangrove, black mangrove, strangler fig                                                                                |
 | Palms                       | Sabal palmetto, dwarf palmetto, paurotis, royal, açaí, moriche, nipa, mangrove date, coconut                               |
-| Floating leaves             | White water lily, spatterdock, American lotus, water hyacinth                                                              |
+| Floating leaves             | White water lily, giant water lily, spatterdock, American lotus, sacred lotus, water hyacinth                               |
 | Duckweeds, floating ferns   | Common, giant and star duckweed, watermeal, mosquito fern, water spangles, mixed carpet                                    |
-| Reeds and sedges            | Common reed, broadleaf cattail, sawgrass, tussock sedge, water horsetail                                                   |
-| Marsh herbs                 | Pickerelweed, broadleaf arrowhead, lizard's tail, blue flag iris                                                           |
-| Ferns                       | Cinnamon, royal, giant leather, ostrich, southern lady, giant sword, sensitive, marsh, Virginia chain, toothed swamp, wheki tree fern |
+| Reeds and sedges            | Common reed, broadleaf and narrowleaf cattail, American burr-reed, sawgrass, tussock sedge, water horsetail                  |
+| Sedges and rushes           | Papyrus, woolgrass, fringed, bristly and whitetop sedge, softstem bulrush, common spikerush, soft rush                      |
+| Marsh herbs                 | Pickerelweed, broadleaf arrowhead, lizard's tail, blue flag iris, golden club, swamp lantern, yellow pitcher plant, cardinal flower |
+| Ferns                       | Ostrich, cinnamon, royal, giant leather, southern lady, giant sword, western sword, sensitive, marsh, Virginia chain, toothed swamp, bracken, northern and southern maidenhair, bird's-nest |
+| Tree ferns                  | Soft, coin-spot, wheki                                                                                                      |
 
 Fruit per palm: black berries (sabal, dwarf palmetto), orange to black berries (paurotis), red-purple drupes below the
 crownshaft (royal), purple-black tassels (açaí), scaly chestnut fruit (moriche), packed nut heads (nipa), small dates
@@ -53,11 +56,11 @@ Herbaceous  PlantSpecies → PlaceShoots   → IShootRule[] per shoot           
 |--------------------|------------|--------------------------------------------------|-----------------------------------------------------------------------------------------------|
 | `IGrowthRule`      | Arboreal   | Limbs: stems, crowns, roots                      | `BoleGrowth`, `PalmStemGrowth`, `CrownGrowth`, five root rules                                 |
 | `ISurfaceRelief`   | Arboreal   | Displacement of wood                             | Buttress, swelling, furrows, frond scars, crownshaft and others                               |
-| `ILeafBlueprint`   | Arboreal   | One tree leaf                                    | `SimpleLamina`, `PalmateLamina`, `PinnateLeaf`, `FanFrond`, `FeatherFrond`, two conifer sprays |
-| `IFruitBlueprint`  | Arboreal   | One fruit cluster                                | `Infructescence`, `FruitHead`                                                                 |
-| `IShootRule`       | Herbaceous | One growth habit                                 | Rosette, culm, scape, floating mat, tussock, caudex                                           |
-| `ILaminaBlueprint` | Herbaceous | One leaf, frond, fiddlehead or floating plant    | `RibbonLamina`, `PolarLamina`, `FrondLamina`, `CrozierLamina`, three floatlets                 |
-| `IBloomBlueprint`  | Herbaceous | One flower or seed head                          | `WhorledBloom`, `VelvetSpike`, `FloretSpike`, `PanicleBloom`                                   |
+| `ILeafBlueprint`   | Arboreal   | One tree leaf                                    | `SimpleLamina`, `PalmateLamina`, `PinnateLeaf`, `FanFrond`, `FeatherFrond`, `NeedleSpray`, `CordSpray` and two earlier conifer sprays |
+| `IFruitBlueprint`  | Arboreal   | One fruit cluster                                | `Infructescence`, `FruitHead`, `ScaledCone`                                                                 |
+| `IShootRule`       | Herbaceous | One growth habit                                 | Rosette, culm, scape, floating mat, tussock, fern crown, rush tuft                                           |
+| `ILaminaBlueprint` | Herbaceous | One leaf, frond, fiddlehead or floating plant    | `RibbonLamina`, `PolarLamina`, `BladeLamina`, `FrondLamina`, `PedateLamina`, `StrapLamina`, `PitcherLamina`, three floatlets                 |
+| `IBloomBlueprint`  | Herbaceous | One flower or seed head                          | `WhorledBloom`, `VelvetSpike`, `FloretSpike`, `PanicleBloom`, `UmbelBloom`, `SedgeSpikes`, `BurrSpike`, `SpadixBloom`, `LippedSpike`                                   |
 
 `Herbaceous` reuses the random streams, vector algebra, surface type and light field of `Arboreal`, so it cannot be built
 without it. Neither pipeline names a species or a rule, so new ones need no pipeline change.
@@ -95,7 +98,7 @@ using namespace Frontier::GeometrySpace;
 
 ProceduralGeometryAsset Asset("arboreal.coconut_palm");
 Asset.AccessParameters().SetSeed("seed", 42u);
-Asset.AccessParameters().SetEnum("detail_tier", 1u);      // 0 distant, 1 standard, 2 hero
+Asset.AccessParameters().SetEnum("detail_tier", 1u);      // 0 distant, 1 standard, 2 hero, 3 cinematic
 Asset.AccessParameters().SetFloat("fruiting", 1.5f);
 if (Asset.EnsureUpToDate()) Upload(Asset.QueryOutput().Network);
 ```
