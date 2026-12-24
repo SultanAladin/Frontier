@@ -15,3 +15,4 @@ Review launcher and asset references before relocating anything.
   - `01_BisonStampede/` (`develop-bison-stampede-level (1).zip`, `c4f551e`) — **authoritative vehicle physics prototype** & Bison Stampede playable level (see its `README.md`).
   - `02_LeviathanMechanics/` (`upgrade-procedural-leviathan-mechanics.zip`, `e5286fd`) — procedural Leviathan Run prototype (see its `README.md`).
   - `03_LeviathanDemo1/` (`upgrade-procedural-leviathan-mechanics (1).zip`, `1d0819d`) — **best Leviathan specimens** (8 species); notes neck fix, texture removal, and Bloom Stalker cinematic giant-flower ambush concept (see its `README.md`).
+  - `04_LeviathanV2/` (`upgrade-procedural-leviathan-system (1).zip`, `8821c78`) — **best centipede movement & more natural snake behaviour** (6 species); notes centipede no-flying fix and longer/more realistic forest snakes (see its `README.md`).
