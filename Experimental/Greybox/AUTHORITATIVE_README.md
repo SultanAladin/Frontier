@@ -28,9 +28,16 @@
 - **NO BLOOM in renders.** Do **not** add a bloom post-processing pass, emissive glow wash, or bloom shaders anywhere in the demo.
 - Keep lighting, materials, and atmosphere clean, grounded, and readable without bloom.
 
-## 4. UI & Editor Layout (Authoritative)
+## 4. UI & Editor Layout (Authoritative — Project Zero Editor)
 
-- **Dark theme UI.**
+- **Use [`ProjectZeroEditor/`](ProjectZeroEditor/README.md)** (copied into `Experimental/Greybox/ProjectZeroEditor/` from `eosclient0001-rgb/Frontier@5da60bb2fd79bb3fb9b8008ebf03b8704f40a7b1`) as the **authoritative UI shell, layout, and styling reference**.
+  - Visual reference render: [`ProjectZeroEditor/Images/ProjectZeroEditorOverview.png`](ProjectZeroEditor/Images/ProjectZeroEditorOverview.png).
+- **Theme: black / dark minimal charcoal** (verbatim tokens from `ProjectZeroEditor/Editor.css`):
+  - Shell / canvas background: **`#090909`**
+  - Card surfaces: **`#161616`–`#181818`**, `16px` radius, hairline border **`1px solid #ffffff0d`**
+  - Inputs / numeric pills: **`#000000`**
+  - Buttons / slider tracks: **`#222222`** (hover `#2e2e2e`, active `#383838`), slider filled `#454545`, unfilled `#242424`, thumb `#e0e0e0`
+  - Text: **`#f0f0f0`**, muted **`#8a8f98` / `#919191`**, font **`DM Sans`** (`13px`, weight `300`)
 - **Do NOT clutter the UI.** Keep the viewport clean, minimal, and focused on testing the scene and mechanics.
 - **Three-region layout**:
   - **Left panel — Outliner** (scene/demo hierarchy):

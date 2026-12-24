@@ -18,3 +18,4 @@ Review launcher and asset references before relocating anything.
   - `04_LeviathanCentipedeSnakes/` (`upgrade-procedural-leviathan-system (1).zip`, `8821c78`) — **best centipede movement** (no flying) & more natural **forest snakes** (longer/more realistic).
   - `05_LeviathanBodiesMechanisms/` (`upgrade-procedural-leviathan-mechanics (2).zip`, `4503cba`) — **best centipede body & overall bodies** (`tricone`, `centipede`, `lotus` reusable across seeds) + sophisticated mechanisms.
   - `06_BisonStampedeV2/` (`redesign-bison-stampede-level.zip`, `d38bcb7`) — **better bison animations & stampede audio** (`01_BisonStampede/` remains authoritative for vehicle physics).
+  - `ProjectZeroEditor/` (`eosclient0001-rgb/Frontier@5da60bb2`) — **authoritative black / dark minimal charcoal UI** (Outliner + Viewport + Inspector, with `Images/ProjectZeroEditorOverview.png`).
