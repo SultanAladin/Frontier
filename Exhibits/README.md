@@ -20,6 +20,7 @@ See `Documentation/Rules/Evidence.md` at repository root.
 - `HerbaceousGrowth/`: `Herbaceous` plant generator validation (77 species incl. 18 ferns and 23 tropical plants).
 - `VegetationPortraits/`: CPU rasterizer that writes a lit `.png` of every plant, redwood and cypress into `Exhibits/Images/Vegetation/`.
 - `ShantyBuildings/`: `Shanty` / `Structural` generator validation (`317/320`; `Extended shack` `p5` rafter overload `37/40`, max `util 1.18`) & preview export.
+- `DrylandFlora/`: Unified **202-species** dryland plants & bananas validation (`DrylandFloraValidation.cpp`), C web exchange (`DrylandFloraWebExchange.cpp`), and WASI build script (`Web/BuildFloraModule.sh`).
 - `ShipwrightYard/`: Consolidated C++ ship port validation, `ReferenceParityTool`, `ShipwrightPortrait`, and proof renders (`Images/01..10.png`; `21` vessels, `14` wrecks, `FibrousSplintering`, `StructuralSpace`, `RiggingDynamics`).
 - `MotionLab/`: Three.js creature/robot viewer, Desert rock formations (`Desert/`), tests, and tools (imported from `egoistm1inbox/Frontier@068a70b`).
 - `Networking/`: Platform-refusal evidence and networking captures (moved from `VisualProof/Networking/` in `542d8e5`).

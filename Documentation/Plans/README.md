@@ -8,6 +8,7 @@
 
 | Plan Document | Domain |
 | :--- | :--- |
+| [DrylandFloraReport.md](DrylandFloraReport.md) | **🟢 Completion Report (`2026-12-24`)**: Unified catalogue of **202** dryland plants & bananas (`DrylandFlora/`, merging `Contiguous/` + `Grafted/` from three archives into one closed root-to-flower skin per species); `VantageSelection`, repairs, validation, and limits. |
 | [TropicalPlantReport.md](TropicalPlantReport.md) | **🟢 Completion Report (`2026-12-23`)**: 23 tropical plants added to `Herbaceous/` — bananas, aroids, heliconias, gingers, prayer plants, bat flower and titan arum — with pseudostems, torn and windowed blades, bract inflorescences, fruits and root systems; validation and limits. |
 | [VegetationExpansionReport.md](VegetationExpansionReport.md) | **🟢 Completion Report (`2026-12-23`)**: Fern generator replaced (18 ferns), three redwoods, pond cypress, swamp tupelo and sixteen wetland plants added to `Arboreal/` and `Herbaceous/`; `Cinematic` detail tier, validation and limits. |
 | [EosIdentityPhotonIntegrationPlan.md](EosIdentityPhotonIntegrationPlan.md) | **🚧 Active Implementation (`2026-12-06`)**: Cloned `unassignedinbox/Frontier@arena/a2523367-frontier` (`2,926` files) and implemented EOS Login Configuration (`Frontier.local.ini` / `Charge.local.ini` parser, `.NetworkSpace` non-secret IDs, `PersistentWithPortalFallback`, `EOS_Platform_Options::CacheDirectory`, redacted refusal diagnostics, `302 / 302` CTest assertions); awaiting Google Drive connection to stage `EOSSDK 1.19.2` & `Photon Realtime Core 6.0.0-preview-347`. |

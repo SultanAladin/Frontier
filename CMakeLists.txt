@@ -1347,6 +1347,47 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Procedural/Nautical/VesselSpecification.cpp
     Engine/GeometrySpace/Procedural/Nautical/WreckConstruction.cpp
     Engine/GeometrySpace/Procedural/Nautical/WreckRegistry.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/AgavoidLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/AloeLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/CaudexLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/ColumnarCactusLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/ContiguousRegister.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/ContiguousSurface.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/DesertShrubLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/DesertTreeLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/FanPalmLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/FoliageGrowth.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/GlobularCactusLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/GrassLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/LeafSucculentLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/OpuntioidLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/OrganFormulation.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/OrganGrowth.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/PlantainGrowth.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/PlantainLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/StemSucculentLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/SucculentGrowth.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Contiguous/WildflowerLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/FloraCatalogue.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/FloraGenerator.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Grafted/BlossomForms.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Grafted/CactusLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Grafted/DesertFlowerLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Grafted/FrondCrownGrowth.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Grafted/GraftedRegister.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Grafted/GraftedSurface.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Grafted/GrassLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Grafted/IslandLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Grafted/OasisLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Grafted/OrganGrowth.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Grafted/PseudostemGrowth.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Grafted/RosetteLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Grafted/ShrubLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Grafted/SucculentGrowth.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Grafted/SucculentLibrary.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/Grafted/WoodyGrowth.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/SpecimenConstruction.cpp
+    Engine/GeometrySpace/Procedural/DrylandFlora/VantageSelection.cpp
     Engine/SimulationSpace/Deformable/RiggingDynamics.cpp
     Engine/SimulationSpace/Fluid/OceanSpectrum.cpp
     Engine/SimulationSpace/StructuralSpace/BakedEventPlayback.cpp
@@ -2262,8 +2303,9 @@ if(FRONTIER_VEGETATION_VALIDATION AND NOT ANDROID)
     frontier_register_vegetation_suite(HerbaceousGrowthValidation   Exhibits/HerbaceousGrowth/Code/HerbaceousGrowthValidation.cpp)
     frontier_register_vegetation_suite(VegetationPortraitValidation Exhibits/VegetationPortraits/Code/VegetationPortraitValidation.cpp Exhibits/VegetationPortraits/Code/PortraitRasterizer.cpp)
     frontier_register_vegetation_suite(VegetationPortrait           Exhibits/VegetationPortraits/Code/VegetationPortraitLaunch.cpp Exhibits/VegetationPortraits/Code/PortraitRasterizer.cpp)
+    frontier_register_vegetation_suite(DrylandFloraValidation       Exhibits/DrylandFlora/Code/DrylandFloraValidation.cpp)
 
-    foreach(SUITE_NAME ArborealGrowthValidation HerbaceousGrowthValidation VegetationPortraitValidation)
+    foreach(SUITE_NAME ArborealGrowthValidation HerbaceousGrowthValidation VegetationPortraitValidation DrylandFloraValidation)
         add_test(NAME ${SUITE_NAME} COMMAND ${SUITE_NAME})
     endforeach()
 endif()
