@@ -11,9 +11,10 @@ Review launcher and asset references before relocating anything.
 - `Research/LoadingPerfBench/`: C++20 loading performance micro-benchmarks & JSON outputs backing `Docs/LobbyLoadingWorldSwitchingPerfReport.md`.
 - `Research/ModularWorldEnvMicroTest/`: modular world environment micro-test notes.
 - Existing staged prototypes: `Breakpoint/`, `CaveForge/`, `Levels/` (legacy `AshfallII/`, `Planes/`, `Remastered20/`), `PixelReserve/`, `Plants/`, `SurfelGiStudio/`, `Vehicles/`.
-- **`Showcase/`** — standalone higher-quality prototypes added 2026-12-24 (kept separate from `Levels/`):
+- **`Greybox/`** — standalone higher-quality greybox / level-design prototypes added 2026-12-24 (kept separate from `Levels/`):
   - `01_BisonStampede/` (`develop-bison-stampede-level (1).zip`, `c4f551e`) — **authoritative vehicle physics prototype** & Bison Stampede playable level.
   - `02_LeviathanRun/` (`upgrade-procedural-leviathan-mechanics.zip`, `e5286fd`) — Leviathan Run prototype (6 species).
   - `03_LeviathanSpecimens/` (`upgrade-procedural-leviathan-mechanics (1).zip`, `1d0819d`) — **best Leviathan specimens** (8 species); neck fix, texture removal, Bloom Stalker giant-flower ambush concept.
   - `04_LeviathanCentipedeSnakes/` (`upgrade-procedural-leviathan-system (1).zip`, `8821c78`) — **best centipede movement** (no flying) & more natural **forest snakes** (longer/more realistic).
   - `05_LeviathanBodiesMechanisms/` (`upgrade-procedural-leviathan-mechanics (2).zip`, `4503cba`) — **best centipede body & overall bodies** (`tricone`, `centipede`, `lotus` reusable across seeds) + sophisticated mechanisms.
+  - `06_BisonStampedeV2/` (`redesign-bison-stampede-level.zip`, `d38bcb7`) — **better bison animations & stampede audio** (`01_BisonStampede/` remains authoritative for vehicle physics).

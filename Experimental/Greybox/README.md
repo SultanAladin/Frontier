@@ -1,6 +1,6 @@
-# Showcase Prototypes
+# Greybox Prototypes
 
-Higher-quality standalone level prototypes kept separate from the older `Experimental/Levels/` archive (`AshfallII/`, `Planes/`, `Remastered20/`). Each prototype lives in its own numbered folder with its own `README.md`.
+Higher-quality standalone greybox / level-design prototypes kept separate from the older `Experimental/Levels/` archive (`AshfallII/`, `Planes/`, `Remastered20/`). Each prototype lives in its own numbered folder with its own `README.md`.
 
 | # | Folder | Source Archive | Key Role & Notes |
 | :---: | :--- | :--- | :--- |
@@ -9,3 +9,4 @@ Higher-quality standalone level prototypes kept separate from the older `Experim
 | 03 | [`03_LeviathanSpecimens/`](03_LeviathanSpecimens/README.md) | `upgrade-procedural-leviathan-mechanics (1).zip` (`1d0819d`) | **Best creature specimens** (8 species); notes neck fix, removing current textures, and **Bloom Stalker** cinematic giant-flower ambush disguise. |
 | 04 | [`04_LeviathanCentipedeSnakes/`](04_LeviathanCentipedeSnakes/README.md) | `upgrade-procedural-leviathan-system (1).zip` (`8821c78`) | **Best centipede movement** (fix flying; jumping allowed) and **more natural forest snake behaviour** (needs longer/more realistic snakes). |
 | 05 | [`05_LeviathanBodiesMechanisms/`](05_LeviathanBodiesMechanisms/README.md) | `upgrade-procedural-leviathan-mechanics (2).zip` (`4503cba`) | **Best centipede body & overall bodies** (7 species incl. `tricone`, `centipede`, `lotus` reusable across seeds) + sophisticated mechanisms (`encircle`, `vacuum`, etc.). |
+| 06 | [`06_BisonStampedeV2/`](06_BisonStampedeV2/README.md) | `redesign-bison-stampede-level.zip` (`d38bcb7`) | **Better bison animations & stampede audio** (`src/bison/`, `src/game/audio.ts`); `01_BisonStampede/` stays authoritative for vehicle physics. |
