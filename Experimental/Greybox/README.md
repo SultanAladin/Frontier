@@ -1,5 +1,7 @@
 # Greybox Prototypes
 
+> **Start here:** Read **[`AUTHORITATIVE_README.md`](AUTHORITATIVE_README.md)** for the authoritative unified-demo specification (no bloom, dark-theme uncluttered UI with Left Outliner + Right Inspector, per-entity properties, level switching, and mandatory fixes).
+
 Higher-quality standalone greybox / level-design prototypes kept separate from the older `Experimental/Levels/` archive (`AshfallII/`, `Planes/`, `Remastered20/`). Each prototype lives in its own numbered folder with its own `README.md`.
 
 | # | Folder | Source Archive | Key Role & Notes |
