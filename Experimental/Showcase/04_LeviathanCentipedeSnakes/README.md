@@ -4,7 +4,7 @@
 >
 > - **Source archive**: `upgrade-procedural-leviathan-system (1).zip` (commit `8821c78`, `arena/3b48aa68-frontier`)
 > - **Status**: Standalone experimental level prototype (Vite / React / TypeScript / Three.js, 31 files).
-> - **Upload order**: 2nd Leviathan demo uploaded after `03_LeviathanDemo1/`.
+> - **Upload order**: 2nd Leviathan demo uploaded after `03_LeviathanSpecimens/`.
 
 ## Design Notes & Required Changes
 

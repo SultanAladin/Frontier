@@ -1,0 +1,11 @@
+# Showcase Prototypes
+
+Higher-quality standalone level prototypes kept separate from the older `Experimental/Levels/` archive (`AshfallII/`, `Planes/`, `Remastered20/`). Each prototype lives in its own numbered folder with its own `README.md`.
+
+| # | Folder | Source Archive | Key Role & Notes |
+| :---: | :--- | :--- | :--- |
+| 01 | [`01_BisonStampede/`](01_BisonStampede/README.md) | `develop-bison-stampede-level (1).zip` (`c4f551e`) | **Authoritative vehicle physics prototype** for prototyping + playable Bison Stampede redesign & requirements. |
+| 02 | [`02_LeviathanRun/`](02_LeviathanRun/README.md) | `upgrade-procedural-leviathan-mechanics.zip` (`e5286fd`) | Leviathan Run: 6 species, utility AI + occupancy maps + Thompson-sampling bandit, non-intersecting spine clearance. |
+| 03 | [`03_LeviathanSpecimens/`](03_LeviathanSpecimens/README.md) | `upgrade-procedural-leviathan-mechanics (1).zip` (`1d0819d`) | **Best creature specimens** (8 species); notes neck fix, removing current textures, and **Bloom Stalker** cinematic giant-flower ambush disguise. |
+| 04 | [`04_LeviathanCentipedeSnakes/`](04_LeviathanCentipedeSnakes/README.md) | `upgrade-procedural-leviathan-system (1).zip` (`8821c78`) | **Best centipede movement** (fix flying; jumping allowed) and **more natural forest snake behaviour** (needs longer/more realistic snakes). |
+| 05 | [`05_LeviathanBodiesMechanisms/`](05_LeviathanBodiesMechanisms/README.md) | `upgrade-procedural-leviathan-mechanics (2).zip` (`4503cba`) | **Best centipede body & overall bodies** (7 species incl. `tricone`, `centipede`, `lotus` reusable across seeds) + sophisticated mechanisms (`encircle`, `vacuum`, etc.). |
