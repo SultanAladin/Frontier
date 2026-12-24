@@ -11,3 +11,6 @@ Review launcher and asset references before relocating anything.
 - `Research/LoadingPerfBench/`: C++20 loading performance micro-benchmarks & JSON outputs backing `Docs/LobbyLoadingWorldSwitchingPerfReport.md`.
 - `Research/ModularWorldEnvMicroTest/`: modular world environment micro-test notes.
 - Existing staged prototypes: `Breakpoint/`, `CaveForge/`, `Levels/`, `PixelReserve/`, `Plants/`, `SurfelGiStudio/`, `Vehicles/`.
+- Numbered level prototypes in `Experimental/Levels/`:
+  - `01_BisonStampede/` (`develop-bison-stampede-level (1).zip`, `c4f551e`) — **authoritative vehicle physics prototype** & Bison Stampede playable level (see its `README.md`).
+  - `02_LeviathanMechanics/` (`upgrade-procedural-leviathan-mechanics.zip`, `e5286fd`) — procedural Leviathan Run prototype (see its `README.md`).
