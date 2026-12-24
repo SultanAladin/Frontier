@@ -44,3 +44,14 @@
     - **Player selected**: authoritative vehicle physics parameters, controls, and state.
     - **Creature selected**: creature-specific properties including **difficulty**, **size**, count/density (where applicable), behaviour/aggression, and seed/variant.
     - **Other element selected**: only the properties relevant to that element.
+
+## 5. Debug Views
+
+- Include **toggleable debug views** (off by default so the live viewport stays uncluttered) so developers can inspect what is happening under the hood:
+  - **AI & Navigation**: utility scores, target/state labels, occupancy probability grids, and steering arcs.
+  - **Clearance & Physics**: hard non-intersecting spine clearance radii, collision shapes/bounds, contact points, and authoritative four-strut suspension/tyre forces & spin-out budget.
+  - **Grounding / Movement**: contact state for centipedes (verifying jumping only, no flight) and hooves/serpent ground contact.
+  - **Animation & Rigging**: skeleton/bone overlay, joint angles, and footfall/contact state.
+  - **Disguise & Ambush**: Bloom Stalker reveal/trigger radii and disguised-vs-revealed state.
+  - **Performance & Rendering**: frame time, draw calls, triangle counts, LOD tiers, and active level/entity stats.
+- Expose debug-view toggles cleanly (e.g. inside the Inspector or a compact collapsible debug section) without cluttering the dark-theme viewport.
