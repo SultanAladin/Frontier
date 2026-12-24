@@ -62,3 +62,8 @@
   - **Disguise & Ambush**: Bloom Stalker reveal/trigger radii and disguised-vs-revealed state.
   - **Performance & Rendering**: frame time, draw calls, triangle counts, LOD tiers, and active level/entity stats.
 - Expose debug-view toggles cleanly (e.g. inside the Inspector or a compact collapsible debug section) without cluttering the dark-theme viewport.
+
+## 6. Future Mechanisms Backlog (Not Yet Added)
+
+- Additional creature mechanisms & relative object/asset files are staged in [`07_MotionLabBacklog/`](07_MotionLabBacklog/README.md) from [`egoistm1inbox/Frontier` (`arena/9e11a5e4-frontier`)](https://github.com/egoistm1inbox/Frontier/tree/arena%2F9e11a5e4-frontier) (`068a70bb`): Crab Bot, T-Rex, Eagle, Hippo, Snake/Viper, Mosquito Swarm, Shark Pack, and baseline Bison/Leviathan assets.
+- Do **not** assume these are required in the initial unified demo pass — they are queued for future locations/mechanisms.

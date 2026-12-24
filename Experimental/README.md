@@ -19,3 +19,4 @@ Review launcher and asset references before relocating anything.
   - `05_LeviathanBodiesMechanisms/` (`upgrade-procedural-leviathan-mechanics (2).zip`, `4503cba`) — **best centipede body & overall bodies** (`tricone`, `centipede`, `lotus` reusable across seeds) + sophisticated mechanisms.
   - `06_BisonStampedeV2/` (`redesign-bison-stampede-level.zip`, `d38bcb7`) — **better bison animations & stampede audio** (`01_BisonStampede/` remains authoritative for vehicle physics).
   - `ProjectZeroEditor/` (`eosclient0001-rgb/Frontier@5da60bb2`) — **authoritative black / dark minimal charcoal UI** (Outliner + Viewport + Inspector, with `Images/ProjectZeroEditorOverview.png`).
+  - `07_MotionLabBacklog/` (`egoistm1inbox/Frontier@068a70bb`) — **backlog (not yet added)**: relative creature object/asset & mechanism files (Crab Bot, T-Rex, Eagle, Hippo, Snake/Viper, Mosquito Swarm, Shark Pack, baseline Bison/Leviathan).
