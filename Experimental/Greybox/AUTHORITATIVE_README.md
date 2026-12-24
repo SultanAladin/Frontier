@@ -1,12 +1,15 @@
 # Authoritative Specification — Unified Greybox Demo
 
-> **Status: AUTHORITATIVE.** Read this document and each prototype folder's `README.md` before building the unified demo from `Experimental/Greybox/`. Do **not** repeat known errors documented in the source folders.
+> **Status: AUTHORITATIVE.** Read this document and each prototype folder's `README.md` before building the unified demo from [`Experimental/Greybox/`](https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Experimental/Greybox). Do **not** repeat known errors documented in the source folders.
+>
+> - **Branch**: [`https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier`](https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier)
+> - **Greybox folder**: [`https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Experimental/Greybox`](https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Experimental/Greybox)
 
 ---
 
 ## 1. Unified Demo & Level Structure
 
-- Combine all **6 prototypes** in `Experimental/Greybox/` into **one unified playable demo**.
+- Combine all **6 prototypes** in [`Experimental/Greybox/`](https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Experimental/Greybox) into **one unified playable demo**.
 - Levels are **discrete, distinct locations reached through portals** — **not laps**.
 - Architecture should be extensible toward infinite procedural levels later, using **discrete handcrafted/selectable locations** now so each mechanism can be tested reliably.
 - Each location showcases its own unique biome, mechanics, and species/creatures.
@@ -16,12 +19,12 @@
 
 | Folder | Authoritative Role | Mandatory Fixes / Constraints |
 | :--- | :--- | :--- |
-| [`01_BisonStampede/`](01_BisonStampede/README.md) | **Authoritative vehicle physics** (`src/game/vehicle/vehicle.ts`: four-strut ray-cast rigid body, friction-budget tyres, spin-out response) + Bison Stampede gameplay (flank/with/against, breakaway charges, destruction, dust, ground vibrations). | Keep these vehicle physics authoritative for prototyping. |
-| [`02_LeviathanRun/`](02_LeviathanRun/README.md) | Utility AI, occupancy maps, Thompson-sampling bandit, and hard non-intersecting spine clearance (`src/sim/leviathan.ts`). | Preserve hard body clearance so segments do not overlap. |
-| [`03_LeviathanSpecimens/`](03_LeviathanSpecimens/README.md) | **Best creature specimens** (8 species in `src/game/creatures/species.ts`). | **Fix the creature/leviathan necks.** **Remove/replace all old textures** from this demo — do not carry them forward. **Bloom Stalker (`bloom`)**: disguise as **realistic, cinematic-grade giant flowers** (roses, layered petals, varied blooms) blended into matching giant flora so unsuspecting players barely notice before it strikes. |
-| [`04_LeviathanCentipedeSnakes/`](04_LeviathanCentipedeSnakes/README.md) | **Best centipede movement** (`scolopendra`) and **more natural snake behaviour**. | **Centipedes must NOT fly in the air** (jumping is allowed, sustained flight is not). Place snakes in a **forest location**; **make snakes longer and much more realistic** (anatomy, proportions, locomotion, behaviour). |
-| [`05_LeviathanBodiesMechanisms/`](05_LeviathanBodiesMechanisms/README.md) | **Best centipede body & overall bodies** (7 species) + sophisticated mechanisms (`encircle`, `vacuum`, `breach`, `coil`, `constrict`, `roar`, `echo`, `sprint`, `shroud`). | Reuse designs such as **`tricone`**, **`centipede`**, and **`lotus`** across different seeds. |
-| [`06_BisonStampedeV2/`](06_BisonStampedeV2/README.md) | **Best bison animations** (`src/bison/`) and **stampede audio** (`src/game/audio.ts`). | Use alongside `01_BisonStampede/`'s authoritative vehicle physics. |
+| [`01_BisonStampede/`](https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Experimental/Greybox/01_BisonStampede) | **Authoritative vehicle physics** ([`vehicle.ts`](https://github.com/SultanAladin/Frontier/blob/arena%2F3b48aa68-frontier/Experimental/Greybox/01_BisonStampede/src/game/vehicle/vehicle.ts): four-strut ray-cast rigid body, friction-budget tyres, spin-out response) + Bison Stampede gameplay (flank/with/against, breakaway charges, destruction, dust, ground vibrations). | Keep these vehicle physics authoritative for prototyping. |
+| [`02_LeviathanRun/`](https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Experimental/Greybox/02_LeviathanRun) | Utility AI, occupancy maps, Thompson-sampling bandit, and hard non-intersecting spine clearance ([`leviathan.ts`](https://github.com/SultanAladin/Frontier/blob/arena%2F3b48aa68-frontier/Experimental/Greybox/02_LeviathanRun/src/sim/leviathan.ts)). | Preserve hard body clearance so segments do not overlap. |
+| [`03_LeviathanSpecimens/`](https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Experimental/Greybox/03_LeviathanSpecimens) | **Best creature specimens** (8 species in [`species.ts`](https://github.com/SultanAladin/Frontier/blob/arena%2F3b48aa68-frontier/Experimental/Greybox/03_LeviathanSpecimens/src/game/creatures/species.ts)). | **Fix the creature/leviathan necks.** **Remove/replace all old textures** from this demo — do not carry them forward. **Bloom Stalker (`bloom`)**: disguise as **realistic, cinematic-grade giant flowers** (roses, layered petals, varied blooms) blended into matching giant flora so unsuspecting players barely notice before it strikes. |
+| [`04_LeviathanCentipedeSnakes/`](https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Experimental/Greybox/04_LeviathanCentipedeSnakes) | **Best centipede movement** (`scolopendra`) and **more natural snake behaviour**. | **Centipedes must NOT fly in the air** (jumping is allowed, sustained flight is not). Place snakes in a **forest location**; **make snakes longer and much more realistic** (anatomy, proportions, locomotion, behaviour). |
+| [`05_LeviathanBodiesMechanisms/`](https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Experimental/Greybox/05_LeviathanBodiesMechanisms) | **Best centipede body & overall bodies** (7 species) + sophisticated mechanisms (`encircle`, `vacuum`, `breach`, `coil`, `constrict`, `roar`, `echo`, `sprint`, `shroud`). | Reuse designs such as **`tricone`**, **`centipede`**, and **`lotus`** across different seeds. |
+| [`06_BisonStampedeV2/`](https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Experimental/Greybox/06_BisonStampedeV2) | **Best bison animations** ([`src/bison/`](https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Experimental/Greybox/06_BisonStampedeV2/src/bison)) and **stampede audio** ([`audio.ts`](https://github.com/SultanAladin/Frontier/blob/arena%2F3b48aa68-frontier/Experimental/Greybox/06_BisonStampedeV2/src/game/audio.ts)). | Use alongside [`01_BisonStampede/`](https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Experimental/Greybox/01_BisonStampede)'s authoritative vehicle physics. |
 
 ## 3. Rendering Constraints
 
@@ -30,9 +33,10 @@
 
 ## 4. UI & Editor Layout (Authoritative — Project Zero Editor)
 
-- **Use [`ProjectZeroEditor/`](ProjectZeroEditor/README.md)** (copied into `Experimental/Greybox/ProjectZeroEditor/` from `eosclient0001-rgb/Frontier@5da60bb2fd79bb3fb9b8008ebf03b8704f40a7b1`) as the **authoritative UI shell, layout, and styling reference**.
-  - Visual reference render: [`ProjectZeroEditor/Images/ProjectZeroEditorOverview.png`](ProjectZeroEditor/Images/ProjectZeroEditorOverview.png).
-- **Theme: black / dark minimal charcoal** (verbatim tokens from `ProjectZeroEditor/Editor.css`):
+- **Use [`ProjectZeroEditor/`](https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Experimental/Greybox/ProjectZeroEditor)** (copied from [`https://github.com/eosclient0001-rgb/Frontier/tree/arena%2Fd929ef36-frontier/Experimental/ProjectZeroEditor`](https://github.com/eosclient0001-rgb/Frontier/tree/arena%2Fd929ef36-frontier/Experimental/ProjectZeroEditor)) as the **authoritative UI shell, layout, and styling reference**.
+  - Stylesheet: [`Editor.css`](https://github.com/SultanAladin/Frontier/blob/arena%2F3b48aa68-frontier/Experimental/Greybox/ProjectZeroEditor/Editor.css)
+  - Visual reference render: [`ProjectZeroEditorOverview.png`](https://github.com/SultanAladin/Frontier/blob/arena%2F3b48aa68-frontier/Experimental/Greybox/ProjectZeroEditor/Images/ProjectZeroEditorOverview.png)
+- **Theme: black / dark minimal charcoal** (verbatim tokens from `Editor.css`):
   - Shell / canvas background: **`#090909`**
   - Card surfaces: **`#161616`–`#181818`**, `16px` radius, hairline border **`1px solid #ffffff0d`**
   - Inputs / numeric pills: **`#000000`**
@@ -65,5 +69,7 @@
 
 ## 6. Future Mechanisms Backlog (Not Yet Added)
 
-- Additional creature mechanisms & relative object/asset files are staged in [`07_MotionLabBacklog/`](07_MotionLabBacklog/README.md) from [`egoistm1inbox/Frontier` (`arena/9e11a5e4-frontier`)](https://github.com/egoistm1inbox/Frontier/tree/arena%2F9e11a5e4-frontier) (`068a70bb`): Crab Bot, T-Rex, Eagle, Hippo, Snake/Viper, Mosquito Swarm, Shark Pack, and baseline Bison/Leviathan assets.
+- **Upstream demo link**: [`https://github.com/egoistm1inbox/Frontier/tree/arena%2F9e11a5e4-frontier`](https://github.com/egoistm1inbox/Frontier/tree/arena%2F9e11a5e4-frontier)
+- **Copied creature object & mechanism files**: [`https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Experimental/Greybox/07_MotionLabBacklog`](https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Experimental/Greybox/07_MotionLabBacklog) (Crab Bot, T-Rex, Eagle, Hippo, Snake/Viper, Mosquito Swarm, Shark Pack, and baseline Bison/Leviathan assets).
+- **Full local mirror**: [`https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Exhibits/MotionLab`](https://github.com/SultanAladin/Frontier/tree/arena%2F3b48aa68-frontier/Exhibits/MotionLab)
 - Do **not** assume these are required in the initial unified demo pass — they are queued for future locations/mechanisms.
