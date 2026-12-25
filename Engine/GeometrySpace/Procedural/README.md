@@ -1,6 +1,6 @@
 # `Engine/GeometrySpace/Procedural/`
 
-> **TL;DR**: Extensible procedural geometry framework (`IProceduralGeometryGenerator`, `ProceduralGeometryRegistry`, `ProceduralGeometryAsset`) hosting 7 generator subsystems wired into `CMakeLists.txt`.
+> **TL;DR**: Extensible procedural geometry framework (`IProceduralGeometryGenerator`, `ProceduralGeometryRegistry`, `ProceduralGeometryAsset`) hosting 8 generator subsystems wired into `CMakeLists.txt`.
 
 ---
 
@@ -12,10 +12,11 @@
 | `Arboreal/` | Tree generator v2 (27 species: `SwampTreeLibrary`, `RedwoodLibrary`; `ArborealGenerator`, `CrownGrowth`, `PalmGrowth`, `RootGrowth`, `LimbSurfaceWelder`, `VascularSolver`, `LeafBlueprint`, `CompoundLeafBlueprint`, `ConiferBlueprint`, `FruitBlueprint`) — validated by `Exhibits/ArborealGrowth/` |
 | `Botanical/` | Botanical species schema, thin-leaf SDF, welded manifold, thumbnail baker, and world partition helpers (`BotanicalGenerator`) |
 | `DrylandFlora/` | Unified dryland & banana catalogue (**202 species**, `flora.<token>`, closed single-skin root-to-flower geometry merging `Contiguous/` + `Grafted/`, `FloraCatalogue`, `SpecimenConstruction`, `VantageSelection`, `FloraGenerator`) — validated by `Exhibits/DrylandFlora/` |
+| `EastAsian/` | Joinery foundation for East Asian work (`PlanFigure`, `ProfileSurface`, `SculptedOrnament`, `TimberJoinery`, `EavesConstruction`, `SuspensionFitting`) and 28 lanterns on top of it (`Lantern/LanternGenerator`, `LanternGeometryGenerator`, `lantern.<token>`) — validated by `Exhibits/AsianLanterns/`; see [`EastAsian/README.md`](EastAsian/README.md) |
 | `Herbaceous/` | Plant generator (77 species: `SwampPlantLibrary`, `FernLibrary`, `WetlandLibrary`, `TropicalLibrary`; `HerbaceousGenerator`, `FernBlueprint`, `FernCrown`, `FrondAxis`, `SegmentSurface`, `SedgeBlueprint`, `MarshFlowerBlueprint`, `BloomBlueprint`, `FloatletBlueprint`, `LaminaBlueprint`, `ShootGrowth`, `SheathedCrown`, `RhizomeGrowth`, `SheathSurface`, `BroadLamina`, `BractSurface`, `TropicalInflorescence`, `StandConstruction`) — validated by `Exhibits/HerbaceousGrowth/`; portraits by `Exhibits/VegetationPortraits/` |
 | `Nautical/` | Consolidated Shipwright port (`21` vessels, `14` wreck sites, figureheads, hull/prow/stern/rig/outfit, `GroundField`, `WreckConstruction`) — validated by `Exhibits/ShipwrightYard/` |
 | `Shanty/` | Procedural shanty building generator (`ShantyGenerator`) — validated by `Exhibits/ShantyBuildings/` |
-| `Structural/` | Structural framing & enclosure builders (`BuildingAssembly`, `EnclosureConstruction`, `LoosePlastic`, `StockSurface`, `StoreroomGenerator`, `AssemblyAudit`, `ConstructionAlgebra`) |
+| `Structural/` | Structural framing & enclosure builders (`BuildingAssembly`, `EnclosureConstruction`, `LoosePlastic`, `StockSurface`, `StoreroomGenerator`, `AssemblyAudit`, `SurfaceContactAudit`, `ConstructionAlgebra`) |
 
 ## Build & Verification
 

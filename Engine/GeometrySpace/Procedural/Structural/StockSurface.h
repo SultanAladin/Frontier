@@ -43,6 +43,21 @@ enum class FinishCategory : uint8_t
     BlackPolythene  = 16u,
     PrintedVinyl    = 17u,
     WovenSack       = 18u,
+    Lacquer         = 19u, // [-] - Polished lacquer over timber
+    Gilding         = 20u, // [-] - Gold leaf
+    CastBronze      = 21u,
+    WroughtIron     = 22u,
+    SilkCloth       = 23u, // [-] - Thin, transmits light
+    HandmadePaper   = 24u, // [-] - Thin, transmits light
+    HornPane        = 25u, // [-] - Thin, transmits light with a bright core
+    GlazedCeramic   = 26u, // [-] - Glazed tile, jade, porcelain
+    ClayTile        = 27u,
+    DressedStone    = 28u,
+    BambooStrip     = 29u,
+    CandleWax       = 30u,
+    SilkThread      = 31u,
+    InkStroke       = 32u, // [-] - Brushed onto a skin; transmits less light than the skin around it
+    FlameBody       = 33u,
 };
 
 //------------------------------------------------------------------------------------------------------------------------

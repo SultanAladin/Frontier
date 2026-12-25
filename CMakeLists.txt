@@ -1331,7 +1331,20 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Procedural/Structural/LoosePlastic.cpp
     Engine/GeometrySpace/Procedural/Structural/StockSurface.cpp
     Engine/GeometrySpace/Procedural/Structural/StoreroomGenerator.cpp
+    Engine/GeometrySpace/Procedural/Structural/SurfaceContactAudit.cpp
     Engine/GeometrySpace/Procedural/Shanty/ShantyGenerator.cpp
+    Engine/GeometrySpace/Procedural/EastAsian/EavesConstruction.cpp
+    Engine/GeometrySpace/Procedural/EastAsian/PlanFigure.cpp
+    Engine/GeometrySpace/Procedural/EastAsian/ProfileSurface.cpp
+    Engine/GeometrySpace/Procedural/EastAsian/SculptedOrnament.cpp
+    Engine/GeometrySpace/Procedural/EastAsian/SuspensionFitting.cpp
+    Engine/GeometrySpace/Procedural/EastAsian/TimberJoinery.cpp
+    Engine/GeometrySpace/Procedural/EastAsian/Lantern/CeremonialLanternLibrary.cpp
+    Engine/GeometrySpace/Procedural/EastAsian/Lantern/FacadeLanternLibrary.cpp
+    Engine/GeometrySpace/Procedural/EastAsian/Lantern/LanternGenerator.cpp
+    Engine/GeometrySpace/Procedural/EastAsian/Lantern/LanternGeometryGenerator.cpp
+    Engine/GeometrySpace/Procedural/EastAsian/Lantern/PalaceLanternLibrary.cpp
+    Engine/GeometrySpace/Procedural/EastAsian/Lantern/StreetLanternLibrary.cpp
     Engine/GeometrySpace/Fracture/FibrousSplintering.cpp
     Engine/GeometrySpace/Procedural/Nautical/FigureheadSculpture.cpp
     Engine/GeometrySpace/Procedural/Nautical/GroundField.cpp
@@ -2325,4 +2338,24 @@ if(FRONTIER_SHIPWRIGHT_VALIDATION AND NOT ANDROID)
     target_compile_definitions(ShipwrightValidation PRIVATE "FRONTIER_REPO_ROOT_DIR=\"${CMAKE_SOURCE_DIR}\"")
     target_link_libraries(ShipwrightValidation PRIVATE FrontierEngine Threads::Threads)
     add_test(NAME ShipwrightValidation COMMAND ShipwrightValidation)
+endif()
+
+#------------------------------------------------------------------------------------------------------------------------
+#                                        ASIAN LANTERN VALIDATION (CTEST TARGETS)
+#------------------------------------------------------------------------------------------------------------------------
+
+# 📝 EXCLUDE_FROM_ALL leaves the default build unchanged. Exhibits/AsianLanterns/CMakeLists.txt builds the first two without the engine
+option(FRONTIER_ASIAN_LANTERN_VALIDATION "Declare the Asian lantern validation suites and portrait tool" ON)
+if(FRONTIER_ASIAN_LANTERN_VALIDATION AND NOT ANDROID)
+    enable_testing()
+
+    add_executable(AsianLanternsValidation EXCLUDE_FROM_ALL Exhibits/AsianLanterns/Code/AsianLanternsValidation.cpp Exhibits/AsianLanterns/Code/PavilionProof.cpp)
+    add_executable(LanternRegistryValidation EXCLUDE_FROM_ALL Exhibits/AsianLanterns/Code/LanternRegistryValidation.cpp)
+    add_executable(AsianLanternPortrait EXCLUDE_FROM_ALL Exhibits/AsianLanterns/Code/LanternPortraitLaunch.cpp Exhibits/AsianLanterns/Code/LanternPortraitTracer.cpp Exhibits/AsianLanterns/Code/PavilionProof.cpp)
+    foreach(SUITE_NAME AsianLanternsValidation LanternRegistryValidation AsianLanternPortrait)
+        target_link_libraries(${SUITE_NAME} PRIVATE FrontierEngine Threads::Threads)
+    endforeach()
+    foreach(SUITE_NAME AsianLanternsValidation LanternRegistryValidation)
+        add_test(NAME ${SUITE_NAME} COMMAND ${SUITE_NAME})
+    endforeach()
 endif()

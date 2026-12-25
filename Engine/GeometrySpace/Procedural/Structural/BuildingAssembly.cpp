@@ -48,13 +48,36 @@ namespace
         case StockCategory::Cord:            return 0.2f;
         case StockCategory::PlasticSheet:    return Area * 0.2f;
         case StockCategory::Rod:             return Volume * 0.785f * 7850.0f;
+        default:                             break; // 📝 Shaped stock is weighed from its measured volume in CloseShaped
     }
     return Volume * 500.0f;
 }
 
+// Density of shaped stock [kg/m³].
+[[nodiscard]] float ResolveDensity(StockCategory Category) noexcept
+{
+    switch (Category)
+    {
+        case StockCategory::CastMetal:     return 8400.0f;
+        case StockCategory::CarvedStone:   return 2650.0f;
+        case StockCategory::RoofTile:      return 1900.0f;
+        case StockCategory::CeramicPiece:  return 2400.0f;
+        case StockCategory::WaxCandle:     return 930.0f;
+        case StockCategory::SilkTassel:    return 420.0f;
+        case StockCategory::StretchedSkin: return 700.0f;
+        case StockCategory::BambooStrip:   return 680.0f;
+        default:                           return 760.0f; // 📝 Rosewood, elm and other joinery hardwoods
+    }
+}
+
+[[nodiscard]] bool ShapedCondition(StockCategory Category) noexcept
+{
+    return Category >= StockCategory::CarvedTimber;
+}
+
 [[nodiscard]] bool MasonryCondition(StockCategory Category) noexcept
 {
-    return Category == StockCategory::Brick || Category == StockCategory::ConcreteBlock || Category == StockCategory::Slab;
+    return Category == StockCategory::Brick || Category == StockCategory::ConcreteBlock || Category == StockCategory::Slab || Category == StockCategory::CarvedStone;
 }
 
 [[nodiscard]] bool SkinCondition(StockCategory Category) noexcept
@@ -72,6 +95,11 @@ namespace
     if (MasonryCondition(First.Category) || MasonryCondition(Second.Category)) return JointCategory::DryBearing;
     if (SkinCondition(First.Category) && SkinCondition(Second.Category)) return JointCategory::SideLap;
     if (SkinCondition(First.Category) || SkinCondition(Second.Category)) return JointCategory::RoofingNail;
+    if (ShapedCondition(First.Category) || ShapedCondition(Second.Category))
+    {
+        const auto HangingCondition = [](StockCategory Category) { return Category == StockCategory::Cord || Category == StockCategory::SilkTassel; };
+        return HangingCondition(First.Category) || HangingCondition(Second.Category) ? JointCategory::Suspended : JointCategory::MortiseTenon;
+    }
     if (First.Category == StockCategory::Pole || Second.Category == StockCategory::Pole) return JointCategory::Lashed;
     return JointCategory::Nailed;
 }
@@ -173,6 +201,96 @@ uint32_t BuildingAssembly::Admit(
     }
     FinishShape(Index);
     return Index;
+}
+
+uint32_t BuildingAssembly::OpenShaped(std::string_view Label, StockCategory Category, LoadDuty Duty, uint32_t Group, const StockAppearance& Appearance)
+{
+    ComponentEntry Entry {};
+    Entry.Label    = Label;
+    Entry.Category = Category;
+    Entry.Duty     = Duty;
+    Entry.Group    = Group;
+    Entry.Volume   = ActiveVolumeIndex;
+    const uint32_t Index = static_cast<uint32_t>(Components.size());
+    Components.push_back(Entry);
+
+    // 📝 Finished joinery varies far less from piece to piece than salvaged stock does
+    ConstructionRandom Shape    = ShapeRandom.Derive(Index + 1u);
+    StockAppearance    Finished = Appearance;
+    Finished.Pigment            = Finished.Pigment * Shape.NextBetween(0.94f, 1.06f);
+    BeginShape(Index, Finished);
+    return Index;
+}
+
+void BuildingAssembly::CloseShaped(uint32_t Component, uint32_t FirstPoint, const std::array<Axis3D, 3>& LocalAxes)
+{
+    const VolumePlacement& Placement = ActiveVolume().Placement;
+    ComponentEntry&        Entry     = Components[Component];
+    Entry.FirstPoint                 = FirstPoint;
+    Entry.PointCount                 = static_cast<uint32_t>(Surface.Points.size()) - FirstPoint;
+    for (size_t Index = FirstPoint; Index < Surface.Points.size(); ++Index) Surface.Points[Index].Position = Placement.SeatPoint(Surface.Points[Index].Position);
+
+    // ① Tight envelope along the requested directions
+    std::array<float, 3> Low { 1.0e9f, 1.0e9f, 1.0e9f }, High { -1.0e9f, -1.0e9f, -1.0e9f };
+    OrientedBlock        Envelope {};
+    for (int Axis = 0; Axis < 3; ++Axis) Envelope.Axes[Axis] = Placement.RotateForward(LocalAxes[Axis]);
+    for (size_t Index = FirstPoint; Index < Surface.Points.size(); ++Index)
+    {
+        for (int Axis = 0; Axis < 3; ++Axis)
+        {
+            const float Reach = EvaluateDot(Surface.Points[Index].Position, Envelope.Axes[Axis]);
+            Low[Axis]         = std::min(Low[Axis], Reach);
+            High[Axis]        = std::max(High[Axis], Reach);
+        }
+    }
+    Envelope.Centre = {};
+    for (int Axis = 0; Axis < 3; ++Axis)
+    {
+        Envelope.Half[Axis] = std::max(0.0f, High[Axis] - Low[Axis]) * 0.5f;
+        Envelope.Centre     = Envelope.Centre + Envelope.Axes[Axis] * ((High[Axis] + Low[Axis]) * 0.5f);
+    }
+    Entry.Envelope = Envelope;
+
+    // ② Enclosed volume by the divergence theorem, measured from the envelope centre to keep rounding small
+    double Enclosed = 0.0;
+    for (size_t Index = OpenTriangle; Index + 2u < Surface.Triangles.size(); Index += 3u)
+    {
+        const Axis3D A = Surface.Points[Surface.Triangles[Index]].Position - Envelope.Centre;
+        const Axis3D B = Surface.Points[Surface.Triangles[Index + 1u]].Position - Envelope.Centre;
+        const Axis3D C = Surface.Points[Surface.Triangles[Index + 2u]].Position - Envelope.Centre;
+        Enclosed      += static_cast<double>(EvaluateDot(A, EvaluateCross(B, C)));
+    }
+    Entry.MassKg = static_cast<float>(std::fabs(Enclosed) / 6.0) * ResolveDensity(Entry.Category);
+    FinishShape(Component);
+}
+
+void BuildingAssembly::SeatDecoration(uint32_t Component, uint32_t FirstPoint)
+{
+    const VolumePlacement& Placement = ActiveVolume().Placement;
+    OrientedBlock&         Envelope  = Components[Component].Envelope;
+    std::array<float, 3>   Low {}, High {};
+    for (int Axis = 0; Axis < 3; ++Axis)
+    {
+        Low[Axis]  = EvaluateDot(Envelope.Centre, Envelope.Axes[Axis]) - Envelope.Half[Axis];
+        High[Axis] = Low[Axis] + Envelope.Half[Axis] * 2.0f;
+    }
+    for (size_t Index = FirstPoint; Index < Surface.Points.size(); ++Index)
+    {
+        Surface.Points[Index].Position = Placement.SeatPoint(Surface.Points[Index].Position);
+        for (int Axis = 0; Axis < 3; ++Axis)
+        {
+            const float Reach = EvaluateDot(Surface.Points[Index].Position, Envelope.Axes[Axis]);
+            Low[Axis]         = std::min(Low[Axis], Reach);
+            High[Axis]        = std::max(High[Axis], Reach);
+        }
+    }
+    Envelope.Centre = {};
+    for (int Axis = 0; Axis < 3; ++Axis)
+    {
+        Envelope.Half[Axis] = (High[Axis] - Low[Axis]) * 0.5f;
+        Envelope.Centre     = Envelope.Centre + Envelope.Axes[Axis] * ((High[Axis] + Low[Axis]) * 0.5f);
+    }
+    FinishShape(Component);
 }
 
 bool BuildingAssembly::RestUpon(OrientedBlock& Local, std::initializer_list<uint32_t> Groups, float PlasticAllowance) const
@@ -426,7 +544,8 @@ const char* DescribeStock(StockCategory Category) noexcept
     static constexpr const char* Names[] {
         "Sawn timber", "Reclaimed plank", "Round pole", "Pallet board", "Plywood", "Corrugated sheet", "Flat metal sheet", "Clay brick",
         "Concrete block", "Cement slab", "Car tyre", "Stone", "Glass", "Salvaged door", "Painted board", "Drum", "Satellite dish",
-        "Cord", "Plastic sheet", "Steel rod"
+        "Cord", "Plastic sheet", "Steel rod", "Carved timber", "Turned timber", "Lattice panel", "Stretched skin", "Cast metal", "Carved stone",
+        "Roof tile", "Bamboo strip", "Ceramic piece", "Wax candle", "Silk tassel"
     };
     return Names[static_cast<size_t>(Category)];
 }
@@ -434,7 +553,7 @@ const char* DescribeStock(StockCategory Category) noexcept
 const char* DescribeJoint(JointCategory Category) noexcept
 {
     static constexpr const char* Names[] {
-        "Mortar bed", "Dry bearing", "Nailed", "Lashed with cord", "Roofing nail and cap washer", "Side lap", "Held by gravity", "Sheet fixing"
+        "Mortar bed", "Dry bearing", "Nailed", "Lashed with cord", "Roofing nail and cap washer", "Side lap", "Held by gravity", "Sheet fixing", "Mortise joint", "Suspended"
     };
     return Names[static_cast<size_t>(Category)];
 }

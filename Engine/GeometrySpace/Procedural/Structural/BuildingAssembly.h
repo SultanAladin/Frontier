@@ -11,6 +11,7 @@
 
 #include "Engine/GeometrySpace/Procedural/Structural/StockSurface.h"
 
+#include <concepts>
 #include <string>
 #include <vector>
 
@@ -26,12 +27,16 @@ enum class StockCategory : uint8_t
     SawnTimber = 0u, Plank = 1u, Pole = 2u, PalletBoard = 3u, Plywood = 4u, CorrugatedSheet = 5u, FlatSheet = 6u, Brick = 7u,
     ConcreteBlock = 8u, Slab = 9u, Tyre = 10u, Stone = 11u, Glazing = 12u, DoorLeaf = 13u, SignBoard = 14u, Drum = 15u,
     Dish = 16u, Cord = 17u, PlasticSheet = 18u, Rod = 19u,
+
+    // 📝 Shaped stock: the author supplies the surface, the register measures envelope and volume from it. Append only
+    CarvedTimber = 20u, TurnedTimber = 21u, LatticePanel = 22u, StretchedSkin = 23u, CastMetal = 24u, CarvedStone = 25u, RoofTile = 26u,
+    BambooStrip = 27u, CeramicPiece = 28u, WaxCandle = 29u, SilkTassel = 30u,
 };
 
 // 📝 Duty decides how a component is loaded and which strength rule applies to it
 enum class LoadDuty : uint8_t { Upright = 0u, Span = 1u, Cladding = 2u, Fitting = 3u, Ballast = 4u, Masonry = 5u, Sheet = 6u };
 
-enum class JointCategory : uint8_t { MortarBed = 0u, DryBearing = 1u, Nailed = 2u, Lashed = 3u, RoofingNail = 4u, SideLap = 5u, GravityRest = 6u, SheetFixing = 7u };
+enum class JointCategory : uint8_t { MortarBed = 0u, DryBearing = 1u, Nailed = 2u, Lashed = 3u, RoofingNail = 4u, SideLap = 5u, GravityRest = 6u, SheetFixing = 7u, MortiseTenon = 8u, Suspended = 9u };
 
 enum class SheetCategory : uint8_t { WovenTarpaulin = 0u, ClearPolythene = 1u, BlackPolythene = 2u, PrintedVinyl = 3u, WovenSack = 4u };
 
@@ -161,6 +166,30 @@ public:
     // Report whether a local block would cut into anything already admitted.
     [[nodiscard]] bool ObstructedCondition(const OrientedBlock& Local, float Tolerance = 0.002f) const;
 
+    // Register a component whose surface is supplied by the caller in volume coordinates. Envelope and self weight are measured from that surface.
+    // 📝 Joined work passes through its neighbours on purpose, so shaped components are proven by AuditSurfaceContact rather than by box separation.
+    template <typename ShapeAuthor>
+        requires std::invocable<ShapeAuthor&, BuildingSurface&>
+    uint32_t AdmitShaped(std::string_view Label, StockCategory Category, LoadDuty Duty, const std::array<Axis3D, 3>& LocalAxes, uint32_t Group, const StockAppearance& Appearance, ShapeAuthor&& Author)
+    {
+        const uint32_t FirstPoint = static_cast<uint32_t>(Surface.Points.size());
+        const uint32_t Component  = OpenShaped(Label, Category, Duty, Group, Appearance);
+        Author(Surface);
+        CloseShaped(Component, FirstPoint, LocalAxes);
+        return Component;
+    }
+
+    // Add carving, brushwork or fittings of another finish to a shaped component. The envelope grows to include them.
+    template <typename ShapeAuthor>
+        requires std::invocable<ShapeAuthor&, BuildingSurface&>
+    void DecorateShaped(uint32_t Component, const StockAppearance& Appearance, ShapeAuthor&& Author)
+    {
+        const uint32_t FirstPoint = static_cast<uint32_t>(Surface.Points.size());
+        BeginShape(Component, Appearance);
+        Author(Surface);
+        SeatDecoration(Component, FirstPoint);
+    }
+
     uint32_t AdmitSheet(std::string_view Label, LooseSheetEntry Local);
     void     AppendInspection(std::string_view Label, std::string_view Note, Axis3D LocalTarget, Axis3D LocalApproach, float Distance);
     void     AppendDecoration(uint32_t Component, const StockAppearance& Appearance, const auto& Author)
@@ -194,6 +223,9 @@ public:
     ConstructionRandom           Random;             // [-] - Layout decisions
 
 private:
+    uint32_t OpenShaped(std::string_view Label, StockCategory Category, LoadDuty Duty, uint32_t Group, const StockAppearance& Appearance);
+    void     SeatDecoration(uint32_t Component, uint32_t FirstPoint);
+    void     CloseShaped(uint32_t Component, uint32_t FirstPoint, const std::array<Axis3D, 3>& LocalAxes);
     void BeginShape(uint32_t Component, const StockAppearance& Appearance);
     void FinishShape(uint32_t Component);
 
