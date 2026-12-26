@@ -6,11 +6,11 @@ Review launcher and asset references before relocating anything.
 
 ## Current contents
 
-- `AncientChineseTown/`, `Customizable3DCoinInterface/`, `ProceduralSwampTerrain/`: extracted standalone demos (`ba2774d`).
+- `AncientChineseTown/`, `ProceduralSwampTerrain/`: extracted standalone demos (`ba2774d`).
 - `Research/LevelLoading/`: level-loading research HTML & analysis (`ba2774d`).
 - `Research/LoadingPerfBench/`: C++20 loading performance micro-benchmarks & JSON outputs backing `Docs/LobbyLoadingWorldSwitchingPerfReport.md`.
 - `Research/ModularWorldEnvMicroTest/`: modular world environment micro-test notes.
-- Existing staged prototypes: `Breakpoint/`, `CaveForge/`, `Levels/` (legacy `AshfallII/`, `Planes/`, `Remastered20/`), `PixelReserve/`, `Plants/`, `SurfelGiStudio/`, `Vehicles/`.
+- Existing staged prototypes: `Breakpoint/`, `CaveForge/`, `Levels/` (legacy `AshfallII/`, `Planes/`, `Remastered20/`), `Plants/`, `SurfelGiStudio/`, `Vehicles/`. *(Older `PixelReserve/` and `Customizable3DCoinInterface/` wallets were removed; selected wallet archives + `PixelCoinVaultCardReference/` live in `Wallet/`.)*
 - **`Greybox/`** — standalone higher-quality greybox / level-design prototypes added 2026-12-24 (kept separate from `Levels/`):
   - `01_BisonStampede/` (`develop-bison-stampede-level (1).zip`, `c4f551e`) — **authoritative vehicle physics prototype** & Bison Stampede playable level.
   - `02_LeviathanRun/` (`upgrade-procedural-leviathan-mechanics.zip`, `e5286fd`) — Leviathan Run prototype (6 species).
