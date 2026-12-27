@@ -50,6 +50,8 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
     float4 A2 = float4(0.0);
     float4 A3 = float4(0.0);
     float  WSum = 0.0;
+    float4 M0 = float4(0.0);
+    float4 M1 = float4(0.0);
 
     for (uint K = 0u; K < Count; ++K)
     {
@@ -60,6 +62,8 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
         A1 += LoadLatest(Sb + 1u) * W;
         A2 += LoadLatest(Sb + 2u) * W;
         A3 += LoadLatest(Sb + 3u) * W;
+        M0 += sSurfelMsme[Src * 2u + 0u] * W;
+        M1 += sSurfelMsme[Src * 2u + 1u] * W;
         WSum += W;
     }
 
@@ -87,11 +91,14 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
     sIrrB[Db + 2u] = O2;
     sIrrB[Db + 3u] = O3;
 
-    // Seed P1 Per-Surfel MSME statistics from inherited LOD irradiance (pop-free transition, modest initial variance)
+    // Keep the statistics of the source surfels. The fixed seed (variance 0.03, inconsistency 0.25) made ordinary
+    // ray noise look like a lighting change, so every LOD swap raised the blend and flickered.
     float LumaSeed = dot(O0.xyz, float3(0.2126, 0.7152, 0.0722));
     uint  Mb       = Dst * 2u;
-    sSurfelMsme[Mb + 0u] = float4(O0.xyz, 0.03);
-    sSurfelMsme[Mb + 1u] = float4(LumaSeed, LumaSeed * LumaSeed, 0.25, 0.0);
+    bool  Settled  = (WSum > 1.0e-6) && (O0.w > 0.5);
+    float MsmeInv  = 1.0 / max(1.0e-6, WSum);
+    sSurfelMsme[Mb + 0u] = Settled ? float4(M0.xyz * MsmeInv, max(M0.w * MsmeInv, 1.0e-5)) : float4(O0.xyz, 0.03);
+    sSurfelMsme[Mb + 1u] = Settled ? float4(M1.xy * MsmeInv, 0.0, 0.0) : float4(LumaSeed, LumaSeed * LumaSeed, 0.25, 0.0);
 
     // P2: Inherit 4x4 Radial Depth Atlas + 6x6 Guided Hemisphere weights from primary parent/child source
     uint DBaseDst = Dst * 16u;

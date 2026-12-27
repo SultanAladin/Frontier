@@ -144,7 +144,8 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
         uint Li = (Sr == 0u) ? TopIdx.x : TopIdx.y;
         if (Li == 0xFFFFFFFFu) continue;
         GpuSurfelLuminaire64 LumS = Luminaires[Li];
-        float2 Xi = SurfelSampleR2((StepCounter & 31u) * 2u + Sr, Jitter2D);
+        // 256 steps instead of 32, because 240 accumulated updates repeated the same shadow samples
+        float2 Xi = SurfelSampleR2((StepCounter & 255u) * 2u + Sr, Jitter2D);
         SurfelEmitterSample Sp = SampleSurfelLuminaireShadowRay(LumS, RayOrigin, Xi, uFrame.QualityKnobs.y);
         if (dot(Sp.RayDir, SNorm) > -0.05)
         {
@@ -198,7 +199,8 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
         [loop]
         for (uint R = 0u; R < RayCount; ++R)
         {
-            uint   SampleIdx = (StepCounter & 63u) * RayCount + R;
+            // 1024 steps instead of 64, because 240 accumulated updates reused the same ray directions
+            uint   SampleIdx = (StepCounter & 1023u) * RayCount + R;
             float2 Xi        = SurfelSampleR2(SampleIdx, Jitter2D);
             float  UChoice   = frac(Xi.x * 13.0 + Xi.y * 7.0);
 

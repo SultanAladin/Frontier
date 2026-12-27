@@ -597,11 +597,13 @@ void ComputeEntry(
                     float3 HGi          = AccGi.xyz / AccW;
                     float  HAo          = AccGi.w   / AccW;
                     float  SubpixelMove = length(PrevF - float2(Px));
-                    float  GammaGi      = (AnyMove || IsDynamic) ? 1.45 : lerp(2.4, 1.5, saturate(SubpixelMove));
-                    float3 ClampedHGi   = clamp(HGi, max(float3(0.0), GiMean - GiStd * GammaGi), GiMean + GiStd * GammaGi);
+                    // Surfel GI is smooth across 3x3 pixels, so GiStd sat at its 0.01 minimum and the clamp passed every LOD swap
+                    // straight to the screen. Diffuse GI does not depend on the view, so still lighting needs no clamp.
+                    bool   StillLight   = !AnyMove && !IsDynamic;
+                    float3 ClampedHGi   = StillLight ? HGi : clamp(HGi, max(float3(0.0), GiMean - GiStd * 1.45), GiMean + GiStd * 1.45);
 
-                    float GiAlpha = LumTopoChanged ? 0.40 : (LightsChanged ? 0.28 : (GeomMoved ? 0.22 : (IsDynamic ? 0.16 : ((SubpixelMove > 0.35) ? 0.12 : 0.06))));
-                    float AoAlpha = max(0.10, GiAlpha * 1.4);
+                    float GiAlpha = LumTopoChanged ? 0.40 : (LightsChanged ? 0.28 : (GeomMoved ? 0.22 : (IsDynamic ? 0.16 : 0.06)));
+                    float AoAlpha = max((StillLight && SubpixelMove > 0.35) ? 0.168 : 0.10, GiAlpha * 1.4);
 
                     ResolvedGi = lerp(ClampedHGi, IndirectIrr, GiAlpha);
                     ResolvedAo = lerp(HAo,        HiZGtaoVis,  AoAlpha);

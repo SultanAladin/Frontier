@@ -14,6 +14,7 @@
 #include "Engine/Codecs/GeometryCodec.h"
 #include "Engine/Codecs/MaterialCodec.h"
 #include "Engine/Codecs/WorldSpaceCodec.h"
+#include "Engine/Configuration/HostHardwareProfile.h"
 #include "Engine/GeometricRaster/GlobalIllumination/ShowcaseGalleryScene.h"
 #include "Source/Serialization/WorldAccelerationArchive.h"
 
@@ -257,8 +258,8 @@ private:
         {
             return 0u;
         }
-        // Leave one logical core for the caller thread while scaling cleanly up to 4 decode workers.
-        const std::size_t Limit = std::clamp<std::size_t>(HardwareThreads - 1u, 1u, 4u);
+        // The caller keeps one logical core. Storage and core count set the rest: HDD 2, unknown 4, SATA SSD 8, NVMe 16.
+        const std::size_t Limit = std::max<std::size_t>(1u, Frontier::Configuration::HostHardwareProfile::QueryProcessProfile().Limits.DecodeThreadCount);
         return std::min(Limit, TotalTasks);
 #endif
     }

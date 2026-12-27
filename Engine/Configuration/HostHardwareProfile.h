@@ -34,6 +34,66 @@ enum class HardwareStorageClass : uint8_t
     NvmeSsd       = 3u, // [-] - High-queue-depth PCIe NVMe SSD
 };
 
+//------------------------------------------------------------------------------
+// PCIe link and adaptive limits
+//------------------------------------------------------------------------------
+
+/** Names where a PCIe link reading came from. */
+enum class PcieLinkSource : uint8_t
+{
+    Unknown                 = 0u, // [-] - No reading, so safe limits apply
+    LinuxSysfs              = 1u, // [-] - /sys/bus/pci/devices link attributes
+    NvidiaManagementLibrary = 2u, // [-] - NVML link queries
+    ManualOverride          = 3u, // [-] - FRONTIER_PCIE_GENERATION, FRONTIER_PCIE_LANES
+};
+
+/** Holds the PCIe link between the GPU and the host. */
+struct PcieLinkReading
+{
+    /** Generation negotiated at read time, which reads low while the GPU is idle. */
+    uint32_t CurrentGeneration = 0u; // [-]
+
+    /** Highest generation that every device on the path to the root port supports. */
+    uint32_t AchievableGeneration = 0u; // [-]
+
+    /** Negotiated lane count. */
+    uint32_t LaneWidth = 0u; // [-]
+
+    /** Highest sustained upload rate seen under load, zero until a large copy has been timed. */
+    double MeasuredThroughput = 0.0; // [MB⋅s⁻¹]
+
+    /** Origin of this reading. */
+    PcieLinkSource Source = PcieLinkSource::Unknown;
+};
+
+/** Holds the loading limits derived from the detected hardware. */
+struct HardwareAdaptiveLimits
+{
+    /** Staging size allowed per rendered tick. */
+    double UploadLimitPerTick = 4.0; // [MB]
+
+    /** Level decode threads, main thread excluded. */
+    uint32_t DecodeThreadCount = 1u; // [-]
+
+    /** Disk reads allowed in flight. */
+    uint32_t ReadQueueDepth = 1u; // [-]
+
+    /** Contiguous size of one disk read. */
+    double ReadChunkSize = 2.0; // [MB]
+
+    /** Sorts reads by file offset to avoid seeks. */
+    bool SequentialReadOrder = true; // [-]
+
+    /** Allows hardware ray queries, only on GPUs with RT cores. */
+    bool HardwareRayTracingEnabled = false; // [-]
+
+    /** Marks limits changed through FRONTIER_* environment variables. */
+    bool ManualOverrideApplied = false; // [-]
+
+    /** Marks a tier confirmed on real hardware; none has been confirmed yet. */
+    bool TierVerifiedOnHardware = false; // [-]
+};
+
 struct HostHardwareProfile
 {
     // GPU capabilities
@@ -57,6 +117,12 @@ struct HostHardwareProfile
     HardwareStorageClass StorageTier                   = HardwareStorageClass::Unknown;
     bool                 PreferSequentialBakePack      = false; // True on RotationalHdd to eliminate small-file seek storms
 
+    /** PCIe link read from this machine, never inferred from the adapter name. */
+    PcieLinkReading PcieLink {};
+
+    /** Upload, decode, read and ray tracing limits for this machine. */
+    HardwareAdaptiveLimits Limits {};
+
     [[nodiscard]] static HostHardwareProfile Detect(
         const GeometricRaster::VulkanInterchange* OptionalDevice,
         const std::filesystem::path&              WorkspaceProbePath = {});
@@ -77,11 +143,26 @@ struct HostHardwareProfile
     static void                          PublishProcessProfile(const HostHardwareProfile& Profile);
     [[nodiscard]] static HostHardwareProfile QueryProcessProfile();
 
+    /** Returns the one-way PCIe payload rate after line encoding. */
+    [[nodiscard]] static double EvaluatePcieThroughput(uint32_t Generation, uint32_t LaneWidth) noexcept; // [MB⋅s⁻¹]
+
+    /** Derives the limits from a profile; unknown hardware keeps the safe defaults. */
+    [[nodiscard]] static HardwareAdaptiveLimits DeriveAdaptiveLimits(const HostHardwareProfile& Profile) noexcept;
+
+    /** Applies the FRONTIER_* test overrides to a profile. */
+    static void ApplyManualOverrides(HostHardwareProfile& Profile);
+
+    /** Feeds one timed staging copy, size [MB] over duration [s], into the process profile so the upload limit follows the link under load. */
+    static void IntakeUploadReading(double CopySize, double CopyDuration);
+
     [[nodiscard]] std::string FormatDiagnosticLine() const;
     void                      AppendToTimingLog(const std::filesystem::path& RepoRoot) const;
 };
 
 [[nodiscard]] const char* ToString(HardwareGpuTier Tier) noexcept;
 [[nodiscard]] const char* ToString(HardwareStorageClass Storage) noexcept;
+
+/** Names the source of a PCIe link reading for the log. */
+[[nodiscard]] const char* ToString(PcieLinkSource Source) noexcept;
 
 } // namespace Frontier::Configuration

@@ -18,8 +18,8 @@ namespace
 constexpr float    kRegistrationInflate     = 1.12f;
 constexpr double   kRecenterHysteresisCells = 5.0; // 2.0m hysteresis at L0 (11 cells headroom in 32^3 clipmap) -> far fewer recenter spikes!
 constexpr float    kLodErrorTolerance       = 1.04f;
-constexpr float    kRefineSampleCap         = 6.0f;
-constexpr float    kMergeSampleCap          = 20.0f;
+constexpr float    kRefineSampleCap         = 48.0f;  // [-] - Samples kept on a split, so the new surfel starts at a blend of 1/49 instead of 1/7
+constexpr float    kMergeSampleCap          = 120.0f; // [-] - Samples kept on a merge, so the averaged result is not estimated again
 constexpr uint32_t kKindRefine              = 1u;
 constexpr uint32_t kKindMerge               = 2u;
 
@@ -902,10 +902,11 @@ bool AdaptiveSurfelField::Update(
     {
         LodScale = 1.0f;
     }
-    else if (ShiftedMask != 0u && ResidentCount * 100u < Capacity * 70u)
+    // One step up multiplies the surfel count by (1 / 0.8)² = 1.56, so take it only when the result still fits
+    else if (ShiftedMask != 0u && ResidentCount * 100u < Capacity * 57u)
     {
         LodScale = std::min(1.0f, AutoLodScale / 0.8f);
-    }
+    } // End if (detail step check)
 
     const bool UnshiftedForestCullingEnabled =
         !FullLodReset && (ShiftedMask != 0u) && (MaxShiftedLevel + 2u < kSurfelClipmapLevels) &&

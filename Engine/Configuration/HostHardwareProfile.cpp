@@ -7,14 +7,19 @@
 #include "Engine/GeometricRaster/VulkanInterchange.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
+#include <cstddef>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <mutex>
 #include <set>
 #include <sstream>
 #include <thread>
 #include <utility>
+#include <vector>
 
 #if defined(_WIN32)
 #ifndef NOMINMAX
@@ -66,11 +71,13 @@ bool                  GProcessProfileValid = false;
     // NVIDIA PCI vendor 0x10DE: Pascal GP10x (0x1B80..0x1D81) & Turing TU116/TU117 GTX 16xx (0x1F82..0x21D1)
     if (VendorId == 0x10DEu)
     {
+        // TU117 (GTX 1650, T400 to T2000) has no RT cores, and its workstation names lack "GTX"
         if ((DeviceId >= 0x1B80u && DeviceId <= 0x1D81u) ||
+            (DeviceId >= 0x1F81u && DeviceId <= 0x1FFFu) ||
             (DeviceId >= 0x2182u && DeviceId <= 0x21D1u))
         {
             return true;
-        }
+        } // End if (GPU without RT cores check)
     }
     return false;
 }
@@ -246,17 +253,178 @@ void DetectHostCpuTopology(uint32_t& OutPhysicalCores, uint32_t& OutLogicalThrea
             DEVICE_SEEK_PENALTY_DESCRIPTOR Desc {};
             DWORD BytesRet = 0;
             const BOOL Ok = DeviceIoControl(Vol, IOCTL_STORAGE_QUERY_PROPERTY, &Query, sizeof(Query), &Desc, sizeof(Desc), &BytesRet, nullptr);
+            STORAGE_PROPERTY_QUERY BusQuery {};
+            BusQuery.PropertyId = StorageDeviceProperty;
+            BusQuery.QueryType  = PropertyStandardQuery;
+            std::array<std::byte, 1024u> BusReply {};
+            const BOOL BusOk = DeviceIoControl(Vol, IOCTL_STORAGE_QUERY_PROPERTY, &BusQuery, sizeof(BusQuery), BusReply.data(), static_cast<DWORD>(BusReply.size()), &BytesRet, nullptr);
             CloseHandle(Vol);
+            STORAGE_DEVICE_DESCRIPTOR BusDescriptor {};
+            std::memcpy(&BusDescriptor, BusReply.data(), sizeof(BusDescriptor));
+            // A seek penalty means a rotating disk, which needs ordered reads
+            if (Ok && Desc.IncursSeekPenalty)
+            {
+                return HardwareStorageClass::RotationalHdd;
+            } // End if (seek penalty check)
+            // Bus type 17 is BusTypeNvme; older SDK headers lack the name
+            if (BusOk && static_cast<int>(BusDescriptor.BusType) == 17)
+            {
+                return HardwareStorageClass::NvmeSsd;
+            } // End if (NVMe bus check)
+            // The drive answered without a seek penalty, so it is a SATA or USB solid state drive
             if (Ok)
             {
-                return Desc.IncursSeekPenalty ? HardwareStorageClass::RotationalHdd : HardwareStorageClass::SolidStateSsd;
-            }
+                return HardwareStorageClass::SolidStateSsd;
+            } // End if (seek query answered check)
         }
     }
 #else
     (void)Target;
 #endif
-    return HardwareStorageClass::SolidStateSsd;
+    return HardwareStorageClass::Unknown;
+}
+
+//------------------------------------------------------------------------------
+// PCIe link reading
+//------------------------------------------------------------------------------
+
+struct PciAddress
+{
+    uint32_t Segment  = 0u; // [-]
+    uint32_t Bus      = 0u; // [-]
+    uint32_t Device   = 0u; // [-]
+    uint32_t Function = 0u; // [-]
+};
+
+[[nodiscard]] bool ResolvePciAddress(VkPhysicalDevice Adapter, PciAddress& OutAddress)
+{
+    uint32_t ExtensionCount = 0u;
+    vkEnumerateDeviceExtensionProperties(Adapter, nullptr, &ExtensionCount, nullptr);
+    std::vector<VkExtensionProperties> Extensions(ExtensionCount);
+    vkEnumerateDeviceExtensionProperties(Adapter, nullptr, &ExtensionCount, Extensions.data());
+    const auto ReportsBusAddress = [](const VkExtensionProperties& Entry) { return std::strcmp(Entry.extensionName, VK_EXT_PCI_BUS_INFO_EXTENSION_NAME) == 0; };
+    // Without the extension the driver leaves the address undefined, so the link stays unknown
+    if (vkGetPhysicalDeviceProperties2 == nullptr || std::none_of(Extensions.begin(), Extensions.end(), ReportsBusAddress))
+    {
+        return false;
+    } // End if (bus address support check)
+    VkPhysicalDevicePCIBusInfoPropertiesEXT BusAddress {};
+    BusAddress.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PCI_BUS_INFO_PROPERTIES_EXT;
+    VkPhysicalDeviceProperties2 Properties {};
+    Properties.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
+    Properties.pNext = &BusAddress;
+    vkGetPhysicalDeviceProperties2(Adapter, &Properties);
+    OutAddress = { BusAddress.pciDomain, BusAddress.pciBus, BusAddress.pciDevice, BusAddress.pciFunction };
+    return true;
+}
+
+#if defined(__linux__)
+[[nodiscard]] uint32_t GenerationFromTransferRate(double TransferRate) noexcept
+{
+    constexpr std::array<double, 6u> UpperRates { 3.0, 6.0, 10.0, 20.0, 40.0, 80.0 }; // [GT⋅s⁻¹]
+    // Zero means the attribute is missing or reads "Unknown"
+    if (TransferRate <= 0.0)
+    {
+        return 0u;
+    } // End if (missing rate check)
+    const auto Position = std::lower_bound(UpperRates.begin(), UpperRates.end(), TransferRate);
+    return std::min(static_cast<uint32_t>(Position - UpperRates.begin()) + 1u, 6u);
+}
+
+[[nodiscard]] uint32_t LowerNonZero(uint32_t Kept, uint32_t Candidate) noexcept
+{
+    return (Kept == 0u) ? Candidate : ((Candidate == 0u) ? Kept : std::min(Kept, Candidate));
+}
+
+[[nodiscard]] double ReadLinkAttribute(const std::filesystem::path& AttributePath)
+{
+    std::ifstream Input(AttributePath);
+    std::string Text {};
+    std::getline(Input, Text);
+    return std::atof(Text.c_str());
+}
+
+[[nodiscard]] PcieLinkReading ReadLinuxPcieLink(const PciAddress& Address)
+{
+    std::array<char, 48u> Name {};
+    std::snprintf(Name.data(), Name.size(), "%04x:%02x:%02x.%x", Address.Segment, Address.Bus, Address.Device, Address.Function);
+    std::error_code Failure {};
+    std::filesystem::path Step = std::filesystem::canonical(std::filesystem::path("/sys/bus/pci/devices") / Name.data(), Failure);
+    PcieLinkReading Reading {};
+    // Every bridge up to the root port limits the link, so the lowest reading on the path counts
+    while (!Failure && std::filesystem::exists(Step / "max_link_speed", Failure))
+    {
+        const uint32_t Lanes = static_cast<uint32_t>(std::clamp(ReadLinkAttribute(Step / "current_link_width"), 0.0, 255.0)); // [-]
+        Reading.AchievableGeneration = LowerNonZero(Reading.AchievableGeneration, GenerationFromTransferRate(ReadLinkAttribute(Step / "max_link_speed")));
+        Reading.CurrentGeneration    = LowerNonZero(Reading.CurrentGeneration, GenerationFromTransferRate(ReadLinkAttribute(Step / "current_link_speed")));
+        Reading.LaneWidth            = LowerNonZero(Reading.LaneWidth, (Lanes <= 32u) ? Lanes : 0u);
+        Reading.Source               = PcieLinkSource::LinuxSysfs;
+        Step                         = Step.parent_path();
+    }
+    return Reading;
+}
+#elif defined(_WIN32)
+[[nodiscard]] PcieLinkReading ReadNvidiaPcieLink(const PciAddress& Address)
+{
+    using LifetimeCall = int (*)();
+    using LookupCall   = int (*)(const char*, void**);
+    using LinkCall     = int (*)(void*, unsigned int*);
+    PcieLinkReading Reading {};
+    HMODULE Library = LoadLibraryW(L"nvml.dll");
+    // Only NVIDIA drivers ship this library; other vendors stay unknown until an upload has been timed
+    if (Library == nullptr)
+    {
+        return Reading;
+    } // End if (NVML present check)
+    const auto Resolve    = [Library](const char* Name) { return reinterpret_cast<void*>(GetProcAddress(Library, Name)); };
+    const auto Start      = reinterpret_cast<LifetimeCall>(Resolve("nvmlInit_v2"));
+    const auto Stop       = reinterpret_cast<LifetimeCall>(Resolve("nvmlShutdown"));
+    const auto Lookup     = reinterpret_cast<LookupCall>(Resolve("nvmlDeviceGetHandleByPciBusId_v2"));
+    const auto Achievable = reinterpret_cast<LinkCall>(Resolve("nvmlDeviceGetMaxPcieLinkGeneration"));
+    const auto Current    = reinterpret_cast<LinkCall>(Resolve("nvmlDeviceGetCurrPcieLinkGeneration"));
+    const auto Lanes      = reinterpret_cast<LinkCall>(Resolve("nvmlDeviceGetCurrPcieLinkWidth"));
+    const bool Complete   = Start != nullptr && Stop != nullptr && Lookup != nullptr && Achievable != nullptr && Current != nullptr && Lanes != nullptr;
+    // NVML reports success as zero
+    if (Complete && Start() == 0)
+    {
+        std::array<char, 48u> Name {};
+        std::snprintf(Name.data(), Name.size(), "%08X:%02X:%02X.%X", Address.Segment, Address.Bus, Address.Device, Address.Function);
+        void* Handle = nullptr;
+        // The lookup fails when NVML does not drive this adapter
+        if (Lookup(Name.data(), &Handle) == 0 && Achievable(Handle, &Reading.AchievableGeneration) == 0 && Current(Handle, &Reading.CurrentGeneration) == 0 && Lanes(Handle, &Reading.LaneWidth) == 0)
+        {
+            Reading.Source = PcieLinkSource::NvidiaManagementLibrary;
+        } // End if (NVML link query check)
+        Stop();
+    } // End if (NVML start check)
+    FreeLibrary(Library);
+    return Reading;
+}
+#endif
+
+[[nodiscard]] PcieLinkReading ReadPcieLink(VkPhysicalDevice Adapter)
+{
+    PciAddress Address {};
+    // Without a bus address the link cannot be matched to this adapter
+    if (!ResolvePciAddress(Adapter, Address))
+    {
+        return {};
+    } // End if (bus address check)
+#if defined(__linux__)
+    return ReadLinuxPcieLink(Address);
+#elif defined(_WIN32)
+    return ReadNvidiaPcieLink(Address);
+#else
+    return {};
+#endif
+}
+
+[[nodiscard]] bool ReadPositiveOverride(const char* Name, double& OutNumber)
+{
+    const char*  Text   = std::getenv(Name);
+    const double Parsed = (Text != nullptr) ? std::atof(Text) : 0.0;
+    OutNumber           = Parsed;
+    return Parsed > 0.0;
 }
 
 } // namespace
@@ -283,6 +451,146 @@ const char* ToString(HardwareStorageClass Storage) noexcept
         case HardwareStorageClass::NvmeSsd:       return "NvmeSsd";
     }
     return "Unknown";
+}
+
+const char* ToString(PcieLinkSource Source) noexcept
+{
+    switch (Source)
+    {
+        case PcieLinkSource::Unknown:                 return "Unknown";
+        case PcieLinkSource::LinuxSysfs:              return "LinuxSysfs";
+        case PcieLinkSource::NvidiaManagementLibrary: return "NVML";
+        case PcieLinkSource::ManualOverride:          return "ManualOverride";
+    }
+    return "Unknown";
+}
+
+//------------------------------------------------------------------------------
+// Adaptive limits
+//------------------------------------------------------------------------------
+
+double HostHardwareProfile::EvaluatePcieThroughput(uint32_t Generation, uint32_t LaneWidth) noexcept
+{
+    constexpr std::array<double, 7u> LaneThroughput { 0.0, 250.0, 500.0, 984.6, 1969.2, 3938.5, 7562.5 }; // [MB⋅s⁻¹] - One lane, one way
+    return LaneThroughput[std::min<std::size_t>(Generation, LaneThroughput.size() - 1u)] * static_cast<double>(LaneWidth);
+}
+
+HardwareAdaptiveLimits HostHardwareProfile::DeriveAdaptiveLimits(const HostHardwareProfile& Profile) noexcept
+{
+    constexpr double TickDuration    = 1.0 / 60.0; // [s]  - Reference tick
+    constexpr double TickShare       = 0.10;       // [-]  - Part of the tick a copy may take on the link
+    constexpr double PayloadShare    = 0.75;       // [-]  - Payload left after packet headers
+    constexpr double UnmeasuredShare = 0.50;       // [-]  - Safety factor until a copy has been timed
+    constexpr double SmallestUpload  = 2.0;        // [MB]
+    constexpr double LargestUpload   = 64.0;       // [MB]
+
+    HardwareAdaptiveLimits Derived {};
+    Derived.HardwareRayTracingEnabled = Profile.TrueHardwareRayQuery;
+
+    // Idle links downclock, so the achievable generation counts instead of the current one
+    const double LinkThroughput = EvaluatePcieThroughput(Profile.PcieLink.AchievableGeneration, Profile.PcieLink.LaneWidth) * PayloadShare; // [MB⋅s⁻¹]
+    const double Measured       = Profile.PcieLink.MeasuredThroughput; // [MB⋅s⁻¹]
+    double UploadThroughput     = LinkThroughput * UnmeasuredShare;    // [MB⋅s⁻¹]
+    // A timed copy beats the nominal link rate, because other devices can share the link
+    if (Measured > 0.0)
+    {
+        UploadThroughput = (LinkThroughput > 0.0) ? std::min(Measured, LinkThroughput) : Measured;
+    } // End if (timed copy check)
+    // An unknown link keeps the safe default
+    if (UploadThroughput > 0.0)
+    {
+        Derived.UploadLimitPerTick = std::clamp(UploadThroughput * TickDuration * TickShare, SmallestUpload, LargestUpload);
+    } // End if (known link check)
+
+    const uint32_t SpareThreads = (Profile.LogicalCpuThreads > 1u) ? (Profile.LogicalCpuThreads - 1u) : 1u; // [-] - One thread stays with the main loop
+    switch (Profile.StorageTier)
+    {
+        // Two threads keep one read and one decode busy without making the head seek between files
+        case HardwareStorageClass::RotationalHdd:
+            Derived.DecodeThreadCount   = std::min(SpareThreads, 2u);
+            Derived.ReadQueueDepth      = 1u;
+            Derived.ReadChunkSize       = 8.0;
+            Derived.SequentialReadOrder = true;
+            break;
+        case HardwareStorageClass::SolidStateSsd:
+            Derived.DecodeThreadCount   = std::min(SpareThreads, 8u);
+            Derived.ReadQueueDepth      = 8u;
+            Derived.ReadChunkSize       = 2.0;
+            Derived.SequentialReadOrder = false;
+            break;
+        case HardwareStorageClass::NvmeSsd:
+            Derived.DecodeThreadCount   = std::min(SpareThreads, 16u);
+            Derived.ReadQueueDepth      = 32u;
+            Derived.ReadChunkSize       = 1.0;
+            Derived.SequentialReadOrder = false;
+            break;
+        // Unknown storage keeps the thread count the loader used before
+        case HardwareStorageClass::Unknown:
+            Derived.DecodeThreadCount   = std::min(SpareThreads, 4u);
+            Derived.ReadQueueDepth      = 2u;
+            Derived.ReadChunkSize       = 2.0;
+            Derived.SequentialReadOrder = true;
+            break;
+    }
+    return Derived;
+}
+
+void HostHardwareProfile::ApplyManualOverrides(HostHardwareProfile& Profile)
+{
+    double Generation  = 0.0; // [-]
+    double Lanes       = 0.0; // [-]
+    double UploadLimit = 0.0; // [MB]
+    double Threads     = 0.0; // [-]
+    const bool GenerationForced = ReadPositiveOverride("FRONTIER_PCIE_GENERATION", Generation);
+    const bool LanesForced      = ReadPositiveOverride("FRONTIER_PCIE_LANES", Lanes);
+    // A forced link replaces the reading, so the limits have to be derived again
+    if (GenerationForced || LanesForced)
+    {
+        Profile.PcieLink.AchievableGeneration = GenerationForced ? static_cast<uint32_t>(Generation) : Profile.PcieLink.AchievableGeneration;
+        Profile.PcieLink.CurrentGeneration    = Profile.PcieLink.AchievableGeneration;
+        Profile.PcieLink.LaneWidth            = LanesForced ? static_cast<uint32_t>(Lanes) : Profile.PcieLink.LaneWidth;
+        Profile.PcieLink.MeasuredThroughput   = 0.0;
+        Profile.PcieLink.Source               = PcieLinkSource::ManualOverride;
+        Profile.Limits                        = DeriveAdaptiveLimits(Profile);
+        Profile.Limits.ManualOverrideApplied  = true;
+    } // End if (link override check)
+    // Direct limits win over derived ones
+    if (ReadPositiveOverride("FRONTIER_UPLOAD_LIMIT_MB", UploadLimit))
+    {
+        Profile.Limits.UploadLimitPerTick    = UploadLimit;
+        Profile.Limits.ManualOverrideApplied = true;
+    } // End if (upload override check)
+    // Thread overrides allow scaling runs on one machine
+    if (ReadPositiveOverride("FRONTIER_DECODE_THREADS", Threads))
+    {
+        Profile.Limits.DecodeThreadCount     = std::max(1u, static_cast<uint32_t>(Threads));
+        Profile.Limits.ManualOverrideApplied = true;
+    } // End if (thread override check)
+    const char* RayTracing = std::getenv("FRONTIER_HARDWARE_RT");
+    // Zero forces the software ray path; hardware rays cannot be forced on without RT cores
+    if (RayTracing != nullptr && std::strcmp(RayTracing, "0") == 0)
+    {
+        Profile.TrueHardwareRayQuery             = false;
+        Profile.Limits.HardwareRayTracingEnabled = false;
+        Profile.Limits.ManualOverrideApplied     = true;
+    } // End if (ray tracing override check)
+}
+
+void HostHardwareProfile::IntakeUploadReading(double CopySize, double CopyDuration)
+{
+    // Small copies time latency, not the link
+    if (CopySize < 1.0 || CopyDuration <= 0.0)
+    {
+        return;
+    } // End if (usable copy check)
+    std::scoped_lock Lock(GProcessProfileMutex);
+    PcieLinkReading& Link   = GProcessProfile.PcieLink;
+    Link.MeasuredThroughput = std::max(CopySize / CopyDuration, Link.MeasuredThroughput * 0.98);
+    // A manual limit stays fixed for the whole test run
+    if (!GProcessProfile.Limits.ManualOverrideApplied)
+    {
+        GProcessProfile.Limits.UploadLimitPerTick = DeriveAdaptiveLimits(GProcessProfile).UploadLimitPerTick;
+    } // End if (manual limit check)
 }
 
 HostHardwareProfile HostHardwareProfile::ClassifySyntheticAdapter(
@@ -327,6 +635,7 @@ HostHardwareProfile HostHardwareProfile::ClassifySyntheticAdapter(
         P.TrueHardwareRayQuery = false;
         P.LowVramBudgetMode    = true;
         P.GpuTier              = HardwareGpuTier::SoftwareCpuIcd;
+        P.Limits               = DeriveAdaptiveLimits(P);
         return P;
     }
 
@@ -346,6 +655,7 @@ HostHardwareProfile HostHardwareProfile::ClassifySyntheticAdapter(
     {
         P.GpuTier = HardwareGpuTier::LowEndIntegratedOrBudget;
     }
+    P.Limits = DeriveAdaptiveLimits(P);
     return P;
 }
 
@@ -365,6 +675,7 @@ HostHardwareProfile HostHardwareProfile::Detect(
     uint64_t    VramBytes   = 0ull;
     bool        HwGpu       = false;
     bool        VkRayQuery  = false;
+    PcieLinkReading Link {};
 
     if (OptionalDevice != nullptr && OptionalDevice->Ready())
     {
@@ -378,6 +689,7 @@ HostHardwareProfile HostHardwareProfile::Detect(
             vkGetPhysicalDeviceProperties(Phys, &Props);
             VendorId = Props.vendorID;
             DeviceId = Props.deviceID;
+            Link     = ReadPcieLink(Phys);
         }
     }
 
@@ -392,6 +704,9 @@ HostHardwareProfile HostHardwareProfile::Detect(
         LogThreads,
         RamBytes,
         Storage);
+    Detected.PcieLink = Link;
+    Detected.Limits   = DeriveAdaptiveLimits(Detected);
+    ApplyManualOverrides(Detected);
     PublishProcessProfile(Detected);
     return Detected;
 }
@@ -428,7 +743,14 @@ std::string HostHardwareProfile::FormatDiagnosticLine() const
        << " (BakeWorkers=" << RecommendedBakeWorkerCount << ")"
        << " | RAM=" << (TotalSystemRamBytes / (1024ull * 1024ull)) << "MiB"
        << " | Storage=" << ToString(StorageTier)
-       << " (BakePack=" << (PreferSequentialBakePack ? "YES" : "NO") << ")";
+       << " (BakePack=" << (PreferSequentialBakePack ? "YES" : "NO") << ")"
+       << " | PCIe=Gen" << PcieLink.AchievableGeneration << "x" << PcieLink.LaneWidth
+       << " (Now=Gen" << PcieLink.CurrentGeneration << " Source=" << ToString(PcieLink.Source) << " Measured=" << PcieLink.MeasuredThroughput << "MB/s)"
+       << " | Upload=" << Limits.UploadLimitPerTick << "MB/tick DecodeThreads=" << Limits.DecodeThreadCount
+       << " ReadDepth=" << Limits.ReadQueueDepth << " ReadChunk=" << Limits.ReadChunkSize << "MB"
+       << " HardwareRT=" << (Limits.HardwareRayTracingEnabled ? "YES" : "NO")
+       << " Override=" << (Limits.ManualOverrideApplied ? "YES" : "NO")
+       << " TierVerified=" << (Limits.TierVerifiedOnHardware ? "YES" : "NO");
     return Os.str();
 }
 
