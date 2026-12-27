@@ -22,6 +22,7 @@ See `Documentation/Rules/Evidence.md` at repository root.
 - `ShantyBuildings/`: `Shanty` / `Structural` generator validation (`317/320`; `Extended shack` `p5` rafter overload `37/40`, max `util 1.18`) & preview export.
 - `AsianLanterns/`: `EastAsian` lantern generators (28 designs) and their shared joinery foundation: surface-contact audit, registry validation, pavilion bay, CPU ray-traced proofs (`Images/01..03.png`).
 - `DrylandFlora/`: Unified **202-species** dryland plants & bananas validation (`DrylandFloraValidation.cpp`), C web exchange (`DrylandFloraWebExchange.cpp`), and WASI build script (`Web/BuildFloraModule.sh`).
+- `MarineFlora/`: **84-species** kelp, seaweed, seagrass and estuary validation (`MarineFloraValidation.cpp`), CPU ray-traced underwater proofs (`MarinePortrait`, `Images/MarineFlora/`), C web exchange (`MarineFloraWebExchange.cpp`) and the runnable web preview (`Web/BuildPreview.sh`).
 - `ShipwrightYard/`: Consolidated C++ ship port validation, `ReferenceParityTool`, `ShipwrightPortrait`, and proof renders (`Images/01..10.png`; `21` vessels, `14` wrecks, `FibrousSplintering`, `StructuralSpace`, `RiggingDynamics`).
 - `MotionLab/`: Three.js creature/robot viewer, Desert rock formations (`Desert/`), tests, and tools (imported from `egoistm1inbox/Frontier@068a70b`).
 - `Networking/`: Platform-refusal evidence and networking captures (moved from `VisualProof/Networking/` in `542d8e5`).

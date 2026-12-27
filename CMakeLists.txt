@@ -1346,6 +1346,19 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Procedural/EastAsian/Lantern/PalaceLanternLibrary.cpp
     Engine/GeometrySpace/Procedural/EastAsian/Lantern/StreetLanternLibrary.cpp
     Engine/GeometrySpace/Fracture/FibrousSplintering.cpp
+    Engine/GeometrySpace/Procedural/MarineFlora/BrownFanLibrary.cpp
+    Engine/GeometrySpace/Procedural/MarineFlora/CalcifiedAlgaeLibrary.cpp
+    Engine/GeometrySpace/Procedural/MarineFlora/CurrentDeformation.cpp
+    Engine/GeometrySpace/Procedural/MarineFlora/EstuaryLibrary.cpp
+    Engine/GeometrySpace/Procedural/MarineFlora/GreenAlgaeLibrary.cpp
+    Engine/GeometrySpace/Procedural/MarineFlora/KelpLibrary.cpp
+    Engine/GeometrySpace/Procedural/MarineFlora/MarineGenerator.cpp
+    Engine/GeometrySpace/Procedural/MarineFlora/MarineRegister.cpp
+    Engine/GeometrySpace/Procedural/MarineFlora/RedAlgaeLibrary.cpp
+    Engine/GeometrySpace/Procedural/MarineFlora/SeagrassLibrary.cpp
+    Engine/GeometrySpace/Procedural/MarineFlora/ThallusFormulation.cpp
+    Engine/GeometrySpace/Procedural/MarineFlora/ThallusGrowth.cpp
+    Engine/GeometrySpace/Procedural/MarineFlora/WrackLibrary.cpp
     Engine/GeometrySpace/Procedural/Nautical/FigureheadSculpture.cpp
     Engine/GeometrySpace/Procedural/Nautical/GroundField.cpp
     Engine/GeometrySpace/Procedural/Nautical/HullConstruction.cpp
@@ -2317,8 +2330,10 @@ if(FRONTIER_VEGETATION_VALIDATION AND NOT ANDROID)
     frontier_register_vegetation_suite(VegetationPortraitValidation Exhibits/VegetationPortraits/Code/VegetationPortraitValidation.cpp Exhibits/VegetationPortraits/Code/PortraitRasterizer.cpp)
     frontier_register_vegetation_suite(VegetationPortrait           Exhibits/VegetationPortraits/Code/VegetationPortraitLaunch.cpp Exhibits/VegetationPortraits/Code/PortraitRasterizer.cpp)
     frontier_register_vegetation_suite(DrylandFloraValidation       Exhibits/DrylandFlora/Code/DrylandFloraValidation.cpp)
+    frontier_register_vegetation_suite(MarineFloraValidation        Exhibits/MarineFlora/Code/MarineFloraValidation.cpp)
+    frontier_register_vegetation_suite(MarinePortrait               Exhibits/MarineFlora/Code/MarinePortraitLaunch.cpp Exhibits/MarineFlora/Code/WaterPortraitTracer.cpp)
 
-    foreach(SUITE_NAME ArborealGrowthValidation HerbaceousGrowthValidation VegetationPortraitValidation DrylandFloraValidation)
+    foreach(SUITE_NAME ArborealGrowthValidation HerbaceousGrowthValidation VegetationPortraitValidation DrylandFloraValidation MarineFloraValidation)
         add_test(NAME ${SUITE_NAME} COMMAND ${SUITE_NAME})
     endforeach()
 endif()

@@ -8,6 +8,7 @@
 
 | Plan Document | Domain |
 | :--- | :--- |
+| [MarineFloraReport.md](MarineFloraReport.md) | **🟢 Completion Report**: **84** marine plants and algae (`MarineFlora/`): kelps, wracks, brown fans, red, green and calcified algae, seagrasses, estuary plants; growth method, surge, validation, proofs and limits. |
 | [DrylandFloraReport.md](DrylandFloraReport.md) | **🟢 Completion Report (`2026-12-24`)**: Unified catalogue of **202** dryland plants & bananas (`DrylandFlora/`, merging `Contiguous/` + `Grafted/` from three archives into one closed root-to-flower skin per species); `VantageSelection`, repairs, validation, and limits. |
 | [TropicalPlantReport.md](TropicalPlantReport.md) | **🟢 Completion Report (`2026-12-23`)**: 23 tropical plants added to `Herbaceous/` — bananas, aroids, heliconias, gingers, prayer plants, bat flower and titan arum — with pseudostems, torn and windowed blades, bract inflorescences, fruits and root systems; validation and limits. |
 | [VegetationExpansionReport.md](VegetationExpansionReport.md) | **🟢 Completion Report (`2026-12-23`)**: Fern generator replaced (18 ferns), three redwoods, pond cypress, swamp tupelo and sixteen wetland plants added to `Arboreal/` and `Herbaceous/`; `Cinematic` detail tier, validation and limits. |
