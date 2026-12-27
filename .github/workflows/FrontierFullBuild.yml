@@ -1,0 +1,138 @@
+name: Frontier Full Engine Build
+
+on:
+  push:
+    branches:
+      - arena/3b48aa68-frontier
+      - Frontier
+  pull_request:
+    branches:
+      - arena/3b48aa68-frontier
+      - Frontier
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontier-full-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux-full-build:
+    name: Linux Full Engine Build (Release)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Linux build and Vulkan prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            build-essential cmake ninja-build python3 xvfb \
+            libvulkan-dev libx11-dev libxrandr-dev libxinerama-dev \
+            libxcursor-dev libxi-dev libwayland-dev wayland-protocols \
+            libxkbcommon-dev libgl1-mesa-dev
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Cache pinned ExternalPackages and shader toolchain
+        id: deps-cache
+        uses: actions/cache@v4
+        with:
+          path: ExternalPackages
+          key: frontier-extpkgs-${{ runner.os }}-${{ hashFiles('Automation/Dependencies.json', 'Automation/PrepareDependencies.py', 'Automation/PrepareShaderToolchain.py', 'Automation/ApplyImGuiPatches.py', 'Automation/Patches/**') }}
+
+      - name: Bootstrap and verify dependencies and Slang shader toolchain
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          retry() {
+            local n=1
+            while [ "$n" -le 3 ]; do
+              "$@" && return 0
+              echo "Attempt $n failed; retrying in 5s..." >&2
+              n=$((n + 1))
+              sleep 5
+            done
+            return 1
+          }
+          if ! python3 Automation/PrepareDependencies.py --verify; then
+            retry python3 Automation/PrepareDependencies.py
+            python3 Automation/PrepareDependencies.py --verify
+          fi
+          retry python3 Automation/PrepareShaderToolchain.py
+
+      - name: Configure full engine (Release, Ninja, BUILD_TESTING=OFF)
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=OFF
+
+      - name: Compile full engine and shaders
+        run: |
+          set -euo pipefail
+          # Compile across all CPU cores for speed; retry sequentially with -j1 so large
+          # links do not hit memory limits and any real error exits non-zero clearly.
+          if ! cmake --build build -j"$(nproc)" -- -k 0; then
+            echo "::warning::Parallel build pass exited non-zero; retrying sequentially with -j1 to finish large links or surface errors."
+            cmake --build build -j1
+          fi
+
+      - name: Verify compiled outputs
+        run: |
+          set -euo pipefail
+          required_files=(
+            build/libFrontierEngine.a
+            build/Binaries/Win64/libFrontierEngine.so
+            build/Binaries/Win64/libFrontierWorkspaceUi.so
+            build/Frontier
+            build/FrontierSketcher
+            build/FrontierTexturePaint
+            build/FrontierStamp
+            build/FrontierPattern
+            build/Projects/AutoSpace/AutoSpace
+            build/Projects/Untitled/Untitled
+          )
+          for path in "${required_files[@]}"; do
+            test -s "$path" || { echo "::error::Missing or empty build output: $path"; exit 1; }
+          done
+          spv_count="$(find build/CompiledShaders -name '*.spv' | wc -l)"
+          echo "Verified ${#required_files[@]} core binaries/libraries and ${spv_count} compiled SPIR-V shaders."
+          test "$spv_count" -gt 0 || { echo "::error::No compiled SPIR-V shaders found in build/CompiledShaders"; exit 1; }
+          ls -lh "${required_files[@]}"
+
+      - name: Run RenderingPerfValidation micro-tests
+        run: |
+          set -euo pipefail
+          Here="Experimental/Research/RenderingPerfValidation"
+          Out="$(mktemp -d)"
+          trap 'rm -rf "$Out"' EXIT
+          Opts=(-std=c++20 -O2 -Wall -Wextra)
+          g++ "${Opts[@]}" -I "$Here/Stubs" -I . "$Here/SurfelResidencyValidation.cpp" Engine/GeometricRaster/SurfelGi/ToroidalSurfelClipmap.cpp -o "$Out/Residency"
+          "$Out/Residency"
+          g++ "${Opts[@]}" -DVALIDATE_ADAPTIVE_LIMITS -pthread -I "$Here/Stubs" -I . "$Here/HostHardwareLimitValidation.cpp" Engine/Configuration/HostHardwareProfile.cpp -o "$Out/Limits"
+          "$Out/Limits"
+          g++ "${Opts[@]}" "$Here/SurfelTemporalValidation.cpp" -o "$Out/Temporal"
+          "$Out/Temporal"
+          g++ "${Opts[@]}" -I "$Here/Stubs" -I . "$Here/GeometryStreamValidation.cpp" -o "$Out/Stream"
+          "$Out/Stream"
+
+      - name: Upload CMake diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontier-full-build-diagnostics
+          path: |
+            build/CMakeFiles/CMakeConfigureLog.yaml
+            build/CMakeFiles/CMakeOutput.log
+            build/CMakeFiles/CMakeError.log
+          if-no-files-found: warn
+          retention-days: 14
