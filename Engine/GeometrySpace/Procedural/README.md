@@ -1,6 +1,6 @@
 # `Engine/GeometrySpace/Procedural/`
 
-> **TL;DR**: Extensible procedural geometry framework (`IProceduralGeometryGenerator`, `ProceduralGeometryRegistry`, `ProceduralGeometryAsset`) hosting 9 generator subsystems wired into `CMakeLists.txt`.
+> **TL;DR**: Extensible procedural geometry framework (`IProceduralGeometryGenerator`, `ProceduralGeometryRegistry`, `ProceduralGeometryAsset`) hosting 10 generator subsystems wired into `CMakeLists.txt`.
 
 ---
 
@@ -16,10 +16,11 @@
 | `Herbaceous/` | Plant generator (77 species: `SwampPlantLibrary`, `FernLibrary`, `WetlandLibrary`, `TropicalLibrary`; `HerbaceousGenerator`, `FernBlueprint`, `FernCrown`, `FrondAxis`, `SegmentSurface`, `SedgeBlueprint`, `MarshFlowerBlueprint`, `BloomBlueprint`, `FloatletBlueprint`, `LaminaBlueprint`, `ShootGrowth`, `SheathedCrown`, `RhizomeGrowth`, `SheathSurface`, `BroadLamina`, `BractSurface`, `TropicalInflorescence`, `StandConstruction`) — validated by `Exhibits/HerbaceousGrowth/`; portraits by `Exhibits/VegetationPortraits/` |
 | `MarineFlora/` | Kelps, seaweeds, calcified algae, seagrasses and estuary plants (**84 species**, `marine.<token>`, one closed skin from holdfast to tip on `Contiguous/ContiguousSurface`; `ThallusGrowth`, `ThallusFormulation`, eight libraries, `MarineRegister`, `CurrentDeformation`, `MarineGenerator`) — validated and rendered by `Exhibits/MarineFlora/`; see [`MarineFlora/README.md`](MarineFlora/README.md) |
 | `Nautical/` | Consolidated Shipwright port (`21` vessels, `14` wreck sites, figureheads, hull/prow/stern/rig/outfit, `GroundField`, `WreckConstruction`) — validated by `Exhibits/ShipwrightYard/` |
+| `RollingStock/` | Seeded trams and trains (`29` formations, `30` car types, `12` bogies, `6` couplings, `10` damage states; `RollingStockGenerator`, `RollingStockCore.generated.cpp`, `ScriptValue.h`, `EngineContent/RollingStock/CrashFields.bin`) — validated by `Exhibits/RollingStock/` (`57/57` parity digests) |
 | `Shanty/` | Procedural shanty building generator (`ShantyGenerator`) — validated by `Exhibits/ShantyBuildings/` |
 | `Structural/` | Structural framing & enclosure builders (`BuildingAssembly`, `EnclosureConstruction`, `LoosePlastic`, `StockSurface`, `StoreroomGenerator`, `AssemblyAudit`, `SurfaceContactAudit`, `ConstructionAlgebra`) |
 
 ## Build & Verification
 
-- Registered in root `CMakeLists.txt` (`20` `Arboreal/*.cpp`, `41` `DrylandFlora/**/*.cpp`, `25` `Herbaceous/*.cpp`, `13` `MarineFlora/*.cpp`, `14` `Nautical/*.cpp`, `6` `Structural/*.cpp`, `1` `Shanty/ShantyGenerator.cpp`, plus `Botanical/` and `ProceduralGeometry.cpp`).
+- Registered in root `CMakeLists.txt` (`20` `Arboreal/*.cpp`, `41` `DrylandFlora/**/*.cpp`, `25` `Herbaceous/*.cpp`, `13` `MarineFlora/*.cpp`, `14` `Nautical/*.cpp`, `2` `RollingStock/*.cpp`, `6` `Structural/*.cpp`, `1` `Shanty/ShantyGenerator.cpp`, plus `Botanical/` and `ProceduralGeometry.cpp`).
 - Standalone validation suites: `Exhibits/ArborealGrowth/Code/ArborealGrowthValidation.cpp` (27 species, passed), `Exhibits/DrylandFlora/Code/DrylandFloraValidation.cpp` (202 species), `Exhibits/HerbaceousGrowth/Code/HerbaceousGrowthValidation.cpp` (77 species, passed), `Exhibits/MarineFlora/Code/MarineFloraValidation.cpp` (84 species, passed), `Exhibits/ShipwrightYard/Code/ShipwrightValidation.cpp`, `Exhibits/ShantyBuildings/Code/ShantyBuildingsValidation.cpp` (`317/320`; pre-existing `Extended shack` `p5` rafter overload `37/40`, max `util 1.18`).

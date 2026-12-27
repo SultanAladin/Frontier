@@ -1333,6 +1333,8 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Procedural/Structural/StoreroomGenerator.cpp
     Engine/GeometrySpace/Procedural/Structural/SurfaceContactAudit.cpp
     Engine/GeometrySpace/Procedural/Shanty/ShantyGenerator.cpp
+    Engine/GeometrySpace/Procedural/RollingStock/RollingStockCore.generated.cpp
+    Engine/GeometrySpace/Procedural/RollingStock/RollingStockGenerator.cpp
     Engine/GeometrySpace/Procedural/EastAsian/EavesConstruction.cpp
     Engine/GeometrySpace/Procedural/EastAsian/PlanFigure.cpp
     Engine/GeometrySpace/Procedural/EastAsian/ProfileSurface.cpp

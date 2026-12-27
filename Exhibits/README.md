@@ -24,6 +24,7 @@ See `Documentation/Rules/Evidence.md` at repository root.
 - `DrylandFlora/`: Unified **202-species** dryland plants & bananas validation (`DrylandFloraValidation.cpp`), C web exchange (`DrylandFloraWebExchange.cpp`), and WASI build script (`Web/BuildFloraModule.sh`).
 - `MarineFlora/`: **84-species** kelp, seaweed, seagrass and estuary validation (`MarineFloraValidation.cpp`), CPU ray-traced underwater proofs (`MarinePortrait`, `Images/MarineFlora/`), C web exchange (`MarineFloraWebExchange.cpp`) and the runnable web preview (`Web/BuildPreview.sh`).
 - `ShipwrightYard/`: Consolidated C++ ship port validation, `ReferenceParityTool`, `ShipwrightPortrait`, and proof renders (`Images/01..10.png`; `21` vessels, `14` wrecks, `FibrousSplintering`, `StructuralSpace`, `RiggingDynamics`).
+- `RollingStock/`: Seeded tram/train parity exhibit (`RollingStockValidation.cpp` + `Results/`; `57/57` matching digests vs web reference).
 - `MotionLab/`: Three.js creature/robot viewer, Desert rock formations (`Desert/`), tests, and tools (imported from `egoistm1inbox/Frontier@068a70b`).
 - `Networking/`: Platform-refusal evidence and networking captures (moved from `VisualProof/Networking/` in `542d8e5`).
 - `DensityAB/`: Density A/B comparison artifacts.
