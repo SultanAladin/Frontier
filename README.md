@@ -1,97 +1,99 @@
-# Frontier
+# Creatures demo: centipede hunt, bison fix, vehicle replacement
 
-**Frontier** is a cross-platform ISO C++20 engine and multi-document authoring platform targeting **Windows, Linux (X11 & Wayland), and Android**, uniting geometric modeling, surface parameterization, tristimulus colour science, **Slang (`.slang`)** GPU rasterization and compute, rigid-body and fracture mechanics, spatial acoustics, distributed replication, and interactive workspace tooling.
+Baseline: `-creatures-demo (2).zip` at commit `44a9611`, branch `arena/3b48aa68-frontier`.
+Patch: `creatures-demo.patch` (binary-safe; apply with `git apply` inside the unzipped baseline, then `npm install`).
 
----
-
-## Interactive Demos, Exhibits & Reports
-
-- **Frontier Motion Lab (`Exhibits/MotionLab/`)**: Three.js creature/robot viewer, Desert rock formations (`Desert/`), tests, and tools.
-- **Swamp Tree Gallery (`Docs/SwampTreeSystem.html`)**: Rendered v1 (8-species) reference gallery (`Docs/swamp-trees/`). `Arboreal` v2 (27 species) and `Herbaceous` (77 species) live in `Engine/GeometrySpace/Procedural/{Arboreal,Herbaceous}/`.
-- **Loading & World-Switching Reports (`Docs/LobbyLoadingWorldSwitchingReport.html`, `Docs/LobbyLoadingWorldSwitchingPerfReport.md`, `Docs/ModularWorldsPortalEnvironmentsReport.md`)**: `AutoSpace` benchmark & architecture analysis.
-- **Experimental Prototypes (`Experimental/`)**: Staged demos and research (`AncientChineseTown/`, `Customizable3DCoinInterface/`, `ProceduralSwampTerrain/`, `Research/LevelLoading/`, `Research/LoadingPerfBench/`, etc.).
-
-> Note: Prior fork-only web-viewer paths (`README_WEB_VIEWER.md`, `src/`, `tools/exhibits/`, `tools/terrain-studio-v2/`) are **not** present in this checkout.
-
----
-
-## Key Documentation
-
-| Document | Description |
-| :--- | :--- |
-| **[CLAUDE.md](CLAUDE.md)** · **[AGENTS.md](AGENTS.md)** | Session entry point, automatic HTML-to-C++ screenshot & zero-simplification gates, and startup sequence. |
-| **[Documentation/README.md](Documentation/README.md)** · **[Plans/README.md](Documentation/Plans/README.md)** | Documentation index and Markdown Studio architectural plans, reports & audits. |
-| **[Documentation/FolderStructure.md](Documentation/FolderStructure.md)** | Canonical repository directory tree, file-level module layout, and structural boundaries. |
-| **[Documentation/BannedWordsVocabulary.md](Documentation/BannedWordsVocabulary.md)** | Enforced vocabulary blacklist, restricted terms, approved replacements, and chronological rulings. |
-| **[Documentation/CodingStandards.md](Documentation/CodingStandards.md)** | ISO C++20 baseline, explicit function prototyping, `concept`-constrained templates, and build profiles. |
-| **[Documentation/ImportantNotes.md](Documentation/ImportantNotes.md)** | Hard architectural invariants (automatic HTML parity gate, GPU-only overlays, ImGui 8-patch stack). |
-| **[Documentation/Tracker.md](Documentation/Tracker.md)** · **[Backlog.md](Documentation/Backlog.md)** | Active milestone roadmap across 9 registered workspaces, deferred items, and ground-up redo queue. |
-| `Documentation/AgenticInstructions/` | Mandatory skill protocols (`SKILL-CompactOutputProtocol`, `SKILL-Emoji`, `SKILL-Naming`, `SKILL-Formatting`). |
-| **[Engine/Workspaces/README.md](Engine/Workspaces/README.md)** | Master index of all 9 registered host workspaces (`WorkspaceCapabilityRegister`), UI controls, hotkeys & C++ naming audit. |
-| **[Engine/Lifecycle/README.md](Engine/Lifecycle/README.md)** · **[Engine/Editor/README.md](Engine/Editor/README.md)** | Application lifecycles, 9 standalone desktop executables (`Frontier*Launch.cpp`), World Editor & `Explorer/`. |
-| **[Experimental/README.md](Experimental/README.md)** · **[Exhibits/README.md](Exhibits/README.md)** | Staged HTML/JS prototypes, research benchmarks, and validation/exhibit suites (incl. `ArborealGrowth`, `HerbaceousGrowth`, `ShantyBuildings`, `ShipwrightYard`, `MotionLab`, `Networking`). |
-
----
-
-## Dependency & Toolchain Setup
-
-All third-party libraries are pinned by SHA-256 in `Automation/` and extracted into git-ignored `ExternalPackages/` (including automatic application of the mandatory 8-patch ImGui stack `PatchA`–`PatchH`):
-
-```bash
-python3 Automation/PrepareDependencies.py
-python3 Automation/PrepareShaderToolchain.py
-python3 Automation/PrepareFonts.py
+```
+npm install
+npm run build      # dist/index.html + dist/lab/
+npm run preview    # serve it; the lab pages use ES modules and need http, not file://
 ```
 
-Configure and run verification across any of the three build profiles (`Editor`, `Development`, `Shipping`):
+| URL | What it is |
+| --- | --- |
+| `?hunt` | **Centipede Hunt** (main item) |
+| `?bison` | Bison gait lab: idle, graze, walk, trot, gallop, stop, skeleton overlay |
+| `?stampede` | Bison herd game: 01 herd and vehicle code with 06 bison and audio |
+| `/` | Launcher, including all earlier creature demos |
 
-```bash
-cmake -S . -B Build/Editor -G Ninja -DFRONTIER_PROFILE=Editor
-cmake --build Build/Editor
-ctest --test-dir Build/Editor --output-on-failure
-```
+## Centipede Hunt
 
----
+Controls: WASD/arrows drive, Shift boost, Space handbrake, C driver camera, R reset, P pause, drag to orbit, scroll to zoom. The truck is on autopilot until you press a drive key.
+Buttons: four anatomies, modes (Hunt, Idle, Walk, Turn, Climb rock), AI easy/normal/hard, views (Whole body, Head, Jaws, Antennae, Driver, Map).
 
-## Build Profiles (`Editor` · `Development` · `Shipping`)
+**Anatomy** (all geometry, no textures)
 
-| Profile | CMake Flag | `Engine/Editor/` | Diagnostics & Assertions | Binary Packaging / CI |
-| :--- | :--- | :--- | :--- | :--- |
-| **Editor** | `-DFRONTIER_PROFILE=Editor` | Compiled & linked | Enabled | No packaging (runs in-place) |
-| **Development** | `-DFRONTIER_PROFILE=Development` | Excluded | Enabled | No packaging (fast local flags) |
-| **Shipping** | `-DFRONTIER_PROFILE=Shipping` | Excluded | Stripped | Packaged standalone binary + release CI gate |
+| Variant | Based on | Leg pairs | Armour | Antennae | Forcipules |
+| --- | --- | --- | --- | --- | --- |
+| Redhead | *Scolopendra* | 21 | smooth, two grooves | 19 articles | heavy sickle |
+| Stone | *Lithobius* | 15 | alternating long/short plates | 36 short articles | slender |
+| Soil Ribbon | geophilomorph | 49 | keeled | 14 articles, clubbed | small pincers |
+| Ironback | invented | 31 | flanged, spined | 26 articles, hairy | serrated |
 
----
+- Plates shingle: each rear edge is wider and taller than the next plate's front. A membrane tube closes the gaps in bends.
+- Jaws are hinged inside the coxosternite, with two joints. The closed tips stop short of the midline.
+- Antennae are tapered chains. They sweep and tap when idle, point at a noticed vehicle, and lift over rising ground.
 
-## Engine Architecture (`Engine/`)
+**Locomotion**
+- Body segments follow the head's own track, so bends are smooth.
+- A lateral wave (about 1.6 waves on the body) travels head to tail and grows with speed.
+- A retrograde leg wave (about 2.2 waves) runs head to tail, left and right in antiphase.
+- Stance feet are fixed in world space. A step is forced before a leg runs out of reach.
+- The long last pair of legs trails on the ground.
 
-| Domain | Responsibilities |
-| :--- | :--- |
-| **`AudioSpace/`** | Audio lifecycle (`AudioExtension`), native OS hardware output (`AudioHardwareOutput`), RIFF WAV/PCM decoding (`WaveformDecoder`), zero-alloc DSP mixing (`AudioBusAccumulator`), and 3D VBAP/HRTF/Doppler acoustics (`SpatialAcoustics`). |
-| **`Codecs/`** | Native Two-Tier Hybrid `.Space` container encoders & decoders (`SpaceContainerCodec`, `ProjectCodec`, `RevisionCodec`, `GeometryCodec`, `UVCodec`, `MaterialCodec`, `TextureCodec`, `ImageCodec`, `VectorCodec`, `ColourCodec`, `FontCodec`, `AcousticCodec`, `ComponentSpaceCodec`, `SketcherSpaceCodec`). |
-| **`ColourSpace/`** | Tristimulus spaces (`CIE XYZ`, `Linear sRGB`, `ACEScg`, `Rec.2020`, `Display P3`, `Oklab`), transfer curves (`sRGB`, `PQ`, `HLG`), colour ramps, procedural swatches, and `ColourAliasRepository`. |
-| **`ComponentClass/`** | Modular component class descriptors, constraints, light/camera properties, response curves, and instance storage. |
-| **`Components/`** | Reusable C++20 UI library (`PixelSpace`, `WorkspaceDockContainer`, `ControlCentrePanel`, `ContentBrowserPanel`, `OutlinerPanel`, `ViewportPanel`, `InspectorPanel`, `CapsuleButton`, `ScalarSlider`, `ExclusiveSelector`, `DropdownSelector`, `TextInputField`, `ConfirmationDialogue`, vector icons) and modular [`Instrumentation/`](Engine/Components/Instrumentation/README.md) (`InstrumentClusterEncoder`, `CenterConsoleHmiEncoder`, `WindshieldOpticalHudEncoder`). |
-| **`Configuration/`** | Compile-time profile policy (`BuildConfiguration`), `InputSettings`, `ProjectSpaceRepository`, `EngineConfiguration`, and `WorkspaceConfiguration`. |
-| **`Constants/`** | Shared compile-time mathematical (`MathConstants`), physical (`PhysicsConstants`), acoustic (`AcousticConstants`), time (`TimeConstants`), and engine limits (`EngineConstants`). |
-| **`DistanceFieldSpace/`** | Local signed distance volumes, compiled surface fields, and articulated capsule rigs (`LocalSignedDistanceVolume`, `CompiledSurfaceField`, `ArticulatedCapsuleRig`). |
-| **`Editor/`** | **Excluded from `Development` and `Shipping` builds.** [`Explorer/`](Engine/Editor/README.md) (`ProjectBrowser`, `ContentBrowser`) and `Inspectors/`. |
-| **`GeometricRaster/`** | Vulkan 1.3 timeline-semaphore interchange (`VulkanInterchange`), 64-bit visibility rasterization, `SolarShadowSequence`, `SpecularReflectionSequence`, `MatCap` & `OpenPbrDirect` world renderers (`TieredWorldRenderSequence`, `VulkanWorldRenderSequence`), unified [`Atmosphere/`](Engine/GeometricRaster/Atmosphere/README.md) (`PlanetaryClouds`, 3-LUT Sky, Sun/Moons/Stars, Fog, LensFlare), post-world 3D [`Instrumentation/`](Engine/GeometricRaster/Instrumentation/README.md) (`CockpitSurfaceRegister`), `SurfelGi/`, `Texturing/`, GPU baking, vector/UV rasterizers, and `TransformGizmo`. |
-| **`GeometrySpace/`** | Half-edge `PolygonNetwork` (`FacePartitionRegister`), analytic/sweep solids, curvature & stretch analysis, topological selection, cage/VAT deformation (`Deformation/`), 6-solver Voronoi/convex fracture (`Fracture/`, incl. `FibrousSplintering`), procedural generators ([`Procedural/`](Engine/GeometrySpace/Procedural/README.md): `Arboreal` v2, `Botanical`, `Herbaceous`, `Nautical`, `Shanty`, `Structural`), and exact B-rep/NURBS CAD (`Parametric/`, see [Engine/GeometrySpace/Parametric/README.md](Engine/GeometrySpace/Parametric/README.md)). |
-| **`Input/`** | Input lifecycle (`InputExtension`), bi-directional OS↔Engine signal/cursor/haptic exchange (`InputExchange`), and one-way ImGui signal forwarding. |
-| **`Interchange/`** | External format translation: Wavefront OBJ, glTF 2.0, STEP, binary `FCT1` vehicle streams (`IndexedTriangleStreamInterchange`), and CSS/SVG/Adobe/GIMP colour ramps (`ColourInterchange`). |
-| **`Lifecycle/`** | Profile-gated loops (`RuntimeLifecycle`, `WorkspaceLifecycle`, `EditorLifecycle` World Editor), `DesktopWorkspaceLaunch`, and 9 standalone desktop executables (`Frontier`, `FrontierEditor`, `FrontierUV`, `FrontierBaking`, `FrontierPattern`, `FrontierStamp`, `FrontierMaterial`, `FrontierFracture`, `FrontierSketcher`) — see [Engine/Lifecycle/README.md](Engine/Lifecycle/README.md). |
-| **`MaterialSpace/`** | Universal 10-lobe OpenPBR 1.1 + Glinty `SurfaceMaterial`, 128 B `CompactMaterialRegister`, `BounceLayerSummary`, and time-varying `DynamicMaterialCompiler`. |
-| **`Mathematics/`** | Right-handed `Axis3D`/`Axis2D` coordinates, `SpatialTransform`, and `16 B`-aligned C++20 ↔ `.slang` layouts. |
-| **`NetworkingSpace/`** | Distributed simulation (`NetworkingExtension`), non-blocking UDP/STUN/ChaCha20-Poly1305 transport, `'FP1'` CRC32C framing, sector-relative delta encoding, and replication policies. |
-| **`ParticleSpace/`** | Deterministic particle simulator, spatial hash, carrier solids, XPBD network builder, and GPU renderer ([`ParticleSpace/README.md`](Engine/ParticleSpace/README.md)). |
-| **`Serialization/`** | Sectioned document container codecs, memory-mapped file views, atomic writer, xxHash64/content hashing, and dependency-order ledger ([`Serialization/README.md`](Engine/Serialization/README.md)). |
-| **`Shaders/`** | Unified **Slang (`.slang`)** library across `Atmosphere/` (single-source `PlanetaryClouds`), `Baking/`, `Botanical/`, `Colour/`, `ComponentEditor/`, `Deformable/`, `DirectLighting/`, `DistanceField/`, `Fluid/`, `ForceFields/`, `GeometricRaster/`, `GlobalIllumination/`, `Instrumentation/`, `MaterialSpace/`, `ParticleSpace/`, `Sketcher/`, `SurfelGi/`, `Texturing/`, `Vector/`, and `Visibility/`. |
-| **`SimulationSpace/`** | JoltPhysics v5.6.0 rigid-body dynamics (`PhysicsSpace`), plus `Deformable/`, `EffectLayers/`, `Fluid/`, `ForceFields/`, and `Policies/`. |
-| **`SpatialAcceleration/`** | 128-triangle hierarchical `ClusterPyramid` LODs and compressed `128 B` 4-Wide SAH `WideBoundingNetwork` (`BVH4`). |
-| **`Threading/`** | Lock-free synchronization (`SpinLock`, `AtomicQueue`, `CompletionCounter`, `ThreadProgressionTracker`), 4-tier `TaskScheduler` / `ExecutionChannels`, and dedicated `AudioThread`, `PhysicsThread`, `DocumentStreamThread`, & `WorkspaceThread`. |
-| **`Tools/`** | Deterministic default `.Space` content generator and verifier (`DefaultContentGenerator`, [`Tools/README.md`](Engine/Tools/README.md)). |
-| **`Windowing/`** | Cross-platform window & surface abstractions across desktop (`Win32`, `X11`, `Wayland`) and headless validation (`PlatformWindowStub`). |
-| **`Workspaces/`** | Multi-document infrastructure (`WorkspaceExtension`, `WorkspaceCapabilityRegister`), branching DAG history ([`Revision/`](Engine/Workspaces/Revision/README.md)), and workspace directories: [`UV/`](Engine/Workspaces/UV/README.md), [`Texturing/`](Engine/Workspaces/Texturing/README.md) (`Pattern` · `Stamp` · `Baking`), [`Fracture/`](Engine/Workspaces/Fracture/README.md), [`ParametricSketcher/`](Engine/Workspaces/ParametricSketcher/README.md), [`Material/`](Engine/Workspaces/Material/README.md), [`ComponentEditor/`](Engine/Workspaces/ComponentEditor/README.md), and `Simulation/`. |
-| **`World/`** | SoA world instance register, category instances, portal projection, and scene sync adapter ([`World/README.md`](Engine/World/README.md)). |
-| **`WorldPartition/`** | Region catalogue, TOML manifest, replication, field sampler, and portal-swapped `WorldBundleTransition` ([`WorldPartition/README.md`](Engine/WorldPartition/README.md)). |
+**Intelligence** (`src/hunt/brain.ts`)
+- Sees vehicles (view cone and terrain line of sight) and hears fast engines.
+- States: patrol, alert (rears, points antennae, gapes), chase with intercept, strike, recover, search.
+- A* over the canyon. Low rocks cost extra to cross, tall boulders are blocked, so "over or around" comes out of path cost. The HUD states the decision.
+- Its own body is closed in the planner until the tail will have left, and the head is never allowed near it.
+- If blocked, it replans, then backs out along its own track.
+
+## Bison
+- The baseline bison page was blank when run (a required file was missing). `lab/?bison` now redirects to the new page.
+- `?bison`: the 06 gait, animator and renderer.
+- `?stampede`: `herd.ts`, `vehicle.ts` and the world from 01, unchanged. Thin adapters drive the 06 skeleton, renderer and audio.
+- One fix to the 06 animator: hoof locking switched off below a speed threshold, so a planted hoof jumped about 20 cm when starting or stopping.
+
+## Vehicles
+- `src/shared/vehicle/vehicle.ts` and `model.ts` are byte-for-byte copies from 01. Only their `route` import resolves to a small terrain shim.
+- Hunt and stampede drive them directly.
+- Lab demos (T. rex traffic, scorpion winch/crush car, Leviathan convoy, mosquito rover, shark reef rovers) use `src/shared/lab/frontierLab.ts`, bundled to `public/lab/frontier.js`. Rebuild it with:
+  `npx esbuild src/shared/lab/frontierLab.ts --bundle --format=esm --external:three --outfile=public/lab/frontier.js` then replace `three/examples/jsm/` with `three/addons/`.
+- `three` is now vendored under `public/lab/vendor`, so the lab pages load from a built `dist`.
+
+## Measured by running the built demo (headless Chromium, software GL)
+
+| Check | Result |
+| --- | --- |
+| 4 variants x 3 difficulties, 90 s each: head or segments in a cliff or tall boulder | 0 samples |
+| Same runs: smallest gap between non-neighbouring body parts | 1.99 m (Ribbon, 1.4 m wide); 2.33 m or more otherwise |
+| Same runs: whole body on screen (segment centres) | every sample |
+| Same runs: longest time nearly stopped | 1.33 s |
+| Planted centipede feet moving | none seen; worst leg over-stretch 0.57 m (Ribbon, brief) |
+| 115 full-boost rams into walls and rocks | vehicle centre never inside a cliff |
+| Bison hoof slide, steady idle/walk/trot/gallop and stop-to-walk | 0.0 mm |
+| Bison hoof slide, hard gallop-to-stop | mean 1.6 mm, **worst 12 cm in one frame** |
+
+The penetration, self-gap, stall and on-screen numbers came from the run before the last leg-reach tweak and cosmetic changes.
+
+## What still fails or is untested
+- Bison gallop-to-stop can still jerk one hoof (reach clamp).
+- Centipede leg and antenna shafts are not collision-tested; they can clip rock edges. The belly can sink about 0.2 m into a rock edge.
+- Self-intersection is measured between body centres. Leg-to-leg overlap is not measured.
+- Jaw clipping was judged by eye only.
+- In one Hard run a sampled frame had a vehicle corner inside solid rock.
+- Lab vehicles are **physics-assisted**: each demo's scripted path is the target and the rigid body is steered to it. The crushed scorpion car is a static deformable shell, not simulated.
+- Stampede's far-off runners reuse a nearby animal's pose.
+- Not tested: real GPU frame rate, phones or touch (the hunt has no touch driving), gamepad, sound (nothing was listened to), and a person playing by hand. All driving in tests was autopilot or scripted.
+- The canyon is one hand-laid layout, not generated per run.
+- `dist/index.html` is about 6 MB, mostly the inlined bison assets.
+
+## References
+- Anderson, Shultz & Jayne, *Axial kinematics and muscle activity during terrestrial locomotion of* Scolopendra heros, J. Exp. Biol. 198 (1995): body bending travels tailward and grows with speed. <https://pubmed.ncbi.nlm.nih.gov/9319031/>
+- SICB 2022 abstract, Wang et al.: head-to-tail limb and body waves; about 2.2 and 1.6 waves in *S. polymorpha*. <https://sicb.burkclients.com/meetings/2022/schedule/abstractdetails.php?id=1401>
+- Wikipedia, *Centipede*: forcipules, odd leg-pair counts, longer rear legs. <https://en.wikipedia.org/wiki/Centipede>
+- EOLSS, Myriapoda chapter: antennal article counts, leg pairs by order. <https://www.eolss.net/Sample-Chapters/c03/E6-71-07-04.pdf>
+- Order comparison (long/short tergites in Lithobiomorpha): <https://www.researchgate.net/figure/Life-images-of-the-five-extant-centipede-orders-a-Scutigeromorpha-Parascutigera_fig1_6914719>
+- Frontier Greybox `01_BisonStampede`, `02_LeviathanRun` (body-clearance idea), `04`/`05` Leviathan prototypes, `06_BisonStampedeV2`.
+
+Only the text of these sources was read; no reference video was compared frame by frame.
