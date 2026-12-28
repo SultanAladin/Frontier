@@ -136,3 +136,113 @@ jobs:
             build/CMakeFiles/CMakeError.log
           if-no-files-found: warn
           retention-days: 14
+
+  windows-full-build:
+    name: Windows Full Engine Build (Release x64)
+    runs-on: windows-2022
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Cache pinned ExternalPackages and shader toolchain
+        uses: actions/cache@v4
+        with:
+          path: ExternalPackages
+          key: frontier-extpkgs-${{ runner.os }}-${{ hashFiles('Automation/Dependencies.json', 'Automation/PrepareDependencies.py', 'Automation/PrepareShaderToolchain.py', 'Automation/ApplyImGuiPatches.py', 'Automation/Patches/**') }}
+
+      - name: Bootstrap and verify dependencies and Slang shader toolchain
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python Automation/PrepareDependencies.py --verify
+          if ($LASTEXITCODE -ne 0) {
+            python Automation/PrepareDependencies.py
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            python Automation/PrepareDependencies.py --verify
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          python Automation/PrepareShaderToolchain.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Configure full engine (Windows x64 Release, BUILD_TESTING=OFF)
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 `
+            -DFRONTIER_PROFILE=Editor `
+            -DBUILD_TESTING=OFF `
+            '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded$<$<CONFIG:Debug>:Debug>'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Compile full engine and shaders (Windows x64 Release)
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --parallel 4
+          if ($LASTEXITCODE -ne 0) {
+            Write-Output "::warning::Parallel Windows build exited non-zero; retrying with --parallel 1 to surface errors cleanly."
+            cmake --build build --config Release --parallel 1
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Verify compiled Windows outputs
+        shell: pwsh
+        run: |
+          $Required = @(
+            'build/Release/Frontier.exe',
+            'build/Release/FrontierSketcher.exe',
+            'build/Release/FrontierTexturePaint.exe',
+            'build/Release/FrontierStamp.exe',
+            'build/Release/FrontierPattern.exe',
+            'build/Projects/AutoSpace/Release/AutoSpace.exe',
+            'build/Projects/Untitled/Release/Untitled.exe',
+            'build/Binaries/Win64/FrontierEngine.dll',
+            'build/Binaries/Win64/FrontierWorkspaceUi.dll'
+          )
+          foreach ($Path in $Required) {
+            if (-not (Test-Path -LiteralPath $Path) -or (Get-Item -LiteralPath $Path).Length -eq 0) {
+              Write-Output "::error::Missing or empty Windows build output: $Path"
+              exit 1
+            }
+          }
+          $SpvCount = (Get-ChildItem -Path 'build/CompiledShaders' -Filter '*.spv' -Recurse).Count
+          Write-Output "Verified $($Required.Count) Windows binaries/DLLs and $SpvCount compiled SPIR-V shaders."
+          if ($SpvCount -le 0) {
+            Write-Output "::error::No compiled SPIR-V shaders found in build/CompiledShaders"
+            exit 1
+          }
+          Get-Item -LiteralPath $Required | Select-Object FullName, Length
+
+      - name: Upload Windows x64 binaries package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Frontier-Workspaces-Windows-x64
+          path: |
+            build/Release/Frontier.exe
+            build/Release/FrontierSketcher.exe
+            build/Release/FrontierTexturePaint.exe
+            build/Release/FrontierStamp.exe
+            build/Release/FrontierPattern.exe
+            build/Binaries/Win64/*
+            build/CompiledShaders/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload CMake diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontier-windows-build-diagnostics
+          path: |
+            build/CMakeFiles/CMakeConfigureLog.yaml
+            build/CMakeFiles/CMakeOutput.log
+            build/CMakeFiles/CMakeError.log
+          if-no-files-found: warn
+          retention-days: 14
