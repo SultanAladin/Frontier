@@ -152,6 +152,7 @@ jobs:
           python-version: '3.12'
 
       - name: Cache pinned ExternalPackages and shader toolchain
+        id: deps-cache
         uses: actions/cache@v4
         with:
           path: ExternalPackages
@@ -159,18 +160,31 @@ jobs:
 
       - name: Bootstrap and verify dependencies and Slang shader toolchain
         shell: pwsh
+        timeout-minutes: 10
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PYTHONUNBUFFERED: '1'
         run: |
-          $ErrorActionPreference = 'Stop'
-          python Automation/PrepareDependencies.py --verify
-          if ($LASTEXITCODE -ne 0) {
-            python Automation/PrepareDependencies.py
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            python Automation/PrepareDependencies.py --verify
+          $ErrorActionPreference = 'Continue'
+          Write-Output "[CI] Python path: $((Get-Command python).Source)"
+          python -u --version
+          if ('${{ steps.deps-cache.outputs.cache-hit }}' -eq 'true') {
+            Write-Output "[CI] Cache hit; verifying ExternalPackages..."
+            python -u Automation/PrepareDependencies.py --verify
+            if ($LASTEXITCODE -ne 0) {
+              Write-Output "[CI] Cache verify failed; re-downloading dependencies..."
+              python -u Automation/PrepareDependencies.py
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              python -u Automation/PrepareDependencies.py --verify
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          } else {
+            Write-Output "[CI] Cache miss; downloading pinned dependencies..."
+            python -u Automation/PrepareDependencies.py
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-          python Automation/PrepareShaderToolchain.py
+          Write-Output "[CI] Bootstrapping Windows Slang shader toolchain..."
+          python -u Automation/PrepareShaderToolchain.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Configure full engine (Windows x64 Release, BUILD_TESTING=OFF)
