@@ -363,59 +363,104 @@ jobs:
       - name: Assemble portable Windows x64 package
         shell: pwsh
         run: |
-          $Payload = Join-Path $env:RUNNER_TEMP 'Frontier-Workspaces-Windows-x64'
-          if (Test-Path $Payload) { Remove-Item -Recurse -Force $Payload }
-          New-Item -ItemType Directory -Force `
-            "$Payload/CompiledShaders", `
-            "$Payload/EngineContent", `
-            "$Payload/Content", `
-            "$Payload/Projects/AutoSpace", `
-            "$Payload/Binaries/Win64" | Out-Null
-          Copy-Item 'Build/Windows/Frontier.exe' "$Payload/Frontier.exe"
-          Copy-Item 'Build/Windows/FrontierSketcher.exe' "$Payload/SolidArc.exe"
-          Copy-Item 'Build/Windows/FrontierTexturePaint.exe' "$Payload/FrontierTexturePaint.exe"
-          Copy-Item 'Build/Windows/FrontierStamp.exe' "$Payload/FrontierStamp.exe"
-          Copy-Item 'Build/Windows/FrontierPattern.exe' "$Payload/FrontierPattern.exe"
-          Copy-Item 'Build/Windows/Projects/AutoSpace/AutoSpace.exe' "$Payload/AutoSpace.exe"
-          Copy-Item 'Build/Windows/Projects/Untitled/Untitled.exe' "$Payload/Untitled.exe"
-          Copy-Item 'Build/Windows/Binaries/Win64/*' "$Payload/Binaries/Win64/" -Recurse -Force
-          Copy-Item 'Build/Windows/CompiledShaders/*' "$Payload/CompiledShaders/" -Recurse -Force
-          Copy-Item 'EngineContent/*' "$Payload/EngineContent/" -Recurse -Force
-          if (Test-Path 'Content') { Copy-Item 'Content/*' "$Payload/Content/" -Recurse -Force }
-          Copy-Item 'Projects/AutoSpace/*' "$Payload/Projects/AutoSpace/" -Recurse -Force
-          $RequiredPayload = @(
-            "$Payload/Frontier.exe",
-            "$Payload/SolidArc.exe",
-            "$Payload/FrontierTexturePaint.exe",
-            "$Payload/FrontierStamp.exe",
-            "$Payload/FrontierPattern.exe",
-            "$Payload/AutoSpace.exe",
-            "$Payload/Untitled.exe",
-            "$Payload/Binaries/Win64/FrontierEngine.dll",
-            "$Payload/Binaries/Win64/FrontierWorkspaceUi.dll",
-            "$Payload/CompiledShaders/WorldViewportRadiometricCompute.comp.spv",
-            "$Payload/CompiledShaders/TexturePaintSpatialResolveCompute.comp.spv",
-            "$Payload/EngineContent/FontsArchives/FontRepository.FontSpace",
-            "$Payload/Projects/AutoSpace/AutoSpace.projectspace",
-            "$Payload/Projects/AutoSpace/Content/Worlds/MainWorld.WorldSpace"
-          )
-          foreach ($RequiredPath in $RequiredPayload) {
-            if (-not (Test-Path $RequiredPath)) {
-              Write-Error "Portable Windows package is missing required file: $RequiredPath"
-              exit 1
-            }
-          }
-          Push-Location $Payload
+          $ErrorActionPreference = 'Stop'
           try {
-            & "$Payload/AutoSpace.exe" --verify --frames=1 --width=320 --height=180 --no-gpu
-            if ($LASTEXITCODE -ne 0) {
-              Write-Error "Packaged AutoSpace.exe Game Mode verification failed with exit code $LASTEXITCODE"
-              exit $LASTEXITCODE
+            $Build = 'Build/Windows'
+            $Payload = Join-Path $env:RUNNER_TEMP 'Frontier-Workspaces-Windows-x64'
+            if (Test-Path $Payload) { Remove-Item -Recurse -Force $Payload }
+            New-Item -ItemType Directory -Force `
+              "$Payload/CompiledShaders", `
+              "$Payload/EngineContent", `
+              "$Payload/Content", `
+              "$Payload/Projects/AutoSpace", `
+              "$Payload/Binaries/Win64" | Out-Null
+
+            # Named build outputs first: fail with the exact missing path, never silently.
+            $NamedCopies = @(
+              @{ Source = "$Build/Frontier.exe"; Destination = "$Payload/Frontier.exe" },
+              @{ Source = "$Build/FrontierSketcher.exe"; Destination = "$Payload/SolidArc.exe" },
+              @{ Source = "$Build/FrontierTexturePaint.exe"; Destination = "$Payload/FrontierTexturePaint.exe" },
+              @{ Source = "$Build/FrontierStamp.exe"; Destination = "$Payload/FrontierStamp.exe" },
+              @{ Source = "$Build/FrontierPattern.exe"; Destination = "$Payload/FrontierPattern.exe" },
+              @{ Source = "$Build/Projects/AutoSpace/AutoSpace.exe"; Destination = "$Payload/AutoSpace.exe" },
+              @{ Source = "$Build/Projects/Untitled/Untitled.exe"; Destination = "$Payload/Untitled.exe" },
+              @{ Source = "$Build/Binaries/Win64/FrontierEngine.dll"; Destination = "$Payload/Binaries/Win64/FrontierEngine.dll" },
+              @{ Source = "$Build/Binaries/Win64/FrontierWorkspaceUi.dll"; Destination = "$Payload/Binaries/Win64/FrontierWorkspaceUi.dll" }
+            )
+            foreach ($Item in $NamedCopies) {
+              if (-not (Test-Path $Item.Source)) {
+                Write-Output "::error title=Assemble missing file::$($Item.Source) does not exist"
+                if (Test-Path $Build) {
+                  $TopLevel = (Get-ChildItem $Build | ForEach-Object { $_.Name }) -join ', '
+                  Write-Output "::error title=Assemble context::Build/Windows top level: $TopLevel"
+                  if (Test-Path "$Build/Binaries/Win64") {
+                    $BinList = (Get-ChildItem "$Build/Binaries/Win64" -File | ForEach-Object { $_.Name }) -join ', '
+                    Write-Output "::error title=Assemble context::Binaries/Win64: $BinList"
+                  } else {
+                    Write-Output "::error title=Assemble context::Build/Windows/Binaries/Win64 directory absent"
+                  }
+                } else {
+                  Write-Output "::error title=Assemble context::directory $Build does not exist"
+                }
+                exit 1
+              }
+              Copy-Item $Item.Source $Item.Destination -Force
             }
-          } finally {
-            Pop-Location
-          }
-          @'
+
+            # Bulk trees: executables-adjacent runtime files, shaders, engine content, project data.
+            foreach ($Tree in @(
+              @{ Source = "$Build/Binaries/Win64/*"; Destination = "$Payload/Binaries/Win64/" },
+              @{ Source = "$Build/CompiledShaders/*"; Destination = "$Payload/CompiledShaders/" },
+              @{ Source = "EngineContent/*"; Destination = "$Payload/EngineContent/" },
+              @{ Source = "Content/*"; Destination = "$Payload/Content/" },
+              @{ Source = "Projects/AutoSpace/*"; Destination = "$Payload/Projects/AutoSpace/" }
+            )) {
+              if (-not (Test-Path $Tree.Source)) {
+                Write-Output "::error title=Assemble missing tree::source '$($Tree.Source)' does not exist"
+                exit 1
+              }
+              Copy-Item $Tree.Source $Tree.Destination -Recurse -Force
+            }
+
+            $RequiredPayload = @(
+              "$Payload/Frontier.exe",
+              "$Payload/SolidArc.exe",
+              "$Payload/FrontierTexturePaint.exe",
+              "$Payload/FrontierStamp.exe",
+              "$Payload/FrontierPattern.exe",
+              "$Payload/AutoSpace.exe",
+              "$Payload/Untitled.exe",
+              "$Payload/Binaries/Win64/FrontierEngine.dll",
+              "$Payload/Binaries/Win64/FrontierWorkspaceUi.dll",
+              "$Payload/CompiledShaders/WorldViewportRadiometricCompute.comp.spv",
+              "$Payload/CompiledShaders/TexturePaintSpatialResolveCompute.comp.spv",
+              "$Payload/EngineContent/FontsArchives/FontRepository.FontSpace",
+              "$Payload/Projects/AutoSpace/AutoSpace.projectspace",
+              "$Payload/Projects/AutoSpace/Content/Worlds/MainWorld.WorldSpace"
+            )
+            foreach ($RequiredPath in $RequiredPayload) {
+              if (-not (Test-Path $RequiredPath)) {
+                Write-Output "::error title=Portable package incomplete::missing required file: $RequiredPath"
+                exit 1
+              }
+            }
+            $PayloadFiles = @(Get-ChildItem $Payload -Recurse -File)
+            $PayloadMB = [math]::Round(($PayloadFiles | Measure-Object Length -Sum).Sum / 1MB)
+            Write-Output "::notice title=Assemble status::payload assembled: $($PayloadFiles.Count) files, $PayloadMB MB"
+
+            Push-Location $Payload
+            try {
+              $VerifyOutput = & "$Payload/AutoSpace.exe" --verify --frames=1 --width=320 --height=180 --no-gpu 2>&1
+              $VerifyCode = $LASTEXITCODE
+              if ($VerifyCode -ne 0) {
+                $Tail = ($VerifyOutput | Select-Object -Last 12 | ForEach-Object { "$_" }) -join ' | '
+                Write-Output "::error title=Packaged AutoSpace.exe verification failed::exit code $VerifyCode :: $Tail"
+                exit $VerifyCode
+              }
+            } finally {
+              Pop-Location
+            }
+            @'
           Frontier, SolidArc, TexturePaint, Stamp, Pattern, AutoSpace & Untitled for Windows x64
 
           Executables included:
@@ -430,7 +475,17 @@ jobs:
           Keep CompiledShaders, EngineContent, Content, Projects, and Binaries/Win64 beside the executables.
           A Windows Vulkan 1.2+ graphics driver is required.
           '@ | Set-Content "$Payload/README.txt" -Encoding utf8
-          Compress-Archive -Path "$Payload/*" -DestinationPath 'Build/Frontier-Workspaces-Windows-x64.zip' -CompressionLevel Optimal
+            try {
+              Compress-Archive -Path "$Payload/*" -DestinationPath 'Build/Frontier-Workspaces-Windows-x64.zip' -CompressionLevel Optimal -ErrorAction Stop
+            } catch {
+              Write-Output "::error title=Assemble compress failed::$($_.Exception.Message)"
+              exit 1
+            }
+          } catch {
+            Write-Output "::error title=Assemble unexpected failure::$($_.Exception.Message) at $($_.InvocationInfo.ScriptLineNumber)"
+            exit 1
+          }
+
 
       - name: Upload Windows x64 package
         uses: actions/upload-artifact@v4
