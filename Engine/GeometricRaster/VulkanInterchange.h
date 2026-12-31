@@ -17,8 +17,10 @@
 #include <atomic>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <span>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace Frontier::GeometricRaster
@@ -173,6 +175,10 @@ public:
     [[nodiscard]] VkCommandBuffer BeginSingleTimeCommands() const;
     void                          FreeCommandBuffer(VkCommandBuffer CmdBuffer) const noexcept;
     [[nodiscard]] uint64_t        DispatchCommandBufferAsync(VkCommandBuffer CmdBuffer);
+    /** Runs a step before every later submission of this device, so waiting uploads reach the queue ahead of the work that reads them. */
+    void                          RegisterPreSubmitStep(const void* Owner, std::function<void()> Step);
+    /** Removes the step of one owner. */
+    void                          RemovePreSubmitStep(const void* Owner) noexcept;
     [[nodiscard]] bool            QueryTimelineReached(uint64_t TargetTimelineTick) const noexcept;
     [[nodiscard]] bool            AwaitTimelineTick(uint64_t TargetTimelineTick, uint64_t TimeoutNanoseconds = 5000000000ull) const noexcept;
     void                          WaitQueueIdleSafe() const noexcept;
@@ -189,6 +195,9 @@ public:
 private:
     void                          InitializeSharedPipelineCache() noexcept;
     [[nodiscard]] uint32_t SelectMemoryTypeIndex(uint32_t TypeFilterBits, VkMemoryPropertyFlags Properties) const noexcept;
+
+    /** Steps that run before each queue submission, keyed by owner. */
+    std::vector<std::pair<const void*, std::function<void()>>> PreSubmitSteps {};
 
     void*            DynamicLoaderLibrary           = nullptr;        // [-]     - dlopen handle when SwiftShader loader is used
     VkInstance       InstanceHandle                 = VK_NULL_HANDLE; // [-]     - Vulkan 1.2+ instance

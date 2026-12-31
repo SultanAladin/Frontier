@@ -847,6 +847,49 @@ void EditorLifecycle::PopulateApocalypticCitySession(uint32_t RenderWidthPx, uin
     PopulateWorldSceneSession(RenderWidthPx, RenderHeightPx);
 }
 
+namespace
+{
+
+/** Finds the repository root above a project file, or the working directory when none is found. */
+[[nodiscard]] std::filesystem::path ResolveSceneRepositoryRoot(const std::filesystem::path& ProjectSpacePath)
+{
+    std::error_code ExistEc {};
+    auto ResolveRepositoryRootFrom = [&](std::filesystem::path Cursor) -> std::filesystem::path
+    {
+        for (int Depth = 0; Depth < 8; ++Depth)
+        {
+            if (std::filesystem::exists(Cursor / "EngineContent", ExistEc) ||
+                std::filesystem::exists(
+                    Cursor / "Content" / "Environment" / "Skies" / "ClearSkyDaylight.VolumetricSpace",
+                    ExistEc) ||
+                std::filesystem::exists(
+                    Cursor / "Content" / "Worlds" / "VehicleClearSkyDefault.WorldSpace",
+                    ExistEc))
+            {
+                return Cursor;
+            }
+            if (!Cursor.has_parent_path() || Cursor == Cursor.parent_path())
+            {
+                break;
+            }
+            Cursor = Cursor.parent_path();
+        }
+        return {};
+    };
+    std::filesystem::path RepoRoot = ResolveRepositoryRootFrom(ProjectSpacePath.parent_path());
+    if (RepoRoot.empty())
+    {
+        RepoRoot = ResolveRepositoryRootFrom(std::filesystem::current_path());
+    }
+    if (RepoRoot.empty())
+    {
+        RepoRoot = std::filesystem::current_path();
+    }
+    return RepoRoot;
+}
+
+} // namespace
+
 void EditorLifecycle::OpenProjectSpaceSession(
     const std::filesystem::path& ProjectSpaceFile,
     uint32_t                     RenderWidthPx,
@@ -858,6 +901,19 @@ void EditorLifecycle::OpenProjectSpaceSession(
     {
         (void)StoreActiveLevelCapture();
     }
+    // With a level on screen the new one loads on its own thread; HarvestLoadedScene swaps it in when it is ready
+    const auto* SceneAdapter = ProjectSpaceFile.empty() ? nullptr : ProjectEditorSceneRegistry::FindMatchingAdapter(ProjectSpaceFile);
+    if (ShowcaseBundle != nullptr && PreparedScene == nullptr && SceneAdapter != nullptr && SceneAdapter->ConstructEditorScene)
+    {
+        ProjectEditorSceneRequest SceneRequest {};
+        SceneRequest.ProjectSpacePath  = ProjectSpaceFile;
+        SceneRequest.RepositoryRoot    = ResolveSceneRepositoryRoot(ProjectSpaceFile);
+        SceneRequest.ViewportWidthPx   = RenderWidthPx;
+        SceneRequest.ViewportHeightPx  = RenderHeightPx;
+        SceneRequest.SceneVariantIndex = SceneVariantIndex;
+        SceneLoader.Start(*SceneAdapter, std::move(SceneRequest));
+        return;
+    } // End if (background load check)
     StartupConfig.ProjectSpacePath         = ProjectSpaceFile;
     StartupConfig.ProjectSceneVariantIndex = SceneVariantIndex;
     if (!ProjectSpaceFile.empty())
@@ -870,8 +926,22 @@ void EditorLifecycle::OpenProjectSpaceSession(
     PopulateWorldSceneSession(RenderWidthPx, RenderHeightPx);
 }
 
+void EditorLifecycle::HarvestLoadedScene()
+{
+    PreparedScene = SceneLoader.TakeFinished();
+    if (PreparedScene == nullptr)
+    {
+        return;
+    } // End if (finished load check)
+    const ProjectEditorSceneRequest Request = PreparedScene->Request;
+    OpenProjectSpaceSession(Request.ProjectSpacePath, Request.ViewportWidthPx, Request.ViewportHeightPx, Request.SceneVariantIndex);
+    PreparedScene.reset();
+}
+
 void EditorLifecycle::PopulateWorldSceneSession(uint32_t RenderWidthPx, uint32_t RenderHeightPx)
 {
+    // Any other session start makes a running background load obsolete
+    SceneLoader.Discard();
     WorkspaceSessionPanes* Panes = Workspaces.AccessActivePanes();
     if (Panes == nullptr)
     {
@@ -953,38 +1023,7 @@ void EditorLifecycle::PopulateWorldSceneSession(uint32_t RenderWidthPx, uint32_t
         if (!StartupConfig.ProjectSpacePath.empty())
         {
             std::error_code ExistEc {};
-            auto ResolveRepositoryRootFrom = [&](std::filesystem::path Cursor) -> std::filesystem::path
-            {
-                for (int Depth = 0; Depth < 8; ++Depth)
-                {
-                    if (std::filesystem::exists(Cursor / "EngineContent", ExistEc) ||
-                        std::filesystem::exists(
-                            Cursor / "Content" / "Environment" / "Skies" / "ClearSkyDaylight.VolumetricSpace",
-                            ExistEc) ||
-                        std::filesystem::exists(
-                            Cursor / "Content" / "Worlds" / "VehicleClearSkyDefault.WorldSpace",
-                            ExistEc))
-                    {
-                        return Cursor;
-                    }
-                    if (!Cursor.has_parent_path() || Cursor == Cursor.parent_path())
-                    {
-                        break;
-                    }
-                    Cursor = Cursor.parent_path();
-                }
-                return {};
-            };
-
-            std::filesystem::path RepoRoot = ResolveRepositoryRootFrom(StartupConfig.ProjectSpacePath.parent_path());
-            if (RepoRoot.empty())
-            {
-                RepoRoot = ResolveRepositoryRootFrom(std::filesystem::current_path());
-            }
-            if (RepoRoot.empty())
-            {
-                RepoRoot = std::filesystem::current_path();
-            }
+            const std::filesystem::path RepoRoot = ResolveSceneRepositoryRoot(StartupConfig.ProjectSpacePath);
 
             if (const auto* SceneAdapter = ProjectEditorSceneRegistry::FindMatchingAdapter(StartupConfig.ProjectSpacePath);
                 SceneAdapter != nullptr && SceneAdapter->ConstructEditorScene)
@@ -996,7 +1035,17 @@ void EditorLifecycle::PopulateWorldSceneSession(uint32_t RenderWidthPx, uint32_t
                 SceneReq.ViewportHeightPx  = RenderHeightPx;
                 SceneReq.SceneVariantIndex = StartupConfig.ProjectSceneVariantIndex;
                 std::string AdapterDiag {};
-                if (SceneAdapter->ConstructEditorScene(SceneReq, *ShowcaseBundle, AdapterSceneResult, AdapterDiag))
+                bool SceneReady = PreparedScene != nullptr && PreparedScene->Succeeded; // [-]
+                if (SceneReady)
+                {
+                    ShowcaseBundle     = std::move(PreparedScene->Bundle);
+                    AdapterSceneResult = std::move(PreparedScene->Result);
+                }
+                else
+                {
+                    SceneReady = SceneAdapter->ConstructEditorScene(SceneReq, *ShowcaseBundle, AdapterSceneResult, AdapterDiag);
+                } // End if (background result check)
+                if (SceneReady)
                 {
                     LoadedProjectWorld               = true;
                     AdapterSceneLoaded               = true;
@@ -4215,6 +4264,7 @@ bool EditorLifecycle::ExecuteExternalDesktopTick(double Δt)
     {
         return false;
     }
+    HarvestLoadedScene();
 
     FRONTIER_THOUGHT_SCOPE("Editor.Tick");
     const auto TickStart = std::chrono::steady_clock::now();
@@ -5143,6 +5193,7 @@ bool EditorLifecycle::ExecuteAuthoringTick(double Δt)
     {
         return false;
     }
+    HarvestLoadedScene();
 
     const double MaxStep  = StartupConfig.MaximumStep > 0.0 ? StartupConfig.MaximumStep : 0.100;
     const double SafeStep = (std::isfinite(Δt) && Δt > 0.0) ? std::min(Δt, MaxStep) : 0.0;

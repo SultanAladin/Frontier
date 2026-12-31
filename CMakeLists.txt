@@ -398,6 +398,7 @@ set(FRONTIER_UI_COMPONENT_SOURCES
     Engine/Configuration/ProjectSpaceRepository.cpp
     Engine/Configuration/ProjectGenerator.cpp
     Engine/Lifecycle/ProjectEditorSceneRegistry.cpp
+    Engine/Lifecycle/ProjectSceneLoadSequence.cpp
     Engine/Lifecycle/WorkspaceLifecycle.cpp
     Engine/SimulationSpace/EditorSimulationAdapter.cpp
     Engine/SimulationSpace/WorldPhysicsExchange.cpp
@@ -557,6 +558,8 @@ frontier_compile_slang_shader(WorldClusterCullCompute.slang           FinalizePh
 frontier_compile_slang_shader(WorldClusterCullCompute.slang           ClusterCullPhase2Entry      compute  WorldClusterCullPhase2.comp.spv)
 frontier_compile_slang_shader(WorldClusterVisRaster.slang             ClusterVisVertexEntry       vertex   WorldClusterVisRaster.vert.spv)
 frontier_compile_slang_shader(WorldClusterVisRaster.slang             ClusterVisFragmentEntry     fragment WorldClusterVisRaster.frag.spv)
+frontier_compile_slang_shader(WorldClusterVisRaster.slang             ClusterVisBlendVertexEntry   vertex   WorldClusterVisBlend.vert.spv)
+frontier_compile_slang_shader(WorldClusterVisRaster.slang             ClusterVisBlendFragmentEntry fragment WorldClusterVisBlend.frag.spv)
 frontier_compile_slang_shader(WorldInstanceTransformCompute.slang     TransformBvhNodesEntry    compute  WorldInstanceTransformBvh.comp.spv)
 frontier_compile_slang_shader(WorldInstanceTransformCompute.slang     TransformTrianglesEntry   compute  WorldInstanceTransformTri.comp.spv)
 
@@ -1562,6 +1565,8 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/SpatialAcceleration/WideBoundingNetwork.cpp
     Engine/SpatialAcceleration/CompressedWideNetwork.cpp
     Engine/SpatialAcceleration/CompressedBvh8Accelerator.cpp
+    Engine/SpatialAcceleration/ClusterSectionEncoder.cpp
+    Engine/GeometricRaster/GlobalIllumination/LevelContentPreparation.cpp
     Engine/SpatialAcceleration/SharedAccelerationRepository.cpp
     Engine/SpatialAcceleration/WorldHardwareRtAccelerator.cpp
     Engine/AudioSpace/AudioBusAccumulator.cpp
@@ -1586,6 +1591,7 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/Components/Camera/ViewportProjection.cpp
     Engine/GeometricRaster/VulkanInterchange.cpp
     Engine/GeometricRaster/Compute/TimelineTransferRegister.cpp
+    Engine/GeometricRaster/Compute/DeviceUploadSequence.cpp
     Engine/GeometricRaster/Compute/ComputeDispatchEncoder.cpp
     Engine/GeometricRaster/Picking/ViewportPickQuery.cpp
     Engine/GeometricRaster/UV/UVWorkspaceRasterizer.cpp
@@ -1847,6 +1853,7 @@ add_library(FrontierSerialization STATIC
     Engine/Serialization/Container/SuffixRegistry.cpp
     Engine/Serialization/Container/AtomicFileWriter.cpp
     Engine/Serialization/Container/MemoryMappedFileView.cpp
+    Engine/Serialization/Container/LevelReadSequence.cpp
     Engine/Serialization/Container/DocumentContainerCodec.cpp
     Engine/Serialization/DependencyOrder/ContentHashCalculator.cpp
     Engine/Serialization/DependencyOrder/DependencyOrderLedger.cpp

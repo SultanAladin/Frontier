@@ -37,7 +37,7 @@ int main()
     HostHardwareProfile Profile = Classify("NVIDIA GeForce RTX 4070", 0x2786u, HardwareStorageClass::NvmeSsd, 16u);
     Verify(Profile.Limits.UploadLimitPerTick == 4.0, "an unknown link keeps 4 MB per tick");
     Verify(Profile.Limits.DecodeThreadCount == 15u, "NVMe with 16 threads decodes on 15");
-    Verify(Classify("Any", 0u, HardwareStorageClass::RotationalHdd, 16u).Limits.DecodeThreadCount == 2u, "HDD decodes on 2 threads");
+    Verify(Classify("Any", 0u, HardwareStorageClass::RotationalHdd, 16u).Limits.DecodeThreadCount == 8u, "HDD decodes on 8 threads because one separate reader owns the disk");
     Verify(Classify("Any", 0u, HardwareStorageClass::Unknown, 16u).Limits.DecodeThreadCount == 4u, "unknown storage keeps 4 threads");
     Verify(Classify("Any", 0u, HardwareStorageClass::SolidStateSsd, 2u).Limits.DecodeThreadCount == 1u, "two threads leave one for the main loop");
     Profile.PcieLink.CurrentGeneration    = 1u;

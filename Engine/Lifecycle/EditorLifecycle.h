@@ -39,6 +39,8 @@
 #include "Engine/Lifecycle/WorkspaceLifecycle.h"
 #include "Engine/Windowing/PlatformWindow.h"
 
+#include "Engine/Lifecycle/ProjectSceneLoadSequence.h"
+
 #include <array>
 #include <atomic>
 #include <chrono>
@@ -226,6 +228,15 @@ private:
     };
 
     void PopulateWorldSceneSession(uint32_t RenderWidthPx, uint32_t RenderHeightPx);
+
+    /** Swaps in a scene that the loader thread has finished. */
+    void HarvestLoadedScene();
+
+    /** Loads the next project scene while the current one keeps running. */
+    ProjectSceneLoadSequence SceneLoader {};
+
+    /** Finished scene during the swap, null at any other time. */
+    std::unique_ptr<LoadedProjectScene> PreparedScene {};
     [[nodiscard]] bool EnsureFractureWorkspaceReady();
     [[nodiscard]] bool AttachSelectedSceneGeometryToFracture(std::string& OutDiagnostic);
     void ConfigureSceneContentBrowserActivationCallback();

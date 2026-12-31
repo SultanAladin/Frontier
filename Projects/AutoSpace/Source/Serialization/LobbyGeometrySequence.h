@@ -16,6 +16,8 @@
 #include "Engine/Codecs/WorldSpaceCodec.h"
 #include "Engine/Configuration/HostHardwareProfile.h"
 #include "Engine/GeometricRaster/GlobalIllumination/ShowcaseGalleryScene.h"
+#include "Engine/Serialization/Container/LevelReadSequence.h"
+#include "Engine/Serialization/Container/LoadingTimeline.h"
 #include "Source/Serialization/WorldAccelerationArchive.h"
 
 #include <algorithm>
@@ -241,6 +243,9 @@ private:
     GeometryExtractPlacement                                     Placement = GeometryExtractPlacement::Pipeline;
     std::stop_token                                              ExternalStop {};
 
+    /** Reads the geometry files ahead of the decode threads, within the limits of the detected storage. */
+    std::unique_ptr<Frontier::Serialization::LevelReadSequence>  Reader {};
+
     // Destroy last: request stop and join all worker threads before releasing tasks or futures.
     std::vector<std::jthread>                                    Channels;
 
@@ -258,7 +263,7 @@ private:
         {
             return 0u;
         }
-        // The caller keeps one logical core. Storage and core count set the rest: HDD 2, unknown 4, SATA SSD 8, NVMe 16.
+        // The caller keeps one logical core. Storage and core count set the rest: unknown 4, HDD and SATA SSD 8, NVMe 16.
         const std::size_t Limit = std::max<std::size_t>(1u, Frontier::Configuration::HostHardwareProfile::QueryProcessProfile().Limits.DecodeThreadCount);
         return std::min(Limit, TotalTasks);
 #endif
@@ -303,8 +308,13 @@ private:
         try
         {
             Frontier::Codecs::GeometrySpaceDocument Document {};
-            Task.DecodeSucceeded =
-                Frontier::Codecs::GeometryDecoder::DecodeFromFile(Task.Source, Document, Task.DecodeDiagnostic);
+            std::vector<std::byte>                  FileBytes {};
+            Task.DecodeSucceeded = Reader->Take(TaskIndex, FileBytes, Task.DecodeDiagnostic);
+            if (Task.DecodeSucceeded)
+            {
+                const Frontier::Serialization::LoadingInterval Interval("decode", FileBytes.size());
+                Task.DecodeSucceeded = Frontier::Codecs::GeometryDecoder::DecodeFromBytes(FileBytes, Document, Task.DecodeDiagnostic);
+            } // End if (finished read check)
             if (Task.DecodeSucceeded)
             {
                 Task.DecodedGeometry          = std::make_unique<Archive>();
@@ -563,6 +573,14 @@ public:
             Queue.push_back({ TaskKind::Geometry, TaskIndex });
         }
         ExtractQueue.reserve(GeometryTasks.size());
+        std::vector<std::filesystem::path> Sources {};
+        Sources.reserve(GeometryTasks.size());
+        for (const auto& Task : GeometryTasks)
+        {
+            Sources.push_back(Task->Source);
+        }
+        Reader = std::make_unique<Frontier::Serialization::LevelReadSequence>(
+            std::move(Sources), Frontier::Configuration::HostHardwareProfile::QueryProcessProfile().Limits, ExternalStop);
         Placement = ResolveGeometryExtractPlacement(GeometryTasks.size());
 
         MaterialTasks.reserve(MaterialPaths.size());

@@ -2,7 +2,7 @@
                                                        GEOMETRYSTREAMSCHEDULE.H
 ============================================================================================================================================*/
 // Orders geometry sections from disk to VRAM within the adaptive limits: the coarsest level of every object first, then finer levels.
-// The renderer does not call this yet. It decides order and size only, so the caller performs the reads and copies.
+// It decides order and size only. VulkanWorldRenderSequence::AdvanceGeometryStream performs the copies and blends arriving detail.
 
 #pragma once
 
@@ -78,7 +78,6 @@ public:
         Limits   = HardwareLimits;
         Locations.assign(Sections.size(), SectionLocation::Disk);
         UploadedSizes.assign(Sections.size(), 0.0);
-        BlendWeights.assign(Sections.size(), 0.0);
         ReadOrder.resize(Sections.size());
         std::iota(ReadOrder.begin(), ReadOrder.end(), 0u);
         std::stable_sort(ReadOrder.begin(), ReadOrder.end(), [this](uint32_t First, uint32_t Second) { return ReadsEarlier(Sections[First], Sections[Second]); });
@@ -142,7 +141,6 @@ public:
             if (UploadedSizes[SectionIndex] >= Section.SectionSize - 1.0e-9)
             {
                 Locations[SectionIndex]            = SectionLocation::VideoMemory;
-                BlendWeights[SectionIndex]         = (Section.DetailLevel == 0u) ? 1.0 : 0.0;
                 ArrivedLevels[Section.ObjectIndex] = Section.DetailLevel + 1u;
                 MissingCoarse -= (Section.DetailLevel == 0u) ? 1u : 0u;
                 --MissingSections;
@@ -151,18 +149,8 @@ public:
         return Grants;
     }
 
-    /** Moves every running fade forward by one tick duration [s]. */
-    void AdvanceFades(double TickDuration) noexcept
-    {
-        constexpr double FadeDuration = 0.25; // [s]
-        for (std::size_t Index = 0u; Index < Sections.size(); ++Index)
-        {
-            BlendWeights[Index] = (Locations[Index] == SectionLocation::VideoMemory) ? std::min(1.0, BlendWeights[Index] + TickDuration / FadeDuration) : 0.0;
-        }
-    }
-
-    /** Returns how far a section is blended in, from zero on arrival to one after the fade. */
-    [[nodiscard]] double QueryBlendWeight(uint32_t SectionIndex) const noexcept { return BlendWeights[SectionIndex]; } // [-]
+    /** Changes the copy size per tick, for example after the link rate has been measured. */
+    void ConfigureUploadLimit(double UploadLimit) noexcept { Limits.UploadLimitPerTick = UploadLimit; } // [MB]
 
     /** Returns where a section lives. */
     [[nodiscard]] SectionLocation QueryLocation(uint32_t SectionIndex) const noexcept { return Locations[SectionIndex]; }
@@ -196,9 +184,6 @@ private:
 
     /** Uploaded part of each section. */
     std::vector<double> UploadedSizes {}; // [MB]
-
-    /** Fade progress of each section. */
-    std::vector<double> BlendWeights {}; // [-]
 
     /** Section indices sorted for reading. */
     std::vector<uint32_t> ReadOrder {}; // [-]

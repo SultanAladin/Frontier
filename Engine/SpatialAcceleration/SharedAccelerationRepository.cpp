@@ -437,6 +437,40 @@ void SharedAccelerationRepository::PersistPayloadsToDisk(
     }
 }
 
+void SharedAccelerationRepository::LimitResidentNetworks(std::span<const uint64_t> UsedHashes)
+{
+    const double     SizeLimit = Configuration::HostHardwareProfile::QueryProcessProfile().Limits.ResidentNetworkLimitSize * 1.0e6; // [B]
+    std::scoped_lock Lock(CacheMutex);
+    ++CwbvhUseCount;
+    for (const uint64_t Hash : UsedHashes)
+    {
+        CwbvhLastUse[Hash] = CwbvhUseCount;
+    }
+    double                                     ResidentSize = 0.0; // [B]
+    std::vector<std::pair<uint64_t, uint64_t>> Unused {};          // [-] - Last use, content hash
+    const auto QuerySize = [](const CompressedBvh8Blas& Network) { return static_cast<double>((Network.NodesFloat4.size() + Network.TrisFloat4.size()) * 16u + Network.ShadingAttribs.size() * sizeof(Network.ShadingAttribs[0])); };
+    for (const auto& [Hash, Network] : CwbvhMemoryCache)
+    {
+        ResidentSize += (Network != nullptr) ? QuerySize(*Network) : 0.0;
+        if (Network.use_count() <= 1)
+        {
+            Unused.emplace_back(CwbvhLastUse[Hash], Hash);
+        } // End if (unused network check)
+    }
+    std::sort(Unused.begin(), Unused.end());
+    for (const auto& [LastUse, Hash] : Unused)
+    {
+        if (ResidentSize <= SizeLimit)
+        {
+            break;
+        } // End if (memory limit check)
+        const auto Entry = CwbvhMemoryCache.find(Hash);
+        ResidentSize -= (Entry->second != nullptr) ? QuerySize(*Entry->second) : 0.0;
+        CwbvhMemoryCache.erase(Entry);
+        CwbvhLastUse.erase(Hash);
+    }
+}
+
 void SharedAccelerationRepository::ResolveOrBakeCwbvhBlasBatch(
     std::span<const ClusterPyramid* const>                 UniqueAssets,
     uint64_t                                               MaterialOpaqueSignature,
@@ -574,6 +608,8 @@ void SharedAccelerationRepository::ResolveOrBakeCwbvhBlasBatch(
 
         PersistPayloadsToDisk(NewDiskPayloads);
     }
+
+    LimitResidentNetworks(Hashes);
 
     const auto TEnd  = std::chrono::steady_clock::now();
     Stats.WallTimeMs = std::chrono::duration<double, std::milli>(TEnd - TStart).count();

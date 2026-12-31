@@ -17,6 +17,7 @@
 #include "Engine/World/PortalProjection.h"
 #include "Engine/MaterialSpace/CompactMaterialRegister.h"
 #include "Engine/MaterialSpace/MaterialSurfaceLayer/BounceLayerSummary.h"
+#include "Engine/SpatialAcceleration/ClusterSectionEncoder.h"
 #include "Engine/SpatialAcceleration/ClusterPyramid.h"
 #include "Engine/SpatialAcceleration/CompressedWideNetwork.h"
 #include "Engine/SpatialAcceleration/WideBoundingNetwork.h"
@@ -24,6 +25,7 @@
 #include <array>
 #include <cstdint>
 #include <span>
+#include <memory>
 #include <vector>
 
 namespace Frontier::GeometricRaster
@@ -230,6 +232,9 @@ struct WorldSceneSpecification
 
     // Exact multi-world 2D planar portals (Rectangle / Circle / Hexagon / RegularPolygon / CustomCutout)
     std::vector<World::PortalPairSpecification>                 Portals                       {};
+
+    /** GPU-ready geometry from the loader thread; the renderer takes each object once and encodes missing ones itself. */
+    std::shared_ptr<SpatialAcceleration::PreparedClusterContent> PreparedContent               {};
 };
 
 struct WorldRenderOutput

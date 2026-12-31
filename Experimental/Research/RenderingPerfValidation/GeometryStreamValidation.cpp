@@ -69,7 +69,6 @@ void StreamLevel(const char* Label, const Configuration::HardwareAdaptiveLimits&
         {
             Uploaded += Grant.GrantSize;
         }
-        Schedule.AdvanceFades(TickDuration);
         LargestTick = std::max(LargestTick, Uploaded);
         UsableTime  = (UsableTime == 0.0 && Schedule.QueryLevelUsable()) ? Now : UsableTime;
     }
@@ -81,8 +80,8 @@ void StreamLevel(const char* Label, const Configuration::HardwareAdaptiveLimits&
 
 int main()
 {
-    StreamLevel("HDD  (120 MB/s, 10 ms seek)", { 4.0, 2u, 1u, 8.0, true }, 120.0, 0.010);
-    StreamLevel("SATA (500 MB/s, 0.1 ms)", { 9.8, 8u, 8u, 2.0, false }, 500.0, 0.0001);
-    StreamLevel("NVMe (3000 MB/s, 0.05 ms)", { 19.7, 15u, 32u, 1.0, false }, 3000.0, 0.00005);
+    StreamLevel("HDD  (120 MB/s, 10 ms seek)", { .UploadLimitPerTick = 4.0, .DecodeThreadCount = 2u, .ReadQueueDepth = 1u, .ReadChunkSize = 8.0, .SequentialReadOrder = true }, 120.0, 0.010);
+    StreamLevel("SATA (500 MB/s, 0.1 ms)", { .UploadLimitPerTick = 9.8, .DecodeThreadCount = 8u, .ReadQueueDepth = 8u, .ReadChunkSize = 2.0, .SequentialReadOrder = false }, 500.0, 0.0001);
+    StreamLevel("NVMe (3000 MB/s, 0.05 ms)", { .UploadLimitPerTick = 19.7, .DecodeThreadCount = 15u, .ReadQueueDepth = 32u, .ReadChunkSize = 1.0, .SequentialReadOrder = false }, 3000.0, 0.00005);
     return 0;
 }

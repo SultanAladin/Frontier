@@ -131,6 +131,13 @@ private:
     bool                                                                                          PackLoaded = false;
     std::unordered_map<PackIndexKey, PackEntrySpan, PackIndexKeyHash>                             PackIndex  {};
     std::unordered_map<uint64_t, std::shared_ptr<const CompressedBvh8Blas>>                       CwbvhMemoryCache {};
+
+    /** Order of last use per ray network, for the memory limit. */
+    std::unordered_map<uint64_t, uint64_t>                                                        CwbvhLastUse {};
+    uint64_t                                                                                      CwbvhUseCount = 0ull; // [-]
+
+    /** Drops the ray networks that no level uses, oldest first, until the rest fits the RAM limit. */
+    void LimitResidentNetworks(std::span<const uint64_t> UsedHashes);
     std::unordered_map<uint64_t, std::shared_ptr<const GeometricRaster::SurfelLodForest>>         SurfelMemoryCache {};
 };
 

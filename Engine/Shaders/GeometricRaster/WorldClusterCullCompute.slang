@@ -55,7 +55,7 @@ struct ClusterCullUniforms256
     float4 LodAndViewportParams;  // x = PixelsPerRadian, y = MaxLodErrorPx (<=0 => Level 0), z = ViewportW, w = ViewportH
     uint4  CountsAndFlags;        // x = InstanceCount, y = TotalCandidateWorkItems, z = MaxVisibleDraws, w = HiZMipCount
     uint4  ControlMask;           // x = PrevHiZValid (0/1), y = EnableBackfaceCull (0/1), z = ForcedLodLevel (0xFFFFFFFF=auto), w = EnableHiZ (0/1)
-    uint4  ReservedPad;
+    uint4  ReservedPad;           // x = merged commands (0/1)
 };
 
 [[vk::binding(0, 0)]] ConstantBuffer<ClusterCullUniforms256>    CullUni;
@@ -231,7 +231,8 @@ void EmitIndirectClusterDraw(
     uint                InstIdx,
     uint                GlobalClusterIdx,
     uint                GlobalClusterOrd,
-    GpuClusterHeader128 Cl)
+    GpuClusterHeader128 Cl,
+    uint                BlendCode)
 {
     uint MaxDraws = CullUni.CountsAndFlags.z;
     uint DrawSlot = 0u;
@@ -251,7 +252,19 @@ void EmitIndirectClusterDraw(
     uint MetaWord       = asuint(Cl.BoundsMaxMeta.w);
     uint TriCount       = MetaWord & 0xFFFFu;
 
-    VisibleDrawTable[DrawSlot] = uint4(InstIdx, GlobalClusterIdx, GlobalClusterOrd, 0u);
+    VisibleDrawTable[DrawSlot] = uint4(InstIdx, GlobalClusterIdx, GlobalClusterOrd, BlendCode);
+
+    // Merged mode: one command per phase, one instance per cluster. The slots keep their order, so overlapping coplanar
+    // surfaces resolve exactly as with one command per cluster
+    if (CullUni.ReservedPad.x != 0u)
+    {
+        if (PhaseIdx != 0u)
+        {
+            uint Unused = 0u;
+            InterlockedAdd(Phase2IndirectCmds[0].instanceCount, 1u, Unused);
+        } // End if (second phase check)
+        return;
+    } // End if (merged mode check)
 
     VkDrawIndirectCmd16 Cmd;
     Cmd.vertexCount   = TriCount * 3u;
@@ -267,6 +280,48 @@ void EmitIndirectClusterDraw(
     {
         Phase2IndirectCmds[CmdIdx] = Cmd;
     }
+}
+
+// Continuous crack-free detail cut, restricted to the levels in VRAM. FinestLevel zero gives the full-detail cut of
+// ClusterPyramid::SelectMonotonicCut. Clusters without a coarser replacement are always in VRAM.
+bool SelectsCluster(GpuClusterHeader128 Cl, GpuClusterInstance128 Inst, uint LodLevel, uint MaxHierLvl, uint CoarsestAllowed, uint FinestLevel)
+{
+    float PixelsPerRad = max(1.0, CullUni.LodAndViewportParams.x);
+    float MaxErrorPx   = CullUni.LodAndViewportParams.y;
+    uint  ForcedLod    = CullUni.ControlMask.z;
+    bool  Topmost      = LodLevel >= CoarsestAllowed || Cl.ErrorsAndGroups.y >= 1.0e20;
+    if (LodLevel < FinestLevel && !Topmost)
+    {
+        return false;
+    } // End if (missing triangles check)
+    bool FullDetailOnly = MaxErrorPx <= 0.0 || CoarsestAllowed == 0u || MaxHierLvl == 0u;
+    if (ForcedLod != 0xFFFFFFFFu || FullDetailOnly)
+    {
+        uint TargetLvl = max((ForcedLod != 0xFFFFFFFFu) ? ForcedLod : 0u, FinestLevel);
+        TargetLvl      = min(TargetLvl, min(MaxHierLvl, CoarsestAllowed));
+        return (LodLevel == TargetLvl) || (LodLevel < TargetLvl && Topmost);
+    } // End if (fixed level check)
+    if (LodLevel > CoarsestAllowed)
+    {
+        return false;
+    } // End if (coarse limit check)
+    // Exact inverse affine transform into local space via transpose(NormalToWorld3x3) = diag(1/S) * R_z^T
+    float3 DeltaW   = CullUni.CamOriginTanX.xyz - float3(Inst.LocalToWorldRow0.w, Inst.LocalToWorldRow1.w, Inst.LocalToWorldRow2.w);
+    float3 LocalCam = float3(
+        dot(float3(Inst.NormalToWorldRow0.x, Inst.NormalToWorldRow1.x, Inst.NormalToWorldRow2.x), DeltaW),
+        dot(float3(Inst.NormalToWorldRow0.y, Inst.NormalToWorldRow1.y, Inst.NormalToWorldRow2.y), DeltaW),
+        dot(float3(Inst.NormalToWorldRow0.z, Inst.NormalToWorldRow1.z, Inst.NormalToWorldRow2.z), DeltaW));
+    float SelfDist  = max(1.0e-4, length(Cl.SelfLodSphere.xyz - LocalCam) - max(0.0, Cl.SelfLodSphere.w));
+    float SelfErrPx = (Cl.ErrorsAndGroups.x <= 0.0) ? 0.0 : ((Cl.ErrorsAndGroups.x / SelfDist) * PixelsPerRad);
+    float UpperErrPx = 1.0e30;
+    if (LodLevel < CoarsestAllowed && Cl.ErrorsAndGroups.y < 1.0e20)
+    {
+        float UpperDist = max(1.0e-4, length(Cl.CoarserLodSphere.xyz - LocalCam) - max(0.0, Cl.CoarserLodSphere.w));
+        UpperErrPx      = (Cl.ErrorsAndGroups.y / UpperDist) * PixelsPerRad;
+    } // End if (coarser replacement check)
+    // The finer clusters are not in VRAM at or below FinestLevel, so this one has to stand in for them
+    bool SelfAcceptable = (LodLevel <= FinestLevel) || (SelfErrPx <= MaxErrorPx);
+    return SelfAcceptable && (UpperErrPx > MaxErrorPx);
 }
 
 [shader("compute")]
@@ -306,9 +361,6 @@ void ClusterCullPhase1Entry(uint3 Tid : SV_DispatchThreadID)
 
     // 1. Continuous Crack-Free Monotonic DAG LOD Cut (exact 1:1 parity with ClusterPyramid::SelectMonotonicCut)
     float MaxScale        = max(1.0e-4, Inst.NormalToWorldRow0.w);
-    float PixelsPerRad    = max(1.0, CullUni.LodAndViewportParams.x);
-    float MaxErrorPx      = CullUni.LodAndViewportParams.y;
-    uint  ForcedLod       = CullUni.ControlMask.z;
     uint  MaxHierLvl      = Cl.PoolOffsets.y;
     uint  CoarsestAllowed = Cl.PoolOffsets.w;
     uint  InstCapByte     = (InstFlags >> 8u) & 0xFFu;
@@ -317,40 +369,18 @@ void ClusterCullPhase1Entry(uint3 Tid : SV_DispatchThreadID)
         CoarsestAllowed = min(CoarsestAllowed, InstCapByte);
     }
 
-    bool PassLod = false;
-    if (ForcedLod != 0xFFFFFFFFu)
+    // Streamed objects carry the finest level in VRAM, and while new detail blends in also the level shown before
+    uint FinestLevel  = (InstFlags >> 16u) & 0xFu;
+    uint EarlierLevel = (InstFlags >> 20u) & 0xFu;
+    uint BlendWeight  = InstFlags >> 24u;
+    bool PassLod      = SelectsCluster(Cl, Inst, LodLevel, MaxHierLvl, CoarsestAllowed, FinestLevel);
+    uint BlendCode    = 0u;
+    if (BlendWeight != 0u)
     {
-        uint TargetLvl = min(ForcedLod, min(MaxHierLvl, CoarsestAllowed));
-        PassLod = (LodLevel == TargetLvl) || (LodLevel < TargetLvl && Cl.ErrorsAndGroups.y >= 1.0e20);
-    }
-    else if (MaxErrorPx <= 0.0 || CoarsestAllowed == 0u || MaxHierLvl == 0u)
-    {
-        PassLod = (LodLevel == 0u);
-    }
-    else if (LodLevel <= CoarsestAllowed)
-    {
-        // Exact inverse affine transform into local asset space via transpose(NormalToWorld3x3) = diag(1/S) * R_z^T,
-        // guaranteeing 1:1 bit-accurate parity with ClusterPyramid::SelectMonotonicCut even under non-uniform scale!
-        float3 DeltaW   = CullUni.CamOriginTanX.xyz - float3(Inst.LocalToWorldRow0.w, Inst.LocalToWorldRow1.w, Inst.LocalToWorldRow2.w);
-        float3 LocalCam = float3(
-            dot(float3(Inst.NormalToWorldRow0.x, Inst.NormalToWorldRow1.x, Inst.NormalToWorldRow2.x), DeltaW),
-            dot(float3(Inst.NormalToWorldRow0.y, Inst.NormalToWorldRow1.y, Inst.NormalToWorldRow2.y), DeltaW),
-            dot(float3(Inst.NormalToWorldRow0.z, Inst.NormalToWorldRow1.z, Inst.NormalToWorldRow2.z), DeltaW));
-
-        float SelfDist  = max(1.0e-4, length(Cl.SelfLodSphere.xyz - LocalCam) - max(0.0, Cl.SelfLodSphere.w));
-        float SelfErrPx = (Cl.ErrorsAndGroups.x <= 0.0)
-            ? 0.0
-            : ((Cl.ErrorsAndGroups.x / SelfDist) * PixelsPerRad);
-
-        float ParentErrPx = 1.0e30;
-        if (LodLevel < CoarsestAllowed && Cl.ErrorsAndGroups.y < 1.0e20)
-        {
-            float ParentDist = max(1.0e-4, length(Cl.CoarserLodSphere.xyz - LocalCam) - max(0.0, Cl.CoarserLodSphere.w));
-            ParentErrPx      = (Cl.ErrorsAndGroups.y / ParentDist) * PixelsPerRad;
-        }
-        bool SelfAcceptable = (LodLevel == 0u) || (SelfErrPx <= MaxErrorPx);
-        PassLod             = SelfAcceptable && (ParentErrPx > MaxErrorPx);
-    }
+        bool PassedBefore = EarlierLevel != 15u && SelectsCluster(Cl, Inst, LodLevel, MaxHierLvl, CoarsestAllowed, EarlierLevel);
+        BlendCode         = (PassLod == PassedBefore) ? 0u : (PassLod ? BlendWeight : (256u + BlendWeight));
+        PassLod           = PassLod || PassedBefore;
+    } // End if (running blend check)
 
     if (!PassLod)
     {
@@ -414,13 +444,13 @@ void ClusterCullPhase1Entry(uint3 Tid : SV_DispatchThreadID)
             InterlockedAdd(IndirectCounters[3], 1u, CandIdx);
             if (CandIdx < CullUni.CountsAndFlags.z)
             {
-                Phase2CandidateTable[CandIdx] = uint4(InstIdx, GlobalClusterIdx, GlobalClusterOrd, 0u);
+                Phase2CandidateTable[CandIdx] = uint4(InstIdx, GlobalClusterIdx, GlobalClusterOrd, BlendCode);
             }
             return;
         }
     }
 
-    EmitIndirectClusterDraw(0u, InstIdx, GlobalClusterIdx, GlobalClusterOrd, Cl);
+    EmitIndirectClusterDraw(0u, InstIdx, GlobalClusterIdx, GlobalClusterOrd, Cl, BlendCode);
 }
 
 [shader("compute")]
@@ -432,6 +462,13 @@ void FinalizePhase2DispatchEntry(uint3 Tid : SV_DispatchThreadID)
     IndirectCounters[2] = min(IndirectCounters[2], MaxDraws);
     uint CandCount      = min(IndirectCounters[3], MaxDraws);
     IndirectCounters[3] = CandCount;
+
+    // Phase 2 continues behind the slots that phase 1 used
+    if (CullUni.ReservedPad.x != 0u)
+    {
+        Phase1IndirectCmds[0].instanceCount = IndirectCounters[0];
+        Phase2IndirectCmds[0].firstInstance = IndirectCounters[0];
+    } // End if (merged mode check)
 
     Phase2DispatchIndirect[0] = (CandCount + 63u) / 64u;
     Phase2DispatchIndirect[1] = 1u;
@@ -475,5 +512,5 @@ void ClusterCullPhase2Entry(uint3 Tid : SV_DispatchThreadID)
         return;
     }
 
-    EmitIndirectClusterDraw(1u, InstIdx, GlobalClusterIdx, GlobalClusterOrd, Cl);
+    EmitIndirectClusterDraw(1u, InstIdx, GlobalClusterIdx, GlobalClusterOrd, Cl, CandRec.w);
 }

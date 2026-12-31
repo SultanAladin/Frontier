@@ -55,8 +55,14 @@ struct ClusterVisVarying
     nointerpolation uint VisToken : TEXCOORD0;
 };
 
-[shader("vertex")]
-ClusterVisVarying ClusterVisVertexEntry(uint VertexID : SV_VulkanVertexID, uint InstanceID : SV_VulkanInstanceID)
+struct ClusterBlendVarying
+{
+    float4               ClipPos   : SV_Position;
+    nointerpolation uint VisToken  : TEXCOORD0;
+    nointerpolation uint BlendCode : TEXCOORD1; // 0 = opaque, 1..255 = appears, 257..511 = disappears
+};
+
+ClusterVisVarying ConstructClusterVertex(uint VertexID, uint InstanceID)
 {
     uint  DrawSlot     = InstanceID;
     uint  LocalTriIdx  = VertexID / 3u;
@@ -65,6 +71,15 @@ ClusterVisVarying ClusterVisVertexEntry(uint VertexID : SV_VulkanVertexID, uint 
     uint4 DrawRec              = VisibleDrawTable[DrawSlot];
     GpuClusterInstance128 Inst = ClusterInstanceTable[DrawRec.x];
     GpuClusterHeader128   Cl   = ClusterHeaderPool[DrawRec.y];
+
+    // One command serves clusters of similar size, so shorter clusters move their unused triangles outside the view
+    if (LocalTriIdx >= (asuint(Cl.BoundsMaxMeta.w) & 0xFFFFu))
+    {
+        ClusterVisVarying Unused;
+        Unused.ClipPos  = float4(2.0, 2.0, 0.0, 1.0);
+        Unused.VisToken = 0u;
+        return Unused;
+    } // End if (unused triangle check)
 
     uint  GlobalTriIdx = asuint(Cl.BoundsMinTriStart.w) + LocalTriIdx;
     uint  VertIdx      = Cl.PoolOffsets.x + ClusterIndexPool[GlobalTriIdx * 3u + CornerInTri];
@@ -93,6 +108,37 @@ ClusterVisVarying ClusterVisVertexEntry(uint VertexID : SV_VulkanVertexID, uint 
     Out.ClipPos  = float4(ClipX, ClipY, ClipZ, Vz);
     Out.VisToken = ((DrawSlot << 7u) | (LocalTriIdx & 0x7Fu)) + 1u;
     return Out;
+}
+
+[shader("vertex")]
+ClusterVisVarying ClusterVisVertexEntry(uint VertexID : SV_VulkanVertexID, uint InstanceID : SV_VulkanInstanceID)
+{
+    return ConstructClusterVertex(VertexID, InstanceID);
+}
+
+// Used only while streamed detail blends in
+[shader("vertex")]
+ClusterBlendVarying ClusterVisBlendVertexEntry(uint VertexID : SV_VulkanVertexID, uint InstanceID : SV_VulkanInstanceID)
+{
+    ClusterVisVarying Base = ConstructClusterVertex(VertexID, InstanceID);
+    ClusterBlendVarying Out;
+    Out.ClipPos   = Base.ClipPos;
+    Out.VisToken  = Base.VisToken;
+    Out.BlendCode = VisibleDrawTable[InstanceID].w;
+    return Out;
+}
+
+[shader("fragment")]
+uint ClusterVisBlendFragmentEntry(ClusterBlendVarying In) : SV_Target0
+{
+    // Both detail levels use the same threshold per pixel, so every pixel shows exactly one of them
+    float Threshold = frac(52.9829189 * frac(dot(floor(In.ClipPos.xy), float2(0.06711056, 0.00583715))));
+    float Weight    = float(In.BlendCode & 0xFFu) / 255.0;
+    if (In.BlendCode != 0u && ((In.BlendCode < 256u) ? (Threshold >= Weight) : (Threshold < Weight)))
+    {
+        discard;
+    } // End if (hidden pixel check)
+    return In.VisToken;
 }
 
 [shader("fragment")]

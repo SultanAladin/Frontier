@@ -1447,6 +1447,12 @@ uint64_t VulkanInterchange::DispatchCommandBufferAsync(VkCommandBuffer CmdBuffer
         return 0ull;
     }
 
+    // Waiting uploads go first; a step that submits lands here again with nothing left to submit
+    for (std::size_t Index = 0u; Index < PreSubmitSteps.size(); ++Index)
+    {
+        PreSubmitSteps[Index].second();
+    }
+
     const VkResult EndStatus = vkEndCommandBuffer(CmdBuffer);
     if (EndStatus != VK_SUCCESS)
     {
@@ -1486,6 +1492,17 @@ uint64_t VulkanInterchange::DispatchCommandBufferAsync(VkCommandBuffer CmdBuffer
         return 0ull;
     }
     return SignalTick;
+}
+
+void VulkanInterchange::RegisterPreSubmitStep(const void* Owner, std::function<void()> Step)
+{
+    RemovePreSubmitStep(Owner);
+    PreSubmitSteps.emplace_back(Owner, std::move(Step));
+}
+
+void VulkanInterchange::RemovePreSubmitStep(const void* Owner) noexcept
+{
+    std::erase_if(PreSubmitSteps, [Owner](const auto& Entry) { return Entry.first == Owner; });
 }
 
 bool VulkanInterchange::QueryTimelineReached(uint64_t TargetTimelineTick) const noexcept

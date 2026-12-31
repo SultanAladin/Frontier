@@ -12,13 +12,17 @@
 #include "Engine/Components/Diagnostics/ViewportTimingTelemetry.h"
 #include "Engine/Components/Instrumentation/InstrumentPrimitiveBuffer.h"
 #include "Engine/GeometricRaster/Compute/ComputeDispatchEncoder.h"
+#include "Engine/GeometricRaster/Compute/DeviceUploadSequence.h"
 #include "Engine/GeometricRaster/DirectLighting/UnifiedLightContainment.h"
 #include "Engine/GeometricRaster/GlobalIllumination/TieredWorldRenderSequence.h"
+#include "Engine/SpatialAcceleration/ClusterSectionEncoder.h"
 #include "Engine/SpatialAcceleration/CompressedBvh8Accelerator.h"
+#include "Engine/SpatialAcceleration/GeometryStreamSchedule.h"
 #include "Engine/SpatialAcceleration/WorldHardwareRtAccelerator.h"
 
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <deque>
 #include <filesystem>
@@ -107,8 +111,46 @@ public:
         uint32_t LastCulledFrustum             = 0u;    // [cnt] - Candidate clusters rejected by 6-plane frustum
         uint32_t LastCulledBackface            = 0u;    // [cnt] - Candidate clusters rejected by normal-cone backface
         uint32_t LastCulledHiZ                 = 0u;    // [cnt] - Candidate clusters remaining occluded after Phase 2 Hi-Z
+
+        /** Raster commands the GPU had to read for the last tick, both phases. */
+        uint32_t LastRasterCommandCount        = 0u;    // [cnt]
+        /** Raster calls recorded by the CPU for the last tick, both phases. */
+        uint32_t LastRasterCallCount           = 0u;    // [cnt]
     };
     [[nodiscard]] const InstancedClusterVisStats& QueryInstancedClusterVisStats() const noexcept { return ClusterVisStats; }
+
+    /** Describes how the geometry of the current level arrived in VRAM. */
+    struct GeometryStreamReading
+    {
+        /** True while sections are still on their way. */
+        bool Running = false; // [-]
+
+        /** Sections in this level. */
+        uint32_t SectionCount = 0u; // [-]
+
+        /** Ticks that carried geometry copies. */
+        uint32_t TickCount = 0u; // [-]
+
+        /** All geometry copied for this level. */
+        uint64_t CopiedSize = 0ull; // [B]
+
+        /** Largest copy in one tick. */
+        double LargestTickSize = 0.0; // [MB]
+
+        /** Time from level start until every object can be shown. */
+        double UsableTime = 0.0; // [ms]
+
+        /** Time from level start until full detail. */
+        double CompleteTime = 0.0; // [ms]
+    };
+    [[nodiscard]] const GeometryStreamReading& QueryGeometryStreamReading() const noexcept { return StreamReading; }
+    [[nodiscard]] DeviceUploadReading QueryUploadReading() const noexcept { return Uploads.QueryReading(); }
+
+    /** Selects one instanced raster command per phase instead of one command per visible cluster. */
+    void ConfigureClusterMerging(bool Enabled) noexcept { ClusterMergingEnabled = Enabled; }
+
+    /** Selects geometry streaming after a level switch; without it all geometry is copied in one tick. */
+    void ConfigureGeometryStreaming(bool Enabled) noexcept { GeometryStreamingEnabled = Enabled; }
     void SetForceLegacyFlatVisBuffer(bool ForceLegacy) noexcept
     {
         if (ForceLegacyFlatVisBuffer != ForceLegacy)
@@ -442,7 +484,6 @@ private:
     DeviceBufferResource   ResidentLocalTriBuffer              {};
     DeviceBufferResource   SkyViewUniformBuffer                {};
     DeviceBufferResource   StellarCullUniformBuffer        {};
-    DeviceBufferResource   UploadStagingBuffer             {};
     DeviceBufferResource   OutputReadbackStagingBuffer     {};
     DeviceBufferResource   BvhEntryBuffer                  {};
     DeviceBufferResource   ShadedTriangleBuffer            {};
@@ -515,9 +556,6 @@ private:
     std::vector<uint32_t>  ActiveCwbvhNodeBases            {};
     std::vector<uint32_t>  ActiveCwbvhTriBasesFloat4       {};
     std::vector<uint32_t>  ActiveCwbvhShadingBases         {};
-    std::vector<std::array<float, 4u>>                   CombinedCwbvhBvhScratch     {};
-    std::vector<std::array<float, 4u>>                   CombinedCwbvhTrisScratch    {};
-    std::vector<SpatialAcceleration::GpuCwbvhTriShading64> CombinedCwbvhShadingScratch {};
     SpatialAcceleration::WorldHardwareRtAccelerator      HwRtAccelerator             {};
     void SynchronizeCompressedBvh8Accelerator(const WorldSceneSpecification& Scene, bool DeferTlasUpload = false);
     void RecordPendingCwbvhTlasUpload(VkCommandBuffer Cmd, uint32_t SlotIdx, bool AppendBarrier = true);
@@ -615,6 +653,80 @@ private:
     bool                        InstancedClusterHiZEnabled      = true;
     bool                        InstancedClusterBackfaceCullEnabled = false;
     InstancedClusterVisStats    ClusterVisStats                 {};
+
+    /** Copies one object of the level geometry in parts and remembers what the shaders may use. */
+    struct StreamedObject
+    {
+        const SpatialAcceleration::ClusterPyramid* Pyramid = nullptr;
+        std::shared_ptr<const SpatialAcceleration::EncodedClusterContent> Content {};
+        std::shared_ptr<const SpatialAcceleration::CompressedBvh8Blas> RayNetwork {};
+
+        /** Sections of this object in arrival order, as indices into the schedule. */
+        std::vector<uint32_t> SectionIndices {}; // [-]
+
+        /** Finest level per section, parallel to SectionIndices. */
+        std::vector<uint32_t> SectionLevels {}; // [-]
+
+        /** Sections in VRAM and sections already shown. */
+        uint32_t ArrivedSections = 0u, ShownSections = 0u; // [-]
+
+        /** Finest level shown now and before the running blend; fifteen means nothing was shown. */
+        uint32_t ShownLevel = 15u, EarlierLevel = 15u; // [-]
+
+        /** Progress of the running blend, one when no blend runs. */
+        double BlendWeight = 1.0; // [-]
+    };
+
+    /** One copy inside a section. */
+    struct StreamedCopy
+    {
+        DeviceBufferResource* Target       = nullptr;
+        uint64_t              TargetOffset = 0ull; // [B]
+        const uint8_t*        Source       = nullptr;
+        uint64_t              ByteCount    = 0ull; // [B]
+    };
+
+    /** Byte offsets of one acceleration network inside the shared buffers. */
+    struct RayNetworkPlacement
+    {
+        uint64_t EntryOffset = 0ull, TriangleOffset = 0ull, ShadingOffset = 0ull; // [B]
+    };
+
+    /** Batches every device copy of this renderer. */
+    DeviceUploadSequence Uploads {};
+
+    SpatialAcceleration::GeometryStreamSchedule                                          StreamSchedule     {};
+    std::vector<SpatialAcceleration::GeometrySection>                                    StreamSections     {};
+    std::vector<std::vector<StreamedCopy>>                                               StreamCopies       {};
+    std::vector<StreamedObject>                                                          StreamObjects      {};
+    std::unordered_map<const SpatialAcceleration::ClusterPyramid*, uint32_t>             StreamObjectIndex  {};
+    std::unordered_map<const SpatialAcceleration::ClusterPyramid*, RayNetworkPlacement>  StreamRayNetworks  {};
+    GeometryStreamReading                                                                StreamReading      {};
+    std::chrono::steady_clock::time_point                                                StreamStartTime    {};
+    std::chrono::steady_clock::time_point                                                StreamTickTime     {};
+    bool                                                                                 StreamScheduled         = false;
+    bool                                                                                 GeometryStreamingEnabled = true;
+    bool                                                                                 ClusterMergingEnabled    = true;
+    bool                                                                                 ClusterMergingActive     = false;
+    bool                                                                                 LegacySceneRequested     = false;
+    bool                                                                                 RasterReported           = false;
+    /** Largest triangle count of a cluster in the level, which sets the vertex count of the merged command. */
+    uint32_t                                                                             ClusterTriangleLimit     = 128u; // [-]
+    VkPipeline                                                                           ClusterVisBlendPipeline  = VK_NULL_HANDLE;
+
+    /** Copies the next sections within the upload limit and moves running blends forward. */
+    void               AdvanceGeometryStream(const PerspectiveCameraBasis& Camera, const WorldSceneSpecification& Scene, bool FinishNow);
+    void               ScheduleGeometryStream(const PerspectiveCameraBasis& Camera, const WorldSceneSpecification& Scene);
+    void               ResetGeometryStream() noexcept;
+    void               FinishGeometryStream(const WorldSceneSpecification& Scene);
+    /** Returns the visibility and detail bits of one instance for the culling shader. */
+    [[nodiscard]] uint32_t EncodeInstanceFlags(const RigidClusterInstance& Instance) const noexcept;
+    [[nodiscard]] bool QueryRayNetworkResident(const SpatialAcceleration::ClusterPyramid* Pyramid) const noexcept;
+    /** Writes a part of a device buffer through the upload sequence, or directly when the memory is host-visible. */
+    [[nodiscard]] bool WriteDeviceBuffer(DeviceBufferResource& Target, uint64_t TargetOffset, const void* Source, uint64_t ByteCount);
+    /** Gives back memory when the next level needs less than half of the buffer. */
+    void               FitLevelBuffer(DeviceBufferResource& Target, uint64_t NeededSize, VkBufferUsageFlags UsageMask);
+    void               RetireDeviceBuffer(DeviceBufferResource& Target);
 
     [[nodiscard]] bool InitializeInstancedClusterPipelines();
     void               ReleaseInstancedClusterResources() noexcept;

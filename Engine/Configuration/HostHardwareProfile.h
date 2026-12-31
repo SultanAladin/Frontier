@@ -45,6 +45,7 @@ enum class PcieLinkSource : uint8_t
     LinuxSysfs              = 1u, // [-] - /sys/bus/pci/devices link attributes
     NvidiaManagementLibrary = 2u, // [-] - NVML link queries
     ManualOverride          = 3u, // [-] - FRONTIER_PCIE_GENERATION, FRONTIER_PCIE_LANES
+    WindowsDeviceProperty   = 4u, // [-] - DEVPKEY_PciDevice link properties, any vendor
 };
 
 /** Holds the PCIe link between the GPU and the host. */
@@ -72,6 +73,9 @@ struct HardwareAdaptiveLimits
     /** Staging size allowed per rendered tick. */
     double UploadLimitPerTick = 4.0; // [MB]
 
+    /** Staging size allowed per tick while a new level cannot be shown yet, because the GPU has little else to do then. */
+    double LoadingUploadLimitPerTick = 8.0; // [MB]
+
     /** Level decode threads, main thread excluded. */
     uint32_t DecodeThreadCount = 1u; // [-]
 
@@ -83,6 +87,15 @@ struct HardwareAdaptiveLimits
 
     /** Sorts reads by file offset to avoid seeks. */
     bool SequentialReadOrder = true; // [-]
+
+    /** Level bytes that may wait in memory between reading and decoding. */
+    double ReadAheadLimitSize = 64.0; // [MB]
+
+    /** Staging memory that uploads may hold at one time. */
+    double StagingLimitSize = 64.0; // [MB]
+
+    /** Ray networks kept in memory for a return to an earlier level. */
+    double ResidentNetworkLimitSize = 128.0; // [MB]
 
     /** Allows hardware ray queries, only on GPUs with RT cores. */
     bool HardwareRayTracingEnabled = false; // [-]
