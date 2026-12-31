@@ -42,6 +42,62 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Cache sccache binary
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/build-tools
+          key: linux-x64-tools-sccache-0.20.1
+
+      - name: Install pinned sccache
+        run: |
+          set -euo pipefail
+          ToolsDir="${RUNNER_TEMP}/build-tools"
+          mkdir -p "$ToolsDir"
+          SccacheBin="$ToolsDir/sccache"
+          if [ ! -x "$SccacheBin" ]; then
+            Tgz="${RUNNER_TEMP}/sccache-linux.tar.gz"
+            Url='https://github.com/mozilla/sccache/releases/download/v0.20.1/sccache-v0.20.1-x86_64-unknown-linux-musl.tar.gz'
+            Expected='c9f6c5a3ae84d9da0956b28c357a365827bda33f3383647fc0b67484c74a5ea9'
+            Downloaded=0
+            for Attempt in 1 2 3 4; do
+              if curl -fsSL --connect-timeout 20 --max-time 180 \
+                   -H 'User-Agent: Frontier-Linux-CI' \
+                   -o "$Tgz" "$Url"; then
+                Actual="$(sha256sum "$Tgz" | cut -d' ' -f1)"
+                if [ "$Actual" = "$Expected" ]; then
+                  Downloaded=1
+                  break
+                fi
+                echo "SHA-256 mismatch for sccache tarball: expected $Expected, got $Actual" >&2
+              fi
+              rm -f "$Tgz"
+              if [ "$Attempt" -eq 4 ]; then
+                echo "::error::Could not download and verify the pinned sccache tarball" >&2
+                exit 1
+              fi
+              sleep $((5 * Attempt))
+            done
+            [ "$Downloaded" -eq 1 ] || { echo "::error::sccache download did not succeed" >&2; exit 1; }
+            Tmp="${RUNNER_TEMP}/sccache-extract"
+            rm -rf "$Tmp"
+            mkdir -p "$Tmp"
+            tar -xzf "$Tgz" -C "$Tmp"
+            Found="$(find "$Tmp" -type f -name sccache | head -n 1)"
+            if [ -z "$Found" ]; then
+              echo "::error::sccache binary missing from archive" >&2
+              exit 1
+            fi
+            cp "$Found" "$SccacheBin"
+            chmod +x "$SccacheBin"
+            rm -rf "$Tmp" "$Tgz"
+          fi
+          echo "$ToolsDir" >> "$GITHUB_PATH"
+          SccacheDir="${RUNNER_TEMP}/sccache"
+          mkdir -p "$SccacheDir"
+          echo "SCCACHE_DIR=$SccacheDir" >> "$GITHUB_ENV"
+          echo "SCCACHE_CACHE_SIZE=4G" >> "$GITHUB_ENV"
+          "$SccacheBin" --version
+
       - name: Cache pinned ExternalPackages and shader toolchain
         id: deps-cache
         uses: actions/cache@v4
@@ -70,10 +126,20 @@ jobs:
           fi
           retry python3 Automation/PrepareShaderToolchain.py
 
+      - name: Cache sccache compiled object files
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/sccache
+          key: linux-x64-sccache-v1-${{ hashFiles('CMakeLists.txt', 'Engine/**/*.h', 'Engine/**/*.cpp') }}
+          restore-keys: |
+            linux-x64-sccache-v1-
+
       - name: Configure full engine (Release, Ninja, BUILD_TESTING=OFF)
         run: |
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER_LAUNCHER=sccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=sccache \
             -DBUILD_TESTING=OFF
 
       - name: Compile full engine and shaders
@@ -83,6 +149,7 @@ jobs:
             echo "::warning::Parallel build pass exited non-zero; retrying sequentially with -j1 to finish large links or surface errors."
             cmake --build build -j1
           fi
+          sccache --show-stats || true
 
       - name: Verify compiled outputs
         run: |
