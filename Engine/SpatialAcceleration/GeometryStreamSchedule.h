@@ -12,6 +12,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <numeric>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -149,6 +150,27 @@ public:
         return Grants;
     }
 
+    /** Takes back grants of the last SelectUploads call whose copies were refused, and returns the number of ticks this has happened in. */
+    uint32_t ReturnUploads(std::span<const UploadGrant> RefusedGrants)
+    {
+        // The last grant goes first, so an object ends at its coarsest missing level
+        for (std::size_t Position = RefusedGrants.size(); Position > 0u; --Position)
+        {
+            const UploadGrant&     Grant   = RefusedGrants[Position - 1u];
+            const GeometrySection& Section = Sections[Grant.SectionIndex];
+            if (Locations[Grant.SectionIndex] == SectionLocation::VideoMemory)
+            {
+                Locations[Grant.SectionIndex]      = SectionLocation::SystemMemory;
+                ArrivedLevels[Section.ObjectIndex] = Section.DetailLevel;
+                MissingCoarse += (Section.DetailLevel == 0u) ? 1u : 0u;
+                ++MissingSections;
+            } // End if (completed section check)
+            UploadedSizes[Grant.SectionIndex] = Grant.GrantOffset;
+        }
+        RefusedTickCount += RefusedGrants.empty() ? 0u : 1u;
+        return RefusedTickCount;
+    }
+
     /** Changes the copy size per tick, for example after the link rate has been measured. */
     void ConfigureUploadLimit(double UploadLimit) noexcept { Limits.UploadLimitPerTick = UploadLimit; } // [MB]
 
@@ -193,6 +215,9 @@ private:
 
     /** Objects without their coarsest level, then sections outside VRAM, next read, reads in flight. */
     std::size_t MissingCoarse = 0u, MissingSections = 0u, ReadCursor = 0u, ReadsInFlight = 0u; // [-]
+
+    /** Ticks in which uploads were refused. */
+    uint32_t RefusedTickCount = 0u; // [-]
 };
 
 } // namespace Frontier::SpatialAcceleration

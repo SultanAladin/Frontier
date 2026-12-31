@@ -3420,7 +3420,10 @@ void VulkanWorldRenderSequence::AdvanceGeometryStream(const PerspectiveCameraBas
     const Configuration::HardwareAdaptiveLimits Limits = Configuration::HostHardwareProfile::QueryProcessProfile().Limits;
     StreamSchedule.ConfigureUploadLimit(FinishNow ? 1.0e9 : (StreamSchedule.QueryLevelUsable() ? Limits.UploadLimitPerTick : Limits.LoadingUploadLimitPerTick));
     uint64_t TickSize = 0ull; // [B]
-    for (const SpatialAcceleration::UploadGrant& Grant : StreamSchedule.SelectUploads())
+    const std::vector<SpatialAcceleration::UploadGrant> Grants = StreamSchedule.SelectUploads();
+    std::size_t AcceptedGrants = 0u;   // [-]
+    bool        CopiesAccepted = true; // [-]
+    for (const SpatialAcceleration::UploadGrant& Grant : Grants)
     {
         uint64_t       Begin = static_cast<uint64_t>(std::llround(Grant.GrantOffset * 1.0e6));                     // [B]
         const uint64_t End   = static_cast<uint64_t>(std::llround((Grant.GrantOffset + Grant.GrantSize) * 1.0e6)); // [B]
@@ -3432,13 +3435,31 @@ void VulkanWorldRenderSequence::AdvanceGeometryStream(const PerspectiveCameraBas
             {
                 const uint64_t Skipped  = Begin - Start;                                   // [B]
                 const uint64_t PartSize = std::min(End - Begin, Copy.ByteCount - Skipped); // [B]
-                (void)WriteDeviceBuffer(*Copy.Target, Copy.TargetOffset + Skipped, Copy.Source + Skipped, PartSize);
+                if (!WriteDeviceBuffer(*Copy.Target, Copy.TargetOffset + Skipped, Copy.Source + Skipped, PartSize))
+                {
+                    CopiesAccepted = false;
+                    break;
+                } // End if (refused copy check)
                 Begin += PartSize;
                 TickSize += PartSize;
             } // End if (overlap check)
             Start += Copy.ByteCount;
         }
+        if (!CopiesAccepted)
+        {
+            break;
+        } // End if (refused grant check)
+        ++AcceptedGrants;
     }
+    // Sections whose bytes were refused go back to the schedule, so they stay hidden and are copied again next tick
+    if (AcceptedGrants < Grants.size())
+    {
+        const uint32_t RefusedTicks = StreamSchedule.ReturnUploads(std::span<const SpatialAcceleration::UploadGrant>(Grants).subspan(AcceptedGrants)); // [-]
+        if (RefusedTicks % 60u == 1u)
+        {
+            std::fprintf(stderr, "[FrontierWorld] geometry upload refused in %u ticks so far; %zu sections stay hidden and are retried\n", RefusedTicks, Grants.size() - AcceptedGrants);
+        } // End if (report interval check)
+    } // End if (refused uploads check)
     StreamReading.CopiedSize += TickSize;
     StreamReading.TickCount += (TickSize > 0ull) ? 1u : 0u;
     StreamReading.LargestTickSize = std::max(StreamReading.LargestTickSize, static_cast<double>(TickSize) * 1.0e-6);
@@ -3466,7 +3487,8 @@ void VulkanWorldRenderSequence::AdvanceGeometryStream(const PerspectiveCameraBas
             Object.ShownSections = Object.ArrivedSections;
             Object.BlendWeight   = (FinishNow || ClusterVisBlendPipeline == VK_NULL_HANDLE) ? 1.0 : 0.0;
         } // End if (new detail check)
-        if (FinishNow)
+        // A refused upload leaves sections missing, and those must not be shown
+        if (FinishNow && Object.ArrivedSections == Object.SectionIndices.size())
         {
             Object.BlendWeight = 1.0;
             Object.ShownLevel  = Object.SectionLevels.empty() ? 0u : Object.SectionLevels.back();

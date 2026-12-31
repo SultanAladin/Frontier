@@ -197,6 +197,35 @@ bool VulkanInterchange::InitializeInterchange(
         return false;
     }
 
+    // A copy engine is the first choice, then a compute family without graphics; FRONTIER_TRANSFER_QUEUE=0 keeps copies on the main queue
+    TransferQueueOrdinal       = UINT32_MAX;
+    TransferTimestampValidBits = 0u;
+    const char* TransferChoice = std::getenv("FRONTIER_TRANSFER_QUEUE");
+    if (TransferChoice == nullptr || std::strcmp(TransferChoice, "0") != 0)
+    {
+        constexpr VkQueueFlags CopyEngineMask = VK_QUEUE_TRANSFER_BIT | VK_QUEUE_SPARSE_BINDING_BIT | VK_QUEUE_PROTECTED_BIT;
+        for (uint32_t FamIdx = 0u; FamIdx < QueueGroupCount; ++FamIdx)
+        {
+            const VkQueueFlags UsageMask = QueueGroups[FamIdx].queueFlags;
+            if (FamIdx == QueueOrdinal || QueueGroups[FamIdx].queueCount == 0u)
+            {
+                continue;
+            } // End if (other family check)
+            const bool CopyEngine    = (UsageMask & VK_QUEUE_TRANSFER_BIT) != 0u && (UsageMask & ~CopyEngineMask) == 0u; // [-]
+            const bool ComputeFamily = (UsageMask & VK_QUEUE_COMPUTE_BIT) != 0u && (UsageMask & VK_QUEUE_GRAPHICS_BIT) == 0u; // [-]
+            if (CopyEngine || (ComputeFamily && TransferQueueOrdinal == UINT32_MAX))
+            {
+                TransferQueueOrdinal       = FamIdx;
+                TransferTimestampValidBits = QueueGroups[FamIdx].timestampValidBits;
+            } // End if (usable family check)
+            if (CopyEngine)
+            {
+                break;
+            } // End if (best family check)
+        }
+    } // End if (transfer choice check)
+    std::printf("[VulkanInterchange] copies use %s\n", (TransferQueueOrdinal != UINT32_MAX) ? "a separate transfer queue" : "the main queue");
+
     // Check extension list for VK_KHR_timeline_semaphore when adapter reports < 1.2 or KHR entry points
     uint32_t DeviceExtCount = 0u;
     vkEnumerateDeviceExtensionProperties(PhysicalAdapter, nullptr, &DeviceExtCount, nullptr);
@@ -455,12 +484,14 @@ bool VulkanInterchange::InitializeInterchange(
     QueueCreate.queueFamilyIndex = QueueOrdinal;
     QueueCreate.queueCount       = 1u;
     QueueCreate.pQueuePriorities = &QueuePriority;
+    std::array<VkDeviceQueueCreateInfo, 2u> QueueCreates { QueueCreate, QueueCreate };
+    QueueCreates[1].queueFamilyIndex = TransferQueueOrdinal;
 
     VkDeviceCreateInfo DeviceCreate {};
     DeviceCreate.sType                   = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
     DeviceCreate.pNext                   = ChainHead;
-    DeviceCreate.queueCreateInfoCount    = 1u;
-    DeviceCreate.pQueueCreateInfos       = &QueueCreate;
+    DeviceCreate.queueCreateInfoCount    = (TransferQueueOrdinal != UINT32_MAX) ? 2u : 1u;
+    DeviceCreate.pQueueCreateInfos       = QueueCreates.data();
     DeviceCreate.enabledExtensionCount   = static_cast<uint32_t>(EnabledDeviceExtensions.size());
     DeviceCreate.ppEnabledExtensionNames = EnabledDeviceExtensions.data();
     DeviceCreate.pEnabledFeatures        = &EnabledDeviceFeatures;
@@ -1447,11 +1478,17 @@ uint64_t VulkanInterchange::DispatchCommandBufferAsync(VkCommandBuffer CmdBuffer
         return 0ull;
     }
 
-    // Waiting uploads go first; a step that submits lands here again with nothing left to submit
+    // Waiting uploads go first. Work that reads them is held back when they were refused, so nothing reads missing data
+    bool UploadsSubmitted = true; // [-]
     for (std::size_t Index = 0u; Index < PreSubmitSteps.size(); ++Index)
     {
-        PreSubmitSteps[Index].second();
+        UploadsSubmitted = PreSubmitSteps[Index].second() && UploadsSubmitted;
     }
+    if (!UploadsSubmitted)
+    {
+        std::fprintf(stderr, "[VulkanInterchange] ERROR: submission held back because waiting uploads were refused\n");
+        return 0ull;
+    } // End if (waiting uploads check)
 
     const VkResult EndStatus = vkEndCommandBuffer(CmdBuffer);
     if (EndStatus != VK_SUCCESS)
@@ -1461,12 +1498,25 @@ uint64_t VulkanInterchange::DispatchCommandBufferAsync(VkCommandBuffer CmdBuffer
         return 0ull;
     }
 
+    return DispatchRecordedCommandBuffer(CmdBuffer, VK_NULL_HANDLE, 0ull);
+}
+
+uint64_t VulkanInterchange::DispatchRecordedCommandBuffer(VkCommandBuffer CmdBuffer, VkSemaphore WaitSemaphore, uint64_t WaitValue)
+{
+    if (LogicalDevice == VK_NULL_HANDLE || PrimaryQueue == VK_NULL_HANDLE || CmdBuffer == VK_NULL_HANDLE ||
+        DeviceLostObserved.load(std::memory_order_relaxed))
+    {
+        return 0ull;
+    } // End if (usable queue check)
+
     const uint64_t SignalTick = NextTimelineTick++;
 
     VkTimelineSemaphoreSubmitInfo TimelineSpec {};
     TimelineSpec.sType                     = VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO;
     TimelineSpec.signalSemaphoreValueCount = 1u;
     TimelineSpec.pSignalSemaphoreValues    = &SignalTick;
+    TimelineSpec.waitSemaphoreValueCount   = (WaitSemaphore != VK_NULL_HANDLE) ? 1u : 0u;
+    TimelineSpec.pWaitSemaphoreValues      = &WaitValue;
 
     VkSubmitInfo QueueDispatch {};
     QueueDispatch.sType                = VK_STRUCTURE_TYPE_SUBMIT_INFO;
@@ -1475,6 +1525,10 @@ uint64_t VulkanInterchange::DispatchCommandBufferAsync(VkCommandBuffer CmdBuffer
     QueueDispatch.pCommandBuffers      = &CmdBuffer;
     QueueDispatch.signalSemaphoreCount = 1u;
     QueueDispatch.pSignalSemaphores    = &TimelineSyncHandle;
+    const VkPipelineStageFlags WaitStage = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
+    QueueDispatch.waitSemaphoreCount   = (WaitSemaphore != VK_NULL_HANDLE) ? 1u : 0u;
+    QueueDispatch.pWaitSemaphores      = &WaitSemaphore;
+    QueueDispatch.pWaitDstStageMask    = &WaitStage;
 
     const VkResult SubmitStatus = vkQueueSubmit(PrimaryQueue, 1u, &QueueDispatch, VK_NULL_HANDLE);
     LastSubmitResult.store(SubmitStatus, std::memory_order_relaxed);
@@ -1494,7 +1548,16 @@ uint64_t VulkanInterchange::DispatchCommandBufferAsync(VkCommandBuffer CmdBuffer
     return SignalTick;
 }
 
-void VulkanInterchange::RegisterPreSubmitStep(const void* Owner, std::function<void()> Step)
+void VulkanInterchange::NotifySubmitResult(VkResult Status) const noexcept
+{
+    LastSubmitResult.store(Status, std::memory_order_relaxed);
+    if (Status == VK_ERROR_DEVICE_LOST)
+    {
+        DeviceLostObserved.store(true, std::memory_order_relaxed);
+    } // End if (lost device check)
+}
+
+void VulkanInterchange::RegisterPreSubmitStep(const void* Owner, std::function<bool()> Step)
 {
     RemovePreSubmitStep(Owner);
     PreSubmitSteps.emplace_back(Owner, std::move(Step));

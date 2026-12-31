@@ -39,7 +39,8 @@ bool WorldHardwareRtAccelerator::Initialize(GeometricRaster::VulkanInterchange& 
 
     BoundDevice = &Device;
     const auto HwProfile = Configuration::HostHardwareProfile::Detect(&Device);
-    if (!HwProfile.TrueHardwareRayQuery ||
+    // The limit follows the capability and the manual override, so it decides
+    if (!HwProfile.Limits.HardwareRayTracingEnabled ||
         vkCreateAccelerationStructureKHR == nullptr ||
         vkDestroyAccelerationStructureKHR == nullptr ||
         vkGetAccelerationStructureBuildSizesKHR == nullptr ||

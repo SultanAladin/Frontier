@@ -933,6 +933,15 @@ void EditorLifecycle::HarvestLoadedScene()
     {
         return;
     } // End if (finished load check)
+    // The level on screen stays. Loading the failed one again here would block the main thread and fail the same way
+    if (!PreparedScene->Succeeded)
+    {
+        const std::string Reason = PreparedScene->Diagnostic.empty() ? std::string("The scene loader gave no reason.") : PreparedScene->Diagnostic;
+        ::fprintf(stderr, "[EditorLifecycle] level load failed: %s\n", Reason.c_str());
+        ControlCentre.AccessNotificationStream().Broadcast(NotificationSeverity::Warning, "Level could not be loaded", Reason);
+        PreparedScene.reset();
+        return;
+    } // End if (failed load check)
     const ProjectEditorSceneRequest Request = PreparedScene->Request;
     OpenProjectSpaceSession(Request.ProjectSpacePath, Request.ViewportWidthPx, Request.ViewportHeightPx, Request.SceneVariantIndex);
     PreparedScene.reset();

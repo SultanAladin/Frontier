@@ -91,6 +91,9 @@ public:
     [[nodiscard]] VkPhysicalDevice AccessPhysicalDevice() const noexcept { return PhysicalAdapter; }
     [[nodiscard]] VkQueue          AccessQueue() const noexcept          { return PrimaryQueue; }
     [[nodiscard]] uint32_t         QueryQueueOrdinal() const noexcept { return QueueOrdinal; }
+    /** Returns the queue family for copies, or UINT32_MAX when the device has no separate one. */
+    [[nodiscard]] uint32_t         QueryTransferQueueOrdinal() const noexcept { return TransferQueueOrdinal; }
+    [[nodiscard]] uint32_t         QueryTransferTimestampValidBits() const noexcept { return TransferTimestampValidBits; }
     [[nodiscard]] VkCommandPool    AccessCommandAllocator() const noexcept    { return PrimaryCommandAllocator; }
     [[nodiscard]] VkSemaphore      AccessTimelineSemaphore() const noexcept { return TimelineSyncHandle; }
     [[nodiscard]] std::string_view QueryAdapterName() const noexcept     { return AdapterName; }
@@ -175,8 +178,12 @@ public:
     [[nodiscard]] VkCommandBuffer BeginSingleTimeCommands() const;
     void                          FreeCommandBuffer(VkCommandBuffer CmdBuffer) const noexcept;
     [[nodiscard]] uint64_t        DispatchCommandBufferAsync(VkCommandBuffer CmdBuffer);
-    /** Runs a step before every later submission of this device, so waiting uploads reach the queue ahead of the work that reads them. */
-    void                          RegisterPreSubmitStep(const void* Owner, std::function<void()> Step);
+    /** Submits a command buffer that has already been ended, without running the pre-submit steps. The wait is skipped for a null semaphore. */
+    [[nodiscard]] uint64_t        DispatchRecordedCommandBuffer(VkCommandBuffer CmdBuffer, VkSemaphore WaitSemaphore, uint64_t WaitValue);
+    /** Records the result of a submission made on another queue of this device. */
+    void                          NotifySubmitResult(VkResult Status) const noexcept;
+    /** Runs a step before every later submission, so waiting uploads reach the queue first. A step that returns false holds the submission back. */
+    void                          RegisterPreSubmitStep(const void* Owner, std::function<bool()> Step);
     /** Removes the step of one owner. */
     void                          RemovePreSubmitStep(const void* Owner) noexcept;
     [[nodiscard]] bool            QueryTimelineReached(uint64_t TargetTimelineTick) const noexcept;
@@ -197,7 +204,7 @@ private:
     [[nodiscard]] uint32_t SelectMemoryTypeIndex(uint32_t TypeFilterBits, VkMemoryPropertyFlags Properties) const noexcept;
 
     /** Steps that run before each queue submission, keyed by owner. */
-    std::vector<std::pair<const void*, std::function<void()>>> PreSubmitSteps {};
+    std::vector<std::pair<const void*, std::function<bool()>>> PreSubmitSteps {};
 
     void*            DynamicLoaderLibrary           = nullptr;        // [-]     - dlopen handle when SwiftShader loader is used
     VkInstance       InstanceHandle                 = VK_NULL_HANDLE; // [-]     - Vulkan 1.2+ instance
@@ -214,6 +221,8 @@ private:
     mutable std::atomic<bool>     DeviceLostObserved { false };       // [-]     - Latched true on VK_ERROR_DEVICE_LOST
     mutable std::atomic<VkResult> LastSubmitResult   { VK_SUCCESS };  // [-]     - Most recent vkQueueSubmit VkResult
     uint32_t         QueueOrdinal                   = 0u;             // [idx]   - Selected queue family index
+    uint32_t         TransferQueueOrdinal           = UINT32_MAX;     // [idx]   - Queue family for copies, UINT32_MAX when there is no separate one
+    uint32_t         TransferTimestampValidBits     = 0u;             // [bits]  - Timestamp valid bit width of that family
     uint32_t         AccelerationScratchAlignment   = 256u;           // [B]     - minAccelerationStructureScratchOffsetAlignment
     float            TimestampPeriodNs              = 1.0f;           // [ns]    - Nanoseconds per GPU timestamp tick
     uint32_t         TimestampValidBits             = 0u;             // [bits]  - Queue timestamp valid bit width
