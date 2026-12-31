@@ -1,0 +1,6 @@
+ok    an idle Gen4 x16 link is not rated as Gen1
+ok    four lanes upload less than sixteen
+ok    a timed 6000 MB/s copy sets 10 MB per tick
+ok    small copies are ignored
+ok    a timed copy lifts the limit of an unknown link
+[HostHardwareProfile] GPU='Any' Tier=HighEndRtx VRAM=8192MiB LowVRAM=NO TrueHWRayQuery=YES (DriverRQ=YES) | CPU=4C/8T (BakeWorkers=3) | RAM=16384MiB | Storage=Unknown (BakePack=NO) | PCIe=Gen0x0 (Now=Gen0 Source=Unknown Measured=12000MB/s) | Upload=20MB/tick Loading=48MB/tick DecodeThreads=4 ReadDepth=2 ReadChunk=2MB ReadAhead=512MB Staging=256MB Networks=536.871MB HardwareRT=YES Override=NO TierVerified=NO

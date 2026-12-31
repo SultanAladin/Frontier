@@ -1,0 +1,16 @@
+Preparing worktree (detached HEAD cc4e4d6)
+Updating files:  74% (3048/4107)Updating files:  75% (3081/4107)Updating files:  76% (3122/4107)Updating files:  77% (3163/4107)Updating files:  78% (3204/4107)Updating files:  79% (3245/4107)Updating files:  80% (3286/4107)Updating files:  81% (3327/4107)Updating files:  82% (3368/4107)Updating files:  83% (3409/4107)Updating files:  84% (3450/4107)Updating files:  85% (3491/4107)Updating files:  86% (3533/4107)Updating files:  87% (3574/4107)Updating files:  88% (3615/4107)Updating files:  89% (3656/4107)Updating files:  90% (3697/4107)Updating files:  91% (3738/4107)Updating files:  92% (3779/4107)Updating files:  93% (3820/4107)Updating files:  94% (3861/4107)Updating files:  95% (3902/4107)Updating files:  96% (3943/4107)Updating files:  97% (3984/4107)Updating files:  98% (4025/4107)Updating files:  99% (4066/4107)Updating files: 100% (4107/4107)Updating files: 100% (4107/4107), done.
+HEAD is now at cc4e4d6 Add automatic full-engine GitHub Actions CI workflow for arena/3b48aa68-frontier
+finished loads.before.json
+finished loads.after.json
+Traceback (most recent call last):
+  File "/home/user/Frontier/Experimental/Research/LevelLoading/LevelStreamBench/RunLevelStreamBench.py", line 121, in <module>
+    Main()
+  File "/home/user/Frontier/Experimental/Research/LevelLoading/LevelStreamBench/RunLevelStreamBench.py", line 115, in Main
+    Run([Programs[Label], Mode, Work / ('shaders-' + Label), Output] + ([Rounds] if Rounds else []), cwd=Place, env={**os.environ, **Extra}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+  File "/home/user/Frontier/Experimental/Research/LevelLoading/LevelStreamBench/RunLevelStreamBench.py", line 25, in Run
+    return subprocess.run([str(Part) for Part in Command], check=True, **Options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/tmp/LevelStreamBench/bench-before', 'switches', '/tmp/LevelStreamBench/shaders-before', '/home/user/Frontier/Experimental/Research/LevelLoading/LevelStreamBench/Results/switches.before.json']' returned non-zero exit status 3.

@@ -1,0 +1,2 @@
+largest change per tick [%]: baseline 17.121, transfer only 5.768, history only 1.363, both 0.525
+average change per tick [%]: baseline 0.839, transfer only 0.265, history only 0.259, both 0.128

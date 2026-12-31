@@ -1,0 +1,30 @@
+== A later copy to the same bytes wins over a held one, FRONTIER_TRANSFER_QUEUE=0
+-- 86f8994
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+-- this checkout
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+
+== No reader runs before a held copy, FRONTIER_TRANSFER_QUEUE=0
+-- 86f8994
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+-- this checkout
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+
+
+RESULT
+NOT RUN  queue setting 1  A copy arrives although there was no staging block (no Vulkan device or no validation layer)
+NOT RUN  queue setting 1  A copy arrives although no second staging block fits (no Vulkan device or no validation layer)
+NOT RUN  queue setting 1  A later copy to the same bytes wins over a held one (no Vulkan device or no validation layer)
+NOT RUN  queue setting 1  No reader runs before a held copy (no Vulkan device or no validation layer)
+NOT RUN  queue setting 0  A copy arrives although there was no staging block (no Vulkan device or no validation layer)
+NOT RUN  queue setting 0  A copy arrives although no second staging block fits (no Vulkan device or no validation layer)
+NOT RUN  queue setting 0  A later copy to the same bytes wins over a held one (no Vulkan device or no validation layer)
+NOT RUN  queue setting 0  No reader runs before a held copy (no Vulkan device or no validation layer)

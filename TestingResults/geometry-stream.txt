@@ -1,0 +1,3 @@
+HDD  (120 MB/s, 10 ms seek): blocking usable after 664 ms with 36.5 MB in one tick, streaming usable after 600 ms, complete after 2067 ms, largest tick 1.2 MB
+SATA (500 MB/s, 0.1 ms): blocking usable after 77 ms with 36.5 MB in one tick, streaming usable after 83 ms, complete after 233 ms, largest tick 6.5 MB
+NVMe (3000 MB/s, 0.05 ms): blocking usable after 14 ms with 36.5 MB in one tick, streaming usable after 33 ms, complete after 67 ms, largest tick 19.0 MB

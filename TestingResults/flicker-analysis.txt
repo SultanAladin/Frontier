@@ -1,0 +1,9 @@
+frame size: 320x180  channels: 4
+consecutive-frame luma change (static camera, surfel GI):
+  t=0 -> t=1: largest 220.7 luma (86.550% of range), mean 1.991 luma (0.7807%), mean level 54.9
+  t=1 -> t=2: largest 228.3 luma (89.514% of range), mean 1.041 luma (0.4083%), mean level 53.9
+  t=2 -> t=3: largest 228.3 luma (89.514% of range), mean 1.331 luma (0.5221%), mean level 53.9
+  t=3 -> t=4: largest 247.2 luma (96.942% of range), mean 1.463 luma (0.5737%), mean level 54.4
+
+WORST single-pixel change: 96.942% of 8-bit range
+WORST mean frame change:   0.7807%  (swap-test limit 0.51%)

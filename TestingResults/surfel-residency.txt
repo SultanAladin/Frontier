@@ -1,0 +1,6 @@
+capacity  6000: recentres 35, surfels swapped 4508, lowest kept samples 48, detail steps 0, longest update 2.37 ms, largest upload 1.16 MB
+capacity  7000: recentres 35, surfels swapped 14474, lowest kept samples 48, detail steps 3, longest update 3.79 ms, largest upload 2.50 MB
+capacity  8000: recentres 35, surfels swapped 16692, lowest kept samples 48, detail steps 0, longest update 1.57 ms, largest upload 1.21 MB
+capacity  9000: recentres 35, surfels swapped 16692, lowest kept samples 48, detail steps 0, longest update 1.82 ms, largest upload 1.21 MB
+capacity 10000: recentres 35, surfels swapped 16692, lowest kept samples 48, detail steps 0, longest update 2.02 ms, largest upload 1.21 MB
+capacity 65536: recentres 35, surfels swapped 16692, lowest kept samples 48, detail steps 0, longest update 2.39 ms, largest upload 1.21 MB

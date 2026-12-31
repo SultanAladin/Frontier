@@ -1,0 +1,20 @@
+RESULT
+PASS        item 2   A failed background load is reported and not repeated
+NOT PROVEN  item 5   Copies use the separate transfer queue (needs a real GPU with a separate family)
+PASS        item 5   Copies work on the main queue alone
+PASS        item 5   Every byte arrives with the default queue
+PASS        item 7   A refused submission loses no upload
+PASS        item 7   A refused section stays hidden and is copied again
+PASS        item 11  HardwareRayTracingEnabled switches hardware rays off
+NOT COVERED item 1   AutoSpace level switch off the main thread: not implemented
+NOT COVERED item 3   Unflagged light changes as fast as flagged ones: not implemented
+NOT COVERED item 4   Flicker after a LOD split or merge: surfel code not changed, swap test not run here
+NOT COVERED item 6   Upload limits during surfel GI warm-up: not implemented
+NOT COVERED item 8   Texture streaming: not implemented
+NOT COVERED item 9   Materials and objects with their geometry: not implemented
+NOT COVERED item 10  Usable level no later than a blocking load: not implemented
+NOT COVERED item 12  FrontierFullBuild on Linux and Windows: run your workflow
+NOT COVERED item -   Surfel GI time and image error against 504f5db: no check written
+NOT COVERED item -   Level switch in the editor on a real disk: no check written
+NOT COVERED item -   Hardware tier and TierVerified: no check written
+NOT COVERED item -   "Not verified" table of REPORT.md: no check written

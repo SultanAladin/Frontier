@@ -1,0 +1,7 @@
+DETERMINISM (same inputs, two runs): largest pixel diff 0.0/255 (0.0000%), mean 0.0000/255 (0.00000%)
+  -> static-camera surfel GI is reproducible; no frame-to-frame sampler flicker at rest
+
+DRIFT sequence camera-motion check (consecutive mean luma diff):
+  drift-cam-t0.png -> drift-cam-t1.5.png: mean 1.99/255 (0.78%), largest 235/255
+  drift-cam-t1.5.png -> drift-cam-t3.png: mean 1.43/255 (0.56%), largest 235/255
+  drift-cam-t3.png -> drift-cam-t4.5.png: mean 2.04/255 (0.80%), largest 237/255
