@@ -13,6 +13,7 @@
 #include "Engine/ComponentClass/ControlVehicleClassBuilder.h"
 #include "Engine/Constants/MathConstants.h"
 
+#include <cstdio>
 #include <algorithm>
 #include <array>
 #include <cctype>
@@ -477,6 +478,8 @@ bool WorldPhysicsExchange::StartSession(
         else
         {
             HeroVehicleSpec_ = VehicleRigSpecification {};
+            std::fprintf(stderr, "[WorldPhysicsExchange] the hero car uses a generic vehicle because its class could not be built: %s\n",
+                         VehicleDiag.empty() ? "no reason given" : VehicleDiag.c_str());
         }
         for (auto& CornerSpec : HeroVehicleSpec_.Corners)
         {
@@ -495,6 +498,10 @@ bool WorldPhysicsExchange::StartSession(
             { SpawnYUp.X, SpawnYUp.Y + kInitialChassisLiftY, SpawnYUp.Z },
             SpawnQuat);
 
+        if (!HeroVehicleActive_)
+        {
+            std::fprintf(stderr, "[WorldPhysicsExchange] vehicle physics did not start: the vehicle rig was refused by the Jolt world\n");
+        }
         if (HeroVehicleActive_)
         {
             HeroVehicleRig_->AssignActivePortals(Scene.Portals);

@@ -14,6 +14,7 @@
 #include "Engine/Constants/MathConstants.h"
 #include "Engine/Mathematics/CoordinateSpace.h"
 
+#include <cstdio>
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -197,6 +198,13 @@ bool LobbyLifecycle::EnsureSharedAssetsLoaded(
         RepoRoot,
         ControlVehicleClass,
         ClassDiag);
+    if (!ControlVehicleClassReady)
+    {
+        // The lobby still loads, but nothing in it can be driven, so the reason must not get lost
+        std::fprintf(stderr, "[AutoSpace Physics] the hero car cannot be driven: its class could not be built from "
+                             "EngineContent/Geometry/ControlledIntegrator.GeometrySpace: %s\n",
+                     ClassDiag.empty() ? "no reason given" : ClassDiag.c_str());
+    }
     return true;
 }
 
@@ -1097,8 +1105,14 @@ void LobbyLifecycle::InitializeHeroVehicleSimulation() noexcept
     HeroPhysics.reset();
     HeroVehiclePhysicsActive = false;
 
-    if (!ActivePolicy.EnableHeroVehiclePhysics || !ControlVehicleClassReady || !HeroVehicleEntityToken.QueryValid())
+    if (!ActivePolicy.EnableHeroVehiclePhysics)
     {
+        return; // This lobby shows the car without simulating it
+    }
+    if (!ControlVehicleClassReady || !HeroVehicleEntityToken.QueryValid())
+    {
+        std::fprintf(stderr, "[AutoSpace Physics] vehicle physics did not start: %s\n",
+                     ControlVehicleClassReady ? "the lobby placed no hero car" : "the hero car class is missing (see the message above)");
         return;
     }
 
@@ -1109,6 +1123,7 @@ void LobbyLifecycle::InitializeHeroVehicleSimulation() noexcept
     HeroPhysics = std::make_unique<PhysicsExtension>(PhysParams);
     if (!HeroPhysics->Initialize())
     {
+        std::fprintf(stderr, "[AutoSpace Physics] vehicle physics did not start: the Jolt world could not be initialized\n");
         HeroPhysics.reset();
         return;
     }
@@ -1165,6 +1180,7 @@ void LobbyLifecycle::InitializeHeroVehicleSimulation() noexcept
 
     if (!HeroVehiclePhysicsActive)
     {
+        std::fprintf(stderr, "[AutoSpace Physics] vehicle physics did not start: the vehicle rig was refused by the Jolt world\n");
         return;
     }
 

@@ -13,6 +13,8 @@ EngineContent/*
 !EngineContent/MaterialArchives/
 !EngineContent/PatternArchives/
 !EngineContent/EnvironmentArchives/
+# The hero car physics class is built from this geometry; without it the car cannot be driven.
+!EngineContent/Geometry/
 
 # Agent scratch space.
 _ClaudeScratch/
