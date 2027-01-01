@@ -962,6 +962,15 @@ int main(int ArgumentCount, char** ArgumentVector)
         PendingLobbyInitialThumb = !std::filesystem::exists(ResolveLobbyThumbnailPath(ActiveLobby), ExistEc);
     }
 
+    // Lobby asked for last, and lobbies that left the screen while the GPU was still working
+    struct EarlierLobby
+    {
+        std::unique_ptr<AutoSpace::PreparedStudioLobby> Lobby {};
+        uint64_t                                        LastTick = 0ull;
+    };
+    AutoSpace::StudioLobbyId  RequestedStudioLobby = ActiveLobby;
+    std::vector<EarlierLobby> EarlierLobbies {};
+
     while (RuntimeLoop.QueryRunning())
     {
         const auto   NowClock = std::chrono::steady_clock::now();
@@ -986,41 +995,63 @@ int main(int ArgumentCount, char** ArgumentVector)
             break;
         }
 
-        // Studio Lobby hot-switching (keys 1 / 2 / 3 / 4)
+        // Studio Lobby hot-switching (keys 1..8): a thread builds the lobby while the active one keeps running
         auto TrySwitchLobby = [&](AutoSpace::StudioLobbyId RequestedLobby)
         {
-            if (RequestedLobby == ActiveLobby)
+            if (RequestedLobby == RequestedStudioLobby)
             {
                 return;
             }
-            if (ScreenshotPath.empty() && ActiveLobbyPresentedFrames > 0u)
-            {
-                (void)SavePresentedThumbnailTo(ResolveLobbyThumbnailPath(ActiveLobby));
-            }
+            RequestedStudioLobby = RequestedLobby;
+            Session.StartStudioLobby(RequestedLobby);
+        };
+
+        std::string SwitchDiag {};
+        if (auto PreparedLobby = Session.TakeStudioLobby(SwitchDiag); PreparedLobby != nullptr)
+        {
+            // The renderer forgets the earlier geometry here; the lobby itself stays alive until the GPU has finished with it
             if (GpuWorldReady)
             {
                 GpuRenderer.PurgeSceneResidencyForLevelSwitch();
             }
-            VulkanDevice.WaitQueueIdleSafe();
-            std::string SwitchDiag {};
-            if (Session.SelectStudioLobby(RequestedLobby, SwitchDiag))
+            ActiveLobby = PreparedLobby->Policy.SelectedLobby;
+            EarlierLobbies.push_back({ Session.ActivateStudioLobby(std::move(PreparedLobby)), VulkanDevice.Ready() ? VulkanDevice.QueryCurrentTimelineTick() : 0ull });
+            if (GpuWorldReady)
             {
-                ActiveLobby                = RequestedLobby;
-                ActiveLobbyPresentedFrames = 0u;
-                if (ScreenshotPath.empty())
-                {
-                    std::error_code ExistEc {};
-                    PendingLobbyInitialThumb = !std::filesystem::exists(ResolveLobbyThumbnailPath(ActiveLobby), ExistEc);
-                }
-                CameraPresetIndex = 0u;
-                SeedCameraFromActivePreset();
-                SceneGpuDirty    = true;
-                if (DesktopWindow != nullptr)
-                {
-                    DesktopWindow->ApplyTitle(ConstructWindowTitle(ActiveLobby));
-                }
+                (void)Session.AccessLobbyLifecycle().AttachFluidVulkanInterchange(&VulkanDevice, ShaderDirectory);
             }
-        };
+            ActiveLobbyPresentedFrames = 0u;
+            if (ScreenshotPath.empty())
+            {
+                std::error_code ExistEc {};
+                PendingLobbyInitialThumb = !std::filesystem::exists(ResolveLobbyThumbnailPath(ActiveLobby), ExistEc);
+            }
+            CameraPresetIndex = 0u;
+            SeedCameraFromActivePreset();
+            SceneGpuDirty = true;
+            if (DesktopWindow != nullptr)
+            {
+                DesktopWindow->ApplyTitle(ConstructWindowTitle(ActiveLobby));
+            }
+        }
+        else if (!SwitchDiag.empty())
+        {
+            // The lobby on screen stays, and the same key may try again
+            std::cerr << "[AutoSpace] lobby could not be loaded: " << SwitchDiag << "\n";
+            RequestedStudioLobby = ActiveLobby;
+        }
+        // Earlier lobbies give back their GPU memory here and are destroyed on the loader thread
+        for (std::size_t Index = 0u; Index < EarlierLobbies.size();)
+        {
+            if (EarlierLobbies[Index].LastTick != 0ull && !VulkanDevice.QueryTimelineReached(EarlierLobbies[Index].LastTick))
+            {
+                ++Index;
+                continue;
+            }
+            EarlierLobbies[Index].Lobby->Lobby->ReleaseFluidResources();
+            Session.RetireStudioLobby(std::move(EarlierLobbies[Index].Lobby));
+            EarlierLobbies.erase(EarlierLobbies.begin() + static_cast<std::ptrdiff_t>(Index));
+        }
 
         if (InputReading.QueryKeyPressed(Frontier::Input::InputLogicalKey::Digit1))
         {
@@ -1975,6 +2006,15 @@ int main(int ArgumentCount, char** ArgumentVector)
     }
 
     SimOverlayPass.TeardownOverlay();
+    if (!EarlierLobbies.empty())
+    {
+        VulkanDevice.WaitQueueIdleSafe();
+        for (EarlierLobby& Earlier : EarlierLobbies)
+        {
+            Earlier.Lobby->Lobby->ReleaseFluidResources();
+        }
+        EarlierLobbies.clear();
+    }
     Session.AccessLobbyLifecycle().Shutdown();
     SwapchainPresenter.TeardownPresenter();
     GpuRenderer.TeardownSequence();

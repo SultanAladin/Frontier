@@ -6,6 +6,7 @@
 #include "Engine/SpatialAcceleration/ClusterSectionEncoder.h"
 #include "Engine/Constants/EngineConstants.h"
 
+#include <utility>
 #include <algorithm>
 #include <atomic>
 #include <bit>
@@ -257,6 +258,14 @@ std::shared_ptr<const EncodedClusterContent> EncodeClusterContent(const ClusterP
     EncodeTriangles(Pyramid, *Content);
     EncodeHeaders(Pyramid, *Content);
     SplitSections(Pyramid, *Content);
+    std::vector<uint8_t> UsedSlots(65536u, 0u); // [-]
+    for (const auto& Triangle : Pyramid.Triangles)
+    {
+        if (std::exchange(UsedSlots[Triangle.MaterialOrdinal], uint8_t { 1u }) == 0u)
+        {
+            Content->MaterialSlots.push_back(Triangle.MaterialOrdinal);
+        } // End if (new slot check)
+    }
     uint64_t Signature = MixBytes(Constants::Fnv1a64OffsetBasis, std::as_bytes(std::span(Content->Vertices)));
     Signature          = MixBytes(Signature, std::as_bytes(std::span(Content->Indices)));
     Signature          = MixBytes(Signature, std::as_bytes(std::span(Content->Attributes)));

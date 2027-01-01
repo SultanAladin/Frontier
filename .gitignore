@@ -55,3 +55,7 @@ Projects/AutoSpace/AccelerationArchive/
 
 # Staged photometry suite (loader-expected path; sourced from Experimental/SurfelGiStudio/Assets/Photometry).
 !EngineContent/Photometry/
+
+# JavaScript dependency trees and single-file demo build outputs (recreate with npm install / npm run build).
+node_modules/
+dist/

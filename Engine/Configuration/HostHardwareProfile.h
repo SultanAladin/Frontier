@@ -76,6 +76,9 @@ struct HardwareAdaptiveLimits
     /** Staging size allowed per tick while a new level cannot be shown yet, because the GPU has little else to do then. */
     double LoadingUploadLimitPerTick = 8.0; // [MB]
 
+    /** Part of a tick kept for the surfel field of Surfel GI while level geometry arrives with it. */
+    double SurfelUploadLimitPerTick = 2.0; // [MB]
+
     /** Level decode threads, main thread excluded. */
     uint32_t DecodeThreadCount = 1u; // [-]
 

@@ -18,6 +18,7 @@
 #include "Engine/SpatialAcceleration/ClusterSectionEncoder.h"
 #include "Engine/SpatialAcceleration/CompressedBvh8Accelerator.h"
 #include "Engine/SpatialAcceleration/GeometryStreamSchedule.h"
+#include "Engine/SpatialAcceleration/LevelBufferPlacement.h"
 #include "Engine/SpatialAcceleration/WorldHardwareRtAccelerator.h"
 
 #include <array>
@@ -33,6 +34,7 @@
 #include <string_view>
 #include <thread>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace Frontier::GeometricRaster
@@ -97,6 +99,7 @@ public:
         bool     Active                        = false; // [-]   - True when Phase 7A vkCmdDrawIndexedIndirectCount VisBuffer ran
         uint32_t UniqueAssetCount              = 0u;    // [cnt] - Deduplicated ClusterPyramid assets uploaded once
         uint32_t InstanceCount                 = 0u;    // [cnt] - Active GPU instances in 128 B instance table
+        uint32_t WaitingInstanceCount          = 0u;    // [cnt] - Objects whose first geometry section has not arrived yet
         uint32_t UniqueVertexCount             = 0u;    // [cnt] - Deduplicated 16 B vertices in ClusterVertexPool
         uint32_t UniqueTriangleCount           = 0u;    // [cnt] - Deduplicated triangles (all LODs) in ClusterIndex/AttribPool
         uint32_t UniqueClusterCount            = 0u;    // [cnt] - Deduplicated 128 B cluster headers in ClusterHeaderPool
@@ -344,6 +347,8 @@ private:
         DeviceBufferResource& TargetBuffer,
         uint64_t              MinimumBytes,
         VkBufferUsageFlags    UsageMask);
+    /** Gives the buffer at least this size; false when there is no memory, and then the earlier buffer stays. */
+    [[nodiscard]] bool GrowDeviceBuffer(DeviceBufferResource& TargetBuffer, uint64_t MinimumBytes, VkBufferUsageFlags UsageMask);
 
     void EnsureReadbackBufferCapacity(
         DeviceBufferResource& TargetBuffer,
@@ -719,17 +724,29 @@ private:
         RayNetworkPlacement                                            Placement {};
     };
 
-    /** New size of a level buffer and the parts that keep their contents. */
-    struct LevelBufferMove
+    /** One level buffer inside a group. */
+    struct LevelBufferTarget
     {
-        DeviceBufferResource*     Target     = nullptr;
-        uint64_t                  NeededSize = 0ull; // [B]
-        VkBufferUsageFlags        UsageMask  = 0u;
-        std::vector<VkBufferCopy> Regions    {};
+        DeviceBufferResource* Target    = nullptr;
+        uint64_t              Stride    = 0ull; // [B]
+        VkBufferUsageFlags    UsageMask = 0u;
+    };
+
+    /** Buffers that share one place per object, and those places. */
+    struct LevelBufferGroup
+    {
+        std::vector<LevelBufferTarget>                    Targets {};
+        std::vector<SpatialAcceleration::LevelBufferPart> Parts   {};
     };
 
     /** Batches every device copy of this renderer. */
     DeviceUploadSequence Uploads {};
+
+    /** Bytes copied before the current tick. */
+    uint64_t TickCopiedBase = 0ull; // [B]
+
+    /** True when this tick also feeds Surfel GI, so the geometry leaves room for it. */
+    bool SurfelUploadExpected = false; // [-]
 
     /** True while the level waits for memory and is not shown. */
     bool LevelGeometryRefused = false; // [-]
@@ -739,6 +756,31 @@ private:
 
     /** True while the commands of the current image hold a copy of these tables. */
     bool TlasCopyRecorded = false, InstanceCopyRecorded = false; // [-]
+
+    /** Packed record per material slot, and whether an object that uses it is in VRAM. */
+    std::vector<std::array<float, 20u>> LevelMaterials   {};
+    std::vector<uint8_t>                ArrivedMaterials {}; // [-]
+
+    /** New objects that found no memory; the rest of the level stays on screen without them until they fit. */
+    std::unordered_set<const SpatialAcceleration::ClusterPyramid*> HeldObjects {};
+
+    /** Most instances shown per object while the instance tables cannot grow; empty means no limit. */
+    std::unordered_map<const SpatialAcceleration::ClusterPyramid*, uint32_t> HeldInstanceLimits {};
+
+    /** Instances per object in the tables that are on screen. */
+    std::unordered_map<const SpatialAcceleration::ClusterPyramid*, uint32_t> ShownInstanceCounts {};
+
+    /** One byte per scene instance, set while the instance waits for memory; empty when none waits. */
+    std::vector<uint8_t> HeldInstances {}; // [-]
+
+    /** Ray networks of a changed material that found no memory; the earlier ones stay in use. */
+    uint64_t HeldNetworkSignature = 0ull; // [-]
+
+    /** Scene that the held objects belong to, the size of the allocation that failed, and the syncs since then. */
+    uint64_t HeldSceneSignature = 0ull; // [-]
+    uint64_t HeldAllocationSize = 0ull; // [B]
+    uint32_t HeldSyncCount      = 0u;   // [-]
+    uint32_t HeldEditCount      = 0u;   // [-]
 
     /** Attempts that could not place the level in VRAM. */
     uint32_t RefusedLevelCount = 0u; // [-]
@@ -774,8 +816,18 @@ private:
     void               FinishGeometryStream(const WorldSceneSpecification& Scene);
     /** Starts the stream again after an edit; objects that have arrived stay, so only the others are copied from the host. */
     void               RestartGeometryStream(const WorldSceneSpecification& Scene);
-    /** Fits level buffers to their new size and moves the kept parts on the device; false when those parts are lost. */
-    [[nodiscard]] bool RelocateLevelBuffers(std::span<LevelBufferMove> Moves);
+    /** Finds a place for every part. Kept parts stay where they are; only a full buffer is replaced by a larger one, and its parts move on
+        the device. On failure no buffer and no part has changed. */
+    [[nodiscard]] bool PlaceLevelBuffers(std::span<LevelBufferGroup> Groups);
+    /** Waits for retired buffers and releases them; only used after an allocation has failed. */
+    void               ReclaimRetiredMemory();
+    /** Holds back the objects that are not in VRAM, so that the next synchronization needs no new memory. */
+    void               HoldNewObjects(const WorldSceneSpecification& Scene);
+    /** Holds back the instances that do not fit the tables on screen. */
+    void               HoldNewInstances(const WorldSceneSpecification& Scene);
+    /** Marks the held instances of this scene, and releases all of them once memory is free again or the scene has changed. */
+    void               RefreshHeldInstances(const WorldSceneSpecification& Scene);
+    [[nodiscard]] bool QueryHeldBack(std::size_t InstanceIndex) const noexcept { return InstanceIndex < HeldInstances.size() && HeldInstances[InstanceIndex] != 0u; }
     /** Frees the commands of an image that was not submitted and marks everything they contained as not done. */
     void               DiscardRecordedCommands(VkCommandBuffer Commands, bool SurfelImage);
     /** Forgets which objects are in VRAM. */
@@ -789,13 +841,19 @@ private:
     [[nodiscard]] bool QueryRayNetworkResident(const SpatialAcceleration::ClusterPyramid* Pyramid) const noexcept;
     /** Writes a part of a device buffer through the upload sequence, or directly when the memory is host-visible. */
     [[nodiscard]] bool WriteDeviceBuffer(DeviceBufferResource& Target, uint64_t TargetOffset, const void* Source, uint64_t ByteCount);
-    /** Gives back memory when the next level needs less than half of the buffer. */
-    void               FitLevelBuffer(DeviceBufferResource& Target, uint64_t NeededSize, VkBufferUsageFlags UsageMask);
     void               RetireDeviceBuffer(DeviceBufferResource& Target);
     /** Hides the level and drops its signatures, so the next synchronization allocates and copies it again. */
     void               RefuseLevelGeometry();
     /** Returns true when no geometry is on its way or waiting for memory. */
     [[nodiscard]] bool QueryLevelResident() const noexcept { return !StreamReading.Running && !LevelGeometryRefused; }
+    /** Returns true once the object can be shown, which puts it into the instance table. */
+    [[nodiscard]] bool QueryObjectArrived(const SpatialAcceleration::ClusterPyramid* Pyramid) const noexcept;
+    /** Returns true while material records wait for the objects that use them. */
+    [[nodiscard]] bool QueryMaterialsStreamed(const WorldSceneSpecification& Scene) const noexcept;
+    /** Writes the records of arrived materials, or of all of them; the others stay empty. */
+    void               WriteArrivedMaterials(bool AllMaterials);
+    /** Returns true while a part of an edit waits for memory. */
+    [[nodiscard]] bool QueryEditHeld() const noexcept { return !HeldObjects.empty() || !HeldInstanceLimits.empty() || HeldNetworkSignature != 0ull; }
 
     [[nodiscard]] bool InitializeInstancedClusterPipelines();
     void               ReleaseInstancedClusterResources() noexcept;

@@ -81,6 +81,9 @@ struct EncodedClusterContent
     /** Sections in arrival order. The first one alone shows the whole object. */
     std::vector<ClusterSection> Sections {};
 
+    /** Material slots of the triangles, each once; their records arrive with the first section. */
+    std::vector<uint16_t> MaterialSlots {}; // [-]
+
     /** Signature of all bytes that reach VRAM, for finding out whether a copy there is still current. */
     uint64_t ContentSignature = 0ull; // [-]
 };

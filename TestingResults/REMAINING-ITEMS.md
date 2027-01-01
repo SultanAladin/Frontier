@@ -1,36 +1,26 @@
-# Remaining items — status after Patch 5
+# Remaining items — status after Patch 6
 
-Updated 2026-12-31, branch `arena/3b48aa68-frontier` @ `be7adf2`.
-From the 10-item list: **items 2, 4, 5, 6, 7, 11, 12 are done. 5 items remain open (1, 3, 8, 9, 10) — item 8 may be dropped.**
+Base: branch `arena/3b48aa68-frontier` @ `d495ec1`.
+From the 10-item list: **items 1, 2, 3, 4, 5, 6, 7, 9, 11, 12 are done. Open: 8 (optional) and 10.**
+Numbers and limits of the tests: `patch6-results.txt`.
 
 ## Open
 
-### 1. AutoSpace level switch off the main thread — code read
-Keys 1–8 wait for the GPU queue to go idle, then build the whole lobby on the main thread.
-`Projects/AutoSpace/Source/AutoSpaceLaunch.cpp:990–1022` (TrySwitchLobby → WaitQueueIdleSafe → SelectStudioLobby).
-**To close:** build the lobby on a loader thread (the editor already does this with `ProjectSceneLoadSequence`) and swap it in when ready.
+### 8. Textures coarse first — optional, not started
+New feature, not a bug: there is no texture loading for materials, and no AutoSpace material references a texture (`Projects/AutoSpace/Content/Materials`).
 
-### 3. Every light change as fast as a flagged one — measured
-An unflagged change takes 813 ticks to show 80 %, against 4 ticks when flagged. `SkyRadiance` is in neither the sun nor the light signature.
-`Engine/GeometricRaster/SurfelGi/SurfelGiRasterization.cpp` (SunSig ≈1731, LumSig ≈1764; SkyRadiance only reaches the uniforms ≈1364).
-**To close:** add the sky to the signature and check that no other light input is missing from it.
-
-### 8. Textures coarse first — code read (may be dropped)
-Nothing to stream yet: no texture loading for materials, and no AutoSpace material references a texture (`Projects/AutoSpace/Content/Materials`).
-**Your call:** new feature, not a bug — drop it if AutoSpace stays untextured.
-
-### 9. Materials and objects with their geometry — code read
-Only geometry and ray data stream in pieces; materials and objects arrive with the whole level.
-`Engine/Lifecycle/ProjectSceneLoadSequence.cpp`; stream sections in `VulkanWorldRenderSequence.cpp`.
-**To close:** attach material records to the stream section of the object that uses them.
-
-### 10. Usable level no later than a blocking load — simulated by repo test
-Streaming is usable later than a blocking load on SATA and NVMe; the loader reads whole files so it cannot read coarse data first.
+### 10. Usable level no later than a blocking load — not started
+On SATA and NVMe a streamed level is still usable later than a blocking load, because the loader reads whole files.
 `Engine/Serialization/Container/LevelReadSequence.cpp`; `GeometryStreamValidation.cpp`.
-**To close:** store coarse data separately and read it first.
+**To close:** a coarse file per level that is read first, a loader that hands over the coarse level before the full one, and a renderer that keeps each coarse object until its full version has arrived.
 
 ## Done
 
+- **Surfel GI first tick** (Patch 6) — the surfel field is copied in parts within the upload limit of the tick, cell headers last; `SurfelUploadLimitPerTick` comes from the detected link. An edit keeps the earlier light until the new field is complete.
+- **Edits without memory** (Patch 6) — kept objects never move inside the level buffers, so most edits allocate nothing. Without memory only the added objects wait; the level is neither hidden nor loaded again.
+- **1.** AutoSpace keys 1–8 build the lobby on a thread (`BackgroundBuildSequence`) and swap it in; no wait for the GPU queue (Patch 6).
+- **3.** Every input the surfel light reads is part of its signature: sky, sky fill, GI settings, all packed material fields, IES contents, rig groups, emitter extents (Patch 6).
+- **9.** Objects enter the instance table, and material records the material table, with the first geometry section that needs them (Patch 6). The loader still hands over the level as one bundle, and the small Surfel GI material table is copied in one piece.
 - **2.** Failed background load is reported, not repeated (Patch 2; harness PASS).
 - **4.** Flicker no worse in the swap test — split 0.607 %, merge 0.509 % (before 20.98 % / 9.22 %); full-engine run: worst change 0.525 % vs 17.121 % baseline; identical runs bit-exact.
 - **5.** Surfel GI on the transfer queue (Patch 5) — surfel GI records no self-copies; general uploads use the transfer queue; harness PASS items 5/6/7. Queue-family proof still needs a real GPU.

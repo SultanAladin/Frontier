@@ -100,6 +100,9 @@ public:
 
     void Shutdown() noexcept;
 
+    /// Releases the GPU memory of the tyre smoke solver; afterwards any thread may destroy this lobby.
+    void ReleaseFluidResources() noexcept;
+
 #if FRONTIER_PROFILE_EDITOR
     void AttachOutliner(Frontier::OutlinerPanel* Outliner) noexcept;
 #endif

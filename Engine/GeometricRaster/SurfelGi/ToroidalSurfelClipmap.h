@@ -13,6 +13,7 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <utility>
 #include <vector>
 
 namespace Frontier::GeometricRaster
@@ -101,6 +102,12 @@ public:
     [[nodiscard]] uint32_t QueryHighWater() const noexcept     { return HighWater; }
     [[nodiscard]] uint32_t QueryResidentCount() const noexcept { return ResidentCount; }
     [[nodiscard]] uint32_t QueryGridTotalWords() const noexcept { return static_cast<uint32_t>(PackedGridWords.size()); }
+
+    // Host copies of both device buffers; a split upload reads them over several ticks
+    [[nodiscard]] const std::vector<float>&    InspectGeometry() const noexcept  { return GeometryF32; }
+    [[nodiscard]] const std::vector<uint32_t>& InspectGridWords() const noexcept { return PackedGridWords; }
+    // First word and word count of the used entries of one level; the rest of its room holds nothing
+    [[nodiscard]] std::pair<uint32_t, uint32_t> QueryEntryRange(uint32_t Level) const noexcept { return { kSurfelHeaderWordCount + LevelPoolOffset[Level], LevelEntryCount[Level] }; }
 
 private:
     struct ForestState

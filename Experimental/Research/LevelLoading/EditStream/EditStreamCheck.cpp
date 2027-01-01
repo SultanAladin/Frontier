@@ -31,6 +31,10 @@
 #undef private
 #include "Engine/Configuration/HostHardwareProfile.h"
 #include "Source/Serialization/AutoSpaceSpaceResourceRepository.h"
+#ifdef HELD_EDITS
+#include "Engine/GeometricRaster/GlobalIllumination/LevelContentPreparation.h"
+#include "Engine/Lifecycle/BackgroundBuildSequence.h"
+#endif
 
 using namespace Frontier;
 using namespace Frontier::GeometricRaster;
@@ -39,7 +43,14 @@ using namespace AutoSpace;
 namespace
 {
 
-constexpr uint32_t Width = 320u, Height = 180u; // [px]
+/** Smaller images make the lighting modes affordable on a CPU driver. */
+uint32_t ReadImageSize(const char* Name, uint32_t Usual)
+{
+    const char* Text = std::getenv(Name);
+    return (Text != nullptr) ? static_cast<uint32_t>(std::atoi(Text)) : Usual;
+}
+
+const uint32_t Width = ReadImageSize("FRONTIER_TEST_WIDTH", 320u), Height = ReadImageSize("FRONTIER_TEST_HEIGHT", 180u); // [px]
 
 PFN_vkQueueSubmit DriverSubmit      = nullptr;
 PFN_vkAllocateMemory DriverAllocate = nullptr;
@@ -58,9 +69,26 @@ VKAPI_ATTR VkResult VKAPI_CALL RefuseSubmission(VkQueue Queue, uint32_t Count, c
     return DriverSubmit(Queue, Count, Infos, Fence);
 }
 
+PFN_vkFreeMemory                             DriverFree = nullptr;
+std::unordered_map<VkDeviceMemory, uint64_t> HeldMemory {};                   // [B]  - Size per allocation
+uint64_t                                     HeldSize = 0ull, PeakSize = 0ull; // [B]  - All allocations now, and their highest sum
+uint64_t                                     SizeLimit = UINT64_MAX;           // [B]  - Allocations above this sum fail, like on a full card
+int                                          AllocationCount = 0;              // [-]
+
+VKAPI_ATTR void VKAPI_CALL CountFree(VkDevice Device, VkDeviceMemory Memory, const VkAllocationCallbacks* Callbacks)
+{
+    const auto Found = HeldMemory.find(Memory);
+    if (Found != HeldMemory.end())
+    {
+        HeldSize -= Found->second;
+        HeldMemory.erase(Found);
+    }
+    DriverFree(Device, Memory, Callbacks);
+}
+
 VKAPI_ATTR VkResult VKAPI_CALL RefuseAllocation(VkDevice Device, const VkMemoryAllocateInfo* Request, const VkAllocationCallbacks* Callbacks, VkDeviceMemory* Memory)
 {
-    if (RefusingMemory)
+    if (RefusingMemory || HeldSize + Request->allocationSize > SizeLimit)
     {
         return VK_ERROR_OUT_OF_DEVICE_MEMORY;
     }
@@ -70,7 +98,33 @@ VKAPI_ATTR VkResult VKAPI_CALL RefuseAllocation(VkDevice Device, const VkMemoryA
         return VK_ERROR_OUT_OF_DEVICE_MEMORY;
     }
     RefusedAllocation -= (RefusedAllocation > 0) ? 1 : 0;
-    return DriverAllocate(Device, Request, Callbacks, Memory);
+    const VkResult Result = DriverAllocate(Device, Request, Callbacks, Memory);
+    if (Result == VK_SUCCESS)
+    {
+        HeldMemory[*Memory] = Request->allocationSize;
+        HeldSize += Request->allocationSize;
+        PeakSize = std::max(PeakSize, HeldSize);
+        ++AllocationCount;
+    }
+    return Result;
+}
+
+PFN_vkCmdCopyBuffer        DriverCopy      = nullptr;
+PFN_vkCmdCopyBufferToImage DriverImageCopy = nullptr;
+
+/** Prints every larger copy when FRONTIER_COPY_TRACE is set. */
+VKAPI_ATTR void VKAPI_CALL TraceCopy(VkCommandBuffer Commands, VkBuffer Source, VkBuffer Target, uint32_t Count, const VkBufferCopy* Regions)
+{
+    VkDeviceSize Size = 0ull; // [B]
+    for (uint32_t Region = 0u; Region < Count; ++Region) Size += Regions[Region].size;
+    if (Size > 200000ull) std::printf("  copy %8.3f MB in %u regions to buffer %p\n", static_cast<double>(Size) * 1.0e-6, Count, reinterpret_cast<void*>(Target));
+    DriverCopy(Commands, Source, Target, Count, Regions);
+}
+
+VKAPI_ATTR void VKAPI_CALL TraceImageCopy(VkCommandBuffer Commands, VkBuffer Source, VkImage Target, VkImageLayout Layout, uint32_t Count, const VkBufferImageCopy* Regions)
+{
+    std::printf("  image copy %u x %u texels\n", Regions[0].imageExtent.width, Regions[0].imageExtent.height);
+    DriverImageCopy(Commands, Source, Target, Layout, Count, Regions);
 }
 
 struct Harness
@@ -271,10 +325,11 @@ int main(int Count, char** Arguments)
 {
     if (Count < 5)
     {
-        std::printf("usage: EditStreamCheck <edit|refused|memory|lighting> <level 1..8> <shader folder> <result folder>\n");
+        std::printf("usage: EditStreamCheck <edit|refused|memory|surfel|light|sky|switch|materials|lighting> <level 1..8> <shader folder> <result folder>\n");
         return 2;
     }
     const std::string Mode = Arguments[1], Folder = Arguments[4];
+    std::setvbuf(stdout, nullptr, _IOLBF, 0u);
     Harness Loop {};
     std::string Diagnostic {};
     std::vector<LobbyLoadedCameraPreset> Cameras {};
@@ -290,13 +345,22 @@ int main(int Count, char** Arguments)
     vkQueueSubmit = &RefuseSubmission;
     DriverAllocate   = vkAllocateMemory;
     vkAllocateMemory = &RefuseAllocation;
+    DriverFree       = vkFreeMemory;
+    vkFreeMemory     = &CountFree;
+    if (std::getenv("FRONTIER_COPY_TRACE") != nullptr)
+    {
+        DriverCopy             = vkCmdCopyBuffer;
+        vkCmdCopyBuffer        = &TraceCopy;
+        DriverImageCopy        = vkCmdCopyBufferToImage;
+        vkCmdCopyBufferToImage = &TraceImageCopy;
+    }
     Loop.Host                    = Loop.Device.AllocateBuffer(static_cast<uint64_t>(Width) * Height * 4ull, VK_BUFFER_USAGE_TRANSFER_DST_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
     Loop.Camera                  = Loop.Bundle->EditorCamera;
     Loop.Camera.ViewportWidthPx  = Width;
     Loop.Camera.ViewportHeightPx = Height;
-    Loop.Config.Engine           = (Mode == "lighting") ? WorldRenderEngine::SurfelGi : Loop.Config.Engine;
+    Loop.Config.Engine           = (Mode == "lighting" || Mode == "surfel" || Mode == "light" || Mode == "sky") ? WorldRenderEngine::SurfelGi : Loop.Config.Engine;
     Loop.ReadbackShader          = std::string(Arguments[4]) + "/VisibleClusterReadback.comp.spv";
-    if (Mode != "lighting")
+    if (Mode != "lighting" && Mode != "surfel" && Mode != "light" && Mode != "sky")
     {
         Loop.Renderer.HarvestBackgroundIsaPrewarm(true);
         (void)Loop.Renderer.EnsureSamplerResources();
@@ -306,17 +370,22 @@ int main(int Count, char** Arguments)
     bool        Passed    = true;
     bool        Rendered  = false;
     const auto  Limits    = Configuration::HostHardwareProfile::QueryProcessProfile().Limits;
+#ifdef HELD_EDITS
+    const auto  Waiting   = [&]() { return Loop.Renderer.QueryEditHeld(); };
+#else
+    const auto  Waiting   = []() { return false; };
+#endif
     const auto  Running   = [&]() { return Loop.Renderer.QueryGeometryStreamReading().Running; };
     const auto  Settle    = [&](double& Largest, double& Total, int& Ticks)
     {
         for (Ticks = 0; Ticks < 4000; ++Ticks)
         {
-            const double Size = (Mode == "lighting") ? Loop.Tick(Rendered) : Loop.Raster(Rendered);
+            const double Size = (Mode == "lighting" || Mode == "surfel" || Mode == "light" || Mode == "sky") ? Loop.Tick(Rendered) : Loop.Raster(Rendered);
             Largest = std::max(Largest, Size);
             Total += Size;
-            if (!Running() && !Loop.Renderer.LevelGeometryRefused && Rendered) break;
+            if (!Running() && !Waiting() && !Loop.Renderer.LevelGeometryRefused && Rendered) break;
         }
-        for (int Extra = 0; Extra < 6; ++Extra) (void)((Mode == "lighting") ? Loop.Tick(Rendered) : Loop.Raster(Rendered));
+        for (int Extra = 0; Extra < 6; ++Extra) (void)((Mode == "lighting" || Mode == "surfel" || Mode == "light" || Mode == "sky") ? Loop.Tick(Rendered) : Loop.Raster(Rendered));
     };
     std::printf("limits: %.1f MB per tick while loading, %.1f MB afterwards; %zu instances\n", Limits.LoadingUploadLimitPerTick, Limits.UploadLimitPerTick, Complete.size());
 
@@ -333,6 +402,10 @@ int main(int Count, char** Arguments)
         }
         auto Without = Complete;
         std::erase_if(Without, [Edited](const auto& Instance) { return Instance.PyramidAsset == Edited; });
+
+        auto Half = Complete;
+        Half.clear();
+        for (std::size_t Index = 0u; Index < Complete.size(); Index += 2u) Half.push_back(Complete[Index]);
 
         // Reference images: each version of the level, loaded from nothing without streaming
         const auto Load = [&](const auto& Version, bool Streaming)
@@ -357,7 +430,12 @@ int main(int Count, char** Arguments)
             const std::vector<uint64_t> Before = Instances.empty() ? std::vector<uint64_t>(static_cast<std::size_t>(Width) * Height) : Loop.ReadPixels();
             Instances   = Version;
             Loop.Excess = 0.0;
+            const uint64_t SizeBefore = HeldSize; // [B]
+            PeakSize        = HeldSize;
+            AllocationCount = 0;
             double     First = Loop.Raster(Rendered);
+            const double Extra = static_cast<double>(PeakSize - SizeBefore) * 1.0e-6; // [MB]
+            const int    Made  = AllocationCount;
             // Objects that were on screen have to stay there
             const double Lost = CountLost(Before, Loop.ReadPixels()) - CountLost(Before, Reference);
             Largest = First;
@@ -366,6 +444,7 @@ int main(int Count, char** Arguments)
             const double Final = CountOther(Loop.ReadPixels(), Reference);
             const bool       Good  = Final == 0.0 && Lost < 0.5 && Loop.Excess < 1.5; // The cluster headers of the whole level are written in one piece
             Passed = Good && Passed;
+            std::printf("  memory during this edit: %.2f MB more in %d allocations\n", Extra, Made);
             std::printf("%-34s largest tick %7.2f MB (%6.2f above the limit), total %7.2f MB, %3d ticks, lost at once %6.2f %%, wrong at the end %.3f %%  %s\n", Title, Largest, std::max(0.0, Loop.Excess), Total, Ticks, Lost, Final, Good ? "ok" : "FAILED");
         };
         const auto Start = [&](const auto& Version)
@@ -399,41 +478,72 @@ int main(int Count, char** Arguments)
             Instances.clear();
             for (int Tick = 0; Tick < 3; ++Tick) (void)Loop.Raster(Rendered);
             Edit("empty level filled again", Complete, WholeImage);
+            // More than the spare room of the buffers
+            Start(Half);
+            Settle(Largest, Total, Ticks);
+            Edit("half a level added at once", Complete, WholeImage);
         }
         else if (Mode == "memory")
         {
-            // One allocation after the other is refused while an edit places the level anew
-            for (int Skipped = 0; Skipped < 10; ++Skipped)
+            // Objects that were on screen have to stay there in every tick, whatever the edit finds
+            const auto Shown = [&](const std::vector<uint64_t>& Before, bool& Hidden)
             {
-                Start(Without);
+                Hidden = Hidden || Loop.Renderer.LevelGeometryRefused;
+                return CountLost(Before, Loop.ReadPixels()) - CountLost(Before, WholeImage);
+            };
+            const auto Report = [&](const std::string& Title, double Lost, bool Hidden)
+            {
+                const double Final = CountOther(Loop.ReadPixels(), WholeImage);
+                const bool   Good  = Final == 0.0 && Lost < 0.5 && !Hidden;
+                Passed = Good && Passed;
+                std::printf("%-46s level %s, lost on the way %6.2f %%, wrong at the end %.3f %%  %s\n", Title.c_str(), Hidden ? "HIDDEN and loaded again" : "kept", Lost, Final, Good ? "ok" : "FAILED");
+            };
+            // One allocation after the other is refused during an edit
+            for (const bool Large : { false, true })
+            for (int Skipped = 0; Skipped < 24; ++Skipped)
+            {
+                Start(Large ? Half : Without);
+                const std::vector<uint64_t> Before = Loop.ReadPixels();
                 Instances         = Complete;
                 RefusedAllocation = Skipped;
                 (void)Loop.Raster(Rendered);
-                const bool Used = RefusedAllocation < 0, Hidden = Loop.Renderer.LevelGeometryRefused;
+                const bool Used = RefusedAllocation < 0;
                 RefusedAllocation = -1;
+                bool         Hidden = false;
+                const double Lost   = Shown(Before, Hidden);
                 Settle(Largest, Total, Ticks);
-                const double Final = CountOther(Loop.ReadPixels(), WholeImage);
-                const bool   Good  = Final == 0.0;
-                Passed = Good && Passed;
-                std::printf("allocation %d %s, level %s, wrong at the end %.3f %%  %s\n", Skipped, Used ? "refused" : "never made", Hidden ? "hidden and loaded again" : "kept", Final, Good ? "ok" : "FAILED");
+                Report(std::string(Large ? "half a level added, " : "") + "allocation " + std::to_string(Skipped) + (Used ? " refused" : " never made"), Lost, Hidden);
                 if (!Used) break;
             }
-            // Memory runs out for several ticks, so the edited level has to disappear and come back
-            Start(Without);
-            Instances      = Complete;
-            RefusingMemory = true;
-            bool Hidden = false;
-            for (int Tick = 0; Tick < 4; ++Tick)
+            // No memory at all, and then a card that is nearly full; the edit starts in an arriving level and in a finished one
+            for (const int Place : { 0, 1, 2 })
             {
-                (void)Loop.Raster(Rendered);
-                Hidden = Hidden || Loop.Renderer.LevelGeometryRefused;
+                const bool Finished = Place > 0, Large = Place == 2;
+                for (const double Free : { -1.0, 0.5, 4.0 }) // [MB] - Negative refuses everything
+                {
+                    Load(Large ? Half : Without, true);
+                    Start(Large ? Half : Without);
+                    if (Finished) Settle(Largest, Total, Ticks);
+                    const std::vector<uint64_t> Before = Loop.ReadPixels();
+                    Instances      = Complete;
+                    RefusingMemory = Free < 0.0;
+                    SizeLimit      = (Free < 0.0) ? UINT64_MAX : HeldSize + static_cast<uint64_t>(Free * 1.0e6);
+                    bool   Hidden = false;
+                    double Lost   = 0.0;
+                    for (int Tick = 0; Tick < 40; ++Tick)
+                    {
+                        (void)Loop.Raster(Rendered);
+                        if (Tick < 4 || Tick % 8 == 0) Lost = std::max(Lost, Shown(Before, Hidden));
+                        if (Tick == 20 && Free < 0.0) Loop.ReadPixels();
+                    }
+                    RefusingMemory = false;
+                    SizeLimit      = UINT64_MAX;
+                    Settle(Largest, Total, Ticks);
+                    char Title[96];
+                    std::snprintf(Title, sizeof(Title), "%s, %s for 40 ticks", Large ? "half a level added" : (Finished ? "finished level" : "arriving level"), Free < 0.0 ? "no memory" : (Free < 1.0 ? "0.5 MB free" : "4 MB free"));
+                    Report(Title, Lost, Hidden);
+                }
             }
-            RefusingMemory = false;
-            Settle(Largest, Total, Ticks);
-            const double Final = CountOther(Loop.ReadPixels(), WholeImage);
-            const bool   Good  = Hidden && Final == 0.0;
-            Passed = Good && Passed;
-            std::printf("no memory for four ticks, level %s, wrong at the end %.3f %%  %s\n", Hidden ? "hidden and loaded again" : "kept", Final, Good ? "ok" : "FAILED");
         }
         else
         {
@@ -452,6 +562,271 @@ int main(int Count, char** Arguments)
                 Passed = Good && Passed;
                 std::printf("submission %d refused, image %s, wrong at the end %.3f %%  %s\n", Skipped, Held ? "held back" : "shown", Final, Good ? "ok" : "FAILED");
             }
+        }
+    }
+    else if (Mode == "surfel")
+    {
+        // Every tick of a level with Surfel GI against its limit: the load, an edit of the finished level, and an edit without memory
+        const auto Stage = [&](const char* Title, int Starved)
+        {
+            const std::vector<uint8_t> Before = (Loop.FrameIndex > 0u) ? Loop.ReadImage() : std::vector<uint8_t> {};
+            const double Light = Before.empty() ? 0.0 : Brightness(Before);
+            double Largest = 0.0, Excess = 0.0, Total = 0.0, First = 0.0, Darkest = 1.0e9;
+            int    Tick = 0, Dropped = 0;
+            RefusingMemory = Starved > 0;
+            for (; Tick < 500; ++Tick)
+            {
+                RefusingMemory      = Tick < Starved;
+                const double Earlier = Configuration::HostHardwareProfile::QueryProcessProfile().Limits.LoadingUploadLimitPerTick; // [MB]
+                const double Size    = Loop.Tick(Rendered);
+                const double Allowed = std::max(Earlier, Configuration::HostHardwareProfile::QueryProcessProfile().Limits.LoadingUploadLimitPerTick); // [MB]
+                First    = (Tick == 0) ? Size : First;
+                Largest  = std::max(Largest, Size);
+                Excess   = std::max(Excess, Size - Allowed);
+                Total   += Size;
+                Dropped += Rendered ? 0 : 1;
+                const double Bright = (Starved > 0 && Tick % 8 != 0) ? Darkest : Brightness(Loop.ReadImage());
+                Darkest = std::min(Darkest, Bright);
+                const bool Warm = !Loop.Renderer.SurfelGiPass->QueryNeedsWarmup();
+                if (Tick < 16 || Size > 1.0) std::printf("%s tick %3d  upload %6.2f MB of %6.2f, brightness %6.2f, %s, light %s\n", Title, Tick, Size, Allowed, Bright, Running() ? "streaming" : "complete", Warm ? "ready" : "arriving");
+                if (Tick < 3) Save(Folder, std::string("surfel-") + Title + std::to_string(Tick), Loop.ReadImage());
+                if (Warm && !Running() && !Waiting() && Rendered && Tick >= Starved && Tick > 1) break;
+            }
+            Save(Folder, std::string("surfel-") + Title + "-end", Loop.ReadImage());
+            const bool Good = Excess < 0.05 && Dropped == 0;
+            Passed = Good && Passed;
+            std::printf("%-8s first tick %6.2f MB, largest %6.2f MB (%5.2f above the limit), total %6.2f MB, %3d ticks, images missing %d, darkest image %6.2f (before %6.2f)  %s\n", Title, First, Largest, std::max(0.0, Excess), Total, Tick + 1, Dropped, Darkest, Light, Good ? "ok" : "FAILED");
+        };
+        Loop.Renderer.ConfigureGeometryStreaming(true);
+        Stage("load", 0);
+        for (int Extra = 0; Extra < 4; ++Extra) (void)Loop.Tick(Rendered);
+        std::erase_if(Instances, [&](const auto& Instance) { return Instance.PyramidAsset == Complete[Complete.size() / 2u].PyramidAsset; });
+        Stage("remove", 0);
+        for (int Extra = 0; Extra < 4; ++Extra) (void)Loop.Tick(Rendered);
+        Instances = Complete;
+        Stage("starved", 24);
+    }
+    else if (Mode == "switch")
+    {
+        // The longest time the main loop stands still while another level is loaded and shown
+        using Clock = std::chrono::steady_clock;
+        const auto Milliseconds = [](Clock::time_point From) { return std::chrono::duration<double, std::milli>(Clock::now() - From).count(); };
+        const auto LoadLevel    = [&](int Level, ShowcaseWorldSceneBundle& Bundle)
+        {
+            std::vector<LobbyLoadedCameraPreset> Presets {};
+            LobbyArchiveSummary                  Archive {};
+            std::string                          Reason {};
+            return AutoSpaceSpaceResourceRepository::LoadLobbyFromDisk(std::filesystem::path(FRONTIER_REPO_ROOT_DIR) / "Projects/AutoSpace", static_cast<StudioLobbyId>(Level), Width, Height, Bundle, Presets, Archive, Reason);
+        };
+        const auto Adopt = [&](std::unique_ptr<ShowcaseWorldSceneBundle> Bundle)
+        {
+            std::swap(Loop.Bundle, Bundle);
+            Loop.Camera                  = Loop.Bundle->EditorCamera;
+            Loop.Camera.ViewportWidthPx  = Width;
+            Loop.Camera.ViewportHeightPx = Height;
+            return Bundle;
+        };
+        Loop.Renderer.ConfigureGeometryStreaming(true);
+        double Largest = 0.0, Total = 0.0;
+        int    Ticks   = 0;
+        Settle(Largest, Total, Ticks);
+        double Usual = 0.0;
+        for (int Tick = 0; Tick < 20; ++Tick)
+        {
+            const auto From = Clock::now();
+            (void)Loop.Raster(Rendered);
+            Usual = std::max(Usual, Milliseconds(From));
+        }
+        std::printf("longest usual loop %.1f ms\n", Usual);
+        for (const int Level : { 2, 3, 2 })
+        {
+            double Longest = 0.0;
+            int    Images  = 0;
+            const auto Pressed = Clock::now();
+#ifdef HELD_EDITS
+            Frontier::Lifecycle::BackgroundBuildSequence<ShowcaseWorldSceneBundle> Loader {};
+            Loader.Start([&](std::string& Reason) -> std::unique_ptr<ShowcaseWorldSceneBundle>
+            {
+                auto Bundle = std::make_unique<ShowcaseWorldSceneBundle>();
+                if (!LoadLevel(Level, *Bundle)) { Reason = "level file"; return nullptr; }
+                PrepareLevelContent(Bundle->Scene, 1u);
+                return Bundle;
+            });
+            for (bool Shown = false; !Shown && Images < 100000;)
+            {
+                const auto From = Clock::now();
+                if (auto Result = Loader.TakeFinished(); Result.has_value() && Result->Built != nullptr)
+                {
+                    Loop.Renderer.PurgeSceneResidencyForLevelSwitch();
+                    Loader.Destroy(Adopt(std::move(Result->Built)));
+                    Shown = true;
+                }
+                (void)Loop.Raster(Rendered);
+                Longest = std::max(Longest, Milliseconds(From));
+                Images += Shown ? 0 : 1;
+            }
+#else
+            {
+                const auto From = Clock::now();
+                Loop.Renderer.PurgeSceneResidencyForLevelSwitch();
+                Loop.Device.WaitQueueIdleSafe();
+                auto Bundle = std::make_unique<ShowcaseWorldSceneBundle>();
+                Passed = LoadLevel(Level, *Bundle) && Passed;
+                (void)Adopt(std::move(Bundle));
+                (void)Loop.Raster(Rendered);
+                Longest = Milliseconds(From);
+            }
+#endif
+            const double Until = Milliseconds(Pressed);
+            for (int Tick = 0; Tick < 4000 && (Running() || Tick < 4); ++Tick)
+            {
+                const auto From = Clock::now();
+                (void)Loop.Raster(Rendered);
+                Longest = std::max(Longest, Milliseconds(From));
+            }
+            std::printf("switch to level %d: main loop stood still for %8.1f ms at most, new level after %8.1f ms, %4d images of the old level meanwhile, %zu instances\n", Level, Longest, Until, Images, Loop.Bundle->Scene.ClusterInstances.size());
+        }
+    }
+    else if (Mode == "materials")
+    {
+        // Objects and material records in the tables of every tick against the objects whose geometry has arrived
+        const auto& Scene = Loop.Bundle->Scene;
+        (void)Loop.Renderer.SynchronizeMaterialEntriesIfChanged(Scene);
+        int    Early = 0, Missing = 0;
+        double Largest = 0.0, Total = 0.0;
+        int    Ticks   = 0;
+        for (int Tick = 0; Tick < 400; ++Tick)
+        {
+            (void)Loop.Raster(Rendered);
+            (void)Loop.Renderer.SynchronizeMaterialEntriesIfChanged(Scene);
+            std::unordered_set<uint16_t> Needed {};
+            uint32_t Arrived = 0u;
+            for (const auto& Instance : Scene.ClusterInstances)
+            {
+                const auto Found = Loop.Renderer.StreamObjectIndex.find(Instance.PyramidAsset);
+                if (Found != Loop.Renderer.StreamObjectIndex.end() && Loop.Renderer.StreamObjects[Found->second].ArrivedSections == 0u) continue;
+                ++Arrived;
+                Needed.insert(Instance.MaterialSlot);
+                for (const auto& Triangle : Instance.PyramidAsset->Triangles) Needed.insert(Triangle.MaterialOrdinal);
+            }
+            const auto* Records = static_cast<const std::array<float, 20u>*>(Loop.Renderer.MaterialEntryBuffer.HostAddress);
+            const uint32_t SlotCount = Scene.MaterialRegister.QuerySlotCount();
+            uint32_t Present = 0u;
+            for (uint32_t Slot = 0u; Slot < SlotCount; ++Slot)
+            {
+                const bool Written = Records[Slot] != std::array<float, 20u> {};
+                Present += Written ? 1u : 0u;
+                Missing += (!Written && Needed.contains(static_cast<uint16_t>(Slot))) ? 1 : 0;
+                Early   += (Written && Running() && !Needed.contains(static_cast<uint16_t>(Slot))) ? 1 : 0;
+            }
+            const uint32_t Listed = Loop.Renderer.ClusterVisStats.InstanceCount;
+            Early += Listed > Arrived ? static_cast<int>(Listed - Arrived) : 0;
+            Missing += Listed < Arrived ? static_cast<int>(Arrived - Listed) : 0;
+            if (Running() || Tick < 2) std::printf("materials tick %3d: %2u objects arrived, %2u in the table, %3u of %u material records\n", Tick, Arrived, Listed, Present, SlotCount);
+            if (!Running() && Tick > 1) break;
+        }
+        Settle(Largest, Total, Ticks);
+        Passed = Early == 0 && Missing == 0;
+        std::printf("records and objects ahead of their geometry %d, missing %d  %s\n", Early, Missing, Passed ? "ok" : "FAILED");
+    }
+    else if (Mode == "sky")
+    {
+        // The same sky change with a raised light generation and without one, each on a freshly loaded level, against a level loaded with that sky
+        auto&      Scene    = Loop.Bundle->Scene;
+        const auto SavedSky = Scene.SkyRadiance;
+        const Mathematics::LinearRGB BrightSky { SavedSky.R * 4.0f + 0.4f, SavedSky.G * 4.0f + 0.4f, SavedSky.B * 4.0f + 0.4f };
+        const auto Load = [&](const Mathematics::LinearRGB& Sky)
+        {
+            Scene.SkyRadiance = Sky;
+            Loop.Renderer.ConfigureGeometryStreaming(false);
+            Loop.Renderer.PurgeSceneResidencyForLevelSwitch();
+            for (int Tick = 0; Tick < 24; ++Tick) (void)Loop.Tick(Rendered);
+            return Loop.ReadImage();
+        };
+        const std::vector<uint8_t> Target = Load(BrightSky);
+        Save(Folder, "sky-target", Target);
+        std::vector<std::vector<uint8_t>> Images[2] {};
+        double Shares[2][16] {};
+        for (const bool Flagged : { true, false })
+        {
+            const std::vector<uint8_t> Start = Load(SavedSky);
+            const double Whole = Compare(Start, Target).Mean;
+            Scene.SkyRadiance = BrightSky;
+            Scene.DynamicLightGeneration += Flagged ? 1u : 0u;
+            for (int Tick = 0; Tick < 16; ++Tick)
+            {
+                (void)Loop.Tick(Rendered);
+                Images[Flagged ? 0 : 1].push_back(Loop.ReadImage());
+                Shares[Flagged ? 0 : 1][Tick] = 100.0 * (1.0 - Compare(Images[Flagged ? 0 : 1].back(), Target).Mean / Whole);
+            }
+        }
+        double Worst = 0.0;
+        for (int Tick = 0; Tick < 16; ++Tick)
+        {
+            const double Apart = Compare(Images[0][Tick], Images[1][Tick]).Mean;
+            Worst = std::max(Worst, Apart);
+            std::printf("sky tick %2d: %5.1f %% of the change when flagged, %5.1f %% when not, images apart by %.4f of 255\n", Tick + 1, Shares[0][Tick], Shares[1][Tick], Apart);
+        }
+        Passed = Worst < 0.01;
+        std::printf("a sky change without the flag differs from a flagged one by %.4f of 255 at most  %s\n", Worst, Passed ? "ok" : "FAILED");
+    }
+    else if (Mode == "light")
+    {
+        // Every light input is changed on its own. Camera and objects stand still, so only a noticed change starts the fast update.
+        const int  SettledTicks = static_cast<int>(ReadImageSize("FRONTIER_SETTLE_TICKS", 24u)); // [-]
+        auto&      Scene        = Loop.Bundle->Scene;
+        auto&      Settings     = Loop.Config;
+        const auto Advance      = [&](int Ticks) { for (int Tick = 0; Tick < Ticks; ++Tick) { (void)Loop.Tick(Rendered); Passed = Rendered && Passed; } };
+        Loop.Renderer.ConfigureGeometryStreaming(false);
+        Advance(SettledTicks);
+        struct LightInput { const char* Name; bool Present; std::function<void(bool)> Apply; };
+        uint16_t Emitter = 0u;
+        for (uint16_t Slot = 0u; Slot < Scene.MaterialRegister.QuerySlotCount(); ++Slot) if (Scene.MaterialRegister.InspectAuthoredMaterial(Slot).PorosityLight.EmissionLuminanceNits > 0.0f) Emitter = Slot;
+        const auto SavedSky      = Scene.SkyRadiance;
+        const auto SavedConfig   = Settings;
+        const auto SavedMaterial = Scene.MaterialRegister.InspectAuthoredMaterial(Emitter);
+        const auto SavedAreas    = Scene.AreaLights;
+        const auto SavedPoints   = Scene.PointLights;
+        const auto SavedProfiles = Scene.PhotometricProfiles;
+        const auto SavedSun      = Scene.Sun;
+        const auto Material = [&](bool On, auto&& Change)
+        {
+            auto Edited = SavedMaterial;
+            if (On) Change(Edited);
+            (void)Scene.MaterialRegister.UpdateMaterialSlot(Emitter, Edited);
+        };
+        const std::vector<LightInput> Inputs {
+            { "sky radiance", true, [&](bool On) { Scene.SkyRadiance.R = SavedSky.R + (On ? 0.4f : 0.0f); } },
+            { "sky fill gain", true, [&](bool On) { Settings.SkyFillGain = On ? 3.0f : SavedConfig.SkyFillGain; } },
+            { "GI intensity", true, [&](bool On) { Settings.SurfelGiIntensity = SavedConfig.SurfelGiIntensity * (On ? 0.5f : 1.0f); } },
+            { "shadow softness", true, [&](bool On) { Settings.SurfelShadowSoftness = On ? 2.5f : SavedConfig.SurfelShadowSoftness; } },
+            { "trace distance", true, [&](bool On) { Settings.SurfelMaxTraceDistanceM = On ? 4.5f : SavedConfig.SurfelMaxTraceDistanceM; } },
+            { "sun irradiance", true, [&](bool On) { Scene.Sun.SolarIrradiance.R = SavedSun.SolarIrradiance.R + (On ? 1.0f : 0.0f); } },
+            { "emission strength", true, [&](bool On) { Material(On, [](auto& M) { M.PorosityLight.EmissionLuminanceNits *= 0.5f; }); } },
+            { "emission tint", true, [&](bool On) { Material(On, [](auto& M) { M.PorosityLight.EmissionTint.R *= 0.25f; }); } },
+            { "base weight", true, [&](bool On) { Material(On, [](auto& M) { M.Diffuse.BaseWeight *= 0.5f; }); } },
+            { "coat weight", true, [&](bool On) { Material(On, [](auto& M) { M.Clearcoat.CoatWeight += 0.5f; }); } },
+            { "transmission", true, [&](bool On) { Material(On, [](auto& M) { M.Transmission.TransmissionWeight += 0.5f; }); } },
+            { "IES profile contents", !SavedProfiles.empty(), [&](bool On) { Scene.PhotometricProfiles = SavedProfiles; if (On) Scene.PhotometricProfiles[0].NormalizedCandela[0] += 0.5f; } },
+            { "area light rig", !SavedAreas.empty(), [&](bool On) { Scene.AreaLights = SavedAreas; if (On) Scene.AreaLights[0].LightRigGroupId += 7u; } },
+            { "point light rig", !SavedPoints.empty(), [&](bool On) { Scene.PointLights = SavedPoints; if (On) Scene.PointLights[0].LightRigGroupId += 7u; } },
+        };
+        for (const LightInput& Input : Inputs)
+        {
+            if (!Input.Present)
+            {
+                std::printf("%-22s not in this level\n", Input.Name);
+                continue;
+            }
+            Advance(1);
+            Loop.Renderer.SurfelGiPass->LightBurstFramesRemaining = 0u;
+            Input.Apply(true);
+            Advance(1);
+            const bool Seen = Loop.Renderer.SurfelGiPass->LightBurstFramesRemaining > 0u;
+            Input.Apply(false);
+            Advance(1);
+            Passed = Seen && Passed;
+            std::printf("%-22s change %s\n", Input.Name, Seen ? "noticed in the same tick  ok" : "NOT noticed  FAILED");
         }
     }
     else

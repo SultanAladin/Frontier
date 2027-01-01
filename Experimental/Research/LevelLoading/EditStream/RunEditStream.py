@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Runs the real renderer on an AutoSpace level: edits while it streams, refused submissions, refused memory and the first Surfel GI images.
+"""Runs the real renderer on an AutoSpace level: edits while it streams, refused submissions, refused memory, Surfel GI uploads, light changes and level switches.
 
 Needs a configured engine build with compiled shaders (cmake -S . -B build, then build the target FrontierShaders), g++ with C++20,
 libzstd and a Vulkan driver. A CPU driver is enough, but Mesa 22.3 crashes; Mesa 25.0 works.
-Usage: RunEditStream.py [--build build] [--work <directory>] [--level 1] [--validate] [--only edit|refused|memory|lighting]
+Usage: RunEditStream.py [--build build] [--work <directory>] [--level 1] [--validate] [--only edit|refused|memory|surfel|light|sky|switch|materials|lighting]
+FRONTIER_TEST_WIDTH and FRONTIER_TEST_HEIGHT set the image size; 96 and 54 keep the lighting modes short on a CPU driver.
 --validate loads the Khronos validation layer and adds a transfer queue family with SplitQueueLayer.
 """
 
@@ -27,7 +28,7 @@ KnownReports = ('VUID-VkShaderModuleCreateInfo-pCode-01091', 'UNASSIGNED-CoreVal
 def Compile(Work, Build):
     Packages = Root / 'ExternalPackages'
     Folders = [Root, Root / 'Projects/AutoSpace', Build / 'Generated', Packages / 'volk', Packages / 'tinybvh', Packages / 'vulkan-headers/include', Packages / 'tomlpp/include', Packages / 'imgui']
-    Options = ['-std=c++20', '-O2', '-mavx2', '-mfma', '-pthread', '-w', '-ffunction-sections', '-fdata-sections', '-DVK_NO_PROTOTYPES', '-DDROPPED_FRAMES',
+    Options = ['-std=c++20', '-O2', '-mavx2', '-mfma', '-pthread', '-w', '-ffunction-sections', '-fdata-sections', '-DVK_NO_PROTOTYPES', '-DDROPPED_FRAMES', '-DHELD_EDITS',
                '-DFRONTIER_REPO_ROOT_DIR="{0}"'.format(Root)] + ['-I' + str(Folder) for Folder in Folders]
     Launcher = ['ccache'] if subprocess.run(['which', 'ccache'], capture_output=True).returncode == 0 else []
     Sources = [Root / Name for Name in (Bench / 'SourceFiles.txt').read_text().split() if (Root / Name).exists()] + [Here / 'EditStreamCheck.cpp']
@@ -59,13 +60,13 @@ def Main():
         (Work / 'VkLayer_frontier_split_queue.json').write_text((Split / 'VkLayer_frontier_split_queue.json').read_text())
         Environment.update({'VK_ADD_LAYER_PATH': str(Work), 'VK_INSTANCE_LAYERS': 'VK_LAYER_KHRONOS_validation:VK_LAYER_FRONTIER_split_queue', 'FRONTIER_TRANSFER_QUEUE': '1'})
     Failed = False
-    for Mode in ('edit', 'refused', 'memory', 'lighting'):
+    for Mode in ('edit', 'refused', 'memory', 'surfel', 'light', 'sky', 'switch', 'materials', 'lighting'):
         if Arguments.only and Arguments.only != Mode:
             continue
         Run = subprocess.run([str(Program), Mode, Arguments.level, str(Build / 'CompiledShaders'), str(Work)], cwd=Work, env=Environment, capture_output=True, text=True, errors='replace')
         (Work / (Mode + '.txt')).write_text(Run.stdout + Run.stderr)
         for Line in Run.stdout.splitlines():
-            if re.search(r'  ok$|FAILED|PASSED|^tick|^level: |^largest|^adapter|^not run', Line):
+            if re.search(r'  ok$|FAILED|PASSED|^tick|^level: |^largest|^adapter|^not run|^switch|^longest|not in this level$', Line):
                 print(Line)
         Reports = {Name for Name in re.findall(r'(VUID-[\w-]+|UNASSIGNED-[\w-]+|SYNC-[\w-]+|\[split queue\][^(]*)', Run.stdout + Run.stderr)} - set(KnownReports)
         for Name in sorted(Reports):

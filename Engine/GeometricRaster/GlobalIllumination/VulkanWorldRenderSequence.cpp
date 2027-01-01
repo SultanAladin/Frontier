@@ -1360,20 +1360,46 @@ void VulkanWorldRenderSequence::EnsureDeviceBufferCapacity(
     uint64_t              MinimumBytes,
     VkBufferUsageFlags    UsageMask)
 {
+    // A screen buffer that is too small must not be written, so the caller finds none
+    if (!GrowDeviceBuffer(TargetBuffer, MinimumBytes, UsageMask))
+    {
+        RetireDeviceBuffer(TargetBuffer);
+    } // End if (missing memory check)
+}
+
+bool VulkanWorldRenderSequence::GrowDeviceBuffer(
+    DeviceBufferResource& TargetBuffer,
+    uint64_t              MinimumBytes,
+    VkBufferUsageFlags    UsageMask)
+{
     const uint64_t SafeBytes = std::max<uint64_t>(64ull, MinimumBytes);
     if (TargetBuffer.BufferHandle != VK_NULL_HANDLE && TargetBuffer.ByteCapacity >= SafeBytes)
     {
-        return;
+        return true;
     }
     if (BoundDevice == nullptr)
     {
-        return;
+        return false;
     }
+    const uint64_t           PaddedBytes = std::max<uint64_t>(SafeBytes, (SafeBytes * 5ull) / 4ull);
+    const VkBufferUsageFlags FullUsage   = UsageMask | VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+    DeviceBufferResource     Larger      = DispatchEncoder.AllocateDeviceLocalBuffer(PaddedBytes, FullUsage);
+    if (Larger.BufferHandle == VK_NULL_HANDLE)
+    {
+        // Buffers of earlier edits may still wait for the GPU, and the spare room can be left out
+        ReclaimRetiredMemory();
+        Larger = DispatchEncoder.AllocateDeviceLocalBuffer(SafeBytes, FullUsage);
+    } // End if (padded allocation check)
+    if (Larger.BufferHandle == VK_NULL_HANDLE)
+    {
+        // The caller keeps what it has; releasing it here would take the level off the screen
+        HeldAllocationSize = std::max(HeldAllocationSize, SafeBytes);
+        return false;
+    } // End if (exact allocation check)
     // Ticks on the queue can still read the old buffer, so it is released later instead of waiting for them here
     RetireDeviceBuffer(TargetBuffer);
-    const uint64_t PaddedBytes = std::max<uint64_t>(SafeBytes, (SafeBytes * 5ull) / 4ull);
-    TargetBuffer               = DispatchEncoder.AllocateDeviceLocalBuffer(
-        PaddedBytes, UsageMask | VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+    TargetBuffer = Larger;
+    return true;
 }
 
 void VulkanWorldRenderSequence::EnsureReadbackBufferCapacity(
@@ -2883,10 +2909,13 @@ void VulkanWorldRenderSequence::SynchronizeInstancedClusterPools(const WorldScen
     std::vector<UniqueAssetPoolSpan> UniqueAssets {};
     UniqueAssets.reserve(Scene.ClusterInstances.size());
 
+    RefreshHeldInstances(Scene);
     uint64_t AssetTableSig = Frontier::Constants::Fnv1a64OffsetBasis;
-    for (const RigidClusterInstance& Inst : Scene.ClusterInstances)
+    for (std::size_t InstanceIndex = 0u; InstanceIndex < Scene.ClusterInstances.size(); ++InstanceIndex)
     {
-        if (Inst.PyramidAsset == nullptr ||
+        const RigidClusterInstance& Inst = Scene.ClusterInstances[InstanceIndex];
+        if (QueryHeldBack(InstanceIndex) ||
+            Inst.PyramidAsset == nullptr ||
             Inst.PyramidAsset->Positions.empty() ||
             Inst.PyramidAsset->Triangles.empty() ||
             Inst.PyramidAsset->Clusters.empty())
@@ -2929,18 +2958,20 @@ void VulkanWorldRenderSequence::SynchronizeInstancedClusterPools(const WorldScen
         PrevHiZValid              = false;
         // The last object may leave while it still streams, and the stream points at its memory
         ResetGeometryStream();
-        ForgetResidentLevel();
+        // Objects that wait for memory have to stay marked, or the next tick would try them again
+        if (HeldObjects.empty())
+        {
+            ForgetResidentLevel();
+        } // End if (held objects check)
         return;
     }
 
-    // Compute exact deterministic spans even when skipping static buffer re-upload
+    // Cluster headers are written anew with every edit, so their order follows the scene; the other places come from the buffers
     uint32_t RunningVerts    = 0u;
     uint32_t RunningTris     = 0u;
     uint32_t RunningClusters = 0u;
     for (UniqueAssetPoolSpan& Span : UniqueAssets)
     {
-        Span.VertexBase   = RunningVerts;
-        Span.TriangleBase = RunningTris;
         Span.ClusterBase  = RunningClusters;
         RunningVerts     += static_cast<uint32_t>(Span.Asset->Positions.size());
         RunningTris      += static_cast<uint32_t>(Span.Asset->Triangles.size());
@@ -2957,32 +2988,62 @@ void VulkanWorldRenderSequence::SynchronizeInstancedClusterPools(const WorldScen
             SynchronizeCompressedBvh8Accelerator(Scene, DeferUpload);
         } // End if (missing networks check)
         const bool StreamGeometry = GeometryStreamingEnabled && CachedClusterPoolAssetSig == 0ull;
-        const std::array<std::pair<DeviceBufferResource*, uint64_t>, 3u> LevelBuffers {{
-            { &ClusterVertexPoolBuffer, 16ull }, { &ClusterIndexPoolBuffer, 12ull }, { &ClusterTriAttribPoolBuffer, sizeof(GpuClusterTriAttrib32) },
-        }};
-        std::array<LevelBufferMove, 3u> Moves {};
-        for (std::size_t Index = 0u; Index < LevelBuffers.size(); ++Index)
+        // Vertices have a place of their own; indices and attributes share the one of their triangles
+        const auto PlaceObjects = [&]()
         {
-            Moves[Index].Target     = LevelBuffers[Index].first;
-            Moves[Index].NeededSize = static_cast<uint64_t>(Index == 0u ? RunningVerts : RunningTris) * LevelBuffers[Index].second;
-            Moves[Index].UsageMask  = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | (Index == 1u ? VkBufferUsageFlags { VK_BUFFER_USAGE_INDEX_BUFFER_BIT } : VkBufferUsageFlags { 0u });
-        }
-        // Without arrived objects the buffers are placed before the content is encoded, so a refused level costs little to retry
-        if (CarriedObjects.empty())
-        {
-            (void)RelocateLevelBuffers(Moves);
-        } // End if (arrived objects check)
-        FitLevelBuffer(ClusterHeaderPoolBuffer, static_cast<uint64_t>(RunningClusters) * sizeof(GpuClusterHeader128), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
-        const auto QueryPlaced = [&]()
-        {
-            return !RayNetworksRefused && ClusterVertexPoolBuffer.BufferHandle != VK_NULL_HANDLE && ClusterIndexPoolBuffer.BufferHandle != VK_NULL_HANDLE &&
-                   ClusterTriAttribPoolBuffer.BufferHandle != VK_NULL_HANDLE && ClusterHeaderPoolBuffer.BufferHandle != VK_NULL_HANDLE;
+            std::array<LevelBufferGroup, 2u> Groups {};
+            Groups[0u].Targets = { { &ClusterVertexPoolBuffer, 16ull, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT } };
+            Groups[1u].Targets = { { &ClusterIndexPoolBuffer, 12ull, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT },
+                                   { &ClusterTriAttribPoolBuffer, sizeof(GpuClusterTriAttrib32), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT } };
+            for (const UniqueAssetPoolSpan& Span : UniqueAssets)
+            {
+                const auto Carried = CarriedObjects.find(Span.Asset);
+                const bool Kept    = Carried != CarriedObjects.end(); // [-]
+                Groups[0u].Parts.push_back({ Kept ? Carried->second.VertexBase : 0ull, Span.Asset->Positions.size(), Kept });
+                Groups[1u].Parts.push_back({ Kept ? Carried->second.TriangleBase : 0ull, Span.Asset->Triangles.size(), Kept });
+            }
+            if (!GrowDeviceBuffer(ClusterHeaderPoolBuffer, static_cast<uint64_t>(RunningClusters) * sizeof(GpuClusterHeader128), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT) ||
+                !PlaceLevelBuffers(Groups))
+            {
+                return false;
+            } // End if (placed buffers check)
+            for (std::size_t Index = 0u; Index < UniqueAssets.size(); ++Index)
+            {
+                UniqueAssets[Index].VertexBase   = static_cast<uint32_t>(Groups[0u].Parts[Index].First);
+                UniqueAssets[Index].TriangleBase = static_cast<uint32_t>(Groups[1u].Parts[Index].First);
+                // A second attempt in this tick starts from the places the objects have now
+                const auto Carried = CarriedObjects.find(UniqueAssets[Index].Asset);
+                if (Carried != CarriedObjects.end())
+                {
+                    Carried->second.VertexBase   = UniqueAssets[Index].VertexBase;
+                    Carried->second.TriangleBase = UniqueAssets[Index].TriangleBase;
+                } // End if (kept object check)
+            }
+            return true;
         };
-        // Nothing is copied or scheduled until every buffer of the level exists, the ray networks included
-        bool LevelWritten = QueryPlaced(); // [-]
-        if (!LevelWritten)
+        // A level without any object in VRAM has nothing to keep on screen and is tried again as a whole
+        const auto HandleMissingMemory = [&]()
         {
-            RefuseLevelGeometry();
+            const bool AnyNew = std::any_of(UniqueAssets.begin(), UniqueAssets.end(), [this](const UniqueAssetPoolSpan& Span) { return !CarriedObjects.contains(Span.Asset); }); // [-]
+            if (CarriedObjects.empty() || !AnyNew)
+            {
+                RefuseLevelGeometry();
+                return;
+            } // End if (kept objects check)
+            HoldNewObjects(Scene);
+            CachedCwbvhBlasTableSig = 0ull;
+            SynchronizeInstancedClusterPools(Scene, DeferUpload);
+        };
+        if (CarriedObjects.empty() && QueryOversized(ClusterHeaderPoolBuffer, static_cast<uint64_t>(RunningClusters) * sizeof(GpuClusterHeader128)))
+        {
+            RetireDeviceBuffer(ClusterHeaderPoolBuffer);
+        } // End if (oversized headers check)
+        // Nothing is copied or scheduled until every buffer of the level exists, the ray networks included
+        bool LevelWritten = !RayNetworksRefused; // [-]
+        // Without arrived objects the buffers are placed before the content is encoded, so a refused level costs little to retry
+        if (!LevelWritten || (CarriedObjects.empty() && !PlaceObjects()))
+        {
+            HandleMissingMemory();
             return;
         } // End if (allocated level check)
 
@@ -3015,31 +3076,13 @@ void VulkanWorldRenderSequence::SynchronizeInstancedClusterPools(const WorldScen
                 CarriedObjects.erase(Carried);
                 continue;
             } // End if (edited object check)
-            const std::array<std::array<uint64_t, 3u>, 3u> Parts {{
-                { Carried->second.VertexBase, Span.VertexBase, Contents.back()->Vertices.size() },
-                { Carried->second.TriangleBase, Span.TriangleBase, Span.Asset->Triangles.size() },
-                { Carried->second.TriangleBase, Span.TriangleBase, Span.Asset->Triangles.size() },
-            }}; // [-] - Old place, new place and count
-            for (std::size_t Index = 0u; Index < Parts.size(); ++Index)
-            {
-                const uint64_t Stride = LevelBuffers[Index].second; // [B]
-                Moves[Index].Regions.push_back({ Parts[Index][0u] * Stride, Parts[Index][1u] * Stride, Parts[Index][2u] * Stride });
-            }
         }
-        if (CarriedLevelPending)
+        // An edit that finds no memory leaves every buffer as it is, and only its new objects wait
+        if (CarriedLevelPending && !PlaceObjects())
         {
-            // Objects that cannot move on the device stream again from the host
-            if (!RelocateLevelBuffers(Moves))
-            {
-                CarriedObjects.clear();
-            } // End if (moved objects check)
-            LevelWritten = QueryPlaced();
-            if (!LevelWritten)
-            {
-                RefuseLevelGeometry();
-                return;
-            } // End if (allocated level check)
-        } // End if (arrived objects check)
+            HandleMissingMemory();
+            return;
+        } // End if (placed edit check)
         CarriedLevelPending = false;
         ResidentObjects.clear();
 
@@ -3166,7 +3209,7 @@ void VulkanWorldRenderSequence::SynchronizeInstancedClusterPools(const WorldScen
         {
             const RigidClusterInstance& Inst = Scene.ClusterInstances[InstOrd];
             auto ItA = AssetToIndex.find(Inst.PyramidAsset);
-            if (ItA == AssetToIndex.end())
+            if (ItA == AssetToIndex.end() || QueryHeldBack(InstOrd) || !QueryObjectArrived(Inst.PyramidAsset))
             {
                 continue;
             }
@@ -3203,6 +3246,8 @@ void VulkanWorldRenderSequence::SynchronizeInstancedClusterPools(const WorldScen
     uint64_t InstSig                = Frontier::Constants::Fnv1a64OffsetBasis;
     uint32_t RunningWorkItems       = 0u;
     uint32_t RunningGlobalClustOrd  = 0u;
+    uint32_t WaitingInstances       = 0u;   // [-]
+    uint32_t WaitingWorkItems       = 0u;   // [-]
     uint64_t TotalInstLevel0Tris    = 0ull;
     uint32_t LargestCluster         = 0u;   // [-]
     uint64_t LevelTriangles         = 0ull; // [-]
@@ -3211,8 +3256,14 @@ void VulkanWorldRenderSequence::SynchronizeInstancedClusterPools(const WorldScen
     {
         const RigidClusterInstance& Inst = Scene.ClusterInstances[InstOrd];
         auto ItA = AssetToIndex.find(Inst.PyramidAsset);
-        if (ItA == AssetToIndex.end())
+        if (ItA == AssetToIndex.end() || QueryHeldBack(InstOrd) || !QueryObjectArrived(Inst.PyramidAsset))
         {
+            // Cluster numbers count every object of the scene, as they do for the rays
+            RunningGlobalClustOrd += (Inst.PyramidAsset != nullptr) ? static_cast<uint32_t>(Inst.PyramidAsset->Clusters.size()) : 0u;
+            // The tables get room for it now, so they do not grow with every arrival
+            WaitingInstances += (ItA != AssetToIndex.end() && !QueryHeldBack(InstOrd)) ? 1u : 0u;
+            WaitingWorkItems += (ItA != AssetToIndex.end() && !QueryHeldBack(InstOrd)) ? UniqueAssets[ItA->second].ClusterCount : 0u;
+            TotalInstLevel0Tris += (ItA != AssetToIndex.end() && Inst.VisibilityEnabled) ? UniqueAssets[ItA->second].Level0TriCount : 0u;
             continue;
         }
         const UniqueAssetPoolSpan& AssetSpan = UniqueAssets[ItA->second];
@@ -3308,63 +3359,63 @@ void VulkanWorldRenderSequence::SynchronizeInstancedClusterPools(const WorldScen
     if (InstSig != CachedClusterInstanceSig && !GpuInstances.empty())
     {
         const bool CountChanged = (ClusterVisStats.InstanceCount != static_cast<uint32_t>(GpuInstances.size()));
-        bool       BuffersPlaced = true; // [-]
+        // Every table gets its memory before one of them is written, so a refused edit leaves the image as it was
+        const uint64_t InstanceBytes    = GpuInstances.size() * sizeof(GpuClusterInstance128);                                    // [B]
+        const uint64_t TableBytes       = InstanceBytes + static_cast<uint64_t>(WaitingInstances) * sizeof(GpuClusterInstance128); // [B]
+        const uint64_t PrefixBytes      = (std::max<std::size_t>(2u, PrefixSums.size()) + WaitingInstances) * sizeof(uint32_t);    // [B]
+        const uint32_t RequiredMaxDraws = std::clamp(RunningWorkItems + WaitingWorkItems, 256u, 262144u);                          // [-]
+        bool BuffersPlaced = GrowDeviceBuffer(ClusterInstanceTableBuffer, TableBytes, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT) &&
+                             GrowDeviceBuffer(InstanceClusterPrefixBuffer, PrefixBytes, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT); // [-]
+        if (BuffersPlaced && RequiredMaxDraws > InstancedClusterMaxDraws)
+        {
+            constexpr VkBufferUsageFlags CommandUsage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+            const uint64_t DrawCount = RequiredMaxDraws; // [-]
+            BuffersPlaced = GrowDeviceBuffer(Phase1IndirectCmdBuffer, DrawCount * sizeof(GpuDrawIndirectCmd16), CommandUsage) &&
+                            GrowDeviceBuffer(Phase2IndirectCmdBuffer, DrawCount * sizeof(GpuDrawIndirectCmd16), CommandUsage) &&
+                            GrowDeviceBuffer(VisibleClusterDrawBuffer, DrawCount * sizeof(uint32_t) * 4ull, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT) &&
+                            GrowDeviceBuffer(Phase2CandidateBuffer, DrawCount * sizeof(uint32_t) * 4ull, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
+            InstancedClusterMaxDraws = BuffersPlaced ? RequiredMaxDraws : InstancedClusterMaxDraws;
+        } // End if (larger draw tables check)
+        if (!BuffersPlaced)
+        {
+            // The instances on screen fit the tables they have; without any of them there is nothing to keep
+            if (!ShownInstanceCounts.empty() && HeldInstanceLimits.empty())
+            {
+                HoldNewInstances(Scene);
+                SynchronizeInstancedClusterPools(Scene, DeferUpload);
+                return;
+            } // End if (shown instances check)
+            RefuseLevelGeometry();
+            return;
+        } // End if (placed tables check)
         if (DeferUpload)
         {
-            const std::size_t InstBytes = GpuInstances.size() * sizeof(GpuClusterInstance128);
-            PendingClusterInstanceBytes.resize(InstBytes);
-            std::memcpy(PendingClusterInstanceBytes.data(), GpuInstances.data(), InstBytes);
-            // The copy is recorded with the image, where a missing buffer could no longer be handled
-            EnsureDeviceBufferCapacity(ClusterInstanceTableBuffer, InstBytes, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
-            EnsureDeviceBufferCapacity(InstanceClusterPrefixBuffer, std::max<std::size_t>(2u, PrefixSums.size()) * sizeof(uint32_t), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
-            BuffersPlaced = ClusterInstanceTableBuffer.BufferHandle != VK_NULL_HANDLE && InstanceClusterPrefixBuffer.BufferHandle != VK_NULL_HANDLE;
+            PendingClusterInstanceBytes.resize(InstanceBytes);
+            std::memcpy(PendingClusterInstanceBytes.data(), GpuInstances.data(), InstanceBytes);
             PendingClusterPrefixSums  = std::move(PrefixSums);
             PendingClusterInstGpuCopy = true;
         }
         else
         {
-            BuffersPlaced &= UploadToDeviceBuffer(
-                ClusterInstanceTableBuffer,
-                GpuInstances.data(),
-                GpuInstances.size() * sizeof(GpuClusterInstance128),
-                VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
-            BuffersPlaced &= UploadToDeviceBuffer(
-                InstanceClusterPrefixBuffer,
-                PrefixSums.data(),
-                PrefixSums.size() * sizeof(uint32_t),
-                VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
+            BuffersPlaced = WriteDeviceBuffer(ClusterInstanceTableBuffer, 0ull, GpuInstances.data(), InstanceBytes) &&
+                            WriteDeviceBuffer(InstanceClusterPrefixBuffer, 0ull, PrefixSums.data(), PrefixSums.size() * sizeof(uint32_t));
             PendingClusterInstGpuCopy = false;
-        }
-
-        const uint32_t RequiredMaxDraws = std::clamp(RunningWorkItems, 256u, 262144u);
-        if (RequiredMaxDraws > InstancedClusterMaxDraws)
-        {
-            EnsureDeviceBufferCapacity(
-                Phase1IndirectCmdBuffer,
-                static_cast<uint64_t>(RequiredMaxDraws) * sizeof(GpuDrawIndirectCmd16),
-                VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT);
-            EnsureDeviceBufferCapacity(
-                Phase2IndirectCmdBuffer,
-                static_cast<uint64_t>(RequiredMaxDraws) * sizeof(GpuDrawIndirectCmd16),
-                VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT);
-            EnsureDeviceBufferCapacity(
-                VisibleClusterDrawBuffer,
-                static_cast<uint64_t>(RequiredMaxDraws) * sizeof(uint32_t) * 4ull,
-                VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
-            EnsureDeviceBufferCapacity(
-                Phase2CandidateBuffer,
-                static_cast<uint64_t>(RequiredMaxDraws) * sizeof(uint32_t) * 4ull,
-                VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
-            BuffersPlaced &= Phase1IndirectCmdBuffer.BufferHandle != VK_NULL_HANDLE && Phase2IndirectCmdBuffer.BufferHandle != VK_NULL_HANDLE &&
-                            VisibleClusterDrawBuffer.BufferHandle != VK_NULL_HANDLE && Phase2CandidateBuffer.BufferHandle != VK_NULL_HANDLE;
-            InstancedClusterMaxDraws = BuffersPlaced ? RequiredMaxDraws : 0u;
-        }
+        } // End if (deferred copy check)
         // Without its tables the level cannot be shown
         if (!BuffersPlaced)
         {
             RefuseLevelGeometry();
             return;
-        } // End if (placed tables check)
+        } // End if (written tables check)
+        ShownInstanceCounts.clear();
+        for (std::size_t InstanceIndex = 0u; InstanceIndex < Scene.ClusterInstances.size(); ++InstanceIndex)
+        {
+            const SpatialAcceleration::ClusterPyramid* Pyramid = Scene.ClusterInstances[InstanceIndex].PyramidAsset;
+            if (AssetToIndex.contains(Pyramid) && !QueryHeldBack(InstanceIndex))
+            {
+                ShownInstanceCounts[Pyramid] += 1u;
+            } // End if (shown instance check)
+        }
         // The merged command gives every cluster the same vertex count. It pays off only while few of those vertices are unused
         constexpr double SmallestFill = 0.85; // [-]
         ClusterTriangleLimit = std::max(1u, LargestCluster);
@@ -3383,6 +3434,7 @@ void VulkanWorldRenderSequence::SynchronizeInstancedClusterPools(const WorldScen
     ClusterVisStats.UniqueClusterCount            = RunningClusters;
     ClusterVisStats.TotalCandidateWorkItems       = RunningWorkItems;
     ClusterVisStats.TotalInstancedLevel0Triangles = TotalInstLevel0Tris;
+    ClusterVisStats.WaitingInstanceCount          = WaitingInstances;
     ClusterVisStats.StaticPoolVramBytes =
         static_cast<uint64_t>(RunningVerts) * 16ull +
         static_cast<uint64_t>(RunningTris) * 12ull +
@@ -3438,15 +3490,6 @@ bool VulkanWorldRenderSequence::QueryOversized(const DeviceBufferResource& Targe
     return Target.ByteCapacity > KeptSize && Target.ByteCapacity / 2ull > NeededSize;
 }
 
-void VulkanWorldRenderSequence::FitLevelBuffer(DeviceBufferResource& Target, uint64_t NeededSize, VkBufferUsageFlags UsageMask)
-{
-    if (QueryOversized(Target, NeededSize))
-    {
-        RetireDeviceBuffer(Target);
-    } // End if (oversized buffer check)
-    EnsureDeviceBufferCapacity(Target, NeededSize, UsageMask);
-}
-
 bool VulkanWorldRenderSequence::WriteDeviceBuffer(DeviceBufferResource& Target, uint64_t TargetOffset, const void* Source, uint64_t ByteCount)
 {
     if (ByteCount == 0ull)
@@ -3463,6 +3506,37 @@ bool VulkanWorldRenderSequence::WriteDeviceBuffer(DeviceBufferResource& Target, 
         return true;
     } // End if (host-visible buffer check)
     return Uploads.EnqueueCopy(Target.BufferHandle, TargetOffset, Source, ByteCount);
+}
+
+bool VulkanWorldRenderSequence::QueryObjectArrived(const SpatialAcceleration::ClusterPyramid* Pyramid) const noexcept
+{
+    const auto Found = StreamObjectIndex.find(Pyramid);
+    return Found == StreamObjectIndex.end() || StreamObjects[Found->second].ArrivedSections > 0u;
+}
+
+bool VulkanWorldRenderSequence::QueryMaterialsStreamed(const WorldSceneSpecification& Scene) const noexcept
+{
+    // The flat path shows every object at once, so it needs every material at once
+    return GeometryStreamingEnabled && InstancedClusterVisReady && !LegacySceneRequested && !ForceLegacyFlatVisBuffer && !Scene.ClusterInstances.empty() && (StreamReading.Running || CachedClusterPoolAssetSig == 0ull);
+}
+
+void VulkanWorldRenderSequence::WriteArrivedMaterials(bool AllMaterials)
+{
+    if (LevelMaterials.empty())
+    {
+        return;
+    } // End if (packed records check)
+    ArrivedMaterials.resize(LevelMaterials.size(), 0u);
+    if (AllMaterials)
+    {
+        std::fill(ArrivedMaterials.begin(), ArrivedMaterials.end(), uint8_t { 1u });
+    } // End if (finished stream check)
+    std::vector<std::array<float, 20u>> Records(LevelMaterials.size());
+    for (std::size_t Slot = 0u; Slot < Records.size(); ++Slot)
+    {
+        Records[Slot] = (ArrivedMaterials[Slot] != 0u) ? LevelMaterials[Slot] : std::array<float, 20u> {};
+    }
+    (void)UploadHostVisibleBuffer(MaterialEntryBuffer, Records.data(), Records.size() * sizeof(Records[0]), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
 }
 
 bool VulkanWorldRenderSequence::QueryRayNetworkResident(const SpatialAcceleration::ClusterPyramid* Pyramid) const noexcept
@@ -3516,6 +3590,13 @@ void VulkanWorldRenderSequence::ForgetResidentLevel() noexcept
     ResidentNetworks.clear();
     CarriedObjects.clear();
     CarriedLevelPending = false;
+    HeldObjects.clear();
+    HeldInstanceLimits.clear();
+    HeldInstances.clear();
+    ShownInstanceCounts.clear();
+    HeldNetworkSignature = 0ull;
+    HeldSceneSignature   = 0ull;
+    HeldAllocationSize   = 0ull;
 }
 
 void VulkanWorldRenderSequence::RestartGeometryStream(const WorldSceneSpecification& Scene)
@@ -3550,72 +3631,230 @@ void VulkanWorldRenderSequence::RestartGeometryStream(const WorldSceneSpecificat
     CachedCwbvhBlasTableSig   = 0ull;
 }
 
-bool VulkanWorldRenderSequence::RelocateLevelBuffers(std::span<LevelBufferMove> Moves)
+bool VulkanWorldRenderSequence::PlaceLevelBuffers(std::span<LevelBufferGroup> Groups)
 {
-    bool InPlace = true; // [-]
-    for (LevelBufferMove& Move : Moves)
+    /** One buffer that has to be replaced. */
+    struct Replacement
     {
-        std::erase_if(Move.Regions, [](const VkBufferCopy& Region) { return Region.size == 0ull; });
-        const bool Kept = Move.Target->BufferHandle != VK_NULL_HANDLE && Move.Target->ByteCapacity >= std::max<uint64_t>(64ull, Move.NeededSize) && !QueryOversized(*Move.Target, Move.NeededSize); // [-]
-        InPlace = InPlace && (Move.Regions.empty() || (Kept && std::all_of(Move.Regions.begin(), Move.Regions.end(), [](const VkBufferCopy& Region) { return Region.srcOffset == Region.dstOffset; })));
-    }
-    if (InPlace)
+        LevelBufferTarget*        Place = nullptr;
+        uint64_t                  Size  = 0ull; // [B]
+        DeviceBufferResource      Later {};
+        std::vector<VkBufferCopy> Regions {};
+    };
+    std::vector<Replacement>                                       Replacements {};
+    std::vector<std::vector<SpatialAcceleration::LevelBufferPart>> Places {};
+    bool                                                           AnyKept = false; // [-]
+    for (LevelBufferGroup& Group : Groups)
     {
-        // A buffer with parts to keep already fits, so this only touches the others
-        for (LevelBufferMove& Move : Moves)
+        std::vector<SpatialAcceleration::LevelBufferPart> Parts = Group.Parts;
+        uint64_t Capacity = UINT64_MAX; // [-]
+        uint64_t Needed   = 0ull;       // [-]
+        bool     Kept     = false;      // [-]
+        for (const SpatialAcceleration::LevelBufferPart& Part : Parts)
         {
-            FitLevelBuffer(*Move.Target, Move.NeededSize, Move.UsageMask);
+            Needed += Part.Count;
+            Kept = Kept || (Part.Kept && Part.Count > 0ull);
+        }
+        for (const LevelBufferTarget& Target : Group.Targets)
+        {
+            // A new level gives back a buffer that is far too large; an edit keeps it, because its objects are in there
+            const bool Usable = Target.Target->BufferHandle != VK_NULL_HANDLE && (Kept || !QueryOversized(*Target.Target, Needed * Target.Stride)); // [-]
+            Capacity          = std::min(Capacity, Usable ? Target.Target->ByteCapacity / Target.Stride : uint64_t { 0u });
+        }
+        if (Capacity == 0ull || !SpatialAcceleration::PlacePartsInGaps(Parts, Capacity))
+        {
+            (void)SpatialAcceleration::PlacePartsCompact(Parts);
+            for (LevelBufferTarget& Target : Group.Targets)
+            {
+                Replacement Larger {};
+                Larger.Place = &Target;
+                Larger.Size  = std::max<uint64_t>(64ull, Needed * Target.Stride);
+                for (std::size_t Index = 0u; Index < Parts.size(); ++Index)
+                {
+                    if (Parts[Index].Kept && Parts[Index].Count > 0ull)
+                    {
+                        Larger.Regions.push_back({ Group.Parts[Index].First * Target.Stride, Parts[Index].First * Target.Stride, Parts[Index].Count * Target.Stride });
+                    } // End if (kept part check)
+                }
+                Replacements.push_back(std::move(Larger));
+            }
+            AnyKept = AnyKept || Kept;
+        } // End if (full buffer check)
+        Places.push_back(std::move(Parts));
+    }
+
+    // A new level has nothing to keep, so its earlier buffers make room first
+    if (!AnyKept)
+    {
+        for (Replacement& Larger : Replacements)
+        {
+            RetireDeviceBuffer(*Larger.Place->Target);
+        }
+    } // End if (kept parts check)
+    const auto Allocate = [&](uint64_t SpareDivisor)
+    {
+        for (Replacement& Larger : Replacements)
+        {
+            const uint64_t Size = Larger.Size + ((SpareDivisor > 0ull) ? Larger.Size / SpareDivisor : 0ull); // [B]
+            Larger.Later = DispatchEncoder.AllocateDeviceLocalBuffer(Size, Larger.Place->UsageMask | VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+            if (Larger.Later.BufferHandle == VK_NULL_HANDLE)
+            {
+                HeldAllocationSize = std::max(HeldAllocationSize, Larger.Size);
+                for (Replacement& Made : Replacements)
+                {
+                    BoundDevice->ReleaseBuffer(Made.Later);
+                    Made.Later = {};
+                }
+                return false;
+            } // End if (missing memory check)
         }
         return true;
-    } // End if (unmoved parts check)
+    };
+    bool Placed = Allocate(4ull); // [-]
+    if (!Placed)
+    {
+        ReclaimRetiredMemory();
+        Placed = Allocate(0ull);
+    } // End if (spare memory check)
+    if (!Placed)
+    {
+        return false;
+    } // End if (allocated buffers check)
 
-    std::vector<DeviceBufferResource> Earlier {};
-    bool                              Moved = true; // [-]
-    for (LevelBufferMove& Move : Moves)
+    if (AnyKept)
     {
-        Earlier.push_back(std::exchange(*Move.Target, {}));
-        EnsureDeviceBufferCapacity(*Move.Target, Move.NeededSize, Move.UsageMask);
-        Moved = Moved && Move.Target->BufferHandle != VK_NULL_HANDLE;
-    }
-    VkCommandBuffer Commands = Moved ? BoundDevice->BeginSingleTimeCommands() : VK_NULL_HANDLE;
-    if (Commands != VK_NULL_HANDLE)
-    {
-        VkMemoryBarrier Order {};
-        Order.sType         = VK_STRUCTURE_TYPE_MEMORY_BARRIER;
-        Order.srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT;
-        Order.dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
-        vkCmdPipelineBarrier(Commands, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0u, 1u, &Order, 0u, nullptr, 0u, nullptr);
-        for (std::size_t Index = 0u; Index < Moves.size(); ++Index)
+        VkCommandBuffer Commands = BoundDevice->BeginSingleTimeCommands();
+        uint64_t        Signal   = 0ull; // [-]
+        if (Commands != VK_NULL_HANDLE)
         {
-            if (!Moves[Index].Regions.empty())
+            VkMemoryBarrier Order {};
+            Order.sType         = VK_STRUCTURE_TYPE_MEMORY_BARRIER;
+            Order.srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT;
+            Order.dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
+            vkCmdPipelineBarrier(Commands, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0u, 1u, &Order, 0u, nullptr, 0u, nullptr);
+            for (const Replacement& Larger : Replacements)
             {
-                vkCmdCopyBuffer(Commands, Earlier[Index].BufferHandle, Moves[Index].Target->BufferHandle, static_cast<uint32_t>(Moves[Index].Regions.size()), Moves[Index].Regions.data());
-            } // End if (used buffer check)
-        }
-        Order.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-        Order.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
-        vkCmdPipelineBarrier(Commands, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0u, 1u, &Order, 0u, nullptr, 0u, nullptr);
-    } // End if (allocated move check)
-    // Uploads that wait for the earlier buffers are submitted first, so their bytes move too
-    const uint64_t Signal = (Commands != VK_NULL_HANDLE) ? BoundDevice->DispatchCommandBufferAsync(Commands) : 0ull; // [-]
-    Moved = Signal != 0ull;
-    if (Moved)
-    {
+                if (!Larger.Regions.empty())
+                {
+                    vkCmdCopyBuffer(Commands, Larger.Place->Target->BufferHandle, Larger.Later.BufferHandle, static_cast<uint32_t>(Larger.Regions.size()), Larger.Regions.data());
+                } // End if (used buffer check)
+            }
+            Order.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+            Order.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
+            vkCmdPipelineBarrier(Commands, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0u, 1u, &Order, 0u, nullptr, 0u, nullptr);
+            // Uploads that wait for the earlier buffers are submitted first, so their bytes move too
+            Signal = BoundDevice->DispatchCommandBufferAsync(Commands);
+        } // End if (recorded commands check)
+        if (Signal == 0ull)
+        {
+            // The earlier buffers still hold everything
+            BoundDevice->FreeCommandBuffer(Commands);
+            for (Replacement& Larger : Replacements)
+            {
+                BoundDevice->ReleaseBuffer(Larger.Later);
+            }
+            return false;
+        } // End if (submitted move check)
         RetiredStagingBuffers.push_back({ {}, Signal, Commands });
-    }
-    else
+    } // End if (kept parts check)
+    for (Replacement& Larger : Replacements)
     {
-        BoundDevice->FreeCommandBuffer(Commands);
-    } // End if (submitted move check)
-    for (DeviceBufferResource& Buffer : Earlier)
-    {
-        RetireDeviceBuffer(Buffer);
+        RetireDeviceBuffer(*Larger.Place->Target);
+        *Larger.Place->Target = Larger.Later;
     }
-    for (LevelBufferMove& Move : Moves)
+    for (std::size_t Index = 0u; Index < Groups.size(); ++Index)
     {
-        FitLevelBuffer(*Move.Target, Move.NeededSize, Move.UsageMask);
+        Groups[Index].Parts = std::move(Places[Index]);
     }
-    return Moved;
+    return true;
+}
+
+void VulkanWorldRenderSequence::ReclaimRetiredMemory()
+{
+    // Only an edit without memory comes here, and no command buffer is being recorded then
+    (void)Uploads.SubmitPending();
+    const uint64_t LastTick = BoundDevice->QueryCurrentTimelineTick(); // [-]
+    if (!RetiredStagingBuffers.empty() && LastTick != 0ull)
+    {
+        (void)BoundDevice->AwaitTimelineTick(LastTick, 1000000000ull);
+    } // End if (retired buffers check)
+    ReapRetiredDisplayImages(false);
+}
+
+void VulkanWorldRenderSequence::HoldNewObjects(const WorldSceneSpecification& Scene)
+{
+    for (std::size_t Index = 0u; Index < Scene.ClusterInstances.size(); ++Index)
+    {
+        const SpatialAcceleration::ClusterPyramid* Pyramid = Scene.ClusterInstances[Index].PyramidAsset;
+        if (Pyramid != nullptr && !CarriedObjects.contains(Pyramid))
+        {
+            HeldObjects.insert(Pyramid);
+        } // End if (new object check)
+    }
+    HeldSyncCount = 0u;
+    HeldEditCount += 1u;
+    if (HeldEditCount % 60u == 1u)
+    {
+        std::fprintf(stderr, "[FrontierWorld] no video memory for %zu added objects (%u attempts so far); the level stays on screen and they appear once they fit\n", HeldObjects.size(), HeldEditCount);
+    } // End if (report interval check)
+    RefreshHeldInstances(Scene);
+}
+
+void VulkanWorldRenderSequence::HoldNewInstances(const WorldSceneSpecification& Scene)
+{
+    HeldInstanceLimits = ShownInstanceCounts;
+    HeldSyncCount      = 0u;
+    HeldEditCount += 1u;
+    if (HeldEditCount % 60u == 1u)
+    {
+        std::fprintf(stderr, "[FrontierWorld] no video memory for larger instance tables (%u attempts so far); the level stays on screen without the added instances\n", HeldEditCount);
+    } // End if (report interval check)
+    RefreshHeldInstances(Scene);
+}
+
+void VulkanWorldRenderSequence::RefreshHeldInstances(const WorldSceneSpecification& Scene)
+{
+    constexpr uint32_t RetryInterval = 30u; // [-] - Synchronizations between two attempts
+    if (!QueryEditHeld())
+    {
+        HeldInstances.clear();
+        return;
+    } // End if (held objects check)
+    uint64_t SceneSignature = Frontier::Constants::Fnv1a64OffsetBasis; // [-]
+    for (const RigidClusterInstance& Instance : Scene.ClusterInstances)
+    {
+        SceneSignature = (SceneSignature ^ static_cast<uint64_t>(reinterpret_cast<uintptr_t>(Instance.PyramidAsset))) * Frontier::Constants::Fnv1a64Prime;
+    }
+    bool Release = HeldSceneSignature != 0ull && SceneSignature != HeldSceneSignature; // [-]
+    HeldSyncCount += 1u;
+    // A probe costs one allocation, while a full attempt would restart the stream
+    if (!Release && HeldSyncCount % RetryInterval == 0u)
+    {
+        DeviceBufferResource Probe = DispatchEncoder.AllocateDeviceLocalBuffer(std::max<uint64_t>(65536ull, HeldAllocationSize), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+        Release                    = Probe.BufferHandle != VK_NULL_HANDLE;
+        BoundDevice->ReleaseBuffer(Probe);
+    } // End if (retry interval check)
+    HeldSceneSignature = SceneSignature;
+    if (Release)
+    {
+        HeldObjects.clear();
+        HeldInstanceLimits.clear();
+        HeldInstances.clear();
+        HeldNetworkSignature = 0ull;
+        HeldSceneSignature   = 0ull;
+        HeldAllocationSize   = 0ull;
+        return;
+    } // End if (free memory check)
+    HeldInstances.assign(Scene.ClusterInstances.size(), 0u);
+    std::unordered_map<const SpatialAcceleration::ClusterPyramid*, uint32_t> Counts {};
+    for (std::size_t Index = 0u; Index < Scene.ClusterInstances.size(); ++Index)
+    {
+        const SpatialAcceleration::ClusterPyramid* Pyramid = Scene.ClusterInstances[Index].PyramidAsset;
+        const auto Limit     = HeldInstanceLimits.find(Pyramid);
+        const bool Excess    = !HeldInstanceLimits.empty() && (Limit == HeldInstanceLimits.end() || Counts[Pyramid] >= Limit->second); // [-]
+        HeldInstances[Index] = (HeldObjects.contains(Pyramid) || Excess) ? 1u : 0u;
+        Counts[Pyramid] += (HeldInstances[Index] == 0u) ? 1u : 0u;
+    }
 }
 
 void VulkanWorldRenderSequence::FinishGeometryStream(const WorldSceneSpecification& Scene)
@@ -3687,7 +3926,12 @@ void VulkanWorldRenderSequence::AdvanceGeometryStream(const PerspectiveCameraBas
 
     // Timed copies can raise or lower the limit while the level arrives
     const Configuration::HardwareAdaptiveLimits Limits = Configuration::HostHardwareProfile::QueryProcessProfile().Limits;
-    StreamSchedule.ConfigureUploadLimit(FinishNow ? 1.0e9 : (StreamSchedule.QueryLevelUsable() ? Limits.UploadLimitPerTick : Limits.LoadingUploadLimitPerTick));
+    // The surfel field arrives beside the geometry, and both together stay within the limit
+    const double TickLimit   = StreamSchedule.QueryLevelUsable() ? Limits.UploadLimitPerTick : Limits.LoadingUploadLimitPerTick; // [MB]
+    const double WaitingSize = (SurfelUploadExpected && SurfelGiPass != nullptr) ? static_cast<double>(SurfelGiPass->QueryWaitingUpload()) * 1.0e-6 : 0.0; // [MB]
+    // At least half of the tick stays for the geometry
+    const double SurfelShare = std::min({ Limits.SurfelUploadLimitPerTick, TickLimit * 0.5, WaitingSize }); // [MB]
+    StreamSchedule.ConfigureUploadLimit(FinishNow ? 1.0e9 : TickLimit - SurfelShare);
     uint64_t TickSize = 0ull; // [B]
     const std::vector<SpatialAcceleration::UploadGrant> Grants = StreamSchedule.SelectUploads();
     std::size_t AcceptedGrants = 0u;   // [-]
@@ -3733,7 +3977,7 @@ void VulkanWorldRenderSequence::AdvanceGeometryStream(const PerspectiveCameraBas
     StreamReading.TickCount += (TickSize > 0ull) ? 1u : 0u;
     StreamReading.LargestTickSize = std::max(StreamReading.LargestTickSize, static_cast<double>(TickSize) * 1.0e-6);
 
-    bool BlendRunning = false; // [-]
+    bool BlendRunning = false, MaterialsArrived = false, ObjectArrived = false; // [-]
     for (StreamedObject& Object : StreamObjects)
     {
         const uint32_t Before = Object.ArrivedSections; // [-]
@@ -3743,6 +3987,14 @@ void VulkanWorldRenderSequence::AdvanceGeometryStream(const PerspectiveCameraBas
         }
         if (Before == 0u && Object.ArrivedSections > 0u)
         {
+            // The records of its materials come in the same tick
+            for (const uint16_t Slot : Object.Content->MaterialSlots)
+            {
+                ArrivedMaterials.resize(std::max<std::size_t>(ArrivedMaterials.size(), Slot + 1u), 0u);
+                MaterialsArrived       = MaterialsArrived || ArrivedMaterials[Slot] == 0u;
+                ArrivedMaterials[Slot] = 1u;
+            }
+            ObjectArrived = true;
             // Raster shadow maps and progressive images were made without this object
             CascadeFocusInitialized = false;
             ProgressiveSampleCount  = 0u;
@@ -3764,6 +4016,21 @@ void VulkanWorldRenderSequence::AdvanceGeometryStream(const PerspectiveCameraBas
         } // End if (synchronous finish check)
         BlendRunning |= Object.BlendWeight < 1.0;
     }
+    // An instance can also name a material that no triangle of its object uses
+    for (std::size_t Index = 0u; ObjectArrived && Index < Scene.ClusterInstances.size(); ++Index)
+    {
+        const RigidClusterInstance& Instance = Scene.ClusterInstances[Index];
+        if (Instance.PyramidAsset != nullptr && StreamObjectIndex.contains(Instance.PyramidAsset) && QueryObjectArrived(Instance.PyramidAsset))
+        {
+            ArrivedMaterials.resize(std::max<std::size_t>(ArrivedMaterials.size(), Instance.MaterialSlot + 1u), 0u);
+            MaterialsArrived                         = MaterialsArrived || ArrivedMaterials[Instance.MaterialSlot] == 0u;
+            ArrivedMaterials[Instance.MaterialSlot] = 1u;
+        } // End if (arrived instance check)
+    }
+    if (MaterialsArrived)
+    {
+        WriteArrivedMaterials(false);
+    } // End if (new materials check)
     if (StreamReading.UsableTime == 0.0 && StreamSchedule.QueryLevelUsable())
     {
         StreamReading.UsableTime = std::max(Elapsed, 1.0e-3);
@@ -3775,6 +4042,8 @@ void VulkanWorldRenderSequence::AdvanceGeometryStream(const PerspectiveCameraBas
     if (StreamSchedule.QueryDetailComplete() && !BlendRunning)
     {
         std::printf("[FrontierWorld] level geometry: %u sections, %.1f MB, usable %.1f ms, complete %.1f ms, largest tick %.1f MB\n", StreamReading.SectionCount, static_cast<double>(StreamReading.CopiedSize) * 1.0e-6, StreamReading.UsableTime, StreamReading.CompleteTime, StreamReading.LargestTickSize);
+        // Lights and effects can use materials that belong to no object
+        WriteArrivedMaterials(true);
         // Drops the CPU copies; hardware ray networks are built once from the finished level
         ResetGeometryStream();
         CachedCwbvhTlasTransformSig = 0ull;
@@ -4220,8 +4489,7 @@ bool VulkanWorldRenderSequence::UploadToDeviceBuffer(
         return false;
     }
     const uint64_t SafeBytes = std::max<uint64_t>(4ull, ByteCount);
-    EnsureDeviceBufferCapacity(TargetBuffer, SafeBytes, UsageMask);
-    if (TargetBuffer.BufferHandle == VK_NULL_HANDLE || SourceData == nullptr)
+    if (!GrowDeviceBuffer(TargetBuffer, SafeBytes, UsageMask) || SourceData == nullptr)
     {
         return false;
     }
@@ -7706,15 +7974,12 @@ bool VulkanWorldRenderSequence::SynchronizeMaterialEntriesIfChanged(const WorldS
         Dst.EmissiveRadiancePad[3]    = static_cast<float>(Src.PorosityLight.DynamicDisplaySlot);
         GpuMats[Slot]                 = Dst;
 
-        MixFloat(Dst.DiffuseAlbedoRoughness[0]);
-        MixFloat(Dst.DiffuseAlbedoRoughness[1]);
-        MixFloat(Dst.DiffuseAlbedoRoughness[2]);
-        MixFloat(Dst.SpecParams[0]);
-        MixFloat(Dst.SpecParams[1]);
-        MixFloat(Dst.EmissiveRadiancePad[0]);
-        MixFloat(Dst.EmissiveRadiancePad[1]);
-        MixFloat(Dst.EmissiveRadiancePad[2]);
-        MixFloat(Dst.EmissiveRadiancePad[3]);
+        // Every uploaded word counts, so a changed field can never be missed
+        static_assert(sizeof(GpuWorldMaterial80) == sizeof(std::array<float, 20u>));
+        for (const float Value : std::bit_cast<std::array<float, 20u>>(Dst))
+        {
+            MixFloat(Value);
+        }
     }
 
     if (MatSig == CachedMaterialEntriesSignature &&
@@ -7724,8 +7989,15 @@ bool VulkanWorldRenderSequence::SynchronizeMaterialEntriesIfChanged(const WorldS
         return false;
     }
 
-    const uint64_t MatBytes = GpuMats.size() * sizeof(GpuWorldMaterial80);
-    UploadHostVisibleBuffer(MaterialEntryBuffer, GpuMats.data(), MatBytes, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
+    const bool Streamed = QueryMaterialsStreamed(Scene); // [-]
+    // A level that starts from nothing has no arrived object yet
+    if (Streamed && !StreamReading.Running && ResidentObjects.empty())
+    {
+        ArrivedMaterials.clear();
+    } // End if (new level check)
+    LevelMaterials.resize(GpuMats.size());
+    std::transform(GpuMats.begin(), GpuMats.end(), LevelMaterials.begin(), [](const GpuWorldMaterial80& Material) { return std::bit_cast<std::array<float, 20u>>(Material); });
+    WriteArrivedMaterials(!Streamed);
     UploadedMaterialCount          = MatCount;
     CachedMaterialEntriesSignature = MatSig;
     return true;
@@ -7759,10 +8031,12 @@ void VulkanWorldRenderSequence::SynchronizeCompressedBvh8Accelerator(
         std::vector<const ClusterPyramid*>                  UniqueAssets;
         UniqueAssets.reserve(Scene.ClusterInstances.size());
 
+        RefreshHeldInstances(Scene);
         uint64_t BlasTableSig = OpaqueSig;
-        for (const RigidClusterInstance& Inst : Scene.ClusterInstances)
+        for (std::size_t InstanceIndex = 0u; InstanceIndex < Scene.ClusterInstances.size(); ++InstanceIndex)
         {
-            if (Inst.PyramidAsset == nullptr || Inst.PyramidAsset->Clusters.empty() || Inst.UniformScale <= 1.0e-4f)
+            const RigidClusterInstance& Inst = Scene.ClusterInstances[InstanceIndex];
+            if (QueryHeldBack(InstanceIndex) || Inst.PyramidAsset == nullptr || Inst.PyramidAsset->Clusters.empty() || Inst.UniformScale <= 1.0e-4f)
             {
                 continue;
             }
@@ -7787,7 +8061,7 @@ void VulkanWorldRenderSequence::SynchronizeCompressedBvh8Accelerator(
         }
 
         // Rebuild / upload resident DEVICE_LOCAL BLAS pool ONLY when unique asset table changes
-        if (BlasTableSig != CachedCwbvhBlasTableSig || ActiveCwbvhBlasTable.size() != UniqueAssets.size())
+        if (BlasTableSig != HeldNetworkSignature && (BlasTableSig != CachedCwbvhBlasTableSig || ActiveCwbvhBlasTable.size() != UniqueAssets.size()))
         {
             // The running stream still points at the old placement
             // A changed material rebuilds networks but moves no object, so a finished level stays where it is
@@ -7797,15 +8071,6 @@ void VulkanWorldRenderSequence::SynchronizeCompressedBvh8Accelerator(
             {
                 RestartGeometryStream(Scene);
             } // End if (placed objects check)
-            ActiveCwbvhBlasTable.clear();
-            ActiveCwbvhNodeBases.clear();
-            ActiveCwbvhTriBasesFloat4.clear();
-            ActiveCwbvhShadingBases.clear();
-            ActiveCwbvhBlasTable.reserve(UniqueAssets.size());
-            ActiveCwbvhNodeBases.reserve(UniqueAssets.size());
-            ActiveCwbvhTriBasesFloat4.reserve(UniqueAssets.size());
-            ActiveCwbvhShadingBases.reserve(UniqueAssets.size());
-
             uint32_t TotalNodesFloat4 = 0u;
             uint32_t TotalTrisFloat4  = 0u;
             uint32_t TotalShading     = 0u;
@@ -7847,91 +8112,119 @@ void VulkanWorldRenderSequence::SynchronizeCompressedBvh8Accelerator(
                 }
             }
 
-            for (const ClusterPyramid* Asset : UniqueAssets)
-            {
-                auto& EntryPtr = CwbvhBlasCache[Asset];
-                ActiveCwbvhBlasTable.push_back(EntryPtr->BlasPtr.get());
-                ActiveCwbvhNodeBases.push_back(TotalNodesFloat4 / 5u);
-                ActiveCwbvhTriBasesFloat4.push_back(TotalTrisFloat4);
-                ActiveCwbvhShadingBases.push_back(TotalShading);
-
-                TotalNodesFloat4 += static_cast<uint32_t>(EntryPtr->BlasPtr->NodesFloat4.size());
-                TotalTrisFloat4  += static_cast<uint32_t>(EntryPtr->BlasPtr->TrisFloat4.size());
-                TotalShading     += static_cast<uint32_t>(EntryPtr->BlasPtr->ShadingAttribs.size());
-            }
-
-            const uint64_t EntryBytes    = std::max<uint64_t>(5ull, TotalNodesFloat4) * sizeof(std::array<float, 4u>);   // [B]
-            const uint64_t TriangleBytes = std::max<uint64_t>(3ull, TotalTrisFloat4) * sizeof(std::array<float, 4u>);    // [B]
-            const uint64_t ShadingBytes  = std::max<uint64_t>(1ull, TotalShading) * sizeof(GpuCwbvhTriShading64);        // [B]
-            const auto PlaceNetwork = [this](std::size_t BlasIndex)
-            {
-                RayNetworkPlacement Placement {};
-                Placement.EntryOffset    = static_cast<uint64_t>(ActiveCwbvhNodeBases[BlasIndex]) * 5ull * sizeof(std::array<float, 4u>);
-                Placement.TriangleOffset = static_cast<uint64_t>(ActiveCwbvhTriBasesFloat4[BlasIndex]) * sizeof(std::array<float, 4u>);
-                Placement.ShadingOffset  = static_cast<uint64_t>(ActiveCwbvhShadingBases[BlasIndex]) * sizeof(GpuCwbvhTriShading64);
-                return Placement;
-            };
-            // Networks of arrived objects move on the device; an address counts only together with the same network
-            std::array<LevelBufferMove, 3u> Moves {{
-                { &CwbvhNodeBuffer, EntryBytes, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, {} },
-                { &CwbvhTriBuffer, TriangleBytes, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, {} },
-                { &CwbvhTriShadingBuffer, ShadingBytes, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, {} },
-            }};
+            // Entries, triangles and shading of a network have separate places; networks of arrived objects keep theirs
+            constexpr uint64_t EntryStride = 5ull * sizeof(std::array<float, 4u>); // [B]
+            std::array<LevelBufferGroup, 3u> Groups {};
+            Groups[0u].Targets = { { &CwbvhNodeBuffer, EntryStride, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT } };
+            Groups[1u].Targets = { { &CwbvhTriBuffer, sizeof(std::array<float, 4u>), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT } };
+            Groups[2u].Targets = { { &CwbvhTriShadingBuffer, sizeof(GpuCwbvhTriShading64), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT } };
             std::vector<bool> Carried(UniqueAssets.size(), false);
+            bool              NewObject = false; // [-]
             for (std::size_t BlasIndex = 0u; BlasIndex < UniqueAssets.size(); ++BlasIndex)
             {
-                const auto Earlier = ResidentNetworks.find(UniqueAssets[BlasIndex]);
-                const auto& Blas   = CwbvhBlasCache[UniqueAssets[BlasIndex]]->BlasPtr;
-                if (Earlier == ResidentNetworks.end() || Earlier->second.Network != Blas || !CarriedObjects.contains(UniqueAssets[BlasIndex]))
-                {
-                    continue;
-                } // End if (arrived network check)
-                const RayNetworkPlacement Placement = PlaceNetwork(BlasIndex);
-                Carried[BlasIndex] = true;
-                Moves[0u].Regions.push_back({ Earlier->second.Placement.EntryOffset, Placement.EntryOffset, Blas->NodesFloat4.size() * sizeof(Blas->NodesFloat4[0]) });
-                Moves[1u].Regions.push_back({ Earlier->second.Placement.TriangleOffset, Placement.TriangleOffset, Blas->TrisFloat4.size() * sizeof(Blas->TrisFloat4[0]) });
-                Moves[2u].Regions.push_back({ Earlier->second.Placement.ShadingOffset, Placement.ShadingOffset, Blas->ShadingAttribs.size() * sizeof(Blas->ShadingAttribs[0]) });
+                const auto& Blas    = CwbvhBlasCache[UniqueAssets[BlasIndex]]->BlasPtr;
+                const auto  Earlier = ResidentNetworks.find(UniqueAssets[BlasIndex]);
+                TotalNodesFloat4 += static_cast<uint32_t>(Blas->NodesFloat4.size());
+                TotalTrisFloat4  += static_cast<uint32_t>(Blas->TrisFloat4.size());
+                TotalShading     += static_cast<uint32_t>(Blas->ShadingAttribs.size());
+                // An address counts only together with the same network
+                const bool Kept = Earlier != ResidentNetworks.end() && Earlier->second.Network == Blas && (SameObjects || CarriedObjects.contains(UniqueAssets[BlasIndex])); // [-]
+                Carried[BlasIndex] = Kept;
+                NewObject          = NewObject || (!SameObjects && !CarriedObjects.contains(UniqueAssets[BlasIndex]));
+                const RayNetworkPlacement Place = Kept ? Earlier->second.Placement : RayNetworkPlacement {};
+                Groups[0u].Parts.push_back({ Place.EntryOffset / EntryStride, (Blas->NodesFloat4.size() + 4u) / 5u, Kept });
+                Groups[1u].Parts.push_back({ Place.TriangleOffset / sizeof(std::array<float, 4u>), Blas->TrisFloat4.size(), Kept });
+                Groups[2u].Parts.push_back({ Place.ShadingOffset / sizeof(GpuCwbvhTriShading64), Blas->ShadingAttribs.size(), Kept });
             }
-            if (!RelocateLevelBuffers(Moves))
+            if (!PlaceLevelBuffers(Groups))
             {
-                Carried.assign(UniqueAssets.size(), false);
-            } // End if (moved networks check)
-            ResidentNetworks.clear();
-            RayNetworksRefused = CwbvhNodeBuffer.BufferHandle == VK_NULL_HANDLE || CwbvhTriBuffer.BufferHandle == VK_NULL_HANDLE || CwbvhTriShadingBuffer.BufferHandle == VK_NULL_HANDLE;
-            // Networks stream with their objects; an object that is already on screen gets a changed network at once
-            const bool StreamNetworks = GeometryStreamingEnabled && InstancedClusterVisReady && CachedClusterPoolAssetSig == 0ull;
-            StreamRayNetworks.clear();
-            for (std::size_t BlasIndex = 0u; BlasIndex < ActiveCwbvhBlasTable.size(); ++BlasIndex)
-            {
-                const CompressedBvh8Blas& Network = *ActiveCwbvhBlasTable[BlasIndex];
-                const RayNetworkPlacement Placement = PlaceNetwork(BlasIndex);
-                ResidentNetworks.emplace(UniqueAssets[BlasIndex], ResidentNetwork { CwbvhBlasCache[UniqueAssets[BlasIndex]]->BlasPtr, Placement });
-                if (Carried[BlasIndex])
+                if (SameObjects && !ActiveCwbvhBlasTable.empty())
                 {
-                    continue;
-                } // End if (moved network check)
-                if (StreamNetworks && !CarriedObjects.contains(UniqueAssets[BlasIndex]))
+                    // Rays keep using the networks of the earlier material until the new ones fit
+                    HeldNetworkSignature = BlasTableSig;
+                    HeldSyncCount        = 0u;
+                    CwbvhBlasCache.clear();
+                    for (const auto& [Pyramid, Resident] : ResidentNetworks)
+                    {
+                        auto Entry       = std::make_unique<CachedCwbvhBlasEntry>();
+                        Entry->TriCount  = static_cast<uint32_t>(Pyramid->Triangles.size());
+                        Entry->BlasPtr   = Resident.Network;
+                        CwbvhBlasCache[Pyramid] = std::move(Entry);
+                    }
+                }
+                else if (!CarriedObjects.empty() && NewObject)
                 {
-                    StreamRayNetworks.emplace(UniqueAssets[BlasIndex], Placement);
-                    continue;
-                } // End if (streamed network check)
-                RayNetworksRefused = !WriteDeviceBuffer(CwbvhNodeBuffer, Placement.EntryOffset, Network.NodesFloat4.data(), Network.NodesFloat4.size() * sizeof(Network.NodesFloat4[0])) || RayNetworksRefused;
-                RayNetworksRefused = !WriteDeviceBuffer(CwbvhTriBuffer, Placement.TriangleOffset, Network.TrisFloat4.data(), Network.TrisFloat4.size() * sizeof(Network.TrisFloat4[0])) || RayNetworksRefused;
-                RayNetworksRefused = !WriteDeviceBuffer(CwbvhTriShadingBuffer, Placement.ShadingOffset, Network.ShadingAttribs.data(), Network.ShadingAttribs.size() * sizeof(Network.ShadingAttribs[0])) || RayNetworksRefused;
+                    // Only the new objects wait; the others fit the buffers they are in
+                    HoldNewObjects(Scene);
+                    SynchronizeCompressedBvh8Accelerator(Scene, DeferTlasUpload);
+                    return;
+                }
+                else
+                {
+                    RayNetworksRefused = true;
+                    RefuseLevelGeometry();
+                    return;
+                } // End if (kept networks check)
             }
-
-            // Rays must not enter networks that are not in VRAM
-            if (RayNetworksRefused)
+            else
             {
-                RefuseLevelGeometry();
-                return;
-            } // End if (written networks check)
+                ActiveCwbvhBlasTable.clear();
+                ActiveCwbvhNodeBases.clear();
+                ActiveCwbvhTriBasesFloat4.clear();
+                ActiveCwbvhShadingBases.clear();
+                for (std::size_t BlasIndex = 0u; BlasIndex < UniqueAssets.size(); ++BlasIndex)
+                {
+                    ActiveCwbvhBlasTable.push_back(CwbvhBlasCache[UniqueAssets[BlasIndex]]->BlasPtr.get());
+                    ActiveCwbvhNodeBases.push_back(static_cast<uint32_t>(Groups[0u].Parts[BlasIndex].First));
+                    ActiveCwbvhTriBasesFloat4.push_back(static_cast<uint32_t>(Groups[1u].Parts[BlasIndex].First));
+                    ActiveCwbvhShadingBases.push_back(static_cast<uint32_t>(Groups[2u].Parts[BlasIndex].First));
+                }
+                const auto PlaceNetwork = [this](std::size_t BlasIndex)
+                {
+                    RayNetworkPlacement Placement {};
+                    Placement.EntryOffset    = static_cast<uint64_t>(ActiveCwbvhNodeBases[BlasIndex]) * 5ull * sizeof(std::array<float, 4u>);
+                    Placement.TriangleOffset = static_cast<uint64_t>(ActiveCwbvhTriBasesFloat4[BlasIndex]) * sizeof(std::array<float, 4u>);
+                    Placement.ShadingOffset  = static_cast<uint64_t>(ActiveCwbvhShadingBases[BlasIndex]) * sizeof(GpuCwbvhTriShading64);
+                    return Placement;
+                };
+                ResidentNetworks.clear();
+                RayNetworksRefused   = false;
+                HeldNetworkSignature = 0ull;
+                // Networks stream with their objects; an object that is already on screen gets a changed network at once
+                const bool StreamNetworks = GeometryStreamingEnabled && InstancedClusterVisReady && CachedClusterPoolAssetSig == 0ull;
+                StreamRayNetworks.clear();
+                for (std::size_t BlasIndex = 0u; BlasIndex < ActiveCwbvhBlasTable.size(); ++BlasIndex)
+                {
+                    const CompressedBvh8Blas& Network = *ActiveCwbvhBlasTable[BlasIndex];
+                    const RayNetworkPlacement Placement = PlaceNetwork(BlasIndex);
+                    ResidentNetworks.emplace(UniqueAssets[BlasIndex], ResidentNetwork { CwbvhBlasCache[UniqueAssets[BlasIndex]]->BlasPtr, Placement });
+                    if (Carried[BlasIndex])
+                    {
+                        continue;
+                    } // End if (moved network check)
+                    if (StreamNetworks && !CarriedObjects.contains(UniqueAssets[BlasIndex]))
+                    {
+                        StreamRayNetworks.emplace(UniqueAssets[BlasIndex], Placement);
+                        continue;
+                    } // End if (streamed network check)
+                    RayNetworksRefused = !WriteDeviceBuffer(CwbvhNodeBuffer, Placement.EntryOffset, Network.NodesFloat4.data(), Network.NodesFloat4.size() * sizeof(Network.NodesFloat4[0])) || RayNetworksRefused;
+                    RayNetworksRefused = !WriteDeviceBuffer(CwbvhTriBuffer, Placement.TriangleOffset, Network.TrisFloat4.data(), Network.TrisFloat4.size() * sizeof(Network.TrisFloat4[0])) || RayNetworksRefused;
+                    RayNetworksRefused = !WriteDeviceBuffer(CwbvhTriShadingBuffer, Placement.ShadingOffset, Network.ShadingAttribs.data(), Network.ShadingAttribs.size() * sizeof(Network.ShadingAttribs[0])) || RayNetworksRefused;
+                }
 
-            UploadedCwbvhNodeCount       = TotalNodesFloat4 / 5u;
-            UploadedCwbvhTriCount        = TotalTrisFloat4 / 3u;
-            UploadedCwbvhUniqueBlasCount = static_cast<uint32_t>(ActiveCwbvhBlasTable.size());
-            CachedCwbvhBlasTableSig      = BlasTableSig;
-            CachedCwbvhTlasTransformSig  = 0ull; // Force TLAS refresh when BLAS table changes
+                // Rays must not enter networks that are not in VRAM
+                if (RayNetworksRefused)
+                {
+                    RefuseLevelGeometry();
+                    return;
+                } // End if (written networks check)
+
+                UploadedCwbvhNodeCount       = TotalNodesFloat4 / 5u;
+                UploadedCwbvhTriCount        = TotalTrisFloat4 / 3u;
+                UploadedCwbvhUniqueBlasCount = static_cast<uint32_t>(ActiveCwbvhBlasTable.size());
+                CachedCwbvhBlasTableSig      = BlasTableSig;
+                CachedCwbvhTlasTransformSig  = 0ull; // Force TLAS refresh when BLAS table changes
+            } // End if (placed networks check)
         }
 
         // Fast per-frame TLAS update (tiny < 16 KB host-visible upload; zero vertex/BLAS touch on object motion!)
@@ -7945,7 +8238,7 @@ void VulkanWorldRenderSequence::SynchronizeCompressedBvh8Accelerator(
             const RigidClusterInstance& Inst = Scene.ClusterInstances[InstIdx];
             const uint32_t InstClusterSpan = (Inst.PyramidAsset != nullptr) ? static_cast<uint32_t>(Inst.PyramidAsset->Clusters.size()) : 0u;
             auto It = BlasIdxByAsset.find(Inst.PyramidAsset);
-            if (It != BlasIdxByAsset.end() && Inst.VisibilityEnabled && Inst.UniformScale > 1.0e-4f && QueryRayNetworkResident(Inst.PyramidAsset))
+            if (It != BlasIdxByAsset.end() && !QueryHeldBack(InstIdx) && Inst.VisibilityEnabled && Inst.UniformScale > 1.0e-4f && QueryRayNetworkResident(Inst.PyramidAsset))
             {
                 CwbvhInstancePlacementInput P {};
                 P.BlasIndex            = It->second;
@@ -7997,8 +8290,20 @@ void VulkanWorldRenderSequence::SynchronizeCompressedBvh8Accelerator(
                 ActiveCwbvhShadingBases,
                 Tlas);
 
+            // The tables get their memory first; the instances on screen fit the ones they have
+            const VkBufferUsageFlags TableUsage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+            const bool TablesPlaced = GrowDeviceBuffer(CwbvhTlasNodeBuffer, std::max<uint64_t>(32768ull, Tlas.TlasNodes.size() * sizeof(GpuCwbvhTlasNode32)), TableUsage) &&
+                                      GrowDeviceBuffer(CwbvhTlasInstanceBuffer, std::max<uint64_t>(65536ull, Tlas.TlasInstances.size() * sizeof(GpuCwbvhTlasInstance128)), TableUsage) &&
+                                      GrowDeviceBuffer(CwbvhTlasPrimIndexBuffer, std::max<uint64_t>(4096ull, Tlas.TlasPrimIndices.size() * sizeof(uint32_t)), TableUsage); // [-]
+            if (!TablesPlaced && !ShownInstanceCounts.empty() && HeldInstanceLimits.empty())
+            {
+                HoldNewInstances(Scene);
+                SynchronizeCompressedBvh8Accelerator(Scene, DeferTlasUpload);
+                return;
+            } // End if (shown instances check)
+
             // Hardware networks need every object, so they are built once after the last section has arrived
-            if (HwRtAccelerator.QueryActive() && !StreamReading.Running)
+            if (TablesPlaced && HwRtAccelerator.QueryActive() && !StreamReading.Running)
             {
                 std::vector<uint32_t> TlasInstBlasOrdinals {};
                 TlasInstBlasOrdinals.reserve(Placements.size());
@@ -8035,15 +8340,9 @@ void VulkanWorldRenderSequence::SynchronizeCompressedBvh8Accelerator(
             if (Tlas.TlasInstances.empty())   Tlas.TlasInstances.emplace_back();
             if (Tlas.TlasPrimIndices.empty()) Tlas.TlasPrimIndices.push_back(0u);
 
-            bool BuffersPlaced = true; // [-]
+            bool BuffersPlaced = TablesPlaced; // [-]
             if (DeferTlasUpload)
             {
-                // Pre-ensure DEVICE_LOCAL TLAS capacities before command recording; actual data copy runs async inside Cmd!
-                const VkBufferUsageFlags DstUsage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-                EnsureDeviceBufferCapacity(CwbvhTlasNodeBuffer,      Tlas.TlasNodes.size() * sizeof(GpuCwbvhTlasNode32),          DstUsage);
-                EnsureDeviceBufferCapacity(CwbvhTlasInstanceBuffer,  Tlas.TlasInstances.size() * sizeof(GpuCwbvhTlasInstance128),  DstUsage);
-                EnsureDeviceBufferCapacity(CwbvhTlasPrimIndexBuffer, Tlas.TlasPrimIndices.size() * sizeof(uint32_t),               DstUsage);
-                BuffersPlaced = CwbvhTlasNodeBuffer.BufferHandle != VK_NULL_HANDLE && CwbvhTlasInstanceBuffer.BufferHandle != VK_NULL_HANDLE && CwbvhTlasPrimIndexBuffer.BufferHandle != VK_NULL_HANDLE;
                 PendingTlasNodes       = std::move(Tlas.TlasNodes);
                 PendingTlasInstances   = std::move(Tlas.TlasInstances);
                 PendingTlasPrimIndices = std::move(Tlas.TlasPrimIndices);
@@ -8224,7 +8523,7 @@ void VulkanWorldRenderSequence::SynchronizeSceneResources(
     const bool SmallLevelDeferral =
         !LegacySceneRequested &&
         !AnyClipPlaneActive &&
-        (ClusterVisStats.InstanceCount > 0u) &&
+        (ClusterVisStats.InstanceCount + ClusterVisStats.WaitingInstanceCount > 0u) &&
         (ClusterVisStats.TotalInstancedLevel0Triangles <= 300000ull);
     const bool BypassLegacyFlatClusterBvh =
         InstancedClusterVisReady &&
@@ -9105,6 +9404,8 @@ bool VulkanWorldRenderSequence::ExecuteWorldRenderDispatch(
     }
 
     const auto StartClock = std::chrono::steady_clock::now();
+    TickCopiedBase       = Uploads.QueryReading().CopiedSize;
+    SurfelUploadExpected = Config.Engine == WorldRenderEngine::SurfelGi;
     TlasCopyRecorded     = false;
     InstanceCopyRecorded = false;
     HarvestBackgroundIsaPrewarm(false);
@@ -11544,6 +11845,17 @@ bool VulkanWorldRenderSequence::ExecuteSurfelGiDispatch(
     WarmupExt.CwbvhTlasPrimIndices = CwbvhTlasPrimIndexBuffer.BufferHandle;
     WarmupExt.CwbvhTlasNodeCount   = UploadedCwbvhTlasNodeCount;
     WarmupExt.HardwareTlas         = QueryHardwareRaysReady() ? HwRtAccelerator.AccessTlas() : VK_NULL_HANDLE;
+
+    // The surfel field gets what the geometry of this tick has left; a still waits for everything instead
+    {
+        const Configuration::HardwareAdaptiveLimits Limits = Configuration::HostHardwareProfile::QueryProcessProfile().Limits;
+        const double   TickLimit  = (StreamReading.Running && !StreamSchedule.QueryLevelUsable()) ? Limits.LoadingUploadLimitPerTick : Limits.UploadLimitPerTick; // [MB]
+        const uint64_t TickSize   = static_cast<uint64_t>(TickLimit * 1.0e6);                                                                                    // [B]
+        const uint64_t CopiedSize = Uploads.QueryReading().CopiedSize;                                                                                           // [B]
+        const uint64_t UsedSize   = CopiedSize - std::min(CopiedSize, TickCopiedBase);                                                                           // [B]
+        const bool     WholeField = !GeometryStreamingEnabled || (CopyToReadbackStaging && Config.CompleteLevelReadback);                                        // [-]
+        SurfelGiPass->ConfigureUploadLimit(WholeField ? UINT64_MAX : TickSize - std::min(TickSize, UsedSize));
+    }
 
     // The warmup bakes light once against all geometry, so it starts in the tick that ends the stream
     if (QueryLevelResident() && !SurfelGiPass->InitializeSplitSceneWarmup(SlotIdx, Config, Camera, Scene, WarmupExt))

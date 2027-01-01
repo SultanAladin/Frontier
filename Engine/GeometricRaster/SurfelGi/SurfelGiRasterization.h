@@ -20,6 +20,7 @@
 #include "Engine/GeometricRaster/Compute/DeviceUploadSequence.h"
 #include "Engine/GeometricRaster/DirectLighting/StaticToroidalLightClipmap.h"
 #include "Engine/GeometricRaster/GlobalIllumination/TieredWorldRenderSequence.h"
+#include "Engine/GeometricRaster/SurfelGi/SurfelUploadSchedule.h"
 #include "Engine/GeometricRaster/SurfelGi/ToroidalSurfelClipmap.h"
 #include "Engine/GeometricRaster/SurfelGi/UnifiedLuminairePacker.h"
 #include "Engine/GeometricRaster/VulkanInterchange.h"
@@ -164,6 +165,13 @@ public:
     void ReleaseTransientViewportTargets() noexcept;
     void PurgeSceneResidency() noexcept;
 
+    // Bytes the surfel field may copy until the next call; the renderer sets what the geometry of the tick has left
+    void ConfigureUploadLimit(uint64_t LimitBytes) noexcept;
+    // Bytes of the surfel field that wait for a later tick; a new level also brings light tables and an atlas, whose size is not known yet
+    [[nodiscard]] uint64_t QueryWaitingUpload() const noexcept { return FieldArriving ? FieldUploads.QueryWaitingSize() : (FieldShown ? 0ull : UINT64_MAX); }
+    // True while the field on screen is not the one of the current scene
+    [[nodiscard]] bool QueryFieldArriving() const noexcept { return FieldArriving; }
+
     void PopulateTimingFromTimestamps(
         const uint64_t*          Timestamps,
         uint32_t                 SlotCount,
@@ -259,6 +267,20 @@ private:
         bool&                           OutSunMoved);
     void PopulateCurrentInstancePoses(const WorldSceneSpecification& Scene);
     void UploadResidencyDeltaBuffers(const SurfelResidencyDelta& Delta);
+    // Follows camera and objects, and copies what fits into the tick; the field on screen stays complete all the time
+    void SynchronizeSurfelField(
+        const WorldRenderConfiguration& Config,
+        const PerspectiveCameraBasis&   Camera,
+        const WorldSceneSpecification&  Scene,
+        bool                            GeometryComplete);
+    // Limit of this tick without what light tables and atlas have already taken
+    [[nodiscard]] uint64_t QueryUploadRoom() const noexcept;
+    void BeginFieldArrival(bool KeepLight);
+    void MarkFieldChanged(const SurfelResidencyDelta& Delta);
+    void CopyArrivingField();
+    void ShowArrivedField();
+    // Copies a small table, or the part of it that has room when a larger buffer cannot be allocated, and returns the copied size
+    [[nodiscard]] uint64_t StageTable(DeviceBufferResource& Target, const void* Source, uint64_t Bytes);
 
     VulkanInterchange*     BoundDevice      = nullptr;
     ComputeDispatchEncoder ComputeEncoder   {};
@@ -418,6 +440,28 @@ private:
 
     // Frame / ping-pong / signature tracking
     uint64_t CachedSceneTopologySig   = 0ull;
+
+    // Surfel field on its way to the device. After an edit it goes into buffers of its own, so the earlier light stays on screen
+    SurfelUploadSchedule  FieldUploads {};
+    DeviceBufferResource  ArrivingGeomBuffer {};
+    DeviceBufferResource  ArrivingGridBuffer {};
+    std::array<int32_t, kSurfelClipmapLevels * 4u> ArrivingOrigins {};
+    uint64_t              FieldUploadLimit      = UINT64_MAX; // [B]
+    uint64_t              FieldUploadBase       = 0ull;       // [B] - Bytes copied before the limit was set
+    bool                  FieldShown            = false;      // The bound buffers hold a complete field
+    bool                  FieldArriving         = false;
+    bool                  FieldNeedsSelection   = false;      // The new field has not chosen its surfels yet
+    bool                  ArrivalInPlace        = true;       // Nothing is on screen, so the bound buffers take the field directly
+    bool                  ArrivalKeepsLight     = false;      // Same scene, so the surfels keep what they have gathered
+    bool                  ArrivalPlaced         = false;      // The target buffers exist
+    uint32_t              ArrivalRefusedTicks   = 0u;
+    uint32_t              ArrivingTransferCount = 0u;
+    uint32_t              ShownHighWater        = 0u;
+    uint32_t              ShownTransferCount    = 0u;         // Transfer records for the current image
+    bool                  GridHeadersStale      = true;       // Headers of an earlier level are still in the bound buffer
+    bool                  FieldSynchronized     = false;      // The warmup has already handled the field in this tick
+    bool                  LightUploadForced     = true;       // The next light upload sends everything
+    uint32_t              LightingRetryTicks    = 0u;         // Ticks until a refused light atlas is tried again
     uint64_t CachedMaterialSig        = 0ull;
     uint64_t CachedLuminaireSig       = 0ull;
     uint64_t CachedSunSig             = 0ull;

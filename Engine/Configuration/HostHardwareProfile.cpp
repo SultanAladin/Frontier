@@ -555,6 +555,8 @@ HardwareAdaptiveLimits HostHardwareProfile::DeriveAdaptiveLimits(const HostHardw
     constexpr double LargestUpload   = 64.0;       // [MB]
     constexpr double LoadingShare    = 0.50;       // [-]  - Part of the tick a copy may take before the level is usable
     constexpr double LargestLoading  = 48.0;       // [MB] - About 5 ms of copying on the main thread at 10 GB/s
+    constexpr double SurfelShare     = 0.25;       // [-]  - Part of a loading tick that the surfel field may take from the geometry
+    constexpr double SmallestSurfel  = 1.6;        // [MB] - The cell headers fit into one tick
 
     HardwareAdaptiveLimits Derived {};
     Derived.HardwareRayTracingEnabled = Profile.TrueHardwareRayQuery;
@@ -615,6 +617,7 @@ HardwareAdaptiveLimits HostHardwareProfile::DeriveAdaptiveLimits(const HostHardw
     } // End if (known memory check)
     // Three ticks of copies have to fit the staging memory, otherwise the main thread would wait for the GPU
     Derived.LoadingUploadLimitPerTick = std::max(Derived.UploadLimitPerTick, std::min(Derived.LoadingUploadLimitPerTick, Derived.StagingLimitSize / 3.0));
+    Derived.SurfelUploadLimitPerTick  = std::min(Derived.LoadingUploadLimitPerTick, std::max(Derived.LoadingUploadLimitPerTick * SurfelShare, SmallestSurfel));
     return Derived;
 }
 
@@ -653,6 +656,7 @@ void HostHardwareProfile::ApplyManualOverrides(HostHardwareProfile& Profile)
     {
         Profile.Limits.UploadLimitPerTick        = UploadLimit;
         Profile.Limits.LoadingUploadLimitPerTick = UploadLimit;
+        Profile.Limits.SurfelUploadLimitPerTick  = UploadLimit * 0.25;
         Profile.Limits.ManualOverrideApplied     = true;
     } // End if (upload override check)
     // Thread overrides allow scaling runs on one machine
@@ -670,6 +674,7 @@ void HostHardwareProfile::ApplyManualOverrides(HostHardwareProfile& Profile)
             Profile.Limits.ManualOverrideApplied = true;
         } // End if (limit override check)
     };
+    OverrideLimit("FRONTIER_SURFEL_UPLOAD_MB", Profile.Limits.SurfelUploadLimitPerTick);
     OverrideLimit("FRONTIER_READ_DEPTH", Profile.Limits.ReadQueueDepth);
     OverrideLimit("FRONTIER_READ_CHUNK_MB", Profile.Limits.ReadChunkSize);
     OverrideLimit("FRONTIER_READ_AHEAD_MB", Profile.Limits.ReadAheadLimitSize);
@@ -701,6 +706,7 @@ void HostHardwareProfile::IntakeUploadReading(double CopySize, double CopyDurati
         const HardwareAdaptiveLimits Derived             = DeriveAdaptiveLimits(GProcessProfile);
         GProcessProfile.Limits.UploadLimitPerTick        = Derived.UploadLimitPerTick;
         GProcessProfile.Limits.LoadingUploadLimitPerTick = Derived.LoadingUploadLimitPerTick;
+        GProcessProfile.Limits.SurfelUploadLimitPerTick  = Derived.SurfelUploadLimitPerTick;
     } // End if (manual limit check)
 }
 

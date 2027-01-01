@@ -50,6 +50,13 @@ void LobbyLifecycle::Shutdown() noexcept
 #endif
 }
 
+void LobbyLifecycle::ReleaseFluidResources() noexcept
+{
+    HeroTyreFluid.ClearGiFireLights(WorldScene);
+    HeroTyreFluid.Teardown();
+    BoundFluidVulkanDevice = nullptr;
+}
+
 void LobbyLifecycle::ClearLobbyObjects() noexcept
 {
     HeroTyreFluid.ClearGiFireLights(WorldScene);

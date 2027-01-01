@@ -1,0 +1,392 @@
+Patch 6 against d495ec1. Real renderer on SwiftShader (CPU driver), 2 cores, GCC 12. Images 96x54 for surfel, light and sky, 320x180 for the others.
+Not run: a graphics card, hardware rays, a real transfer queue, the AutoSpace and editor programs, MSVC, real disks.
+
+== micro tests, patched code
+      10000 edits, 9890 without a new buffer
+ok    no two objects ever share a place
+ok    kept objects never move, and a refused placement changes nothing
+ok    nine of ten random edits need no new buffer
+      limit  0.50 MB: 20 ticks, largest  0.50 MB
+ok    every byte arrives once and no tick exceeds its limit
+ok    the headers arrive together
+      limit  2.00 MB:  5 ticks, largest  2.00 MB
+ok    every byte arrives once and no tick exceeds its limit
+ok    the headers arrive together
+      limit  2.70 MB:  4 ticks, largest  2.70 MB
+ok    every byte arrives once and no tick exceeds its limit
+ok    the headers arrive together
+      limit 40.00 MB:  1 ticks, largest  9.27 MB
+ok    every byte arrives once and no tick exceeds its limit
+ok    the headers arrive together
+ok    bytes that change after their copy are copied again
+ok    after eight quick key presses the last level is shown
+ok    levels that were skipped are not built
+ok    a failed build gives its reason once
+ok    every level is destroyed, also when the program ends during a build
+      longest wait of the main loop 0.001 ms
+ok    the main loop does not wait for a build of 60 ms
+      PCIe 0 x16:  4.00 MB per tick,  8.00 MB while loading,  2.00 MB for surfels
+      PCIe 1 x16:  2.50 MB per tick, 12.50 MB while loading,  3.12 MB for surfels
+      PCIe 3 x16:  9.85 MB per tick, 48.00 MB while loading, 12.00 MB for surfels
+      PCIe 4 x16: 19.69 MB per tick, 48.00 MB while loading, 12.00 MB for surfels
+      PCIe 5 x16: 39.39 MB per tick, 48.00 MB while loading, 12.00 MB for surfels
+ok    the surfel share fits the headers and never exceeds the loading limit of the link
+PASSED
+
+== surfel, before
+load tick   0  upload  27.15 MB of  10.83, brightness  28.46, streaming, light arriving
+load tick   1  upload  10.83 MB of  10.83, brightness  35.49, streaming, light arriving
+load tick   2  upload  10.83 MB of  10.83, brightness  42.56, streaming, light arriving
+load tick   3  upload  10.83 MB of  10.83, brightness  49.45, streaming, light arriving
+load tick   4  upload  10.83 MB of  10.83, brightness  56.26, streaming, light arriving
+load tick   5  upload  10.83 MB of  10.83, brightness  63.47, streaming, light arriving
+load tick   6  upload  10.83 MB of  10.83, brightness  70.69, streaming, light arriving
+load tick   7  upload  10.83 MB of  10.83, brightness  78.00, streaming, light arriving
+load tick   8  upload   7.55 MB of  10.83, brightness  81.26, streaming, light arriving
+load tick   9  upload   0.00 MB of  10.83, brightness  80.36, streaming, light arriving
+load tick  10  upload   0.00 MB of  10.83, brightness  79.84, streaming, light arriving
+load tick  11  upload   0.00 MB of  10.83, brightness  79.88, streaming, light arriving
+load tick  12  upload   0.00 MB of  10.83, brightness  79.73, streaming, light arriving
+load tick  13  upload   0.00 MB of  10.83, brightness  79.65, streaming, light arriving
+load tick  14  upload   0.00 MB of  10.83, brightness  79.87, streaming, light arriving
+load tick  15  upload   0.00 MB of  10.83, brightness  79.81, streaming, light arriving
+load tick  21  upload   8.34 MB of  10.83, brightness  80.90, complete, light ready
+load     first tick  27.15 MB, largest  27.15 MB (16.32 above the limit), total 118.87 MB,  22 ticks, images missing 0, darkest image  28.46 (before   0.00)  FAILED
+remove tick   0  upload  16.16 MB of  12.44, brightness  72.33, streaming, light arriving
+remove tick   1  upload   8.33 MB of  12.44, brightness  75.01, complete, light ready
+remove tick   2  upload   0.00 MB of  13.50, brightness  75.89, complete, light ready
+remove   first tick  16.16 MB, largest  16.16 MB ( 3.72 above the limit), total  24.49 MB,   3 ticks, images missing 0, darkest image  72.33 (before  81.84)  FAILED
+starved tick   0  upload  15.71 MB of  13.50, brightness  28.29, complete, light arriving
+starved tick   1  upload   0.03 MB of  13.50, brightness  28.29, complete, light arriving
+starved tick   2  upload   0.03 MB of  13.23, brightness  28.29, complete, light arriving
+starved tick   3  upload   0.03 MB of  13.23, brightness  28.29, complete, light arriving
+starved tick   4  upload   0.03 MB of  13.23, brightness  28.29, complete, light arriving
+starved tick   5  upload   0.03 MB of  13.23, brightness  28.29, complete, light arriving
+starved tick   6  upload   0.03 MB of  13.23, brightness  28.29, complete, light arriving
+starved tick   7  upload   0.03 MB of  13.23, brightness  28.29, complete, light arriving
+starved tick   8  upload   0.03 MB of  13.23, brightness  28.29, complete, light arriving
+starved tick   9  upload   0.03 MB of  13.23, brightness  28.29, complete, light arriving
+starved tick  10  upload   0.03 MB of  13.23, brightness  28.29, complete, light arriving
+starved tick  11  upload   0.03 MB of  13.23, brightness  28.29, complete, light arriving
+starved tick  12  upload   0.03 MB of  13.23, brightness  28.29, complete, light arriving
+starved tick  13  upload   0.03 MB of  13.23, brightness  28.29, complete, light arriving
+starved tick  14  upload   0.03 MB of  13.23, brightness  28.29, complete, light arriving
+starved tick  15  upload   0.03 MB of  13.23, brightness  28.29, complete, light arriving
+starved tick  24  upload  13.81 MB of  13.23, brightness  28.50, streaming, light arriving
+starved tick  25  upload  12.97 MB of  13.23, brightness  28.29, streaming, light arriving
+starved tick  26  upload  12.97 MB of  12.96, brightness  28.29, streaming, light arriving
+starved tick  27  upload  12.71 MB of  12.96, brightness  28.29, streaming, light arriving
+starved tick  28  upload  12.45 MB of  12.70, brightness  28.29, streaming, light arriving
+starved tick  29  upload  12.20 MB of  12.45, brightness  28.29, streaming, light arriving
+starved tick  30  upload  11.96 MB of  12.20, brightness  28.29, streaming, light arriving
+starved tick  31  upload   5.71 MB of  11.96, brightness  28.29, streaming, light arriving
+starved tick  46  upload   8.34 MB of  11.25, brightness  28.29, complete, light ready
+starved  first tick  15.71 MB, largest  15.71 MB ( 2.21 above the limit), total 119.62 MB,  47 ticks, images missing 0, darkest image  28.29 (before  78.23)  FAILED
+surfel: FAILED
+
+== surfel, patch 6
+load tick   0  upload  10.83 MB of  10.83, brightness  28.48, streaming, light arriving
+load tick   1  upload  11.25 MB of  11.25, brightness  36.21, streaming, light arriving
+load tick   2  upload  10.13 MB of  11.25, brightness  44.21, streaming, light arriving
+load tick   3  upload  10.83 MB of  11.02, brightness  50.68, streaming, light arriving
+load tick   4  upload  10.83 MB of  10.83, brightness  57.09, streaming, light arriving
+load tick   5  upload  10.83 MB of  10.83, brightness  63.80, streaming, light arriving
+load tick   6  upload  10.83 MB of  10.83, brightness  70.61, streaming, light arriving
+load tick   7  upload  10.83 MB of  10.83, brightness  77.28, streaming, light arriving
+load tick   8  upload  10.83 MB of  10.83, brightness  80.10, streaming, light arriving
+load tick   9  upload   5.97 MB of  10.83, brightness  77.62, streaming, light arriving
+load tick  10  upload   0.00 MB of  10.83, brightness  77.12, streaming, light arriving
+load tick  11  upload   0.00 MB of  10.83, brightness  76.99, streaming, light arriving
+load tick  12  upload   0.00 MB of  10.83, brightness  77.15, streaming, light arriving
+load tick  13  upload   0.00 MB of  10.83, brightness  77.16, streaming, light arriving
+load tick  14  upload   0.00 MB of  10.83, brightness  77.37, streaming, light arriving
+load tick  15  upload   0.00 MB of  10.83, brightness  77.45, streaming, light arriving
+load     first tick  10.83 MB, largest  11.25 MB ( 0.00 above the limit), total 103.16 MB,  23 ticks, images missing 0, darkest image  28.48 (before   0.00)  ok
+remove tick   0  upload   8.82 MB of  10.83, brightness  85.02, streaming, light arriving
+remove tick   1  upload   0.00 MB of  10.83, brightness  84.88, complete, light ready
+remove tick   2  upload   0.00 MB of  10.83, brightness  84.98, complete, light ready
+remove   first tick   8.82 MB, largest   8.82 MB ( 0.00 above the limit), total   8.82 MB,   3 ticks, images missing 0, darkest image  84.88 (before  80.89)  ok
+starved tick   0  upload   1.63 MB of  10.83, brightness  84.84, streaming, light arriving
+starved tick   1  upload   8.15 MB of  10.86, brightness  84.84, streaming, light arriving
+starved tick   2  upload   2.13 MB of  10.86, brightness  84.84, streaming, light arriving
+starved tick   3  upload   0.00 MB of  10.83, brightness  84.84, streaming, light arriving
+starved tick   4  upload   0.00 MB of  10.83, brightness  84.84, streaming, light arriving
+starved tick   5  upload   0.00 MB of  10.83, brightness  84.84, streaming, light arriving
+starved tick   6  upload   0.00 MB of  10.83, brightness  84.84, streaming, light arriving
+starved tick   7  upload   0.00 MB of  10.83, brightness  84.84, streaming, light arriving
+starved tick   8  upload   0.00 MB of  10.83, brightness  84.69, streaming, light arriving
+starved tick   9  upload   0.00 MB of  10.83, brightness  84.69, streaming, light arriving
+starved tick  10  upload   0.00 MB of  10.83, brightness  84.69, streaming, light arriving
+starved tick  11  upload   0.00 MB of  10.83, brightness  84.69, streaming, light arriving
+starved tick  12  upload   0.00 MB of  10.83, brightness  84.69, complete, light arriving
+starved tick  13  upload   0.00 MB of  10.83, brightness  84.69, complete, light arriving
+starved tick  14  upload   0.00 MB of  10.83, brightness  84.69, complete, light arriving
+starved tick  15  upload   0.00 MB of  10.83, brightness  84.69, complete, light arriving
+starved tick  24  upload   7.26 MB of  10.83, brightness  84.69, complete, light ready
+starved  first tick   1.63 MB, largest   8.15 MB ( 0.00 above the limit), total  19.19 MB,  25 ticks, images missing 0, darkest image  84.69 (before  84.96)  ok
+surfel: PASSED
+
+== edit, before
+level: 94.7 MB of copies when loaded at once; the edited object changes 7.57 % of the pixels
+  memory during this edit: 101.73 MB more in 6 allocations
+add while streaming                largest tick   11.37 MB (  0.54 above the limit), total   55.24 MB,  12 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+  memory during this edit: 88.88 MB more in 6 allocations
+remove while streaming             largest tick   12.09 MB (  0.32 above the limit), total   50.58 MB,  18 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+  memory during this edit: 117.73 MB more in 6 allocations
+add to a finished level            largest tick   10.28 MB (  0.00 above the limit), total   10.82 MB,  10 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+  memory during this edit: 104.88 MB more in 6 allocations
+remove from a finished level       largest tick    0.48 MB (  0.00 above the limit), total    0.48 MB,   0 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+  memory during this edit: 96.88 MB more in 6 allocations
+two edits in a row, first          largest tick   12.26 MB (  0.48 above the limit), total   51.52 MB,  18 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+  memory during this edit: 0.00 MB more in 6 allocations
+add after two quick edits          largest tick   10.28 MB (  0.00 above the limit), total   10.82 MB,  10 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+  memory during this edit: 0.00 MB more in 0 allocations
+empty level filled again           largest tick   11.93 MB (  0.00 above the limit), total   94.73 MB,  21 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+  memory during this edit: 117.73 MB more in 6 allocations
+half a level added at once         largest tick   12.06 MB (  0.00 above the limit), total   64.63 MB,  20 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+edit: PASSED
+
+== edit, patch 6
+level: 94.7 MB of copies when loaded at once; the edited object changes 7.57 % of the pixels
+  memory during this edit: 0.00 MB more in 0 allocations
+add while streaming                largest tick   11.41 MB (  0.54 above the limit), total   55.29 MB,  19 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+  memory during this edit: 0.00 MB more in 0 allocations
+remove while streaming             largest tick   12.25 MB (  0.00 above the limit), total   51.51 MB,  18 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+  memory during this edit: 0.00 MB more in 0 allocations
+add to a finished level            largest tick   10.28 MB (  0.00 above the limit), total   10.82 MB,  10 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+  memory during this edit: 0.00 MB more in 0 allocations
+remove from a finished level       largest tick    0.48 MB (  0.00 above the limit), total    0.48 MB,   0 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+  memory during this edit: 0.00 MB more in 0 allocations
+two edits in a row, first          largest tick   12.23 MB (  0.00 above the limit), total   51.49 MB,  18 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+  memory during this edit: 0.00 MB more in 0 allocations
+add after two quick edits          largest tick   10.28 MB (  0.00 above the limit), total   10.82 MB,  10 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+  memory during this edit: 0.00 MB more in 0 allocations
+empty level filled again           largest tick   13.85 MB (  0.00 above the limit), total   94.73 MB,  20 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+  memory during this edit: 117.73 MB more in 6 allocations
+half a level added at once         largest tick   11.58 MB (  0.00 above the limit), total   64.63 MB,  20 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+edit: PASSED
+
+== memory, before
+level: 94.7 MB of copies when loaded at once; the edited object changes 7.57 % of the pixels
+allocation 0 refused                           level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+allocation 1 refused                           level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+allocation 2 refused                           level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+allocation 3 refused                           level kept, lost on the way  17.25 %, wrong at the end 0.000 %  FAILED
+allocation 4 refused                           level kept, lost on the way  10.98 %, wrong at the end 0.000 %  FAILED
+allocation 5 refused                           level kept, lost on the way   9.40 %, wrong at the end 0.000 %  FAILED
+allocation 6 never made                        level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 0 refused       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 1 refused       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 2 refused       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 3 refused       level kept, lost on the way  57.31 %, wrong at the end 0.000 %  FAILED
+half a level added, allocation 4 refused       level kept, lost on the way  57.31 %, wrong at the end 0.000 %  FAILED
+half a level added, allocation 5 refused       level kept, lost on the way  57.31 %, wrong at the end 0.000 %  FAILED
+half a level added, allocation 6 never made    level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+arriving level, no memory for 40 ticks         level HIDDEN and loaded again, lost on the way   0.00 %, wrong at the end 0.000 %  FAILED
+arriving level, 0.5 MB free for 40 ticks       level HIDDEN and loaded again, lost on the way  10.98 %, wrong at the end 0.000 %  FAILED
+arriving level, 4 MB free for 40 ticks         level HIDDEN and loaded again, lost on the way  18.43 %, wrong at the end 0.000 %  FAILED
+finished level, no memory for 40 ticks         level HIDDEN and loaded again, lost on the way   0.00 %, wrong at the end 0.000 %  FAILED
+finished level, 0.5 MB free for 40 ticks       level HIDDEN and loaded again, lost on the way 100.00 %, wrong at the end 0.000 %  FAILED
+finished level, 4 MB free for 40 ticks         level HIDDEN and loaded again, lost on the way 100.00 %, wrong at the end 0.000 %  FAILED
+half a level added, no memory for 40 ticks     level HIDDEN and loaded again, lost on the way   0.00 %, wrong at the end 0.000 %  FAILED
+half a level added, 0.5 MB free for 40 ticks   level HIDDEN and loaded again, lost on the way   0.00 %, wrong at the end 0.000 %  FAILED
+half a level added, 4 MB free for 40 ticks     level HIDDEN and loaded again, lost on the way   0.00 %, wrong at the end 0.000 %  FAILED
+memory: FAILED
+
+== memory, patch 6
+level: 94.7 MB of copies when loaded at once; the edited object changes 7.57 % of the pixels
+allocation 0 never made                        level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 0 refused       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 1 refused       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 2 refused       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 3 refused       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 4 refused       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 5 refused       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 6 never made    level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+arriving level, no memory for 40 ticks         level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+arriving level, 0.5 MB free for 40 ticks       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+arriving level, 4 MB free for 40 ticks         level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+finished level, no memory for 40 ticks         level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+finished level, 0.5 MB free for 40 ticks       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+finished level, 4 MB free for 40 ticks         level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, no memory for 40 ticks     level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, 0.5 MB free for 40 ticks   level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, 4 MB free for 40 ticks     level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+memory: PASSED
+
+== refused, patch 6
+level: 94.7 MB of copies when loaded at once; the edited object changes 7.57 % of the pixels
+submission 0 refused, image held back, wrong at the end 0.000 %  ok
+submission 1 refused, image held back, wrong at the end 0.000 %  ok
+submission 2 refused, image shown, wrong at the end 0.000 %  ok
+submission 3 refused, image shown, wrong at the end 0.000 %  ok
+submission 4 refused, image shown, wrong at the end 0.000 %  ok
+submission 5 refused, image shown, wrong at the end 0.000 %  ok
+refused: PASSED
+
+== materials, before
+materials tick   0:  0 objects arrived, 38 in the table,  53 of 53 material records
+materials tick   1:  4 objects arrived, 38 in the table,  53 of 53 material records
+materials tick   2:  6 objects arrived, 38 in the table,  53 of 53 material records
+materials tick   3: 11 objects arrived, 38 in the table,  53 of 53 material records
+materials tick   4: 12 objects arrived, 38 in the table,  53 of 53 material records
+materials tick   5: 13 objects arrived, 38 in the table,  53 of 53 material records
+materials tick   6: 16 objects arrived, 38 in the table,  53 of 53 material records
+materials tick   7: 23 objects arrived, 38 in the table,  53 of 53 material records
+materials tick   8: 31 objects arrived, 38 in the table,  53 of 53 material records
+materials tick   9: 38 objects arrived, 38 in the table,  53 of 53 material records
+materials tick  10: 38 objects arrived, 38 in the table,  53 of 53 material records
+materials tick  11: 38 objects arrived, 38 in the table,  53 of 53 material records
+materials tick  12: 38 objects arrived, 38 in the table,  53 of 53 material records
+materials tick  13: 38 objects arrived, 38 in the table,  53 of 53 material records
+materials tick  14: 38 objects arrived, 38 in the table,  53 of 53 material records
+materials tick  15: 38 objects arrived, 38 in the table,  53 of 53 material records
+materials tick  16: 38 objects arrived, 38 in the table,  53 of 53 material records
+materials tick  17: 38 objects arrived, 38 in the table,  53 of 53 material records
+materials tick  18: 38 objects arrived, 38 in the table,  53 of 53 material records
+materials tick  19: 38 objects arrived, 38 in the table,  53 of 53 material records
+materials tick  20: 38 objects arrived, 38 in the table,  53 of 53 material records
+materials tick  21: 38 objects arrived, 38 in the table,  53 of 53 material records
+records and objects ahead of their geometry 787, missing 0  FAILED
+materials: FAILED
+
+== materials, patch 6
+materials tick   0:  0 objects arrived,  0 in the table,   0 of 53 material records
+materials tick   1:  4 objects arrived,  4 in the table,   8 of 53 material records
+materials tick   2:  6 objects arrived,  6 in the table,   9 of 53 material records
+materials tick   3: 11 objects arrived, 11 in the table,  27 of 53 material records
+materials tick   4: 12 objects arrived, 12 in the table,  27 of 53 material records
+materials tick   5: 13 objects arrived, 13 in the table,  27 of 53 material records
+materials tick   6: 16 objects arrived, 16 in the table,  28 of 53 material records
+materials tick   7: 23 objects arrived, 23 in the table,  31 of 53 material records
+materials tick   8: 31 objects arrived, 31 in the table,  32 of 53 material records
+materials tick   9: 38 objects arrived, 38 in the table,  32 of 53 material records
+materials tick  10: 38 objects arrived, 38 in the table,  32 of 53 material records
+materials tick  11: 38 objects arrived, 38 in the table,  32 of 53 material records
+materials tick  12: 38 objects arrived, 38 in the table,  32 of 53 material records
+materials tick  13: 38 objects arrived, 38 in the table,  32 of 53 material records
+materials tick  14: 38 objects arrived, 38 in the table,  32 of 53 material records
+materials tick  15: 38 objects arrived, 38 in the table,  32 of 53 material records
+materials tick  16: 38 objects arrived, 38 in the table,  32 of 53 material records
+materials tick  17: 38 objects arrived, 38 in the table,  32 of 53 material records
+materials tick  18: 38 objects arrived, 38 in the table,  32 of 53 material records
+materials tick  19: 38 objects arrived, 38 in the table,  32 of 53 material records
+materials tick  20: 38 objects arrived, 38 in the table,  32 of 53 material records
+materials tick  21: 38 objects arrived, 38 in the table,  32 of 53 material records
+records and objects ahead of their geometry 0, missing 0  ok
+materials: PASSED
+
+== light inputs, before
+sky radiance           change NOT noticed  FAILED
+sky fill gain          change NOT noticed  FAILED
+GI intensity           change NOT noticed  FAILED
+shadow softness        change NOT noticed  FAILED
+trace distance         change NOT noticed  FAILED
+sun irradiance         change noticed in the same tick  ok
+emission strength      change noticed in the same tick  ok
+emission tint          change NOT noticed  FAILED
+base weight            change NOT noticed  FAILED
+coat weight            change NOT noticed  FAILED
+transmission           change NOT noticed  FAILED
+IES profile contents   change NOT noticed  FAILED
+area light rig         change NOT noticed  FAILED
+point light rig        not in this level
+  sky change flagged, tick   1: -122.3 %
+  sky change flagged, tick   2: -160.1 %
+  sky change flagged, tick   3: -264.2 %
+  sky change flagged, tick   4: -287.5 %
+  sky change flagged, tick  10: -384.6 %
+  sky change flagged, tick  20: -474.0 %
+  sky change flagged, tick  30: -592.0 %
+  sky change flagged, tick  40: -715.2 %
+  sky change not flagged, tick   1: -10.9 %
+  sky change not flagged, tick   2: -10.9 %
+  sky change not flagged, tick   3: -16.2 %
+  sky change not flagged, tick   4: -15.1 %
+  sky change not flagged, tick  10: -14.9 %
+  sky change not flagged, tick  20: -27.1 %
+
+== sky, before
+sky tick  1:   7.1 % of the change when flagged,   0.8 % when not, images apart by 2.0270 of 255
+sky tick  2:  10.0 % of the change when flagged,   1.6 % when not, images apart by 2.4042 of 255
+sky tick  3:  13.9 % of the change when flagged,   2.4 % when not, images apart by 3.1252 of 255
+sky tick  4:  16.4 % of the change when flagged,   3.5 % when not, images apart by 3.4835 of 255
+sky tick  5:  17.0 % of the change when flagged,   3.9 % when not, images apart by 3.6494 of 255
+sky tick  6:  18.8 % of the change when flagged,   4.8 % when not, images apart by 3.7528 of 255
+sky tick  7:  19.9 % of the change when flagged,   5.6 % when not, images apart by 3.7384 of 255
+sky tick  8:  21.6 % of the change when flagged,   6.8 % when not, images apart by 3.8556 of 255
+sky tick  9:  21.6 % of the change when flagged,   7.2 % when not, images apart by 3.7103 of 255
+sky tick 10:  22.1 % of the change when flagged,   8.0 % when not, images apart by 3.5817 of 255
+sky tick 11:  22.7 % of the change when flagged,   8.9 % when not, images apart by 3.4704 of 255
+sky tick 12:  23.5 % of the change when flagged,  10.1 % when not, images apart by 3.3809 of 255
+sky tick 13:  23.4 % of the change when flagged,  10.4 % when not, images apart by 3.2702 of 255
+sky tick 14:  23.8 % of the change when flagged,  11.1 % when not, images apart by 3.1819 of 255
+sky tick 15:  24.4 % of the change when flagged,  12.0 % when not, images apart by 3.0873 of 255
+sky tick 16:  25.5 % of the change when flagged,  13.4 % when not, images apart by 3.0122 of 255
+a sky change without the flag differs from a flagged one by 3.8556 of 255 at most  FAILED
+sky: FAILED
+
+== switch, before
+longest usual loop 67.2 ms
+switch to level 2: main loop stood still for    424.5 ms at most, new level after    424.5 ms,    0 images of the old level meanwhile, 32 instances
+switch to level 3: main loop stood still for    403.6 ms at most, new level after    403.6 ms,    0 images of the old level meanwhile, 34 instances
+switch to level 2: main loop stood still for    118.9 ms at most, new level after    118.9 ms,    0 images of the old level meanwhile, 32 instances
+switch: PASSED
+longest usual loop 59.6 ms
+switch to level 2: main loop stood still for    189.2 ms at most, new level after    189.2 ms,    0 images of the old level meanwhile, 32 instances
+switch to level 3: main loop stood still for    140.1 ms at most, new level after    140.1 ms,    0 images of the old level meanwhile, 34 instances
+switch to level 2: main loop stood still for    110.7 ms at most, new level after    110.7 ms,    0 images of the old level meanwhile, 32 instances
+switch: PASSED
+
+== light inputs, patch 6
+sky radiance           change noticed in the same tick  ok
+sky fill gain          change noticed in the same tick  ok
+GI intensity           change noticed in the same tick  ok
+shadow softness        change noticed in the same tick  ok
+trace distance         change noticed in the same tick  ok
+sun irradiance         change noticed in the same tick  ok
+emission strength      change noticed in the same tick  ok
+emission tint          change noticed in the same tick  ok
+base weight            change noticed in the same tick  ok
+coat weight            change noticed in the same tick  ok
+transmission           change noticed in the same tick  ok
+IES profile contents   change noticed in the same tick  ok
+area light rig         change noticed in the same tick  ok
+point light rig        not in this level
+
+== sky, patch 6
+sky tick  1:   7.1 % of the change when flagged,   7.1 % when not, images apart by 0.0000 of 255
+sky tick  2:  10.0 % of the change when flagged,  10.0 % when not, images apart by 0.0000 of 255
+sky tick  3:  13.9 % of the change when flagged,  13.9 % when not, images apart by 0.0000 of 255
+sky tick  4:  16.4 % of the change when flagged,  16.4 % when not, images apart by 0.0000 of 255
+sky tick  5:  17.0 % of the change when flagged,  17.0 % when not, images apart by 0.0000 of 255
+sky tick  6:  18.8 % of the change when flagged,  18.8 % when not, images apart by 0.0000 of 255
+sky tick  7:  19.9 % of the change when flagged,  19.9 % when not, images apart by 0.0000 of 255
+sky tick  8:  21.6 % of the change when flagged,  21.6 % when not, images apart by 0.0000 of 255
+sky tick  9:  21.6 % of the change when flagged,  21.6 % when not, images apart by 0.0000 of 255
+sky tick 10:  22.1 % of the change when flagged,  22.1 % when not, images apart by 0.0000 of 255
+sky tick 11:  22.7 % of the change when flagged,  22.7 % when not, images apart by 0.0000 of 255
+sky tick 12:  23.5 % of the change when flagged,  23.5 % when not, images apart by 0.0000 of 255
+sky tick 13:  23.4 % of the change when flagged,  23.4 % when not, images apart by 0.0000 of 255
+sky tick 14:  23.8 % of the change when flagged,  23.8 % when not, images apart by 0.0000 of 255
+sky tick 15:  24.4 % of the change when flagged,  24.4 % when not, images apart by 0.0000 of 255
+sky tick 16:  25.5 % of the change when flagged,  25.5 % when not, images apart by 0.0000 of 255
+a sky change without the flag differs from a flagged one by 0.0000 of 255 at most  ok
+sky: PASSED
+
+== switch, patch 6
+longest usual loop 68.9 ms
+switch to level 2: main loop stood still for    120.0 ms at most, new level after    528.8 ms,    5 images of the old level meanwhile, 32 instances
+switch to level 3: main loop stood still for     70.8 ms at most, new level after    463.2 ms,    9 images of the old level meanwhile, 34 instances
+switch to level 2: main loop stood still for     60.2 ms at most, new level after    193.6 ms,    3 images of the old level meanwhile, 32 instances
+switch: PASSED
+longest usual loop 59.5 ms
+switch to level 2: main loop stood still for    123.0 ms at most, new level after    274.6 ms,    2 images of the old level meanwhile, 32 instances
+switch to level 3: main loop stood still for     62.8 ms at most, new level after    273.2 ms,    5 images of the old level meanwhile, 34 instances
+switch to level 2: main loop stood still for     62.3 ms at most, new level after    193.0 ms,    3 images of the old level meanwhile, 32 instances
+switch: PASSED
+
+== validation layer, rules reported in the edit and surfel tests: before and patch 6 alike
+UNASSIGNED-CoreValidation-Shader-InconsistentSpirv
+VUID-VkPipelineLayoutCreateInfo-descriptorType-03018
+VUID-VkShaderModuleCreateInfo-pCode-01091
