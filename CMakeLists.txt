@@ -1364,6 +1364,13 @@ set(FRONTIER_ENGINE_SOURCES
     Engine/GeometrySpace/Procedural/MarineFlora/ThallusFormulation.cpp
     Engine/GeometrySpace/Procedural/MarineFlora/ThallusGrowth.cpp
     Engine/GeometrySpace/Procedural/MarineFlora/WrackLibrary.cpp
+    Engine/GeometrySpace/Procedural/VegetableFlora/CerealLibrary.cpp
+    Engine/GeometrySpace/Procedural/VegetableFlora/FruitVegetableLibrary.cpp
+    Engine/GeometrySpace/Procedural/VegetableFlora/PotherbLibrary.cpp
+    Engine/GeometrySpace/Procedural/VegetableFlora/RootcropLibrary.cpp
+    Engine/GeometrySpace/Procedural/VegetableFlora/VegetableFormulation.cpp
+    Engine/GeometrySpace/Procedural/VegetableFlora/VegetableGenerator.cpp
+    Engine/GeometrySpace/Procedural/VegetableFlora/VegetableRegister.cpp
     Engine/GeometrySpace/Procedural/Nautical/FigureheadSculpture.cpp
     Engine/GeometrySpace/Procedural/Nautical/GroundField.cpp
     Engine/GeometrySpace/Procedural/Nautical/HullConstruction.cpp
@@ -2340,9 +2347,10 @@ if(FRONTIER_VEGETATION_VALIDATION AND NOT ANDROID)
     frontier_register_vegetation_suite(VegetationPortrait           Exhibits/VegetationPortraits/Code/VegetationPortraitLaunch.cpp Exhibits/VegetationPortraits/Code/PortraitRasterizer.cpp)
     frontier_register_vegetation_suite(DrylandFloraValidation       Exhibits/DrylandFlora/Code/DrylandFloraValidation.cpp)
     frontier_register_vegetation_suite(MarineFloraValidation        Exhibits/MarineFlora/Code/MarineFloraValidation.cpp)
+    frontier_register_vegetation_suite(VegetableFloraValidation     Exhibits/VegetableFlora/Code/VegetableFloraValidation.cpp)
     frontier_register_vegetation_suite(MarinePortrait               Exhibits/MarineFlora/Code/MarinePortraitLaunch.cpp Exhibits/MarineFlora/Code/WaterPortraitTracer.cpp)
 
-    foreach(SUITE_NAME ArborealGrowthValidation HerbaceousGrowthValidation VegetationPortraitValidation DrylandFloraValidation MarineFloraValidation)
+    foreach(SUITE_NAME ArborealGrowthValidation HerbaceousGrowthValidation VegetationPortraitValidation DrylandFloraValidation MarineFloraValidation VegetableFloraValidation)
         add_test(NAME ${SUITE_NAME} COMMAND ${SUITE_NAME})
     endforeach()
 endif()
