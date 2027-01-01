@@ -10,9 +10,11 @@
 #include "Engine/MaterialSpace/CompactMaterialRegister.h"
 #include "Engine/Mathematics/AxisCoordinates.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <span>
 #include <vector>
 
 namespace Frontier::GeometricRaster
@@ -99,6 +101,10 @@ public:
         SurfelResidencyDelta&                         OutDelta);
 
     [[nodiscard]] uint32_t QueryHighWater() const noexcept     { return HighWater; }
+    /** Returns the packed surfels up to the highest used slot. */
+    [[nodiscard]] std::span<const float> InspectGeometry() const noexcept { return { GeometryF32.data(), std::min<std::size_t>(GeometryF32.size(), static_cast<std::size_t>(HighWater) * 12u) }; }
+    /** Returns the cell table and the surfel indices behind it. */
+    [[nodiscard]] std::span<const uint32_t> InspectGrid() const noexcept { return PackedGridWords; }
     [[nodiscard]] uint32_t QueryResidentCount() const noexcept { return ResidentCount; }
     [[nodiscard]] uint32_t QueryGridTotalWords() const noexcept { return static_cast<uint32_t>(PackedGridWords.size()); }
 

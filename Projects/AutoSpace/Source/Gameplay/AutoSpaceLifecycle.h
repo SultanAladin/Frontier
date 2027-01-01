@@ -10,6 +10,7 @@
 //------------------------------------------------------------------------------------------------------------------------
 
 #include "Engine/Configuration/BuildConfiguration.h"
+#include "Engine/Lifecycle/BackgroundBuildSequence.h"
 #include "Engine/Lifecycle/RuntimeLifecycle.h"
 #include "Engine/Lifecycle/RuntimeWorldHost.h"
 #include "Source/Gameplay/LobbyLifecycle.h"
@@ -21,6 +22,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <memory>
 #include <string>
 
 namespace AutoSpace
@@ -51,6 +53,16 @@ struct AutoSpaceLoopMetrics
 //                                                    AUTOSPACELIFECYCLE
 //------------------------------------------------------------------------------------------------------------------------
 
+/** One built lobby with the panel that lists its objects. */
+struct LobbySession
+{
+#if FRONTIER_PROFILE_EDITOR
+    Frontier::OutlinerPanel Outliner {};
+#endif
+    /** Declared last, because it clears its rows in the panel when it is released. */
+    LobbyLifecycle Lobby {};
+};
+
 class AutoSpaceLifecycle
 {
 public:
@@ -69,6 +81,20 @@ public:
     // Switches active lobby inside the same MainWorld.WorldSpace level (zero level switching)
     [[nodiscard]] bool SelectStudioLobby(StudioLobbyId Lobby, std::string& OutDiagnostic);
 
+    /** Starts building a lobby on the loader thread; the active one keeps running. */
+    void StartStudioLobbyLoad(StudioLobbyId Lobby);
+
+    /** Returns true once when a lobby is ready. After a failure the diagnostic is filled and the active lobby stays. */
+    [[nodiscard]] bool HarvestStudioLobby(StudioLobbyId& OutLobby, std::string& OutDiagnostic);
+
+    /** Makes the harvested lobby the active one. The GPU must not use the earlier one any more, because it is released here. */
+    void ActivateHarvestedLobby();
+
+    /** Drops a running or harvested load. */
+    void DiscardStudioLobbyLoad();
+
+    [[nodiscard]] bool QueryStudioLobbyLoading() const { return LobbyLoader.QueryRunning(); }
+
     uint32_t RunBoundedTicks(uint32_t MaximumOuterTicks, double WallStepSeconds = 1.0 / 60.0) noexcept;
     [[nodiscard]] bool ExecuteInteractiveTick(double WallStepSeconds) noexcept;
 
@@ -81,12 +107,12 @@ public:
     [[nodiscard]] AutoSpaceLoopMetrics                   InspectMetrics() const noexcept;
     [[nodiscard]] const AutoSpacePolicyBundle&           InspectPolicies() const noexcept { return Policies; }
     [[nodiscard]] const std::filesystem::path&           InspectRepositoryRoot() const noexcept { return RepositoryRoot; }
-    [[nodiscard]] LobbyLifecycle&                        AccessLobbyLifecycle() noexcept { return Lobby; }
-    [[nodiscard]] const LobbyLifecycle&                  InspectLobbyLifecycle() const noexcept { return Lobby; }
+    [[nodiscard]] LobbyLifecycle&                        AccessLobbyLifecycle() noexcept { return Active->Lobby; }
+    [[nodiscard]] const LobbyLifecycle&                  InspectLobbyLifecycle() const noexcept { return Active->Lobby; }
     [[nodiscard]] Frontier::Lifecycle::RuntimeLifecycle& AccessRuntimeLoop() noexcept { return RuntimeLoop; }
     [[nodiscard]] Frontier::Lifecycle::RuntimeWorldHost& AccessWorldHost() noexcept { return WorldHost; }
 #if FRONTIER_PROFILE_EDITOR
-    [[nodiscard]] const Frontier::OutlinerPanel&         InspectOutliner() const noexcept { return EditorOutliner; }
+    [[nodiscard]] const Frontier::OutlinerPanel&         InspectOutliner() const noexcept { return Active->Outliner; }
 #endif
 
 private:
@@ -98,14 +124,16 @@ private:
 
     Frontier::Lifecycle::RuntimeLifecycle RuntimeLoop    {};
     Frontier::Lifecycle::RuntimeWorldHost WorldHost      {};
-    LobbyLifecycle                        Lobby          {};
-#if FRONTIER_PROFILE_EDITOR
-    Frontier::OutlinerPanel               EditorOutliner {};
-#endif
+    std::unique_ptr<LobbySession>         Active         { std::make_unique<LobbySession>() };
+    std::unique_ptr<LobbySession>         Harvested      {};
+    LobbyPolicy                           HarvestedPolicy {};
     std::filesystem::path                 RepositoryRoot {};
     AutoSpacePolicyBundle                 Policies       {};
     AutoSpaceLoopMetrics                  Metrics        {};
     bool                                  Initialized    = false;
+
+    /** Declared last, so the loader thread has ended before the data above is released. */
+    Frontier::Lifecycle::BackgroundBuildSequence<LobbyPolicy, LobbySession> LobbyLoader {};
 };
 
 } // namespace AutoSpace

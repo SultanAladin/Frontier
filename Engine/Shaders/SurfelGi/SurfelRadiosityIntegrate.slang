@@ -384,10 +384,10 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
 
         // Adaptive MSME blend: calm 1/240 when steady, surges smoothly up to 0.52 locally when dynamic lights/emissives move!
         float MsmeBoost   = IsWarmup ? 0.0 : (NextIncon * NextIncon * 0.34 * (0.55 + 0.45 * BlendDelay));
-        float AlphaInd    = clamp(max(BaseAlpha, max(MsmeBoost, LightsChanged ? 0.42 : 0.0)), BaseAlpha, IsWarmup ? 1.0 : 0.55);
+        float AlphaInd    = clamp(max(BaseAlpha, max(MsmeBoost, LumTopoChanged ? 0.70 : (LightsChanged ? 0.42 : 0.0))), BaseAlpha, IsWarmup ? 1.0 : (LumTopoChanged ? 0.70 : 0.55));
         float AlphaTot    = IsWarmup
             ? ((FrameIdx <= 1u) ? 1.0 : (1.0 / float(FrameIdx)))
-            : max(max(AlphaInd, MsmeBoost * 1.15), LumTopoChanged ? 0.60 : (LightsChanged ? 0.52 : (GeomMoved ? 0.32 : AlphaInd)));
+            : max(max(AlphaInd, MsmeBoost * 1.15), LumTopoChanged ? 0.70 : (LightsChanged ? 0.52 : (GeomMoved ? 0.32 : AlphaInd)));
 
         // Gently relax effective sample counter on high local inconsistency so MSME converges rapidly then stabilizes again
         float EffectiveSamples = IsWarmup ? NextSamples : lerp(NextSamples, min(NextSamples, 12.0), NextIncon * 0.55);

@@ -9,6 +9,9 @@
 
 #include "Source/Gameplay/AutoSpaceLifecycle.h"
 
+#include "Engine/Configuration/HostHardwareProfile.h"
+#include "Engine/GeometricRaster/GlobalIllumination/LevelContentPreparation.h"
+
 #include "Engine/Codecs/PhotometrySpaceCodec.h"
 #include "Engine/Codecs/VolumetricSpaceCodec.h"
 #include "Engine/Codecs/WorldSpaceCodec.h"
@@ -130,11 +133,11 @@ bool AutoSpaceLifecycle::Initialize(
     }
 
 #if FRONTIER_PROFILE_EDITOR
-    EditorOutliner.ClearAll();
-    Lobby.AttachOutliner(&EditorOutliner);
+    Active->Outliner.ClearAll();
+    Active->Lobby.AttachOutliner(&Active->Outliner);
 #endif
 
-    if (!Lobby.InitializeSceneLayout(RepositoryRoot, Policies.Lobby, OutDiagnostic))
+    if (!Active->Lobby.InitializeSceneLayout(RepositoryRoot, Policies.Lobby, OutDiagnostic))
     {
         Finalize();
         return false;
@@ -145,7 +148,7 @@ bool AutoSpaceLifecycle::Initialize(
     Metrics.WorkerChannelsRunning = Reading.CadenceMetrics.WorkerChannelsActive;
     Metrics.AssetStreamRunning    = Reading.CadenceMetrics.AssetStreamActive;
     Metrics.NetworkingRunning     = Reading.CadenceMetrics.NetworkingActive;
-    Metrics.LobbyTelemetry        = Lobby.InspectTelemetry();
+    Metrics.LobbyTelemetry        = Active->Lobby.InspectTelemetry();
     Initialized                   = true;
     OutDiagnostic.clear();
     return true;
@@ -160,12 +163,75 @@ bool AutoSpaceLifecycle::SelectStudioLobby(StudioLobbyId LobbyId, std::string& O
     }
     Policies.Lobby = LobbyPolicyEngine::BuildDefault(LobbyId);
     LobbyPolicyEngine::ClampToSafeBounds(Policies.Lobby);
-    if (!Lobby.InitializeSceneLayout(RepositoryRoot, Policies.Lobby, OutDiagnostic))
+    if (!Active->Lobby.InitializeSceneLayout(RepositoryRoot, Policies.Lobby, OutDiagnostic))
     {
         return false;
     }
-    Metrics.LobbyTelemetry = Lobby.InspectTelemetry();
+    Metrics.LobbyTelemetry = Active->Lobby.InspectTelemetry();
     return true;
+}
+
+void AutoSpaceLifecycle::StartStudioLobbyLoad(StudioLobbyId LobbyId)
+{
+    if (!Initialized)
+    {
+        return;
+    } // End if (running session check)
+    Harvested          = nullptr;
+    LobbyPolicy Policy = LobbyPolicyEngine::BuildDefault(LobbyId);
+    LobbyPolicyEngine::ClampToSafeBounds(Policy);
+    LobbyLoader.Start(
+        [Root = RepositoryRoot](const LobbyPolicy& Wanted, std::string& OutDiagnostic)
+        {
+            // The new lobby shares nothing with the active one, so both can run at the same time
+            auto Built = std::make_unique<LobbySession>();
+#if FRONTIER_PROFILE_EDITOR
+            Built->Lobby.AttachOutliner(&Built->Outliner);
+#endif
+            if (!Built->Lobby.InitializeSceneLayout(Root, Wanted, OutDiagnostic))
+            {
+                return std::unique_ptr<LobbySession> {};
+            } // End if (built lobby check)
+            Frontier::GeometricRaster::PrepareLevelContent(
+                Built->Lobby.AccessWorldScene(), Frontier::Configuration::HostHardwareProfile::QueryProcessProfile().Limits.DecodeThreadCount);
+            return Built;
+        },
+        Policy);
+}
+
+bool AutoSpaceLifecycle::HarvestStudioLobby(StudioLobbyId& OutLobby, std::string& OutDiagnostic)
+{
+    auto Finished = LobbyLoader.TakeFinished();
+    if (Finished == nullptr)
+    {
+        return false;
+    } // End if (finished load check)
+    if (Finished->Built == nullptr)
+    {
+        OutDiagnostic = Finished->Diagnostic.empty() ? std::string("The lobby loader gave no reason.") : Finished->Diagnostic;
+        return false;
+    } // End if (failed load check)
+    OutLobby        = Finished->Source.SelectedLobby;
+    HarvestedPolicy = Finished->Source;
+    Harvested       = std::move(Finished->Built);
+    return true;
+}
+
+void AutoSpaceLifecycle::ActivateHarvestedLobby()
+{
+    if (Harvested == nullptr)
+    {
+        return;
+    } // End if (harvested lobby check)
+    Policies.Lobby         = HarvestedPolicy;
+    Active                 = std::move(Harvested);
+    Metrics.LobbyTelemetry = Active->Lobby.InspectTelemetry();
+}
+
+void AutoSpaceLifecycle::DiscardStudioLobbyLoad()
+{
+    LobbyLoader.Discard();
+    Harvested = nullptr;
 }
 
 uint32_t AutoSpaceLifecycle::RunBoundedTicks(uint32_t MaximumOuterTicks, double WallStepSeconds) noexcept
@@ -215,7 +281,7 @@ bool AutoSpaceLifecycle::VerifyProjectContracts(std::string& OutDiagnostic) cons
         return false;
     }
 
-    const auto Telemetry = Lobby.InspectTelemetry();
+    const auto Telemetry = Active->Lobby.InspectTelemetry();
     if (!Telemetry.VehicleDecoderLoaded || !Telemetry.PhotometryLoaded)
     {
         OutDiagnostic = "AutoSpace LobbyLifecycle failed to load ControlVehicle or PhotometrySuite.";
@@ -270,7 +336,9 @@ bool AutoSpaceLifecycle::Resume() noexcept
 
 void AutoSpaceLifecycle::Finalize() noexcept
 {
-    Lobby.Shutdown();
+    LobbyLoader.Finish();
+    Harvested = nullptr;
+    Active->Lobby.Shutdown();
     RuntimeLoop.Finalize();
     WorldHost.ClearWorld();
     Initialized = false;
@@ -279,7 +347,7 @@ void AutoSpaceLifecycle::Finalize() noexcept
 AutoSpaceLoopMetrics AutoSpaceLifecycle::InspectMetrics() const noexcept
 {
     AutoSpaceLoopMetrics Snapshot = Metrics;
-    Snapshot.LobbyTelemetry = Lobby.InspectTelemetry();
+    Snapshot.LobbyTelemetry = Active->Lobby.InspectTelemetry();
     return Snapshot;
 }
 
@@ -302,8 +370,8 @@ void AutoSpaceLifecycle::DispatchPresentationStep(double InterpolationAlpha, dou
 void AutoSpaceLifecycle::OnFixedSimulationStep(double FixedDeltaSeconds, uint64_t /*FixedStepOrdinal*/) noexcept
 {
     (void)WorldHost.StepRuntimeWorld(FixedDeltaSeconds);
-    Lobby.ConfigureFluidPresentationOrdinal(Metrics.PresentationTicksCount);
-    Lobby.TickSimulation(FixedDeltaSeconds);
+    Active->Lobby.ConfigureFluidPresentationOrdinal(Metrics.PresentationTicksCount);
+    Active->Lobby.TickSimulation(FixedDeltaSeconds);
     ++Metrics.TotalFixedStepsExecuted;
     Metrics.SimulatedElapsedSeconds += FixedDeltaSeconds;
 }

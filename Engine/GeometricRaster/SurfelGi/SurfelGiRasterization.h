@@ -93,6 +93,8 @@ static_assert(sizeof(GpuSurfelInstanceMotion32) == 32u, "GpuSurfelInstanceMotion
 
 struct SurfelGiExternalBindings
 {
+    /** Value of the upload counter that ends the limit of this tick; the default has no limit. */
+    uint64_t                    UploadEndSize           = UINT64_MAX; // [B]
     VkBuffer                    CwbvhNodes              = VK_NULL_HANDLE;
     VkBuffer                    CwbvhTris               = VK_NULL_HANDLE;
     VkBuffer                    CwbvhTriShading         = VK_NULL_HANDLE;
@@ -139,6 +141,12 @@ public:
     [[nodiscard]] bool Ready() const noexcept { return Initialized; }
     [[nodiscard]] bool QueryNeedsWarmup() const noexcept { return NeedsWarmup; }
 
+    /** Copies an arriving field from its start again after commands were lost. */
+    void RestartFieldUpload() noexcept;
+
+    /** Returns the surfel bytes that wait for the next ticks. */
+    [[nodiscard]] uint64_t QueryWaitingUploadSize() const noexcept;
+
     void ResetTemporalHistory() noexcept;
 
     // Executes scene sync + split 1-sweep-per-submit radiosity warmup BEFORE the main frame command buffer begins
@@ -178,7 +186,7 @@ public:
     [[nodiscard]] uint32_t QueryActivePodCount() const noexcept { return UploadedPodCount; }
     [[nodiscard]] bool     QueryStaticClipmapActive() const noexcept { return StaticClipmapActive; }
     [[nodiscard]] bool     PreviousRadiosityFrozenCondition() const noexcept { return LastFrameRadiosityFrozen; }
-    [[nodiscard]] bool     QueryHasPendingSettleFrames() const noexcept { return (LightBurstFramesRemaining > 0u) || (ShadowSettleFramesRemaining > 0u); }
+    [[nodiscard]] bool     QueryHasPendingSettleFrames() const noexcept { return FieldUploadRunning || (LightBurstFramesRemaining > 0u) || (ShadowSettleFramesRemaining > 0u); }
     [[nodiscard]] uint32_t QueryBakedLodCacheHits() const noexcept { return BakedLodCacheHits; }
     [[nodiscard]] uint32_t QueryBakedLodCacheMisses() const noexcept { return BakedLodCacheMisses; }
 
@@ -226,6 +234,27 @@ private:
     [[nodiscard]] bool EnsureDeviceBuffer(DeviceBufferResource& Buf, uint64_t MinBytes, VkBufferUsageFlags Usage);
     void StageCopyToDevice(VkBuffer Dst, uint64_t DstOffset, const void* Src, uint64_t Bytes);
     void StageCopyToImage2D(VkImage DstImage, uint32_t WidthPx, uint32_t HeightPx, const void* SrcData, uint64_t Bytes);
+    /** One contiguous copy of an arriving surfel field. */
+    struct FieldUploadPart
+    {
+        DeviceBufferResource* Target       = nullptr;
+        uint64_t              TargetOffset = 0ull; // [B]
+        const uint8_t*        Source       = nullptr;
+        uint64_t              ByteCount    = 0ull; // [B]
+        bool                  CellTable    = false; // [-] - The table that makes surfels visible to the shaders
+    };
+
+    /** Updates the surfel field and copies it within the limit of the tick; true when the shaders read new surfels. */
+    [[nodiscard]] bool AdvanceSurfelField(VkCommandBuffer Cmd, const PerspectiveCameraBasis& Camera, const WorldRenderConfiguration& Config,
+                                          const WorldSceneSpecification& Scene, bool FreezeLod, bool Force, uint64_t UploadEndSize);
+    /** Splits the whole field into copies; shaders keep reading the earlier field until the last one is done. */
+    [[nodiscard]] bool StartFieldUpload(VkCommandBuffer Cmd);
+    /** Copies waiting parts within the limit and shows the field after the last one. */
+    [[nodiscard]] bool ContinueFieldUpload(uint64_t UploadEndSize);
+    /** Drops waiting copies, because their source is about to change. */
+    void CancelFieldUpload() noexcept;
+    [[nodiscard]] uint64_t QueryRemainingUploadSize(uint64_t UploadEndSize) const noexcept;
+
     // Returns true after a refused upload and makes the next frame upload the scene again
     [[nodiscard]] bool RestartRefusedUploads() noexcept;
     void ClearPersistentSurfelStateIfNeeded(VkCommandBuffer Cmd) noexcept;
@@ -299,6 +328,22 @@ private:
     DeviceBufferResource SurfelDepthAtlasBuffer         {}; // Capacity * 256 B
     DeviceBufferResource SurfelGuideAtlasBuffer         {}; // Capacity * 144 B
     DeviceBufferResource SurfelTransferBuffer           {}; // Transfer records (20 u32 each)
+
+    /** Buffers of a field that arrives while an earlier one is on screen. */
+    DeviceBufferResource         StagedGeomBuffer {}, StagedGridBuffer {};
+    std::vector<FieldUploadPart> FieldUploadParts {};
+    /** Submitted commands and the tick that ends them. */
+    std::vector<std::pair<VkCommandBuffer, uint64_t>> RetiredCommands {};
+    std::size_t                  FieldUploadIndex      = 0u;    // [-]
+    uint64_t                     FieldUploadOffset     = 0ull;  // [B]
+    bool                         FieldUploadRunning    = false; // [-]
+    bool                         FieldUploadSeparate   = false; // [-] - Copies go to the staged buffers
+    bool                         FieldUploadForced     = false; // [-]
+    bool                         CellTableCleared      = false; // [-] - Set in the tick that records the clear, whose copies run before it
+    bool                         FieldForceWaiting     = false; // [-]
+    bool                         FieldReadyForWarmup   = false; // [-] - The warmup can run without placing the surfels again
+    /** Surfels that the shaders read, zero until the first field is complete. */
+    uint32_t                     ShownHighWater        = 0u;    // [-]
     DeviceBufferResource SurfelMaterialBuffer           {}; // MatCount * 80 B
     DeviceBufferResource SurfelLuminaireBuffer          {}; // LumCount * 64 B
     DeviceBufferResource SurfelLumTierMetaBuffer        {}; // LumCount * 4 B (Tier 1/2/3 ownership metadata)
@@ -420,6 +465,8 @@ private:
     uint64_t CachedSceneTopologySig   = 0ull;
     uint64_t CachedMaterialSig        = 0ull;
     uint64_t CachedLuminaireSig       = 0ull;
+    /** Sky radiance inside CachedLuminaireSig. */
+    Mathematics::LinearRGB SignedSkyRadiance { 0.0f, 0.0f, 0.0f }; // [W·sr⁻¹·m⁻²]
     uint64_t CachedSunSig             = 0ull;
     uint64_t CachedLumTopologySig     = 0ull;
     float    CachedTotalLumFlux       = -1.0f;
@@ -433,6 +480,8 @@ private:
     uint32_t ScreenHistPing              = 0u;
     uint32_t InternalFrameCounter        = 0u;
     uint32_t LightBurstFramesRemaining   = 0u;
+    /** Ticks in which every surfel takes up a light that has just changed. */
+    uint32_t LightStepFramesRemaining = 0u; // [-]
     uint32_t ShadowSettleFramesRemaining = 0u; // 6-frame fast settle window after Sun rotation or occluder move!
     bool     NeedsWarmup                 = true;
     bool     HasPrevFrameHistory         = false;

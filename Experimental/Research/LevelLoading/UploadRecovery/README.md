@@ -29,7 +29,7 @@ The patch was written without a compiler or a driver. Building and running it sh
 
 ## Related bugs, fixed
 
-- Adding or removing an object places the level anew. Objects in VRAM move on the device, and only missing bytes come from the host, within the limit per tick. The same holds for a finished level. See `../EditStream`.
+- Adding or removing an object places the level anew. Objects in VRAM keep their place, and only missing bytes come from the host, within the limit per tick. The same holds for a finished level. See `../EditStream`.
 - A readback finishes the level only for a still. The cockpit camera feed and the editor viewport without a shared image set `CompleteLevelReadback` to false.
 - `UploadToDeviceBuffer` is `[[nodiscard]]`, and all callers handle the result.
 - Both phases of the cluster raster pass use the same subpass dependencies, as their shared pipeline requires.
