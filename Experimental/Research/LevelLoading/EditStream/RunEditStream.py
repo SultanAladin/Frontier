@@ -3,7 +3,7 @@
 
 Needs a configured engine build with compiled shaders (cmake -S . -B build, then build the target FrontierShaders), g++ with C++20,
 libzstd and a Vulkan driver. A CPU driver is enough, but Mesa 22.3 crashes; Mesa 25.0 works.
-Usage: RunEditStream.py [--build build] [--work <directory>] [--level 1] [--validate] [--only edit|refused|memory|shortage|lighting|lights|inputs|picture]
+Usage: RunEditStream.py [--build build] [--work <directory>] [--level 1] [--validate] [--only edit|refused|memory|lighting]
 --validate loads the Khronos validation layer and adds a transfer queue family with SplitQueueLayer.
 """
 
@@ -59,7 +59,7 @@ def Main():
         (Work / 'VkLayer_frontier_split_queue.json').write_text((Split / 'VkLayer_frontier_split_queue.json').read_text())
         Environment.update({'VK_ADD_LAYER_PATH': str(Work), 'VK_INSTANCE_LAYERS': 'VK_LAYER_KHRONOS_validation:VK_LAYER_FRONTIER_split_queue', 'FRONTIER_TRANSFER_QUEUE': '1'})
     Failed = False
-    for Mode in ('edit', 'refused', 'memory', 'shortage', 'lighting', 'lights', 'inputs', 'picture'):
+    for Mode in ('edit', 'refused', 'memory', 'lighting'):
         if Arguments.only and Arguments.only != Mode:
             continue
         Run = subprocess.run([str(Program), Mode, Arguments.level, str(Build / 'CompiledShaders'), str(Work)], cwd=Work, env=Environment, capture_output=True, text=True, errors='replace')

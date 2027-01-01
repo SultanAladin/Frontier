@@ -68,8 +68,7 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
     //   Motion/Converging -> 1/4; Converged Quiet Steady-State -> 1/8
     uint StaggerMask  = 3u;
     uint StaggerShift = 2u;
-    // A light that has just changed reaches every surfel in the same tick
-    if (IsWarmup || IsFresh || LumTopoChanged)
+    if (IsWarmup || IsFresh)
     {
         StaggerMask  = 0u;
         StaggerShift = 0u;

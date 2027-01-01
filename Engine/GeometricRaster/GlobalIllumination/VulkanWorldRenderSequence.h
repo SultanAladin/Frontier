@@ -18,7 +18,6 @@
 #include "Engine/SpatialAcceleration/ClusterSectionEncoder.h"
 #include "Engine/SpatialAcceleration/CompressedBvh8Accelerator.h"
 #include "Engine/SpatialAcceleration/GeometryStreamSchedule.h"
-#include "Engine/SpatialAcceleration/LevelRangeLedger.h"
 #include "Engine/SpatialAcceleration/WorldHardwareRtAccelerator.h"
 
 #include <array>
@@ -34,7 +33,6 @@
 #include <string_view>
 #include <thread>
 #include <unordered_map>
-#include <unordered_set>
 #include <vector>
 
 namespace Frontier::GeometricRaster
@@ -668,8 +666,6 @@ private:
         const SpatialAcceleration::ClusterPyramid* Pyramid = nullptr;
         std::shared_ptr<const SpatialAcceleration::EncodedClusterContent> Content {};
         std::shared_ptr<const SpatialAcceleration::CompressedBvh8Blas> RayNetwork {};
-        /** Cluster headers with the offsets of this placement. */
-        std::vector<SpatialAcceleration::GpuClusterHeader128> Headers {};
 
         /** Sections of this object in arrival order, as indices into the schedule. */
         std::vector<uint32_t> SectionIndices {}; // [-]
@@ -705,34 +701,12 @@ private:
         uint64_t EntryOffset = 0ull, TriangleOffset = 0ull, ShadingOffset = 0ull; // [B]
     };
 
-    /** Shared level buffers that hold one range per object; the ray networks use the last three. */
-    enum class LevelPool : uint32_t
-    {
-        Vertices         = 0u, // [-]
-        Triangles        = 1u, // [-]
-        Clusters         = 2u, // [-]
-        NetworkEntries   = 3u, // [-]
-        NetworkTriangles = 4u, // [-]
-        NetworkShading   = 5u, // [-]
-    };
-    static constexpr std::size_t LevelPoolCount = 6u; // [-]
-
-    /** Ranges of one object in three neighbouring pools. */
-    struct LevelPlacement
-    {
-        std::array<uint64_t, 3u> First {}; // [-]
-        std::array<uint64_t, 3u> Count {}; // [-]
-
-        /** False while the ranges wait for memory. */
-        bool Placed = false; // [-]
-    };
-
     /** Place of one object in the level buffers. */
     struct ResidentObject
     {
         /** Signature of the encoded bytes; an object edited in place keeps its address but not this. */
-        uint64_t       ContentSignature = 0ull; // [-]
-        LevelPlacement Placement        {};
+        uint64_t ContentSignature = 0ull; // [-]
+        uint32_t VertexBase = 0u, TriangleBase = 0u; // [-]
 
         /** Sections in VRAM, set when the stream restarts. */
         uint32_t ArrivedSections = 0u; // [-]
@@ -742,16 +716,16 @@ private:
     struct ResidentNetwork
     {
         std::shared_ptr<const SpatialAcceleration::CompressedBvh8Blas> Network {};
-        LevelPlacement                                                 Placement {};
+        RayNetworkPlacement                                            Placement {};
     };
 
-    /** Range that an edit gave up; images on the queue can still read it. */
-    struct RetiredLevelRange
+    /** New size of a level buffer and the parts that keep their contents. */
+    struct LevelBufferMove
     {
-        std::size_t PoolIndex      = 0u;   // [-]
-        uint64_t    First          = 0ull; // [-]
-        uint64_t    Count          = 0ull; // [-]
-        uint64_t    TimelineSignal = UnsentSignal; // [-]
+        DeviceBufferResource*     Target     = nullptr;
+        uint64_t                  NeededSize = 0ull; // [B]
+        VkBufferUsageFlags        UsageMask  = 0u;
+        std::vector<VkBufferCopy> Regions    {};
     };
 
     /** Batches every device copy of this renderer. */
@@ -779,15 +753,7 @@ private:
     std::unordered_map<const SpatialAcceleration::ClusterPyramid*, ResidentNetwork>      ResidentNetworks   {};
     /** Objects that stay in VRAM while an edit places the level anew. */
     std::unordered_map<const SpatialAcceleration::ClusterPyramid*, ResidentObject>       CarriedObjects     {};
-    /** Objects of the scene that find no video memory; they stay hidden while the rest of the level is shown. */
-    std::unordered_set<const SpatialAcceleration::ClusterPyramid*>                       WaitingObjects     {};
-    uint32_t                                                                             WaitingTicks       = 0u; // [-]
-    /** True while an edit waits for larger instance tables. */
-    bool                                                                                 TablesWaiting      = false; // [-]
-    std::array<SpatialAcceleration::LevelRangeLedger, LevelPoolCount>                    LevelLedgers       {};
-    std::vector<RetiredLevelRange>                                                       RetiredLevelRanges {};
-    /** Value of the upload counter that ends the limit of this tick. */
-    uint64_t                                                                             TickUploadEnd      = UINT64_MAX; // [B]
+    bool                                                                                 CarriedLevelPending = false;
     GeometryStreamReading                                                                StreamReading      {};
     std::chrono::steady_clock::time_point                                                StreamStartTime    {};
     std::chrono::steady_clock::time_point                                                StreamTickTime     {};
@@ -808,22 +774,8 @@ private:
     void               FinishGeometryStream(const WorldSceneSpecification& Scene);
     /** Starts the stream again after an edit; objects that have arrived stay, so only the others are copied from the host. */
     void               RestartGeometryStream(const WorldSceneSpecification& Scene);
-    /** Returns true when an object of the scene already has a place, so the level is edited and not loaded. */
-    [[nodiscard]] bool QueryLevelKept(const WorldSceneSpecification& Scene) const noexcept;
-    /** Enlarges the small per-instance tables together; false leaves all of them, and the level on screen, as they are. */
-    [[nodiscard]] bool PrepareLevelTables(const WorldSceneSpecification& Scene);
-    /** Starts the ledgers of three neighbouring pools again for a level that is loaded from nothing. */
-    void               ResetLevelLedgers(LevelPool FirstPool);
-    /** Takes three ranges, enlarging buffers when needed; false when there is no memory, and nothing else changes then. */
-    [[nodiscard]] bool ReserveLevelRanges(LevelPool FirstPool, LevelPlacement& Placement);
-    /** Gives ranges back once no image on the queue can read them. */
-    void               RetireLevelRanges(LevelPool FirstPool, const LevelPlacement& Placement);
-    void               ReleaseRetiredRanges();
-    /** Copies a pool into larger buffers at the same offsets, one buffer at a time; the earlier buffer stays when that fails. */
-    [[nodiscard]] bool GrowLevelPool(std::size_t PoolIndex, uint64_t NeededCount);
-    [[nodiscard]] bool GrowLevelBuffer(DeviceBufferResource& Target, uint64_t NeededSize, uint64_t KeptSize, VkBufferUsageFlags UsageMask);
-    /** Tries the objects without memory again and restarts the stream when one of them has found a place. */
-    void               RetryWaitingObjects(const WorldSceneSpecification& Scene);
+    /** Fits level buffers to their new size and moves the kept parts on the device; false when those parts are lost. */
+    [[nodiscard]] bool RelocateLevelBuffers(std::span<LevelBufferMove> Moves);
     /** Frees the commands of an image that was not submitted and marks everything they contained as not done. */
     void               DiscardRecordedCommands(VkCommandBuffer Commands, bool SurfelImage);
     /** Forgets which objects are in VRAM. */

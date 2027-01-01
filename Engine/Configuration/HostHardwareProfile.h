@@ -94,12 +94,6 @@ struct HardwareAdaptiveLimits
     /** Staging memory that uploads may hold at one time. */
     double StagingLimitSize = 64.0; // [MB]
 
-    /** Part of the limit per tick that a surfel field takes while geometry arrives too. */
-    double SurfelUploadShare = 0.5; // [-]
-
-    /** Spare size added to a level buffer that an edit enlarges, so the next edits find room. */
-    double EditReserveSize = 4.0; // [MB]
-
     /** Ray networks kept in memory for a return to an earlier level. */
     double ResidentNetworkLimitSize = 128.0; // [MB]
 

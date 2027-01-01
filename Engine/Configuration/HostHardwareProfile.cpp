@@ -605,14 +605,6 @@ HardwareAdaptiveLimits HostHardwareProfile::DeriveAdaptiveLimits(const HostHardw
             Derived.SequentialReadOrder = true;
             break;
     }
-    // Small adapters keep more video memory free, because the spare size exists once per level buffer
-    const double VideoMemorySize = static_cast<double>(Profile.DeviceLocalVramBytes) * 1.0e-6; // [MB]
-    if (VideoMemorySize > 0.0)
-    {
-        Derived.EditReserveSize = std::clamp(VideoMemorySize / 512.0, 2.0, 32.0);
-    } // End if (known video memory check)
-    // A slow link gives the surfels less, so that objects appear first
-    Derived.SurfelUploadShare = (Derived.LoadingUploadLimitPerTick < 6.0) ? 0.25 : 0.5;
     // Memory limits follow the installed RAM; an unknown size keeps the safe defaults
     const double MemorySize = static_cast<double>(Profile.TotalSystemRamBytes) * 1.0e-6; // [MB]
     if (MemorySize > 0.0)
@@ -683,7 +675,6 @@ void HostHardwareProfile::ApplyManualOverrides(HostHardwareProfile& Profile)
     OverrideLimit("FRONTIER_READ_AHEAD_MB", Profile.Limits.ReadAheadLimitSize);
     OverrideLimit("FRONTIER_STAGING_MB", Profile.Limits.StagingLimitSize);
     OverrideLimit("FRONTIER_NETWORK_MB", Profile.Limits.ResidentNetworkLimitSize);
-    OverrideLimit("FRONTIER_EDIT_RESERVE_MB", Profile.Limits.EditReserveSize);
     const char* RayTracing = std::getenv("FRONTIER_HARDWARE_RT");
     // Zero forces the software ray path; hardware rays cannot be forced on without RT cores
     if (RayTracing != nullptr && std::strcmp(RayTracing, "0") == 0)
@@ -868,7 +859,7 @@ std::string HostHardwareProfile::FormatDiagnosticLine() const
        << " (Now=Gen" << PcieLink.CurrentGeneration << " Source=" << ToString(PcieLink.Source) << " Measured=" << PcieLink.MeasuredThroughput << "MB/s)"
        << " | Upload=" << Limits.UploadLimitPerTick << "MB/tick Loading=" << Limits.LoadingUploadLimitPerTick << "MB/tick DecodeThreads=" << Limits.DecodeThreadCount
        << " ReadDepth=" << Limits.ReadQueueDepth << " ReadChunk=" << Limits.ReadChunkSize << "MB"
-       << " ReadAhead=" << Limits.ReadAheadLimitSize << "MB Staging=" << Limits.StagingLimitSize << "MB Networks=" << Limits.ResidentNetworkLimitSize << "MB EditReserve=" << Limits.EditReserveSize << "MB SurfelShare=" << Limits.SurfelUploadShare
+       << " ReadAhead=" << Limits.ReadAheadLimitSize << "MB Staging=" << Limits.StagingLimitSize << "MB Networks=" << Limits.ResidentNetworkLimitSize << "MB"
        << " HardwareRT=" << (Limits.HardwareRayTracingEnabled ? "YES" : "NO")
        << " Override=" << (Limits.ManualOverrideApplied ? "YES" : "NO")
        << " TierVerified=" << (Limits.TierVerifiedOnHardware ? "YES" : "NO");

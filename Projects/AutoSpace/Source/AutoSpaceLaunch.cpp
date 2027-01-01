@@ -27,7 +27,6 @@
 #include <cstring>
 #include <filesystem>
 #include <iostream>
-#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -957,7 +956,6 @@ int main(int ArgumentCount, char** ArgumentVector)
 
     bool PendingLobbyInitialThumb = false;
     uint32_t ActiveLobbyPresentedFrames = 0u;
-    std::optional<AutoSpace::StudioLobbyId> LoadingLobby {};
     if (ScreenshotPath.empty())
     {
         std::error_code ExistEc {};
@@ -988,62 +986,41 @@ int main(int ArgumentCount, char** ArgumentVector)
             break;
         }
 
-        // Studio Lobby hot-switching (keys 1 to 8): the loader thread builds the lobby while the active one keeps running
+        // Studio Lobby hot-switching (keys 1 / 2 / 3 / 4)
         auto TrySwitchLobby = [&](AutoSpace::StudioLobbyId RequestedLobby)
         {
             if (RequestedLobby == ActiveLobby)
             {
-                Session.DiscardStudioLobbyLoad();
-                LoadingLobby.reset();
                 return;
-            } // End if (active lobby check)
-            if (LoadingLobby == RequestedLobby)
-            {
-                return;
-            } // End if (repeated request check)
-            LoadingLobby = RequestedLobby;
-            Session.StartStudioLobbyLoad(RequestedLobby);
-        };
-        AutoSpace::StudioLobbyId LoadedLobby = ActiveLobby;
-        std::string              SwitchDiag {};
-        if (Session.HarvestStudioLobby(LoadedLobby, SwitchDiag))
-        {
+            }
             if (ScreenshotPath.empty() && ActiveLobbyPresentedFrames > 0u)
             {
                 (void)SavePresentedThumbnailTo(ResolveLobbyThumbnailPath(ActiveLobby));
             }
-            // Only the images already on the queue are waited for, because they read the lobby that is released next
             if (GpuWorldReady)
             {
                 GpuRenderer.PurgeSceneResidencyForLevelSwitch();
             }
             VulkanDevice.WaitQueueIdleSafe();
-            Session.ActivateHarvestedLobby();
-            if (VulkanDevice.Ready())
+            std::string SwitchDiag {};
+            if (Session.SelectStudioLobby(RequestedLobby, SwitchDiag))
             {
-                (void)Session.AccessLobbyLifecycle().AttachFluidVulkanInterchange(&VulkanDevice, ShaderDirectory);
-            } // End if (ready device check)
-            LoadingLobby.reset();
-            ActiveLobby                = LoadedLobby;
-            ActiveLobbyPresentedFrames = 0u;
-            if (ScreenshotPath.empty())
-            {
-                std::error_code ExistEc {};
-                PendingLobbyInitialThumb = !std::filesystem::exists(ResolveLobbyThumbnailPath(ActiveLobby), ExistEc);
+                ActiveLobby                = RequestedLobby;
+                ActiveLobbyPresentedFrames = 0u;
+                if (ScreenshotPath.empty())
+                {
+                    std::error_code ExistEc {};
+                    PendingLobbyInitialThumb = !std::filesystem::exists(ResolveLobbyThumbnailPath(ActiveLobby), ExistEc);
+                }
+                CameraPresetIndex = 0u;
+                SeedCameraFromActivePreset();
+                SceneGpuDirty    = true;
+                if (DesktopWindow != nullptr)
+                {
+                    DesktopWindow->ApplyTitle(ConstructWindowTitle(ActiveLobby));
+                }
             }
-            CameraPresetIndex = 0u;
-            SeedCameraFromActivePreset();
-            SceneGpuDirty = true;
-            if (DesktopWindow != nullptr)
-            {
-                DesktopWindow->ApplyTitle(ConstructWindowTitle(ActiveLobby));
-            }
-        }
-        else if (!SwitchDiag.empty())
-        {
-            std::cerr << "[AutoSpace] lobby could not be loaded, the active one stays: " << SwitchDiag << "\n";
-            LoadingLobby.reset();
-        } // End if (loaded lobby check)
+        };
 
         if (InputReading.QueryKeyPressed(Frontier::Input::InputLogicalKey::Digit1))
         {
