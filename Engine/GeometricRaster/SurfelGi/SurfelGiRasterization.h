@@ -17,6 +17,7 @@
 
 #include "Engine/Components/Diagnostics/ViewportTimingTelemetry.h"
 #include "Engine/GeometricRaster/Compute/ComputeDispatchEncoder.h"
+#include "Engine/GeometricRaster/Compute/DeviceUploadSequence.h"
 #include "Engine/GeometricRaster/DirectLighting/StaticToroidalLightClipmap.h"
 #include "Engine/GeometricRaster/GlobalIllumination/TieredWorldRenderSequence.h"
 #include "Engine/GeometricRaster/SurfelGi/ToroidalSurfelClipmap.h"
@@ -115,6 +116,9 @@ struct SurfelGiExternalBindings
     // Destination image (RGBA8_UNORM, GENERAL layout) to receive final tonemapped frame (or internal DisplayRgba8 if VK_NULL_HANDLE)
     VkImage     ExternalOutputImage     = VK_NULL_HANDLE;
     VkImageView ExternalOutputView      = VK_NULL_HANDLE;
+
+    // False while level geometry is still arriving; the one-time radiosity warmup waits for it
+    bool        GeometryComplete        = true;
 };
 
 class SurfelGiRasterization
@@ -129,7 +133,8 @@ public:
     [[nodiscard]] bool Initialize(
         VulkanInterchange*           Device,
         const std::filesystem::path& ShaderDir,
-        std::function<void()>        EventPumpCallback = {});
+        std::function<void()>        EventPumpCallback = {},
+        DeviceUploadSequence*        SharedUploads     = nullptr);
     void               Teardown() noexcept;
     [[nodiscard]] bool Ready() const noexcept { return Initialized; }
     [[nodiscard]] bool QueryNeedsWarmup() const noexcept { return NeedsWarmup; }
@@ -156,7 +161,6 @@ public:
         VkQueryPool                     TimestampPool,
         uint32_t                        TimestampBaseSlot);
 
-    void NotifySubmittedTick(uint64_t SubmittedTimelineTick) noexcept;
     void ReleaseTransientViewportTargets() noexcept;
     void PurgeSceneResidency() noexcept;
 
@@ -189,7 +193,12 @@ private:
     static constexpr uint32_t kUboSliceStrideB     = 512u;
     static constexpr uint32_t kMaxUboSlicesPerSlot = 24u;
     static constexpr uint32_t kStagingRingSlots    = 2u;
-    static constexpr uint64_t kStagingRingBytes    = 24ull * 1024ull * 1024ull;
+    // Staging sizes for a pass that runs without a shared upload sequence
+    static constexpr uint64_t kOwnStagingBlockBytes = 8ull * 1024ull * 1024ull;
+    static constexpr uint64_t kOwnStagingLimitBytes = 48ull * 1024ull * 1024ull;
+
+    // Marks retired memory until the command buffer that may still use it has been submitted
+    static constexpr uint64_t kUnsentTick          = UINT64_MAX;
 
     struct RetiredBufferEntry
     {
@@ -215,16 +224,10 @@ private:
     [[nodiscard]] bool EnsurePodAtlasImage(uint32_t WidthPx, uint32_t HeightPx);
     [[nodiscard]] bool EnsureStaticClipmapImages(uint32_t FineRes, uint32_t CoarseRes);
     [[nodiscard]] bool EnsureDeviceBuffer(DeviceBufferResource& Buf, uint64_t MinBytes, VkBufferUsageFlags Usage);
-    void StageCopyToDevice(VkCommandBuffer Cmd, uint32_t RingSlot, VkBuffer Dst, uint64_t DstOffset, const void* Src, uint64_t Bytes);
-    void StageCopyToImage2D(
-        VkCommandBuffer Cmd,
-        uint32_t        RingSlot,
-        VkImage         DstImage,
-        uint32_t        WidthPx,
-        uint32_t        HeightPx,
-        const void*     SrcData,
-        uint64_t        Bytes,
-        bool            IsInitialUndefined);
+    void StageCopyToDevice(VkBuffer Dst, uint64_t DstOffset, const void* Src, uint64_t Bytes);
+    void StageCopyToImage2D(VkImage DstImage, uint32_t WidthPx, uint32_t HeightPx, const void* SrcData, uint64_t Bytes);
+    // Returns true after a refused upload and makes the next frame upload the scene again
+    [[nodiscard]] bool RestartRefusedUploads() noexcept;
     void ClearPersistentSurfelStateIfNeeded(VkCommandBuffer Cmd) noexcept;
     [[nodiscard]] bool RecordRadiositySweepIndirect(
         VkCommandBuffer                 Cmd,
@@ -247,8 +250,6 @@ private:
         float                           WarmupModeSelector,
         uint32_t                        PackedModeMask) const noexcept;
     void UploadPendingLuminaireMaterials(
-        VkCommandBuffer                 Cmd,
-        uint32_t                        RingSlot,
         const WorldRenderConfiguration& Config,
         const PerspectiveCameraBasis&   Camera,
         const WorldSceneSpecification&  Scene,
@@ -257,10 +258,7 @@ private:
         bool&                           OutLumTopologyChanged,
         bool&                           OutSunMoved);
     void PopulateCurrentInstancePoses(const WorldSceneSpecification& Scene);
-    void UploadResidencyDeltaBuffers(
-        VkCommandBuffer              Cmd,
-        uint32_t                     RingSlot,
-        const SurfelResidencyDelta&  Delta);
+    void UploadResidencyDeltaBuffers(const SurfelResidencyDelta& Delta);
 
     VulkanInterchange*     BoundDevice      = nullptr;
     ComputeDispatchEncoder ComputeEncoder   {};
@@ -339,10 +337,13 @@ private:
     uint32_t                   UploadedPodCount        = 0u;
     bool                       StaticClipmapActive     = false;
 
-    // Per-slot UBO ring + 24 MB staging ring
+    // The renderer's upload sequence, or the pass's own when no renderer shares one
+    DeviceUploadSequence* Uploads       = nullptr;
+    DeviceUploadSequence  OwnUploads    {};
+    bool                  UploadRefused = false;
+
+    // Per-slot UBO ring
     std::array<DeviceBufferResource, kStagingRingSlots> UboRingBuffers     {};
-    std::array<DeviceBufferResource, kStagingRingSlots> StagingRingBuffers {};
-    std::array<uint64_t,             kStagingRingSlots> StagingCursor      {};
     bool BlueNoiseUploaded                 = false;
     bool NeedsInitialPersistentBufferClear = true;
 
@@ -394,7 +395,6 @@ private:
 
     // Timeline-Deferred Retirement Queues (zero mid-frame vkDeviceWaitIdle!)
     std::vector<RetiredBufferEntry>    RetiredBuffers           {};
-    std::vector<DeviceBufferResource>  PendingCurrentCmdStaging {};
     std::vector<RetiredImagePoolEntry> RetiredImagePools        {};
 
     // CPU Surfel Forest Cache & Toroidal Clipmap Field

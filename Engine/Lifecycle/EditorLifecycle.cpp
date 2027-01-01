@@ -3989,8 +3989,11 @@ void EditorLifecycle::RefreshShowcaseViewportRaster()
     {
         const uint32_t LiveFrameNum = WorldViewportFrameCounter;
         if (++WorldViewportFrameCounter == 0u) WorldViewportFrameCounter = 1u;
+        // This path shows the live viewport, so an arriving level keeps its upload limit
+        GeometricRaster::WorldRenderConfiguration LiveConfig = RenderConfig;
+        LiveConfig.CompleteLevelReadback = false;
         RenderedOnGpu = GpuWorldRenderer->RenderWorldViewportWithEngine(
-            RenderConfig,
+            LiveConfig,
             LiveFrameNum,
             ShowcaseBundle->EditorCamera,
             ShowcaseBundle->Scene,

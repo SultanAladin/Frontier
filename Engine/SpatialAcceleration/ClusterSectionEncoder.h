@@ -80,6 +80,9 @@ struct EncodedClusterContent
 
     /** Sections in arrival order. The first one alone shows the whole object. */
     std::vector<ClusterSection> Sections {};
+
+    /** Signature of all bytes that reach VRAM, for finding out whether a copy there is still current. */
+    uint64_t ContentSignature = 0ull; // [-]
 };
 
 /** Encodes one object. The result depends only on the pyramid. */

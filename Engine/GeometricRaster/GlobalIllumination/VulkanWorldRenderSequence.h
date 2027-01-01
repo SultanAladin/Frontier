@@ -349,7 +349,7 @@ private:
         DeviceBufferResource& TargetBuffer,
         uint64_t              MinimumBytes);
 
-    bool UploadToDeviceBuffer(
+    [[nodiscard]] bool UploadToDeviceBuffer(
         DeviceBufferResource& TargetBuffer,
         const void*           SourceData,
         uint64_t              ByteCount,
@@ -582,7 +582,13 @@ private:
     {
         DeviceBufferResource Buffer         {};
         uint64_t             TimelineSignal = 0ull;
+
+        /** Command buffer that ends with the same value, if any. */
+        VkCommandBuffer      Commands       = VK_NULL_HANDLE;
     };
+
+    /** Marks a retired buffer until the command buffer that may still use it has been submitted. */
+    static constexpr uint64_t UnsentSignal = UINT64_MAX; // [-]
     DeviceImageResource    DisplayOutputImage2D            {};
     uint64_t               DisplayOutputGeneration         = 0ull;
     std::vector<RetiredDisplayImageEntry>  RetiredDisplayImages  {};
@@ -604,7 +610,7 @@ private:
     VkPipelineLayout       PrimaryVisPipelineLayout        = VK_NULL_HANDLE;
     VkPipeline             PrimaryVisPipeline              = VK_NULL_HANDLE;
 
-    // Phase 7A: Instanced Compact Cluster Pools, Reversed-Z Hi-Z Pyramid & Two-Phase GPU Indirect Rasterizer
+    // Phase 7A: Instanced Compact Cluster LevelBuffers, Reversed-Z Hi-Z Pyramid & Two-Phase GPU Indirect Rasterizer
     DeviceImageResource         HiZPyramidImage2D          {};
     std::vector<VkImageView>    HiZPyramidMipViews         {};
     uint32_t                    HiZPyramidMipCount         = 0u;
@@ -675,6 +681,9 @@ private:
 
         /** Progress of the running blend, one when no blend runs. */
         double BlendWeight = 1.0; // [-]
+
+        /** Largest distance or extent of a cluster around the origin of the object. */
+        double ObjectSize = 0.0; // [m]
     };
 
     /** One copy inside a section. */
@@ -692,8 +701,47 @@ private:
         uint64_t EntryOffset = 0ull, TriangleOffset = 0ull, ShadingOffset = 0ull; // [B]
     };
 
+    /** Place of one object in the level buffers. */
+    struct ResidentObject
+    {
+        /** Signature of the encoded bytes; an object edited in place keeps its address but not this. */
+        uint64_t ContentSignature = 0ull; // [-]
+        uint32_t VertexBase = 0u, TriangleBase = 0u; // [-]
+
+        /** Sections in VRAM, set when the stream restarts. */
+        uint32_t ArrivedSections = 0u; // [-]
+    };
+
+    /** Acceleration network of one object and its place. */
+    struct ResidentNetwork
+    {
+        std::shared_ptr<const SpatialAcceleration::CompressedBvh8Blas> Network {};
+        RayNetworkPlacement                                            Placement {};
+    };
+
+    /** New size of a level buffer and the parts that keep their contents. */
+    struct LevelBufferMove
+    {
+        DeviceBufferResource*     Target     = nullptr;
+        uint64_t                  NeededSize = 0ull; // [B]
+        VkBufferUsageFlags        UsageMask  = 0u;
+        std::vector<VkBufferCopy> Regions    {};
+    };
+
     /** Batches every device copy of this renderer. */
     DeviceUploadSequence Uploads {};
+
+    /** True while the level waits for memory and is not shown. */
+    bool LevelGeometryRefused = false; // [-]
+
+    /** True when a buffer of the ray networks is missing or was not written. */
+    bool RayNetworksRefused = false; // [-]
+
+    /** True while the commands of the current image hold a copy of these tables. */
+    bool TlasCopyRecorded = false, InstanceCopyRecorded = false; // [-]
+
+    /** Attempts that could not place the level in VRAM. */
+    uint32_t RefusedLevelCount = 0u; // [-]
 
     SpatialAcceleration::GeometryStreamSchedule                                          StreamSchedule     {};
     std::vector<SpatialAcceleration::GeometrySection>                                    StreamSections     {};
@@ -701,6 +749,11 @@ private:
     std::vector<StreamedObject>                                                          StreamObjects      {};
     std::unordered_map<const SpatialAcceleration::ClusterPyramid*, uint32_t>             StreamObjectIndex  {};
     std::unordered_map<const SpatialAcceleration::ClusterPyramid*, RayNetworkPlacement>  StreamRayNetworks  {};
+    std::unordered_map<const SpatialAcceleration::ClusterPyramid*, ResidentObject>       ResidentObjects    {};
+    std::unordered_map<const SpatialAcceleration::ClusterPyramid*, ResidentNetwork>      ResidentNetworks   {};
+    /** Objects that stay in VRAM while an edit places the level anew. */
+    std::unordered_map<const SpatialAcceleration::ClusterPyramid*, ResidentObject>       CarriedObjects     {};
+    bool                                                                                 CarriedLevelPending = false;
     GeometryStreamReading                                                                StreamReading      {};
     std::chrono::steady_clock::time_point                                                StreamStartTime    {};
     std::chrono::steady_clock::time_point                                                StreamTickTime     {};
@@ -719,6 +772,18 @@ private:
     void               ScheduleGeometryStream(const PerspectiveCameraBasis& Camera, const WorldSceneSpecification& Scene);
     void               ResetGeometryStream() noexcept;
     void               FinishGeometryStream(const WorldSceneSpecification& Scene);
+    /** Starts the stream again after an edit; objects that have arrived stay, so only the others are copied from the host. */
+    void               RestartGeometryStream(const WorldSceneSpecification& Scene);
+    /** Fits level buffers to their new size and moves the kept parts on the device; false when those parts are lost. */
+    [[nodiscard]] bool RelocateLevelBuffers(std::span<LevelBufferMove> Moves);
+    /** Frees the commands of an image that was not submitted and marks everything they contained as not done. */
+    void               DiscardRecordedCommands(VkCommandBuffer Commands, bool SurfelImage);
+    /** Forgets which objects are in VRAM. */
+    void               ForgetResidentLevel() noexcept;
+    /** Returns true when a level needs less than half of a large buffer. */
+    [[nodiscard]] static bool QueryOversized(const DeviceBufferResource& Target, uint64_t NeededSize) noexcept;
+    /** Returns true when hardware ray networks exist for the level that is shown; they are built after the last section has arrived. */
+    [[nodiscard]] bool QueryHardwareRaysReady() const noexcept { return QueryLevelResident() && HwRtAccelerator.QueryTlasReady(); }
     /** Returns the visibility and detail bits of one instance for the culling shader. */
     [[nodiscard]] uint32_t EncodeInstanceFlags(const RigidClusterInstance& Instance) const noexcept;
     [[nodiscard]] bool QueryRayNetworkResident(const SpatialAcceleration::ClusterPyramid* Pyramid) const noexcept;
@@ -727,6 +792,10 @@ private:
     /** Gives back memory when the next level needs less than half of the buffer. */
     void               FitLevelBuffer(DeviceBufferResource& Target, uint64_t NeededSize, VkBufferUsageFlags UsageMask);
     void               RetireDeviceBuffer(DeviceBufferResource& Target);
+    /** Hides the level and drops its signatures, so the next synchronization allocates and copies it again. */
+    void               RefuseLevelGeometry();
+    /** Returns true when no geometry is on its way or waiting for memory. */
+    [[nodiscard]] bool QueryLevelResident() const noexcept { return !StreamReading.Running && !LevelGeometryRefused; }
 
     [[nodiscard]] bool InitializeInstancedClusterPipelines();
     void               ReleaseInstancedClusterResources() noexcept;

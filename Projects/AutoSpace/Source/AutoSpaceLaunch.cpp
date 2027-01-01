@@ -1676,6 +1676,8 @@ int main(int ArgumentCount, char** ArgumentVector)
                 Frontier::GeometricRaster::WorldRenderConfiguration HmiCfg = RenderConfiguration;
                 HmiCfg.Engine              = ActiveHmiEngine;
                 HmiCfg.DebugChannel        = 0u;
+                // The feed is a live view, so it must not pull the rest of an arriving level into one tick
+                HmiCfg.CompleteLevelReadback = false;
                 const auto HmiCam = AutoSpace::VehicleCockpitInstrumentation::BuildHmiFeedCamera(
                     HeroPosWorld,
                     HeroYawWorldDeg,

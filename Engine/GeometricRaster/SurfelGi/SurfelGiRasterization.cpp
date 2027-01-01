@@ -117,7 +117,8 @@ SurfelGiRasterization::~SurfelGiRasterization()
 bool SurfelGiRasterization::Initialize(
     VulkanInterchange*           Device,
     const std::filesystem::path& ShaderDir,
-    std::function<void()>        EventPumpCallback)
+    std::function<void()>        EventPumpCallback,
+    DeviceUploadSequence*        SharedUploads)
 {
     Teardown();
     if (Device == nullptr || !Device->Ready())
@@ -132,6 +133,12 @@ bool SurfelGiRasterization::Initialize(
         }
     };
     BoundDevice = Device;
+    Uploads     = SharedUploads;
+    if (Uploads == nullptr)
+    {
+        OwnUploads.Initialize(*Device, kOwnStagingBlockBytes, kOwnStagingLimitBytes);
+        Uploads = &OwnUploads;
+    }
     if (!ComputeEncoder.InitializeEncoder(Device, 512u))
     {
         return false;
@@ -526,8 +533,7 @@ bool SurfelGiRasterization::Initialize(
     for (uint32_t S = 0u; S < kStagingRingSlots; ++S)
     {
         UboRingBuffers[S]     = ComputeEncoder.AllocateHostWritableBuffer(kUboSliceStrideB * kMaxUboSlicesPerSlot, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT);
-        StagingRingBuffers[S] = ComputeEncoder.AllocateUploadStagingBuffer(kStagingRingBytes);
-        if (UboRingBuffers[S].BufferHandle == VK_NULL_HANDLE || StagingRingBuffers[S].BufferHandle == VK_NULL_HANDLE)
+        if (UboRingBuffers[S].BufferHandle == VK_NULL_HANDLE)
         {
             Teardown();
             return false;
@@ -565,6 +571,17 @@ void SurfelGiRasterization::RetireLazyHalfReflPoolDeferred(uint64_t SafeTick) no
 
 void SurfelGiRasterization::RetireLightingAtlasImagesDeferred(uint64_t SafeTick, bool RetirePod, bool RetireClipmap) noexcept
 {
+    if (Uploads != nullptr && RetirePod)
+    {
+        Uploads->DiscardImageCopies(PodAtlasImage.ImageHandle);
+    }
+    if (Uploads != nullptr && RetireClipmap)
+    {
+        for (const DeviceImageResource* Image : { &StaticFineIrrImage, &StaticFineDirImage, &StaticCoarseIrrImage, &StaticCoarseDirImage })
+        {
+            Uploads->DiscardImageCopies(Image->ImageHandle);
+        }
+    }
     if (RetirePod && (PodAtlasImage.ImageHandle != VK_NULL_HANDLE || !PodAtlasPool.MemoryBlocks.empty()))
     {
         RetiredImagePoolEntry Entry {};
@@ -681,11 +698,17 @@ void SurfelGiRasterization::ReapRetiredResources(bool ForceWaitAll) noexcept
                 (void)BoundDevice->AwaitTimelineTick(LatestTick, 5000000000ull);
             }
         }
-        for (DeviceBufferResource& PendingBuf : PendingCurrentCmdStaging)
-        {
-            BoundDevice->ReleaseBuffer(PendingBuf);
-        }
-        PendingCurrentCmdStaging.clear();
+    }
+
+    // Callers reap before they record, so the last submission is the last one that can use what was retired since
+    const uint64_t SubmittedTick = BoundDevice->QueryCurrentTimelineTick();
+    for (RetiredBufferEntry& Entry : RetiredBuffers)
+    {
+        Entry.SafeTimelineTick = (Entry.SafeTimelineTick == kUnsentTick) ? SubmittedTick : Entry.SafeTimelineTick;
+    }
+    for (RetiredImagePoolEntry& Entry : RetiredImagePools)
+    {
+        Entry.SafeTimelineTick = (Entry.SafeTimelineTick == kUnsentTick) ? SubmittedTick : Entry.SafeTimelineTick;
     }
 
     // Reap retired buffers whose GPU timeline tick has completed
@@ -735,22 +758,6 @@ void SurfelGiRasterization::ReapRetiredResources(bool ForceWaitAll) noexcept
             ++I;
         }
     }
-}
-
-void SurfelGiRasterization::NotifySubmittedTick(uint64_t SubmittedTimelineTick) noexcept
-{
-    if (PendingCurrentCmdStaging.empty())
-    {
-        return;
-    }
-    const uint64_t TagTick = (SubmittedTimelineTick > 0ull)
-        ? SubmittedTimelineTick
-        : ((BoundDevice != nullptr) ? BoundDevice->QueryCurrentTimelineTick() : 0ull);
-    for (DeviceBufferResource& Buf : PendingCurrentCmdStaging)
-    {
-        RetiredBuffers.push_back(RetiredBufferEntry { Buf, TagTick });
-    }
-    PendingCurrentCmdStaging.clear();
 }
 
 void SurfelGiRasterization::ReleaseTransientViewportTargets() noexcept
@@ -811,11 +818,30 @@ void SurfelGiRasterization::Teardown() noexcept
 {
     if (BoundDevice != nullptr)
     {
+        // Waiting copies point at the buffers and images released below
+        if (Uploads != nullptr)
+        {
+            Uploads->AwaitFinished();
+        }
+        OwnUploads.Teardown();
         const uint64_t CurTick = BoundDevice->QueryCurrentTimelineTick();
         RetireViewportImagesDeferred(CurTick);
         RetireLightingAtlasImagesDeferred(CurTick, true, true);
         ReapRetiredResources(true);
 
+        // A refused copy may still wait in the shared sequence
+        if (Uploads != nullptr && Uploads != &OwnUploads)
+        {
+            for (const DeviceBufferResource* Buffer : { &SurfelGeomBuffer, &SurfelGridBuffer, &SurfelIrrBufferA, &SurfelIrrBufferB,
+                                                        &SurfelMsmeBuffer, &SurfelDepthAtlasBuffer, &SurfelGuideAtlasBuffer, &SurfelTransferBuffer,
+                                                        &SurfelMaterialBuffer, &SurfelLuminaireBuffer, &SurfelLumTierMetaBuffer, &SurfelLightPodBuffer,
+                                                        &SurfelIesBuffer, &SurfelBlueNoiseBuffer, &SurfelInstanceMotionBuffer, &DummyZeroBuffer,
+                                                        &ActiveSurfelCountersBuffer, &ActiveSurfelQueueBuffer, &ActiveSurfelIndirectArgsBuffer, &TileCountersBuffer,
+                                                        &TileListsBuffer, &HalfTileDirtyBuffer, &TileIndirectArgsBuffer })
+            {
+                Uploads->DiscardBufferCopies(Buffer->BufferHandle);
+            }
+        } // End if (shared uploads check)
         BoundDevice->ReleaseBuffer(SurfelGeomBuffer);
         BoundDevice->ReleaseBuffer(SurfelGridBuffer);
         BoundDevice->ReleaseBuffer(SurfelIrrBufferA);
@@ -843,9 +869,9 @@ void SurfelGiRasterization::Teardown() noexcept
         for (uint32_t S = 0u; S < kStagingRingSlots; ++S)
         {
             BoundDevice->ReleaseBuffer(UboRingBuffers[S]);
-            BoundDevice->ReleaseBuffer(StagingRingBuffers[S]);
         }
     }
+    Uploads = nullptr;
     ComputeEncoder.TeardownEncoder();
     PyramidForestCache.clear();
     PyramidMaterialSummaries.clear();
@@ -887,8 +913,9 @@ bool SurfelGiRasterization::EnsureDeviceBuffer(DeviceBufferResource& Buf, uint64
     }
     if (Buf.BufferHandle != VK_NULL_HANDLE)
     {
-        // Zero mid-frame vkDeviceWaitIdle — retire old buffer lazily after current in-flight timeline tick!
-        RetiredBuffers.push_back(RetiredBufferEntry { Buf, BoundDevice->QueryCurrentTimelineTick() });
+        // The command buffer that is being recorded may use the old buffer, so its tick is taken once that one is submitted
+        Uploads->DiscardBufferCopies(Buf.BufferHandle);
+        RetiredBuffers.push_back(RetiredBufferEntry { Buf, kUnsentTick });
         Buf = {};
     }
     const uint64_t AllocBytes = std::max<uint64_t>(AlignedBytes, ((AlignedBytes * 3ull) / 2ull + 255ull) & ~255ull);
@@ -905,7 +932,7 @@ bool SurfelGiRasterization::EnsureLazyHalfReflPool(uint32_t WidthPx, uint32_t He
     {
         return true;
     }
-    RetireLazyHalfReflPoolDeferred(BoundDevice->QueryCurrentTimelineTick());
+    RetireLazyHalfReflPoolDeferred(kUnsentTick);
 
     const uint32_t HalfW = std::max(1u, (WidthPx  + 1u) >> 1u);
     const uint32_t HalfH = std::max(1u, (HeightPx + 1u) >> 1u);
@@ -937,7 +964,7 @@ bool SurfelGiRasterization::EnsurePodAtlasImage(uint32_t WidthPx, uint32_t Heigh
     {
         return true;
     }
-    RetireLightingAtlasImagesDeferred(BoundDevice->QueryCurrentTimelineTick(), true, false);
+    RetireLightingAtlasImagesDeferred(kUnsentTick, true, false);
 
     const VkImageUsageFlags Usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
     const std::array<PooledImage2DRequest, 1u> Reqs = {{
@@ -962,7 +989,7 @@ bool SurfelGiRasterization::EnsureStaticClipmapImages(uint32_t FineRes, uint32_t
     {
         return true;
     }
-    RetireLightingAtlasImagesDeferred(BoundDevice->QueryCurrentTimelineTick(), false, true);
+    RetireLightingAtlasImagesDeferred(kUnsentTick, false, true);
 
     const VkImageUsageFlags Usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
     const std::array<PooledImage2DRequest, 4u> Reqs = {{
@@ -987,7 +1014,7 @@ bool SurfelGiRasterization::EnsureViewportImages(
     if (!CoreMatches)
     {
         // Zero mid-frame vkDeviceWaitIdle + single-slab pooled VkDeviceMemory allocation!
-        RetireViewportImagesDeferred(BoundDevice->QueryCurrentTimelineTick());
+        RetireViewportImagesDeferred(kUnsentTick);
 
         uint32_t MipCount = 1u;
         uint32_t Dim = std::max(WidthPx, HeightPx);
@@ -1079,126 +1106,40 @@ bool SurfelGiRasterization::EnsureViewportImages(
     return true;
 }
 
-void SurfelGiRasterization::StageCopyToDevice(
-    VkCommandBuffer Cmd, uint32_t RingSlot, VkBuffer Dst, uint64_t DstOffset, const void* Src, uint64_t Bytes)
+void SurfelGiRasterization::StageCopyToDevice(VkBuffer Dst, uint64_t DstOffset, const void* Src, uint64_t Bytes)
 {
-    if (Bytes == 0ull || Src == nullptr || Dst == VK_NULL_HANDLE) return;
-    auto& Staging = StagingRingBuffers[RingSlot];
-    uint64_t& Cursor = StagingCursor[RingSlot];
-    Cursor = (Cursor + 15ull) & ~15ull;
-
-    if (Staging.HostAddress != nullptr && Cursor + Bytes <= Staging.ByteCapacity)
+    if (Bytes == 0ull || Src == nullptr) return;
+    // The upload sequence submits the copy before the command buffer that reads it
+    if (!Uploads->EnqueueCopy(Dst, DstOffset, Src, Bytes))
     {
-        std::memcpy(static_cast<uint8_t*>(Staging.HostAddress) + Cursor, Src, Bytes);
-        VkBufferCopy Region {};
-        Region.srcOffset = Cursor;
-        Region.dstOffset = DstOffset;
-        Region.size      = Bytes;
-        vkCmdCopyBuffer(Cmd, Staging.BufferHandle, Dst, 1u, &Region);
-        Cursor += Bytes;
-        return;
+        std::fprintf(stderr, "[SurfelGI] ERROR: %llu-byte upload refused because its buffer is missing; the scene is uploaded again\n",
+                     static_cast<unsigned long long>(Bytes));
+        UploadRefused = true;
     }
-
-    // Explicit dynamic staging overflow buffer instead of silently dropping GPU uploads!
-    const uint64_t OverflowBytes = std::max<uint64_t>(256ull, (Bytes + 255ull) & ~255ull);
-    DeviceBufferResource Overflow = ComputeEncoder.AllocateUploadStagingBuffer(OverflowBytes);
-    if (Overflow.BufferHandle == VK_NULL_HANDLE || Overflow.HostAddress == nullptr)
-    {
-        std::fprintf(stderr, "[SurfelGI] ERROR: Failed to allocate %llu-byte overflow staging buffer!\n",
-                     static_cast<unsigned long long>(OverflowBytes));
-        return;
-    }
-    std::memcpy(Overflow.HostAddress, Src, Bytes);
-    VkBufferCopy Region {};
-    Region.srcOffset = 0ull;
-    Region.dstOffset = DstOffset;
-    Region.size      = Bytes;
-    vkCmdCopyBuffer(Cmd, Overflow.BufferHandle, Dst, 1u, &Region);
-    PendingCurrentCmdStaging.push_back(Overflow);
 }
 
-void SurfelGiRasterization::StageCopyToImage2D(
-    VkCommandBuffer Cmd,
-    uint32_t        RingSlot,
-    VkImage         DstImage,
-    uint32_t        WidthPx,
-    uint32_t        HeightPx,
-    const void*     SrcData,
-    uint64_t        Bytes,
-    bool            IsInitialUndefined)
+void SurfelGiRasterization::StageCopyToImage2D(VkImage DstImage, uint32_t WidthPx, uint32_t HeightPx, const void* SrcData, uint64_t Bytes)
 {
-    if (DstImage == VK_NULL_HANDLE || SrcData == nullptr || Bytes == 0ull || WidthPx == 0u || HeightPx == 0u)
+    if (Bytes == 0ull || SrcData == nullptr) return;
+    // Every pass samples these images in the general layout
+    if (!Uploads->EnqueueImageCopy(DstImage, { WidthPx, HeightPx }, VK_IMAGE_LAYOUT_GENERAL, SrcData, Bytes))
     {
-        return;
+        std::fprintf(stderr, "[SurfelGI] ERROR: %ux%u image upload refused because the image is missing; the scene is uploaded again\n", WidthPx, HeightPx);
+        UploadRefused = true;
     }
+}
 
-    auto& Staging = StagingRingBuffers[RingSlot];
-    uint64_t& Cursor = StagingCursor[RingSlot];
-    Cursor = (Cursor + 15ull) & ~15ull;
-
-    VkBuffer SrcBuf = VK_NULL_HANDLE;
-    uint64_t SrcOff = 0ull;
-    if (Staging.HostAddress != nullptr && Cursor + Bytes <= Staging.ByteCapacity)
+bool SurfelGiRasterization::RestartRefusedUploads() noexcept
+{
+    if (!UploadRefused)
     {
-        std::memcpy(static_cast<uint8_t*>(Staging.HostAddress) + Cursor, SrcData, Bytes);
-        SrcBuf = Staging.BufferHandle;
-        SrcOff = Cursor;
-        Cursor += Bytes;
+        return false;
     }
-    else
-    {
-        const uint64_t OverflowBytes = std::max<uint64_t>(256ull, (Bytes + 255ull) & ~255ull);
-        DeviceBufferResource Overflow = ComputeEncoder.AllocateUploadStagingBuffer(OverflowBytes);
-        if (Overflow.BufferHandle == VK_NULL_HANDLE || Overflow.HostAddress == nullptr)
-        {
-            return;
-        }
-        std::memcpy(Overflow.HostAddress, SrcData, Bytes);
-        SrcBuf = Overflow.BufferHandle;
-        SrcOff = 0ull;
-        PendingCurrentCmdStaging.push_back(Overflow);
-    }
-
-    VkImageMemoryBarrier PreBar {};
-    PreBar.sType               = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-    PreBar.srcAccessMask       = IsInitialUndefined ? VkAccessFlags{ 0u } : VkAccessFlags{ VK_ACCESS_SHADER_READ_BIT };
-    PreBar.dstAccessMask       = VK_ACCESS_TRANSFER_WRITE_BIT;
-    PreBar.oldLayout           = IsInitialUndefined ? VK_IMAGE_LAYOUT_UNDEFINED : VK_IMAGE_LAYOUT_GENERAL;
-    PreBar.newLayout           = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-    PreBar.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    PreBar.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    PreBar.image               = DstImage;
-    PreBar.subresourceRange    = { VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u, 0u, 1u };
-    vkCmdPipelineBarrier(
-        Cmd,
-        IsInitialUndefined ? VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT : VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
-        VK_PIPELINE_STAGE_TRANSFER_BIT,
-        0u, 0u, nullptr, 0u, nullptr, 1u, &PreBar);
-
-    VkBufferImageCopy CopyRegion {};
-    CopyRegion.bufferOffset      = SrcOff;
-    CopyRegion.bufferRowLength   = 0u;
-    CopyRegion.bufferImageHeight = 0u;
-    CopyRegion.imageSubresource  = { VK_IMAGE_ASPECT_COLOR_BIT, 0u, 0u, 1u };
-    CopyRegion.imageOffset       = { 0, 0, 0 };
-    CopyRegion.imageExtent       = { WidthPx, HeightPx, 1u };
-    vkCmdCopyBufferToImage(Cmd, SrcBuf, DstImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1u, &CopyRegion);
-
-    VkImageMemoryBarrier PostBar {};
-    PostBar.sType               = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-    PostBar.srcAccessMask       = VK_ACCESS_TRANSFER_WRITE_BIT;
-    PostBar.dstAccessMask       = VK_ACCESS_SHADER_READ_BIT;
-    PostBar.oldLayout           = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-    PostBar.newLayout           = VK_IMAGE_LAYOUT_GENERAL;
-    PostBar.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    PostBar.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    PostBar.image               = DstImage;
-    PostBar.subresourceRange    = { VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u, 0u, 1u };
-    vkCmdPipelineBarrier(
-        Cmd,
-        VK_PIPELINE_STAGE_TRANSFER_BIT,
-        VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
-        0u, 0u, nullptr, 0u, nullptr, 1u, &PostBar);
+    // Without signatures the next frame allocates and uploads the scene again
+    UploadRefused     = false;
+    BlueNoiseUploaded = false;
+    PurgeSceneResidency();
+    return true;
 }
 
 void SurfelGiRasterization::ClearPersistentSurfelStateIfNeeded(VkCommandBuffer Cmd) noexcept
@@ -1661,8 +1602,6 @@ void SurfelGiRasterization::RebuildSceneFieldIfNeeded(
 }
 
 void SurfelGiRasterization::UploadPendingLuminaireMaterials(
-    VkCommandBuffer                 Cmd,
-    uint32_t                        RingSlot,
     const WorldRenderConfiguration& Config,
     const PerspectiveCameraBasis&   Camera,
     const WorldSceneSpecification&  Scene,
@@ -1723,7 +1662,7 @@ void SurfelGiRasterization::UploadPendingLuminaireMaterials(
             G.TransmissionFlags[3] = M.Clearcoat.CoatIOR;
         }
         (void)EnsureDeviceBuffer(SurfelMaterialBuffer, PackedMats.size() * sizeof(GpuSurfelMaterial80), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT);
-        StageCopyToDevice(Cmd, RingSlot, SurfelMaterialBuffer.BufferHandle, 0ull, PackedMats.data(), PackedMats.size() * sizeof(GpuSurfelMaterial80));
+        StageCopyToDevice(SurfelMaterialBuffer.BufferHandle, 0ull, PackedMats.data(), PackedMats.size() * sizeof(GpuSurfelMaterial80));
         UploadedMatCount = MatCount;
         if (!Force)
         {
@@ -1960,10 +1899,10 @@ void SurfelGiRasterization::UploadPendingLuminaireMaterials(
             Packed.LuminaireTierMeta.resize(Packed.Luminaires.size(), 0xFFu);
         }
         (void)EnsureDeviceBuffer(SurfelLuminaireBuffer, Packed.Luminaires.size() * sizeof(GpuSurfelLuminaire64), SsbUsage);
-        StageCopyToDevice(Cmd, RingSlot, SurfelLuminaireBuffer.BufferHandle, 0ull, Packed.Luminaires.data(), Packed.Luminaires.size() * sizeof(GpuSurfelLuminaire64));
+        StageCopyToDevice(SurfelLuminaireBuffer.BufferHandle, 0ull, Packed.Luminaires.data(), Packed.Luminaires.size() * sizeof(GpuSurfelLuminaire64));
 
         (void)EnsureDeviceBuffer(SurfelLumTierMetaBuffer, Packed.LuminaireTierMeta.size() * sizeof(uint32_t), SsbUsage);
-        StageCopyToDevice(Cmd, RingSlot, SurfelLumTierMetaBuffer.BufferHandle, 0ull, Packed.LuminaireTierMeta.data(), Packed.LuminaireTierMeta.size() * sizeof(uint32_t));
+        StageCopyToDevice(SurfelLumTierMetaBuffer.BufferHandle, 0ull, Packed.LuminaireTierMeta.data(), Packed.LuminaireTierMeta.size() * sizeof(uint32_t));
 
         // Tier 2: Upload CubeGridPodAtlas descriptors + RGBA32F baked octahedral sheet ONLY when pod luminaires change
         uint64_t PodHash64 = MixHash64(0x9E3779B97F4A7C15ull, UploadedPodCount);
@@ -1988,7 +1927,7 @@ void SurfelGiRasterization::UploadPendingLuminaireMaterials(
         {
             PriorPodAtlasSignature64 = PodHash64;
             (void)EnsureDeviceBuffer(SurfelLightPodBuffer, Packed.LightPods.size() * sizeof(GpuSurfelLightPod96), SsbUsage);
-            StageCopyToDevice(Cmd, RingSlot, SurfelLightPodBuffer.BufferHandle, 0ull, Packed.LightPods.data(), Packed.LightPods.size() * sizeof(GpuSurfelLightPod96));
+            StageCopyToDevice(SurfelLightPodBuffer.BufferHandle, 0ull, Packed.LightPods.data(), Packed.LightPods.size() * sizeof(GpuSurfelLightPod96));
             if (EnsurePodAtlasImage(AtlasW, AtlasH))
             {
                 if (Packed.PodAtlasSheet.Rgba32F.size() < static_cast<std::size_t>(AtlasW) * AtlasH * 4u)
@@ -1996,14 +1935,14 @@ void SurfelGiRasterization::UploadPendingLuminaireMaterials(
                     Packed.PodAtlasSheet.Rgba32F.assign(static_cast<std::size_t>(AtlasW) * AtlasH * 4u, 0.0f);
                 }
                 StageCopyToImage2D(
-                    Cmd, RingSlot, PodAtlasImage.ImageHandle, AtlasW, AtlasH,
-                    Packed.PodAtlasSheet.Rgba32F.data(), Packed.PodAtlasSheet.Rgba32F.size() * sizeof(float), PodAtlasNeedsInit);
+                    PodAtlasImage.ImageHandle, AtlasW, AtlasH,
+                    Packed.PodAtlasSheet.Rgba32F.data(), Packed.PodAtlasSheet.Rgba32F.size() * sizeof(float));
                 PodAtlasNeedsInit = false;
             }
         }
 
         (void)EnsureDeviceBuffer(SurfelIesBuffer, Packed.IesProfiles.size() * sizeof(float), SsbUsage);
-        StageCopyToDevice(Cmd, RingSlot, SurfelIesBuffer.BufferHandle, 0ull, Packed.IesProfiles.data(), Packed.IesProfiles.size() * sizeof(float));
+        StageCopyToDevice(SurfelIesBuffer.BufferHandle, 0ull, Packed.IesProfiles.data(), Packed.IesProfiles.size() * sizeof(float));
 
         // Retain Tier 3 static clipmap sources (swizzled Z-up -> Y-up) and bump generation ONLY if static lights changed
         uint64_t StaticSourcesHash64 = MixHash64(0x517CC1B727220A95ull, Packed.StaticClipmapSourcesYUp.size());
@@ -2053,15 +1992,14 @@ void SurfelGiRasterization::UploadPendingLuminaireMaterials(
             const auto& Coarse = StaticClipmap.InspectCoarseCascade();
             if (EnsureStaticClipmapImages(Fine.Resolution, Coarse.Resolution))
             {
-                const bool InitFlag = StaticClipmapNeedsInit;
-                StageCopyToImage2D(Cmd, RingSlot, StaticFineIrrImage.ImageHandle,   Fine.Resolution,   Fine.Resolution,
-                                   Fine.TexIrradianceRgba32F.data(),   Fine.TexIrradianceRgba32F.size()   * sizeof(float), InitFlag);
-                StageCopyToImage2D(Cmd, RingSlot, StaticFineDirImage.ImageHandle,   Fine.Resolution,   Fine.Resolution,
-                                   Fine.TexDirectionRgba32F.data(),    Fine.TexDirectionRgba32F.size()    * sizeof(float), InitFlag);
-                StageCopyToImage2D(Cmd, RingSlot, StaticCoarseIrrImage.ImageHandle, Coarse.Resolution, Coarse.Resolution,
-                                   Coarse.TexIrradianceRgba32F.data(), Coarse.TexIrradianceRgba32F.size() * sizeof(float), InitFlag);
-                StageCopyToImage2D(Cmd, RingSlot, StaticCoarseDirImage.ImageHandle, Coarse.Resolution, Coarse.Resolution,
-                                   Coarse.TexDirectionRgba32F.data(),  Coarse.TexDirectionRgba32F.size()  * sizeof(float), InitFlag);
+                StageCopyToImage2D(StaticFineIrrImage.ImageHandle,   Fine.Resolution,   Fine.Resolution,
+                                   Fine.TexIrradianceRgba32F.data(),   Fine.TexIrradianceRgba32F.size()   * sizeof(float));
+                StageCopyToImage2D(StaticFineDirImage.ImageHandle,   Fine.Resolution,   Fine.Resolution,
+                                   Fine.TexDirectionRgba32F.data(),    Fine.TexDirectionRgba32F.size()    * sizeof(float));
+                StageCopyToImage2D(StaticCoarseIrrImage.ImageHandle, Coarse.Resolution, Coarse.Resolution,
+                                   Coarse.TexIrradianceRgba32F.data(), Coarse.TexIrradianceRgba32F.size() * sizeof(float));
+                StageCopyToImage2D(StaticCoarseDirImage.ImageHandle, Coarse.Resolution, Coarse.Resolution,
+                                   Coarse.TexDirectionRgba32F.data(),  Coarse.TexDirectionRgba32F.size()  * sizeof(float));
                 StaticClipmapNeedsInit = false;
             }
         }
@@ -2073,10 +2011,10 @@ void SurfelGiRasterization::UploadPendingLuminaireMaterials(
         const uint32_t CRes = std::max(1u, StaticCoarseIrrImage.WidthPx);
         const std::vector<float> ZeroF(static_cast<std::size_t>(FRes) * FRes * 4u, 0.0f);
         const std::vector<float> ZeroC(static_cast<std::size_t>(CRes) * CRes * 4u, 0.0f);
-        StageCopyToImage2D(Cmd, RingSlot, StaticFineIrrImage.ImageHandle,   FRes, FRes, ZeroF.data(), ZeroF.size() * sizeof(float), true);
-        StageCopyToImage2D(Cmd, RingSlot, StaticFineDirImage.ImageHandle,   FRes, FRes, ZeroF.data(), ZeroF.size() * sizeof(float), true);
-        StageCopyToImage2D(Cmd, RingSlot, StaticCoarseIrrImage.ImageHandle, CRes, CRes, ZeroC.data(), ZeroC.size() * sizeof(float), true);
-        StageCopyToImage2D(Cmd, RingSlot, StaticCoarseDirImage.ImageHandle, CRes, CRes, ZeroC.data(), ZeroC.size() * sizeof(float), true);
+        StageCopyToImage2D(StaticFineIrrImage.ImageHandle,   FRes, FRes, ZeroF.data(), ZeroF.size() * sizeof(float));
+        StageCopyToImage2D(StaticFineDirImage.ImageHandle,   FRes, FRes, ZeroF.data(), ZeroF.size() * sizeof(float));
+        StageCopyToImage2D(StaticCoarseIrrImage.ImageHandle, CRes, CRes, ZeroC.data(), ZeroC.size() * sizeof(float));
+        StageCopyToImage2D(StaticCoarseDirImage.ImageHandle, CRes, CRes, ZeroC.data(), ZeroC.size() * sizeof(float));
         StaticClipmapNeedsInit = false;
     }
 
@@ -2085,7 +2023,7 @@ void SurfelGiRasterization::UploadPendingLuminaireMaterials(
         const uint32_t AW = std::max(1u, PodAtlasImage.WidthPx);
         const uint32_t AH = std::max(1u, PodAtlasImage.HeightPx);
         const std::vector<float> ZeroP(static_cast<std::size_t>(AW) * AH * 4u, 0.0f);
-        StageCopyToImage2D(Cmd, RingSlot, PodAtlasImage.ImageHandle, AW, AH, ZeroP.data(), ZeroP.size() * sizeof(float), true);
+        StageCopyToImage2D(PodAtlasImage.ImageHandle, AW, AH, ZeroP.data(), ZeroP.size() * sizeof(float));
         PodAtlasNeedsInit = false;
     }
 }
@@ -2112,16 +2050,13 @@ void SurfelGiRasterization::PopulateCurrentInstancePoses(const WorldSceneSpecifi
     }
 }
 
-void SurfelGiRasterization::UploadResidencyDeltaBuffers(
-    VkCommandBuffer             Cmd,
-    uint32_t                    RingSlot,
-    const SurfelResidencyDelta& Delta)
+void SurfelGiRasterization::UploadResidencyDeltaBuffers(const SurfelResidencyDelta& Delta)
 {
     ActiveClipmapOrigins = Delta.Origins;
     if (Delta.GeometrySpanUpdated && Delta.GeometryFloatSpan != nullptr && Delta.GeometryFloatCount > 0u)
     {
         StageCopyToDevice(
-            Cmd, RingSlot, SurfelGeomBuffer.BufferHandle,
+            SurfelGeomBuffer.BufferHandle,
             static_cast<uint64_t>(Delta.GeometryMinSlot) * 48ull,
             Delta.GeometryFloatSpan,
             static_cast<uint64_t>(Delta.GeometryFloatCount) * sizeof(float));
@@ -2141,7 +2076,7 @@ void SurfelGiRasterization::UploadResidencyDeltaBuffers(
             if (Slice.WordSpan != nullptr && Slice.WordCount > 0u)
             {
                 StageCopyToDevice(
-                    Cmd, RingSlot, SurfelGridBuffer.BufferHandle,
+                    SurfelGridBuffer.BufferHandle,
                     static_cast<uint64_t>(Slice.WordOffset) * sizeof(uint32_t),
                     Slice.WordSpan,
                     static_cast<uint64_t>(Slice.WordCount) * sizeof(uint32_t));
@@ -2151,7 +2086,7 @@ void SurfelGiRasterization::UploadResidencyDeltaBuffers(
     if (Delta.TransferCount > 0u && !Delta.TransferWords.empty())
     {
         StageCopyToDevice(
-            Cmd, RingSlot, SurfelTransferBuffer.BufferHandle, 0ull,
+            SurfelTransferBuffer.BufferHandle, 0ull,
             Delta.TransferWords.data(),
             Delta.TransferWords.size() * sizeof(uint32_t));
     }
@@ -2191,12 +2126,11 @@ bool SurfelGiRasterization::InitializeSplitSceneWarmup(
         return false;
     }
 
-    StagingCursor[RingSlot] = 0ull;
     if (!BlueNoiseUploaded)
     {
-        StageCopyToDevice(UploadCmd, RingSlot, SurfelBlueNoiseBuffer.BufferHandle, 0ull, kSurfelBlueNoiseRanks.data(), kSurfelBlueNoiseRanks.size() * sizeof(uint32_t));
+        StageCopyToDevice(SurfelBlueNoiseBuffer.BufferHandle, 0ull, kSurfelBlueNoiseRanks.data(), kSurfelBlueNoiseRanks.size() * sizeof(uint32_t));
         const std::array<uint32_t, 64u> ZeroWords {};
-        StageCopyToDevice(UploadCmd, RingSlot, DummyZeroBuffer.BufferHandle, 0ull, ZeroWords.data(), sizeof(ZeroWords));
+        StageCopyToDevice(DummyZeroBuffer.BufferHandle, 0ull, ZeroWords.data(), sizeof(ZeroWords));
         BlueNoiseUploaded = true;
     }
 
@@ -2204,7 +2138,7 @@ bool SurfelGiRasterization::InitializeSplitSceneWarmup(
     bool DummyLumTopo       = false;
     bool DummySunMoved      = false;
     UploadPendingLuminaireMaterials(
-        UploadCmd, RingSlot, Config, Camera, Scene, FieldRebuilt || NeedsWarmup,
+        Config, Camera, Scene, FieldRebuilt || NeedsWarmup,
         DummyLightsChanged, DummyLumTopo, DummySunMoved);
 
     PopulateCurrentInstancePoses(Scene);
@@ -2220,14 +2154,18 @@ bool SurfelGiRasterization::InitializeSplitSceneWarmup(
         Delta);
     if (HasDelta)
     {
-        UploadResidencyDeltaBuffers(UploadCmd, RingSlot, Delta);
+        UploadResidencyDeltaBuffers(Delta);
     }
 
     NeedsInitialPersistentBufferClear = true;
     ClearPersistentSurfelStateIfNeeded(UploadCmd);
+    if (RestartRefusedUploads())
+    {
+        BoundDevice->FreeCommandBuffer(UploadCmd);
+        return false;
+    }
 
     const uint64_t UploadTick = BoundDevice->DispatchCommandBufferAsync(UploadCmd);
-    NotifySubmittedTick(UploadTick);
     const bool UploadOk = (UploadTick != 0ull) && BoundDevice->AwaitTimelineTick(UploadTick, 15000000000ull);
     BoundDevice->FreeCommandBuffer(UploadCmd);
     if (!UploadOk)
@@ -2339,7 +2277,6 @@ bool SurfelGiRasterization::RecordSurfelGiFrame(
     const uint32_t W        = std::max<uint32_t>(1u, Camera.ViewportWidthPx);
     const uint32_t H        = std::max<uint32_t>(1u, Camera.ViewportHeightPx);
     const uint32_t RingSlot = FrameSlot % kStagingRingSlots;
-    StagingCursor[RingSlot] = 0ull;
     ComputeEncoder.SelectDescriptorRingSlot(FrameSlot % 4u);
     ComputeEncoder.ResetTransientDescriptors();
 
@@ -2351,9 +2288,9 @@ bool SurfelGiRasterization::RecordSurfelGiFrame(
     // 1. One-time STBN blue-noise + dummy zero buffer upload + initial P1/P2 buffer clear
     if (!BlueNoiseUploaded)
     {
-        StageCopyToDevice(Cmd, RingSlot, SurfelBlueNoiseBuffer.BufferHandle, 0ull, kSurfelBlueNoiseRanks.data(), kSurfelBlueNoiseRanks.size() * sizeof(uint32_t));
+        StageCopyToDevice(SurfelBlueNoiseBuffer.BufferHandle, 0ull, kSurfelBlueNoiseRanks.data(), kSurfelBlueNoiseRanks.size() * sizeof(uint32_t));
         const std::array<uint32_t, 64u> ZeroWords {};
-        StageCopyToDevice(Cmd, RingSlot, DummyZeroBuffer.BufferHandle, 0ull, ZeroWords.data(), sizeof(ZeroWords));
+        StageCopyToDevice(DummyZeroBuffer.BufferHandle, 0ull, ZeroWords.data(), sizeof(ZeroWords));
         BlueNoiseUploaded = true;
     }
     ClearPersistentSurfelStateIfNeeded(Cmd);
@@ -2366,7 +2303,7 @@ bool SurfelGiRasterization::RecordSurfelGiFrame(
     bool SunMoved           = false;
     RebuildSceneFieldIfNeeded(Scene, BaseSpacingM, FieldRebuilt);
     UploadPendingLuminaireMaterials(
-        Cmd, RingSlot, Config, Camera, Scene, FieldRebuilt,
+        Config, Camera, Scene, FieldRebuilt,
         LightsChanged, LumTopologyChanged, SunMoved);
 
     // Determine active reflection mode for lazy half-res VRAM allocation
@@ -2470,7 +2407,7 @@ bool SurfelGiRasterization::RecordSurfelGiFrame(
     PrevInstancePoses = CurrPoses;
     UploadedInstCount = InstCount;
     (void)EnsureDeviceBuffer(SurfelInstanceMotionBuffer, MotionRecs.size() * sizeof(GpuSurfelInstanceMotion32), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT);
-    StageCopyToDevice(Cmd, RingSlot, SurfelInstanceMotionBuffer.BufferHandle, 0ull, MotionRecs.data(), MotionRecs.size() * sizeof(GpuSurfelInstanceMotion32));
+    StageCopyToDevice(SurfelInstanceMotionBuffer.BufferHandle, 0ull, MotionRecs.data(), MotionRecs.size() * sizeof(GpuSurfelInstanceMotion32));
 
     // 6. Update Toroidal Clipmap Residency & stage delta uploads
     auto& Delta = ResidencyDeltaScratch;
@@ -2478,14 +2415,19 @@ bool SurfelGiRasterization::RecordSurfelGiFrame(
         Camera.CameraOrigin,
         std::clamp(Config.SurfelLodDetail, 0.25f, 2.0f),
         Config.SurfelFreezeRadiosity && !NeedsWarmup,
-        FieldRebuilt || NeedsWarmup,
+        FieldRebuilt || (NeedsWarmup && Ext.GeometryComplete),
         CurrPoses,
         Scene.MaterialRegister,
         Delta);
 
     if (HasDelta)
     {
-        UploadResidencyDeltaBuffers(Cmd, RingSlot, Delta);
+        UploadResidencyDeltaBuffers(Delta);
+    }
+
+    if (RestartRefusedUploads())
+    {
+        return false;
     }
 
     RecordComputeToComputeBarrier(Cmd);
@@ -2603,7 +2545,9 @@ bool SurfelGiRasterization::RecordSurfelGiFrame(
     }
 
     const bool IsHardwareGpu = BoundDevice->QueryHardwareAccelerated();
-    const uint32_t WarmupPasses = NeedsWarmup
+    // The warmup runs once, so it waits until all geometry is there; until then every frame converges a little
+    const bool     WarmupNow    = NeedsWarmup && Ext.GeometryComplete;
+    const uint32_t WarmupPasses = WarmupNow
         ? (IsHardwareGpu ? std::clamp(Config.SurfelWarmupBounces, 2u, 12u) : 4u)
         : 0u;
     const float RaysPerSurfel = IsHardwareGpu
@@ -2693,7 +2637,7 @@ bool SurfelGiRasterization::RecordSurfelGiFrame(
     const uint32_t Gx8        = (W + 7u) / 8u;
     const uint32_t Gy8        = (H + 7u) / 8u;
 
-    const bool InstantLightFlush = LumTopologyChanged && !NeedsWarmup;
+    const bool InstantLightFlush = LumTopologyChanged && !WarmupNow;
     const bool UseHistPrev = SameFrameParityRepeat
         ? LastUsedHistPrev
         : (!InstantLightFlush && HasPrevFrameHistory && (Config.SurfelGiRenderMode == LastRenderMode) && (Config.DebugChannel == LastDebugChannel));
@@ -2776,7 +2720,7 @@ bool SurfelGiRasterization::RecordSurfelGiFrame(
     //--------------------------------------------------------------------------------------------------------------------
     // PASS 2a: Adaptive Surfel LOD Radiance Inheritance (only when residency delta added surfels; IrrA is always canonical!)
     //--------------------------------------------------------------------------------------------------------------------
-    if (HasDelta && Delta.TransferCount > 0u && !NeedsWarmup)
+    if (HasDelta && Delta.TransferCount > 0u && !WarmupNow)
     {
         const struct { uint32_t Count; uint32_t LatestIsB; uint32_t P0; uint32_t P1; } Push { Delta.TransferCount, 0u, 0u, 0u };
         const std::array<ComputeSlotDescriptor, 6u> Slots = {{
@@ -2806,7 +2750,7 @@ bool SurfelGiRasterization::RecordSurfelGiFrame(
 
     if (!SkipRadiosity)
     {
-        if (NeedsWarmup)
+        if (WarmupNow)
         {
             // Fallback inline warmup when caller invokes RecordSurfelGiFrame directly without InitializeSplitSceneWarmup
             vkCmdFillBuffer(Cmd, SurfelMsmeBuffer.BufferHandle,       0ull, VK_WHOLE_SIZE, 0u);

@@ -8,6 +8,7 @@
 
 #include "Engine/GeometricRaster/VulkanInterchange.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
@@ -61,6 +62,15 @@ public:
     /** Takes over the source bytes, which can be freed on return; false only for a request without device, target or source. */
     [[nodiscard]] bool EnqueueCopy(VkBuffer Target, uint64_t TargetOffset, const void* Source, uint64_t ByteCount);
 
+    /** Replaces the whole first level of a colour image with tightly packed texels; readers then find it in FinalLayout. Same result rule as EnqueueCopy. */
+    [[nodiscard]] bool EnqueueImageCopy(VkImage Target, VkExtent2D Extent, VkImageLayout FinalLayout, const void* Source, uint64_t ByteCount);
+
+    /** Drops waiting copies into a buffer that is about to be released. */
+    void DiscardBufferCopies(VkBuffer Target) noexcept;
+
+    /** Drops waiting copies into an image that is about to be released. */
+    void DiscardImageCopies(VkImage Target) noexcept;
+
     /** Hands all waiting copies to the queue and returns the timeline value, zero when nothing was waiting or the queue refused them. */
     uint64_t SubmitPending();
 
@@ -71,7 +81,7 @@ public:
     void AwaitFinished() noexcept;
 
     /** Returns true while copies have not been submitted. */
-    [[nodiscard]] bool QueryPending() const noexcept { return !PendingCopies.empty() || !HeldCopies.empty(); }
+    [[nodiscard]] bool QueryPending() const noexcept { return QueryFilled() || !HeldCopies.empty() || !HeldImages.empty() || QueryUnowned(); }
 
     /** Returns true when copies run on a queue of their own. */
     [[nodiscard]] bool QuerySeparateQueue() const noexcept { return TransferQueue != VK_NULL_HANDLE; }
@@ -116,6 +126,30 @@ private:
         uint64_t FilledSize = 0ull; // [B]
     };
 
+    /** Names an image and the layout its readers expect. */
+    struct ImageTarget
+    {
+        VkImage       Image       = VK_NULL_HANDLE;
+        VkExtent2D    Extent      {};
+        VkImageLayout FinalLayout = VK_IMAGE_LAYOUT_GENERAL;
+    };
+
+    /** Holds one image copy until the queue has taken it. */
+    struct WaitingImage
+    {
+        VkBuffer    Source       = VK_NULL_HANDLE;
+        uint64_t    SourceOffset = 0ull; // [B]
+        uint64_t    ByteCount    = 0ull; // [B]
+        ImageTarget Target       {};
+    };
+
+    /** Holds the bytes of an image copy that found no staging memory. */
+    struct HeldImage
+    {
+        ImageTarget          Target {};
+        std::vector<uint8_t> Bytes  {};
+    };
+
     struct RunningBatch
     {
         VkCommandBuffer CommandBuffer  = VK_NULL_HANDLE;
@@ -124,16 +158,32 @@ private:
         uint64_t        CopiedSize     = 0ull; // [B]
         uint32_t        QueryBase      = 0u;   // [-]
         bool            Timed          = false; // [-]
+
+        /** Transfer queue value that ends the copies, zero for a batch on the main queue. */
+        uint64_t TransferTick = 0ull; // [-]
+
+        /** Targets the main queue takes over; empty once it has. */
+        std::vector<VkBufferMemoryBarrier> OwnerRanges {};
+        std::vector<VkImageMemoryBarrier>  OwnerImages {};
     };
 
-    /** Returns a block with free bytes, waiting only when the staging limit is reached. */
-    [[nodiscard]] StagingBlock* AcquireBlock();
+    /** Returns a block with this many free bytes in a row, waiting only when the staging limit is reached. */
+    [[nodiscard]] StagingBlock* AcquireBlock(uint64_t NeededSize);
 
     /** Copies bytes into staging memory and returns how many found room. */
     [[nodiscard]] uint64_t FillBlocks(VkBuffer Target, uint64_t TargetOffset, const uint8_t* Source, uint64_t ByteCount);
 
     /** Moves held bytes into staging memory in their order and returns true when none are left. */
     [[nodiscard]] bool FillHeldCopies();
+
+    /** Copies one image into staging memory and returns false when it found no room. */
+    [[nodiscard]] bool FillImage(const ImageTarget& Target, const uint8_t* Source, uint64_t ByteCount);
+
+    /** Returns true while staging memory holds copies for the next batch. */
+    [[nodiscard]] bool QueryFilled() const noexcept { return !PendingCopies.empty() || !PendingImages.empty(); }
+
+    /** Returns the barriers that prepare the waiting images for their copies. */
+    [[nodiscard]] std::vector<VkImageMemoryBarrier> DescribeImages() const;
 
     /** Hands the copies that are in staging memory to the queue. */
     uint64_t SubmitFilled();
@@ -156,12 +206,37 @@ private:
     /** Records the waiting copies, with an ownership transfer when they run on the transfer queue. */
     [[nodiscard]] bool RecordBatch(RunningBatch& Batch);
 
-    /** Submits a recorded batch and sets its timeline value. */
+    /** Records the half that hands the targets of a batch to the main queue. */
+    [[nodiscard]] bool RecordOwnership(RunningBatch& Batch) const;
+
+    /** Submits a recorded batch and sets its timeline value, which stays zero when only the main queue refused its half. */
     [[nodiscard]] bool SubmitBatch(RunningBatch& Batch);
+
+    /** Returns true while copies run or have run on the transfer queue without a main queue that owns their targets. */
+    [[nodiscard]] bool QueryUnowned() const noexcept { return UnownedBatch.CommandBuffer != VK_NULL_HANDLE; }
+
+    /** Submits the refused main queue half again and returns its timeline value, zero when it was refused once more. */
+    uint64_t SubmitUnowned();
+
+    /** Waits until the copies of the unowned batch have finished. */
+    void AwaitUnowned() const noexcept;
+
+    /** Drops the commands of the unowned half, because one of their targets is about to be released. */
+    void ForgetUnownedCommands() noexcept;
+
+    /** Drops waiting image copies that a newer one replaces. */
+    void DropWaitingImages(VkImage Target) noexcept;
+
+    /** Keeps a submitted batch until its timeline value is reached. */
+    void KeepBatch(RunningBatch&& Batch);
+
+    /** Counts a refusal and reports the first one of every sixty. */
+    void ReportRefusal(std::size_t CopyCount);
 
     /** Frees the command buffers of a batch. */
     void ReleaseBatch(const RunningBatch& Batch) const noexcept;
 
+    static constexpr uint64_t UnownedSignal   = UINT64_MAX; // [-] - Marks a block whose batch has no timeline value yet
     static constexpr uint32_t TimedBatchCount = 16u; // [-]
     static constexpr uint32_t BaseBlockCount  = 2u;  // [-]
 
@@ -170,8 +245,11 @@ private:
     uint64_t                  BlockLimit    = 0ull; // [-]
     std::vector<StagingBlock> Blocks {};
     std::vector<RunningBatch> Batches {};
+    RunningBatch              UnownedBatch {};
     std::vector<WaitingCopy>  PendingCopies {};
     std::vector<HeldCopy>     HeldCopies {};
+    std::vector<WaitingImage> PendingImages {};
+    std::vector<HeldImage>    HeldImages {};
     uint64_t                  PendingSize   = 0ull; // [B]
     VkQueryPool               TimestampQueries = VK_NULL_HANDLE;
     uint32_t                  TimedBatchCursor = 0u; // [-]

@@ -171,6 +171,17 @@ public:
         return RefusedTickCount;
     }
 
+    /** Marks a section that is in VRAM already; call it for the levels of an object in order, before the first SelectUploads. */
+    void NotifyResident(uint32_t SectionIndex)
+    {
+        const GeometrySection& Section     = Sections[SectionIndex];
+        Locations[SectionIndex]            = SectionLocation::VideoMemory;
+        UploadedSizes[SectionIndex]        = Section.SectionSize;
+        ArrivedLevels[Section.ObjectIndex] = Section.DetailLevel + 1u;
+        MissingCoarse -= (Section.DetailLevel == 0u) ? 1u : 0u;
+        --MissingSections;
+    }
+
     /** Changes the copy size per tick, for example after the link rate has been measured. */
     void ConfigureUploadLimit(double UploadLimit) noexcept { Limits.UploadLimitPerTick = UploadLimit; } // [MB]
 

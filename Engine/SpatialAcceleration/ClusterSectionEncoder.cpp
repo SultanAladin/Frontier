@@ -4,12 +4,15 @@
 // Converts a ClusterPyramid into the exact bytes the GPU reads and splits them into sections, coarsest section first.
 
 #include "Engine/SpatialAcceleration/ClusterSectionEncoder.h"
+#include "Engine/Constants/EngineConstants.h"
 
 #include <algorithm>
 #include <atomic>
 #include <bit>
 #include <cmath>
+#include <cstddef>
 #include <cstring>
+#include <span>
 #include <thread>
 
 namespace Frontier::SpatialAcceleration
@@ -226,6 +229,19 @@ void SplitSections(const ClusterPyramid& Pyramid, EncodedClusterContent& Content
 
 } // namespace
 
+/** Mixes bytes into a signature, eight at a time. */
+[[nodiscard]] static uint64_t MixBytes(uint64_t Signature, std::span<const std::byte> Bytes) noexcept
+{
+    for (std::size_t Position = 0u; Position < Bytes.size(); Position += sizeof(uint64_t))
+    {
+        uint64_t Word = 0ull; // [-]
+        std::memcpy(&Word, Bytes.data() + Position, std::min(sizeof(Word), Bytes.size() - Position));
+        Signature = (Signature ^ Word) * Constants::Fnv1a64Prime;
+        Signature ^= Signature >> 32u;
+    }
+    return Signature;
+}
+
 std::shared_ptr<const EncodedClusterContent> EncodeClusterContent(const ClusterPyramid& Pyramid)
 {
     auto Content = std::make_shared<EncodedClusterContent>();
@@ -241,6 +257,10 @@ std::shared_ptr<const EncodedClusterContent> EncodeClusterContent(const ClusterP
     EncodeTriangles(Pyramid, *Content);
     EncodeHeaders(Pyramid, *Content);
     SplitSections(Pyramid, *Content);
+    uint64_t Signature = MixBytes(Constants::Fnv1a64OffsetBasis, std::as_bytes(std::span(Content->Vertices)));
+    Signature          = MixBytes(Signature, std::as_bytes(std::span(Content->Indices)));
+    Signature          = MixBytes(Signature, std::as_bytes(std::span(Content->Attributes)));
+    Content->ContentSignature = MixBytes(Signature, std::as_bytes(std::span(Content->Headers)));
     return Content;
 }
 

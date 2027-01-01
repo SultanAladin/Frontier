@@ -56,8 +56,13 @@ void DeviceUploadSequence::Teardown() noexcept
         AwaitFinished();
         if (QueryPending())
         {
-            std::fprintf(stderr, "[DeviceUpload] %zu copies were dropped at teardown because the device refused them\n", PendingCopies.size() + HeldCopies.size());
+            std::fprintf(stderr, "[DeviceUpload] %zu copies were dropped at teardown because the device refused them\n", PendingCopies.size() + PendingImages.size() + HeldCopies.size() + HeldImages.size() + UnownedBatch.OwnerRanges.size() + UnownedBatch.OwnerImages.size());
         } // End if (refused copies check)
+        if (QueryUnowned())
+        {
+            AwaitUnowned();
+            ReleaseBatch(UnownedBatch);
+        } // End if (waiting ownership check)
         for (StagingBlock& Block : Blocks)
         {
             BoundDevice->ReleaseBuffer(Block.Buffer);
@@ -75,9 +80,12 @@ void DeviceUploadSequence::Teardown() noexcept
     PendingSize      = 0ull;
     PendingCopies.clear();
     HeldCopies.clear();
+    PendingImages.clear();
+    HeldImages.clear();
     Blocks.clear();
     Batches.clear();
-    BoundDevice = nullptr;
+    UnownedBatch = {};
+    BoundDevice  = nullptr;
 }
 
 void DeviceUploadSequence::OpenTransferQueue()
@@ -184,6 +192,10 @@ std::vector<VkBufferMemoryBarrier> DeviceUploadSequence::MergeTargetRanges(bool&
     {
         return (First.buffer != Second.buffer) ? std::less<VkBuffer> {}(First.buffer, Second.buffer) : (First.offset < Second.offset);
     });
+    if (Ranges.empty())
+    {
+        return Ranges;
+    } // End if (image copies only check)
     std::size_t Kept = 0u; // [-]
     for (std::size_t Index = 1u; Index < Ranges.size(); ++Index)
     {
@@ -203,15 +215,30 @@ std::vector<VkBufferMemoryBarrier> DeviceUploadSequence::MergeTargetRanges(bool&
     return Ranges;
 }
 
+std::vector<VkImageMemoryBarrier> DeviceUploadSequence::DescribeImages() const
+{
+    std::vector<VkImageMemoryBarrier> Images(PendingImages.size());
+    for (std::size_t Index = 0u; Index < Images.size(); ++Index)
+    {
+        // The copy replaces every texel, so the old contents are dropped and need no ownership transfer
+        VkImageMemoryBarrier& Image = Images[Index];
+        Image.sType               = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+        Image.dstAccessMask       = VK_ACCESS_TRANSFER_WRITE_BIT;
+        Image.oldLayout           = VK_IMAGE_LAYOUT_UNDEFINED;
+        Image.newLayout           = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+        Image.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        Image.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        Image.image               = PendingImages[Index].Target.Image;
+        Image.subresourceRange    = { VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u, 0u, 1u };
+    }
+    return Images;
+}
+
 bool DeviceUploadSequence::RecordBatch(RunningBatch& Batch)
 {
     const bool Separate = TransferQueue != VK_NULL_HANDLE; // [-]
     Batch.CommandBuffer = Separate ? BeginTransferCommands() : BoundDevice->BeginSingleTimeCommands();
-    if (Separate)
-    {
-        Batch.OwnerCommands = BoundDevice->BeginSingleTimeCommands();
-    } // End if (separate queue check)
-    if (Batch.CommandBuffer == VK_NULL_HANDLE || (Separate && Batch.OwnerCommands == VK_NULL_HANDLE))
+    if (Batch.CommandBuffer == VK_NULL_HANDLE)
     {
         return false;
     } // End if (allocation check)
@@ -228,7 +255,9 @@ bool DeviceUploadSequence::RecordBatch(RunningBatch& Batch)
     Before.sType         = VK_STRUCTURE_TYPE_MEMORY_BARRIER;
     Before.srcAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
     Before.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-    vkCmdPipelineBarrier(Batch.CommandBuffer, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0u, 1u, &Before, 0u, nullptr, 0u, nullptr);
+    std::vector<VkImageMemoryBarrier> Images     = DescribeImages();
+    const uint32_t                    ImageCount = static_cast<uint32_t>(Images.size()); // [-]
+    vkCmdPipelineBarrier(Batch.CommandBuffer, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0u, 1u, &Before, 0u, nullptr, ImageCount, Images.data());
     bool Overlap = false; // [-]
     std::vector<VkBufferMemoryBarrier> Ranges = MergeTargetRanges(Overlap);
     VkMemoryBarrier Between {};
@@ -244,6 +273,23 @@ bool DeviceUploadSequence::RecordBatch(RunningBatch& Batch)
         } // End if (overlapping copies check)
         vkCmdCopyBuffer(Batch.CommandBuffer, Copy.Source, Copy.Target, 1u, &Copy.Region);
     }
+    for (std::size_t Index = 0u; Index < PendingImages.size(); ++Index)
+    {
+        const WaitingImage& Copy = PendingImages[Index];
+        VkBufferImageCopy Region {};
+        Region.bufferOffset     = Copy.SourceOffset;
+        Region.imageSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, 0u, 0u, 1u };
+        Region.imageExtent      = { Copy.Target.Extent.width, Copy.Target.Extent.height, 1u };
+        vkCmdCopyBufferToImage(Batch.CommandBuffer, Copy.Source, Copy.Target.Image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1u, &Region);
+        // Readers find the image in the layout they expect; on the transfer queue this barrier also releases it
+        VkImageMemoryBarrier& Image = Images[Index];
+        Image.srcAccessMask       = VK_ACCESS_TRANSFER_WRITE_BIT;
+        Image.dstAccessMask       = Separate ? 0u : (VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT);
+        Image.oldLayout           = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+        Image.newLayout           = Copy.Target.FinalLayout;
+        Image.srcQueueFamilyIndex = Separate ? BoundDevice->QueryTransferQueueOrdinal() : VK_QUEUE_FAMILY_IGNORED;
+        Image.dstQueueFamilyIndex = Separate ? BoundDevice->QueryQueueOrdinal() : VK_QUEUE_FAMILY_IGNORED;
+    }
     if (Separate)
     {
         const uint32_t RangeCount = static_cast<uint32_t>(Ranges.size()); // [-]
@@ -252,17 +298,9 @@ bool DeviceUploadSequence::RecordBatch(RunningBatch& Batch)
             Range.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
             Range.dstAccessMask = 0u;
         }
-        vkCmdPipelineBarrier(Batch.CommandBuffer, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, 0u, 0u, nullptr, RangeCount, Ranges.data(), 0u, nullptr);
-        for (VkBufferMemoryBarrier& Range : Ranges)
-        {
-            Range.srcAccessMask = 0u;
-            Range.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
-        }
-        vkCmdPipelineBarrier(Batch.OwnerCommands, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0u, 0u, nullptr, RangeCount, Ranges.data(), 0u, nullptr);
-        if (Batch.Timed)
-        {
-            vkCmdResetQueryPool(Batch.OwnerCommands, TimestampQueries, ((TimedBatchCursor + 1u) % TimedBatchCount) * 2u, 2u);
-        } // End if (next timestamps check)
+        vkCmdPipelineBarrier(Batch.CommandBuffer, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, 0u, 0u, nullptr, RangeCount, Ranges.data(), ImageCount, Images.data());
+        Batch.OwnerRanges = std::move(Ranges);
+        Batch.OwnerImages = std::move(Images);
     }
     else
     {
@@ -270,14 +308,40 @@ bool DeviceUploadSequence::RecordBatch(RunningBatch& Batch)
         After.sType         = VK_STRUCTURE_TYPE_MEMORY_BARRIER;
         After.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
         After.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
-        vkCmdPipelineBarrier(Batch.CommandBuffer, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0u, 1u, &After, 0u, nullptr, 0u, nullptr);
+        vkCmdPipelineBarrier(Batch.CommandBuffer, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0u, 1u, &After, 0u, nullptr, ImageCount, Images.data());
     } // End if (separate queue check)
     if (Batch.Timed)
     {
         vkCmdWriteTimestamp(Batch.CommandBuffer, VK_PIPELINE_STAGE_TRANSFER_BIT, TimestampQueries, Batch.QueryBase + 1u);
     } // End if (timed copy check)
     const bool CopiesEnded = vkEndCommandBuffer(Batch.CommandBuffer) == VK_SUCCESS; // [-]
-    return CopiesEnded && (!Separate || vkEndCommandBuffer(Batch.OwnerCommands) == VK_SUCCESS);
+    return CopiesEnded && (!Separate || RecordOwnership(Batch));
+}
+
+bool DeviceUploadSequence::RecordOwnership(RunningBatch& Batch) const
+{
+    Batch.OwnerCommands = BoundDevice->BeginSingleTimeCommands();
+    if (Batch.OwnerCommands == VK_NULL_HANDLE)
+    {
+        return false;
+    } // End if (allocation check)
+    for (VkBufferMemoryBarrier& Range : Batch.OwnerRanges)
+    {
+        Range.srcAccessMask = 0u;
+        Range.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
+    }
+    for (VkImageMemoryBarrier& Image : Batch.OwnerImages)
+    {
+        Image.srcAccessMask = 0u;
+        Image.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
+    }
+    vkCmdPipelineBarrier(Batch.OwnerCommands, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0u, 0u, nullptr,
+                         static_cast<uint32_t>(Batch.OwnerRanges.size()), Batch.OwnerRanges.data(), static_cast<uint32_t>(Batch.OwnerImages.size()), Batch.OwnerImages.data());
+    if (Batch.Timed)
+    {
+        vkCmdResetQueryPool(Batch.OwnerCommands, TimestampQueries, (Batch.QueryBase + 2u) % (TimedBatchCount * 2u), 2u);
+    } // End if (next timestamps check)
+    return vkEndCommandBuffer(Batch.OwnerCommands) == VK_SUCCESS;
 }
 
 bool DeviceUploadSequence::SubmitBatch(RunningBatch& Batch)
@@ -313,16 +377,57 @@ bool DeviceUploadSequence::SubmitBatch(RunningBatch& Batch)
     {
         return false;
     } // End if (copy submission check)
-    Batch.TimelineSignal = BoundDevice->DispatchRecordedCommandBuffer(Batch.OwnerCommands, TransferTimeline, NextTransferTick);
-    ++NextTransferTick;
-    if (Batch.TimelineSignal == 0ull)
-    {
-        // The main queue refused its half, so the whole batch runs again; its timestamps are used up
-        (void)vkQueueWaitIdle(TransferQueue);
-        TimingEnabled = false;
-        return false;
-    } // End if (ownership submission check)
+    // The copies run from here on. When the main queue refuses its half, only that half is submitted again
+    Batch.TransferTick   = NextTransferTick++;
+    Batch.TimelineSignal = BoundDevice->DispatchRecordedCommandBuffer(Batch.OwnerCommands, TransferTimeline, Batch.TransferTick);
     return true;
+}
+
+uint64_t DeviceUploadSequence::SubmitUnowned()
+{
+    // A discarded target left the half without commands
+    if (UnownedBatch.OwnerCommands == VK_NULL_HANDLE && !RecordOwnership(UnownedBatch))
+    {
+        BoundDevice->FreeCommandBuffer(UnownedBatch.OwnerCommands);
+        UnownedBatch.OwnerCommands = VK_NULL_HANDLE;
+        return 0ull;
+    } // End if (recording check)
+    const uint64_t Signal = BoundDevice->DispatchRecordedCommandBuffer(UnownedBatch.OwnerCommands, TransferTimeline, UnownedBatch.TransferTick); // [-]
+    if (Signal == 0ull)
+    {
+        return 0ull;
+    } // End if (ownership submission check)
+    UnownedBatch.TimelineSignal = Signal;
+    for (StagingBlock& Block : Blocks)
+    {
+        Block.TimelineSignal = (Block.TimelineSignal == UnownedSignal) ? Signal : Block.TimelineSignal;
+    }
+    KeepBatch(std::move(UnownedBatch));
+    UnownedBatch = {};
+    return Signal;
+}
+
+void DeviceUploadSequence::KeepBatch(RunningBatch&& Batch)
+{
+    Batch.OwnerRanges = {};
+    Batch.OwnerImages = {};
+    Batches.push_back(std::move(Batch));
+    Reading.SubmitCount += 1u;
+}
+
+void DeviceUploadSequence::AwaitUnowned() const noexcept
+{
+    // Only the release of a target or a teardown reaches this wait
+    (void)vkQueueWaitIdle(TransferQueue);
+}
+
+void DeviceUploadSequence::ReportRefusal(std::size_t CopyCount)
+{
+    Reading.RefusedCount += 1u;
+    if (Reading.RefusedCount % 60u == 1u)
+    {
+        std::fprintf(stderr, "[DeviceUpload] the queue refused %zu copies (%u refusals so far); they are kept and submitted again\n", CopyCount, Reading.RefusedCount);
+    } // End if (report interval check)
 }
 
 void DeviceUploadSequence::ReleaseBatch(const RunningBatch& Batch) const noexcept
@@ -338,12 +443,12 @@ void DeviceUploadSequence::ReleaseBatch(const RunningBatch& Batch) const noexcep
     BoundDevice->FreeCommandBuffer(Batch.OwnerCommands);
 }
 
-DeviceUploadSequence::StagingBlock* DeviceUploadSequence::AcquireBlock()
+DeviceUploadSequence::StagingBlock* DeviceUploadSequence::AcquireBlock(uint64_t NeededSize)
 {
     // The block being filled goes first
     for (StagingBlock& Block : Blocks)
     {
-        if (Block.Recorded && Block.WriteOffset < Block.Buffer.ByteCapacity)
+        if (Block.Recorded && Block.WriteOffset + NeededSize <= Block.Buffer.ByteCapacity)
         {
             return &Block;
         } // End if (free bytes check)
@@ -352,7 +457,7 @@ DeviceUploadSequence::StagingBlock* DeviceUploadSequence::AcquireBlock()
     {
         for (StagingBlock& Block : Blocks)
         {
-            if (!Block.Recorded && BoundDevice->QueryTimelineReached(Block.TimelineSignal))
+            if (!Block.Recorded && Block.Buffer.ByteCapacity >= NeededSize && BoundDevice->QueryTimelineReached(Block.TimelineSignal))
             {
                 Block.WriteOffset    = 0ull;
                 Block.TimelineSignal = 0ull;
@@ -360,10 +465,11 @@ DeviceUploadSequence::StagingBlock* DeviceUploadSequence::AcquireBlock()
                 return &Block;
             } // End if (finished block check)
         }
-        if (Blocks.size() < BlockLimit)
+        // An image larger than a block gets one of its own, so it never waits for a block that cannot hold it
+        if (Blocks.size() < BlockLimit || NeededSize > BlockCapacity)
         {
             StagingBlock Added {};
-            Added.Buffer = BoundDevice->AllocateBuffer(BlockCapacity, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+            Added.Buffer = BoundDevice->AllocateBuffer(std::max<uint64_t>(BlockCapacity, NeededSize), VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
             if (Added.Buffer.HostAddress != nullptr)
             {
                 Added.Recorded = true;
@@ -381,7 +487,7 @@ DeviceUploadSequence::StagingBlock* DeviceUploadSequence::AcquireBlock()
         const auto WaitStart = std::chrono::steady_clock::now();
         (void)SubmitFilled();
         // A refused batch keeps its blocks, so there is nothing to wait for
-        if (!PendingCopies.empty())
+        if (QueryFilled() || QueryUnowned())
         {
             return nullptr;
         } // End if (refused batch check)
@@ -418,12 +524,91 @@ bool DeviceUploadSequence::EnqueueCopy(VkBuffer Target, uint64_t TargetOffset, c
     return true;
 }
 
+bool DeviceUploadSequence::EnqueueImageCopy(VkImage Target, VkExtent2D Extent, VkImageLayout FinalLayout, const void* Source, uint64_t ByteCount)
+{
+    if (BoundDevice == nullptr || Target == VK_NULL_HANDLE || Source == nullptr || ByteCount == 0ull || Extent.width == 0u || Extent.height == 0u)
+    {
+        return false;
+    } // End if (usable request check)
+    // The new contents replace the whole image, so an earlier copy that still waits is not needed
+    DropWaitingImages(Target);
+    const auto* SourceBytes = static_cast<const uint8_t*>(Source);
+    if (!FillImage({ Target, Extent, FinalLayout }, SourceBytes, ByteCount))
+    {
+        HeldImages.push_back({ { Target, Extent, FinalLayout }, std::vector<uint8_t>(SourceBytes, SourceBytes + ByteCount) });
+        Reading.HeldCount += 1u;
+        if (Reading.HeldCount % 60u == 1u)
+        {
+            std::fprintf(stderr, "[DeviceUpload] no staging memory for an image of %llu bytes (%u copies held so far); it stays on the host and is copied at the next submission\n", static_cast<unsigned long long>(ByteCount), Reading.HeldCount);
+        } // End if (report interval check)
+    } // End if (full staging check)
+    return true;
+}
+
+void DeviceUploadSequence::DiscardBufferCopies(VkBuffer Target) noexcept
+{
+    std::erase_if(PendingCopies, [this, Target](const WaitingCopy& Copy)
+    {
+        PendingSize -= (Copy.Target == Target) ? Copy.Region.size : 0ull;
+        return Copy.Target == Target;
+    });
+    std::erase_if(HeldCopies, [Target](const HeldCopy& Copy) { return Copy.Target == Target; });
+    if (std::erase_if(UnownedBatch.OwnerRanges, [Target](const VkBufferMemoryBarrier& Range) { return Range.buffer == Target; }) > 0u)
+    {
+        ForgetUnownedCommands();
+    } // End if (unowned target check)
+}
+
+void DeviceUploadSequence::DiscardImageCopies(VkImage Target) noexcept
+{
+    DropWaitingImages(Target);
+    if (std::erase_if(UnownedBatch.OwnerImages, [Target](const VkImageMemoryBarrier& Image) { return Image.image == Target; }) > 0u)
+    {
+        ForgetUnownedCommands();
+    } // End if (unowned target check)
+}
+
+void DeviceUploadSequence::ForgetUnownedCommands() noexcept
+{
+    // The caller releases the target, so its copy has to end first and no later command may name it
+    AwaitUnowned();
+    BoundDevice->FreeCommandBuffer(UnownedBatch.OwnerCommands);
+    UnownedBatch.OwnerCommands = VK_NULL_HANDLE;
+}
+
+void DeviceUploadSequence::DropWaitingImages(VkImage Target) noexcept
+{
+    std::erase_if(PendingImages, [this, Target](const WaitingImage& Copy)
+    {
+        PendingSize -= (Copy.Target.Image == Target) ? Copy.ByteCount : 0ull;
+        return Copy.Target.Image == Target;
+    });
+    std::erase_if(HeldImages, [Target](const HeldImage& Copy) { return Copy.Target.Image == Target; });
+}
+
+bool DeviceUploadSequence::FillImage(const ImageTarget& Target, const uint8_t* Source, uint64_t ByteCount)
+{
+    // A copy engine may only take whole images, so the bytes of one image stay together
+    StagingBlock* Block = AcquireBlock(ByteCount);
+    if (Block == nullptr)
+    {
+        return false;
+    } // End if (staging check)
+    std::memcpy(static_cast<uint8_t*>(Block->Buffer.HostAddress) + Block->WriteOffset, Source, static_cast<std::size_t>(ByteCount));
+    PendingImages.push_back({ Block->Buffer.BufferHandle, Block->WriteOffset, ByteCount, Target });
+    Block->WriteOffset = std::min<uint64_t>(Block->Buffer.ByteCapacity, (Block->WriteOffset + ByteCount + 15ull) & ~15ull);
+    PendingSize += ByteCount;
+    Reading.CopiedSize += ByteCount;
+    Reading.CopyCount += 1u;
+    return true;
+}
+
 uint64_t DeviceUploadSequence::FillBlocks(VkBuffer Target, uint64_t TargetOffset, const uint8_t* Source, uint64_t ByteCount)
 {
     uint64_t Finished = 0ull; // [B]
     while (Finished < ByteCount)
     {
-        StagingBlock* Block = AcquireBlock();
+        StagingBlock* Block = AcquireBlock(1ull);
         if (Block == nullptr)
         {
             break;
@@ -455,6 +640,12 @@ bool DeviceUploadSequence::FillHeldCopies()
         ++Moved;
     }
     HeldCopies.erase(HeldCopies.begin(), HeldCopies.begin() + static_cast<std::ptrdiff_t>(Moved));
+    std::size_t MovedImages = 0u; // [-]
+    while (MovedImages < HeldImages.size() && FillImage(HeldImages[MovedImages].Target, HeldImages[MovedImages].Bytes.data(), HeldImages[MovedImages].Bytes.size()))
+    {
+        ++MovedImages;
+    }
+    HeldImages.erase(HeldImages.begin(), HeldImages.begin() + static_cast<std::ptrdiff_t>(MovedImages));
     return HeldCopies.empty();
 }
 
@@ -466,9 +657,30 @@ uint64_t DeviceUploadSequence::SubmitPending()
 
 uint64_t DeviceUploadSequence::SubmitFilled()
 {
-    if (BoundDevice == nullptr || PendingCopies.empty())
+    if (BoundDevice == nullptr)
     {
         return 0ull;
+    } // End if (bound device check)
+    uint64_t OwnedSignal = 0ull; // [-]
+    if (QueryUnowned())
+    {
+        OwnedSignal = SubmitUnowned();
+        // Later copies may overwrite the same bytes, so they wait until the main queue owns the earlier ones
+        if (OwnedSignal == 0ull)
+        {
+            ReportRefusal(UnownedBatch.OwnerRanges.size() + UnownedBatch.OwnerImages.size());
+            return 0ull;
+        } // End if (refused ownership check)
+    } // End if (waiting ownership check)
+    if (!QueryFilled())
+    {
+        // Every copy of these blocks was discarded, so no batch will ever free them
+        for (StagingBlock& Block : Blocks)
+        {
+            Block.TimelineSignal = Block.Recorded ? 0ull : Block.TimelineSignal;
+            Block.Recorded       = false;
+        }
+        return OwnedSignal;
     } // End if (waiting copies check)
     RunningBatch Batch {};
     Batch.CopiedSize = PendingSize;
@@ -478,13 +690,14 @@ uint64_t DeviceUploadSequence::SubmitFilled()
     if (!RecordBatch(Batch) || !SubmitBatch(Batch))
     {
         ReleaseBatch(Batch);
-        Reading.RefusedCount += 1u;
-        if (Reading.RefusedCount % 60u == 1u)
-        {
-            std::fprintf(stderr, "[DeviceUpload] the queue refused %zu copies (%u refusals so far); they are kept and submitted again\n", PendingCopies.size(), Reading.RefusedCount);
-        } // End if (report interval check)
+        ReportRefusal(PendingCopies.size() + PendingImages.size());
         return 0ull;
     } // End if (refused batch check)
+    const bool Owned = Batch.TimelineSignal != 0ull; // [-]
+    if (!Owned)
+    {
+        ReportRefusal(PendingCopies.size() + PendingImages.size());
+    } // End if (refused ownership check)
     if (Batch.Timed)
     {
         // An older batch whose timestamps were just reset would otherwise read the wrong duration
@@ -496,18 +709,24 @@ uint64_t DeviceUploadSequence::SubmitFilled()
         ++TimedBatchCursor;
     } // End if (timed copy check)
     PendingCopies.clear();
+    PendingImages.clear();
     PendingSize = 0ull;
     for (StagingBlock& Block : Blocks)
     {
         if (Block.Recorded)
         {
-            Block.TimelineSignal = Batch.TimelineSignal;
+            Block.TimelineSignal = Owned ? Batch.TimelineSignal : UnownedSignal;
             Block.Recorded       = false;
         } // End if (used block check)
     }
-    Batches.push_back(Batch);
-    Reading.SubmitCount += 1u;
-    return Batch.TimelineSignal;
+    if (!Owned)
+    {
+        UnownedBatch = std::move(Batch);
+        return 0ull;
+    } // End if (refused ownership check)
+    const uint64_t Signal = Batch.TimelineSignal; // [-]
+    KeepBatch(std::move(Batch));
+    return Signal;
 }
 
 void DeviceUploadSequence::RetireFinished() noexcept
@@ -533,11 +752,16 @@ void DeviceUploadSequence::RetireFinished() noexcept
         ReleaseBatch(Batch);
         return true;
     });
-    // A level switch can need many blocks for a moment; the memory goes back once the copies are finished
-    while (Blocks.size() > BaseBlockCount && !Blocks.back().Recorded && BoundDevice->QueryTimelineReached(Blocks.back().TimelineSignal))
+    // A level switch can need many blocks, or one oversized block, for a moment; the memory goes back once the copies are finished
+    for (std::size_t Index = Blocks.size(); Index > 0u; --Index)
     {
-        BoundDevice->ReleaseBuffer(Blocks.back().Buffer);
-        Blocks.pop_back();
+        StagingBlock& Block  = Blocks[Index - 1u];
+        const bool    Excess = Blocks.size() > BaseBlockCount || Block.Buffer.ByteCapacity > BlockCapacity; // [-]
+        if (Excess && !Block.Recorded && BoundDevice->QueryTimelineReached(Block.TimelineSignal))
+        {
+            BoundDevice->ReleaseBuffer(Block.Buffer);
+            Blocks.erase(Blocks.begin() + static_cast<std::ptrdiff_t>(Index - 1u));
+        } // End if (finished excess check)
     }
 }
 
