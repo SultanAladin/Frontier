@@ -519,6 +519,16 @@ private:
     DeviceBufferResource   PongDirectDiffuseBuffer         {};
     DeviceBufferResource   ActiveClusterMaskBuffer         {};
     DeviceBufferResource   CockpitDisplayAtlasBuffer       {};
+
+    struct InstancePose
+    {
+        std::array<float, 3u> Translation  {}; // [m]
+        std::array<float, 3u> EulerDegrees {}; // [deg]
+    };
+    std::array<DeviceBufferResource, 3u> InstanceMotionBuffers {};
+    std::vector<float>                   InstanceMotionRows    {};
+    std::vector<InstancePose>            EarlierInstancePoses  {};
+    void WriteInstanceMotion(const WorldSceneSpecification& Scene, bool KeepPoses);
     std::unique_ptr<Instrumentation::VulkanInstrumentSurfaceRasterizer> InstrumentSurfaceRasterizer {};
     bool                   InstrumentRasterizerInitAttempted = false;
     DeviceBufferResource   EmissiveTriangleBuffer          {};
@@ -933,6 +943,7 @@ private:
     uint32_t               TemporalHistoryHeightPx       = 0u;
     uint32_t               TemporalHistoryEngineIndex    = UINT32_MAX;
     uint32_t               HighEndSvgfSettleFramesRemaining = 0u;
+    uint64_t               CachedLightSetSignature       = 0ull;
     float                  LastDispatchMilliseconds      = 0.0f;
     float                  LastSceneSyncMilliseconds     = 0.0f;
     ViewportTimingBreakdown LastViewportTiming           {};

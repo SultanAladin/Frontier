@@ -85,12 +85,14 @@ struct alignas(16) GpuSurfelMaterial80
 };
 static_assert(sizeof(GpuSurfelMaterial80) == 80u, "GpuSurfelMaterial80 must be 80 bytes.");
 
-struct alignas(16) GpuSurfelInstanceMotion32
+// Rows of the rigid transform that takes a point on an instance from this frame to where it was in the last one
+struct alignas(16) GpuSurfelInstanceMotion48
 {
-    float CurrTransAndYaw[4] {};
-    float PrevTransAndYaw[4] {};
+    float CurrentToPreviousRow0[4] { 1.0f, 0.0f, 0.0f, 0.0f };
+    float CurrentToPreviousRow1[4] { 0.0f, 1.0f, 0.0f, 0.0f };
+    float CurrentToPreviousRow2[4] { 0.0f, 0.0f, 1.0f, 0.0f };
 };
-static_assert(sizeof(GpuSurfelInstanceMotion32) == 32u, "GpuSurfelInstanceMotion32 must be 32 bytes.");
+static_assert(sizeof(GpuSurfelInstanceMotion48) == 48u, "GpuSurfelInstanceMotion48 must be 48 bytes.");
 
 struct SurfelGiExternalBindings
 {
@@ -186,7 +188,7 @@ public:
     [[nodiscard]] uint32_t QueryActivePodCount() const noexcept { return UploadedPodCount; }
     [[nodiscard]] bool     QueryStaticClipmapActive() const noexcept { return StaticClipmapActive; }
     [[nodiscard]] bool     PreviousRadiosityFrozenCondition() const noexcept { return LastFrameRadiosityFrozen; }
-    [[nodiscard]] bool     QueryHasPendingSettleFrames() const noexcept { return (LightBurstFramesRemaining > 0u) || (ShadowSettleFramesRemaining > 0u); }
+    [[nodiscard]] bool     QueryHasPendingSettleFrames() const noexcept { return (LightBurstFramesRemaining > 0u) || (ShadowSettleFramesRemaining > 0u) || (HistorySettleTicks > 0u); }
     [[nodiscard]] uint32_t QueryBakedLodCacheHits() const noexcept { return BakedLodCacheHits; }
     [[nodiscard]] uint32_t QueryBakedLodCacheMisses() const noexcept { return BakedLodCacheMisses; }
 
@@ -477,6 +479,11 @@ private:
     uint32_t ScreenHistPing              = 0u;
     uint32_t InternalFrameCounter        = 0u;
     uint32_t LightBurstFramesRemaining   = 0u;
+    // Counts up from 1 after a light was added, removed or switched; 0 while the light history is trusted
+    uint32_t LightFlushTick              = 0u;
+    // An editor that renders on demand needs this many ticks after the last change until the averages have followed
+    uint32_t HistorySettleTicks          = 0u;
+    static constexpr uint32_t kLightFlushTicks = 10u;
     uint32_t ShadowSettleFramesRemaining = 0u; // 6-frame fast settle window after Sun rotation or occluder move!
     bool     NeedsWarmup                 = true;
     bool     HasPrevFrameHistory         = false;
@@ -500,7 +507,7 @@ private:
     DeviceBufferResource PickReadbackBuffer {};
     std::vector<SurfelInstancePose>        PrevInstancePoses       {};
     std::vector<SurfelInstancePose>        ScratchCurrPoses        {};
-    std::vector<GpuSurfelInstanceMotion32> ScratchMotionRecs       {};
+    std::vector<GpuSurfelInstanceMotion48> ScratchMotionRecs       {};
     std::vector<GpuSurfelMaterial80>       MaterialUploadScratch   {};
     std::vector<uint8_t>                   EmissiveSlotMaskScratch {};
     std::vector<GpuSurfelLuminaire64>      PrevUploadedLuminaires  {};

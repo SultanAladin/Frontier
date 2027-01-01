@@ -751,6 +751,12 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID, uint GroupIdx : SV_GroupIndex
     uint   TopS0   = 0u,          TopS1   = 0u,          TopS2   = 0u,          TopS3   = 0u;
     float3 ResidualDiff = float3(0.0);
     float3 ResidualSpec = float3(0.0);
+    // A glossy surface already shows emitting meshes in its traced reflection. Adding the analytic highlight of the same lamp
+    // drew it twice, and while it moved the two copies stood at different angles.
+    float  MirrorRough     = (Mat.CoatWeight > 0.12) ? min(Mat.Roughness, max(0.04, Mat.CoatRoughness)) : Mat.Roughness;
+    bool   TracesEmitters  = ((FlagsMask & 2u) != 0u) && ((FlagsMask & 1024u) == 0u) &&
+                             (Mat.CoatWeight > 0.12 || Mat.Metalness > 0.25 || Mat.Roughness < 0.29);
+    float  AnalyticEmitterShare = TracesEmitters ? (1.0 - SurfelTracedEmitterShare(MirrorRough)) : 1.0;
     bool   EvalSpecLobe = (Mat.SpecWeight > 0.01) || (Mat.Metalness > 0.01) || (Mat.CoatWeight > 0.01);
 
     uint ActiveMaskWords = (MaskedLumLimit + 31u) >> 5u;
@@ -810,6 +816,10 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID, uint GroupIdx : SV_GroupIndex
 
         SurfelDirectEvalPair Ev = EvaluateSurfelLuminaireUnoccluded(
             Lum, IesProfiles, uFrame.SceneMeta.w, WorldPos, ShadeN, ViewDir, Mat, EvalSpecLobe);
+        if ((TierMeta & 0x200u) != 0u)
+        {
+            Ev.SpecularRadiance *= AnalyticEmitterShare;
+        }
         float ImpW = Ev.Importance * NearScale;
         if (ImpW <= 1.0e-5) continue;
 
@@ -867,13 +877,55 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID, uint GroupIdx : SV_GroupIndex
     float3 KeyVis            = float3(1.0);
     float3 SunDirNorm        = SunEnabled ? normalize(uFrame.SunDirAndRadius.xyz) : float3(0.0, 0.0, 1.0);
 
+    //==================================================================================================================
+    // TIER 2: MID/FAR BAKED OCTAHEDRAL LIGHT PODS (CubeGridPodAtlas — 1-2 Bleed-Free Texture Loads)
+    //   Evaluated before the shadow rays, because the strongest pod gets one of them. Pods had no shadow test at all, so every
+    //   lamp beyond its near radius shone through walls and cars.
+    //==================================================================================================================
+    float3 PodDiffSum  = float3(0.0), PodSpecSum  = float3(0.0);
+    float3 PodDiffLead = float3(0.0), PodSpecLead = float3(0.0);
+    float  PodLeadImp  = 0.0;
+    uint   PodLeadIdx  = 0xFFFFFFFFu;
+    if (EnablePodTier)
+    {
+        for (uint Pi = 0u; Pi < ActivePodCount; ++Pi)
+        {
+            GpuSurfelLightPod96 Pod = LightPods[Pi];
+            float DistToPod  = length(Pod.CenterAndDiameter.xyz - WorldPos);
+            float PromoteRad = max(1.0, Pod.RadiusAndPromote.y);
+            if (DistToPod >= Pod.RadiusAndPromote.x) continue;
+
+            float PodWeight = smoothstep(PromoteRad * 0.85, PromoteRad * 1.15, DistToPod);
+            if (PodWeight <= 0.001) continue;
+
+            float3 PodDiff, PodSpec;
+            EvaluateTier2BakedPod(Pod, WorldPos, ShadeN, ViewDir, Mat, PodWeight, PodDiff, PodSpec);
+            PodDiffSum += PodDiff;
+            PodSpecSum += PodSpec;
+            float PodImp = SurfelLuma(PodDiff);
+            if (PodImp > PodLeadImp)
+            {
+                PodLeadImp  = PodImp;
+                PodLeadIdx  = Pi;
+                PodDiffLead = PodDiff;
+                PodSpecLead = PodSpec;
+            }
+        }
+    }
+    float3 PodLeadVis = float3(1.0);
+
     bool LeaderLane = ((Tid.x & 1u) == 0u) && ((Tid.y & 1u) == 0u);
     uint PhaseLimit = TilePlanarSmooth ? 2u : 1u;
 
     [loop]
-    for (uint RayOrd = 0u; RayOrd < 5u; ++RayOrd)
+    for (uint RayOrd = 0u; RayOrd < 6u; ++RayOrd)
     {
         bool IsSunRay = (RayOrd == 0u);
+        bool IsPodRay = (RayOrd == 5u);
+        if (IsPodRay && !(EnablePodTier && TraceLocalShadows))
+        {
+            continue;
+        }
         if (IsSunRay && !SunEnabled)
         {
             continue;
@@ -904,6 +956,20 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID, uint GroupIdx : SV_GroupIndex
                 RayDir    = SunDirNorm;
                 HeroGlass = true;
                 DoTrace   = true;
+            }
+        }
+        else if (IsPodRay)
+        {
+            ActiveSlot = (PodLeadIdx != 0xFFFFFFFFu);
+            if (ActiveSlot)
+            {
+                Li     = 0x10000u + PodLeadIdx; // Its own key, so that no tile mixes it up with a lamp
+                float3 ToPod = LightPods[PodLeadIdx].CenterAndDiameter.xyz - ShadowOrig;
+                float  PodD  = max(0.01, length(ToPod));
+                RayDir  = ToPod / PodD;
+                // Stops before the lamp, so that its own housing does not count as a wall
+                RayMaxT = max(0.01, PodD - max(0.25, 0.60 * LightPods[PodLeadIdx].CenterAndDiameter.w));
+                DoTrace = (PodLeadImp > 4.0e-4) && (PodLeadImp > VisibleDirectLuma * 0.010);
             }
         }
         else
@@ -948,7 +1014,7 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID, uint GroupIdx : SV_GroupIndex
 
         float BlockerT           = -1.0;
         bool  TracedSlot         = DoTrace;
-        bool  UniformSlotTraced  = IsSunRay ? SunEnabled : (TraceLocalShadows && (Slot < LocalRayBudget));
+        bool  UniformSlotTraced  = IsSunRay ? SunEnabled : (IsPodRay || (TraceLocalShadows && (Slot < LocalRayBudget)));
         if (UniformSlotTraced)
         {
             uint RayKey = IsSunRay ? 0xFFFEu : Li;
@@ -1040,6 +1106,10 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID, uint GroupIdx : SV_GroupIndex
                 float SunLuma = max(0.0, dot(ShadeN, SunDirNorm)) * dot(uFrame.SunIrradianceAndMode.xyz, float3(0.2126, 0.7152, 0.0722));
                 VisibleDirectLuma += SunVisRaw * SunLuma;
             }
+            else if (IsPodRay)
+            {
+                PodLeadVis = Vis;
+            }
             else
             {
                 if (TracedSlot)
@@ -1072,34 +1142,22 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID, uint GroupIdx : SV_GroupIndex
     }
 
     float LocalScalarVis = (UnoccludedLumaSum > 1.0e-4) ? saturate(ShadowedLumaSum / max(1.0e-4, UnoccludedLumaSum)) : 1.0;
-    float ResidScale     = lerp(0.30, 1.0, LocalScalarVis);
+    float ResidScale     = LocalScalarVis; // At least 30 % of every weaker lamp used to arrive even behind a wall
     ShadowedLocalDiff += ResidualDiff * ResidScale;
     ShadowedLocalSpec += ResidualSpec * ResidScale;
 
     float Tier1ShadowedLuma = dot(ShadowedLocalDiff, float3(0.2126, 0.7152, 0.0722));
     float PromotedLuma      = 0.0;
 
-    //==================================================================================================================
-    // TIER 2: MID/FAR BAKED OCTAHEDRAL LIGHT PODS (CubeGridPodAtlas — 1-2 Bleed-Free Texture Loads)
-    //==================================================================================================================
+    // Tier 2 pods: the strongest one through its own shadow ray, the others with the visibility found by all rays of this pixel
     if (EnablePodTier)
     {
-        for (uint Pi = 0u; Pi < ActivePodCount; ++Pi)
-        {
-            GpuSurfelLightPod96 Pod = LightPods[Pi];
-            float DistToPod  = length(Pod.CenterAndDiameter.xyz - WorldPos);
-            float PromoteRad = max(1.0, Pod.RadiusAndPromote.y);
-            if (DistToPod >= Pod.RadiusAndPromote.x) continue;
-
-            float PodWeight = smoothstep(PromoteRad * 0.85, PromoteRad * 1.15, DistToPod);
-            if (PodWeight <= 0.001) continue;
-
-            float3 PodDiff, PodSpec;
-            EvaluateTier2BakedPod(Pod, WorldPos, ShadeN, ViewDir, Mat, PodWeight, PodDiff, PodSpec);
-            ShadowedLocalDiff += PodDiff;
-            ShadowedLocalSpec += PodSpec;
-            PromotedLuma      += dot(PodDiff, float3(0.2126, 0.7152, 0.0722));
-        }
+        float  OtherVis = lerp(LocalScalarVis, SurfelLuma(PodLeadVis), 0.5);
+        float3 PodDiff  = PodDiffLead * PodLeadVis + max(float3(0.0), PodDiffSum - PodDiffLead) * OtherVis;
+        float3 PodSpec  = PodSpecLead * PodLeadVis + max(float3(0.0), PodSpecSum - PodSpecLead) * OtherVis;
+        ShadowedLocalDiff += PodDiff;
+        ShadowedLocalSpec += PodSpec;
+        PromotedLuma      += SurfelLuma(PodDiff);
     }
 
     //==================================================================================================================

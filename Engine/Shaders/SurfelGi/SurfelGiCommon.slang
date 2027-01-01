@@ -92,10 +92,11 @@ struct GpuSurfelLuminaire64
 };
 
 // Exact 32-byte rigid-body motion record per ClusterInstance (Z-up yaw + translation)
-struct GpuSurfelInstanceMotion32
+struct GpuSurfelInstanceMotion48
 {
-    float4 CurrTransAndYaw;      // xyz = CurrTranslation, w = CurrYawRad
-    float4 PrevTransAndYaw;      // xyz = PrevTranslation, w = PrevYawRad
+    float4 CurrentToPreviousRow0; // Rows of the rigid transform from this frame to the last one
+    float4 CurrentToPreviousRow1;
+    float4 CurrentToPreviousRow2;
 };
 
 struct SurfelPbrMaterial
@@ -225,7 +226,7 @@ bool ProjectToPrevFrame(GpuSurfelGiFrameUniforms U, float3 PrevWorldPos, out flo
 }
 
 float3 ComputeSurfelPrevWorldPos(
-    StructuredBuffer<GpuSurfelInstanceMotion32> InstMotion,
+    StructuredBuffer<GpuSurfelInstanceMotion48> InstMotion,
     uint                                        InstCount,
     float3                                      WorldPos,
     uint                                        InstIdx)
@@ -234,25 +235,34 @@ float3 ComputeSurfelPrevWorldPos(
     {
         return WorldPos;
     }
-    GpuSurfelInstanceMotion32 M = InstMotion[InstIdx];
-    float3 Delta = M.CurrTransAndYaw.xyz - M.PrevTransAndYaw.xyz;
-    float  DYaw  = M.CurrTransAndYaw.w   - M.PrevTransAndYaw.w;
-    if (abs(DYaw) < 1.0e-6)
-    {
-        return WorldPos - Delta;
-    }
-    // Undo current Z-up yaw around CurrTrans, reapply PrevYaw around PrevTrans
-    float3 D    = WorldPos - M.CurrTransAndYaw.xyz;
-    float  CurC = cos(M.CurrTransAndYaw.w);
-    float  CurS = sin(M.CurrTransAndYaw.w);
-    float  Lx   =  D.x * CurC + D.y * CurS;
-    float  Ly   = -D.x * CurS + D.y * CurC;
-    float  PrvC = cos(M.PrevTransAndYaw.w);
-    float  PrvS = sin(M.PrevTransAndYaw.w);
-    return float3(
-        M.PrevTransAndYaw.x + Lx * PrvC - Ly * PrvS,
-        M.PrevTransAndYaw.y + Lx * PrvS + Ly * PrvC,
-        M.PrevTransAndYaw.z + D.z);
+    GpuSurfelInstanceMotion48 M = InstMotion[InstIdx];
+    float4 P = float4(WorldPos, 1.0);
+    return float3(dot(M.CurrentToPreviousRow0, P), dot(M.CurrentToPreviousRow1, P), dot(M.CurrentToPreviousRow2, P));
+}
+
+// Ticks since a light was added, removed or switched (1..10); 0 while the light history is trusted
+uint SurfelLightFlushTick(uint FlagsMask)
+{
+    return (FlagsMask >> 15u) & 15u;
+}
+
+// Share of a new value that ordinary noise cannot explain, relative to its level: 0 = keep averaging, 1 = the light here changed.
+// It is evaluated per pixel and per surfel, so a moving car or lamp rejects history only where it changes the picture.
+float SurfelLightStep(float Fresh, float History, float Noise)
+{
+    return saturate((abs(Fresh - History) - Noise) / max(max(Fresh, History), 0.02));
+}
+
+float SurfelLuma(float3 C)
+{
+    return dot(C, float3(0.2126, 0.7152, 0.0722));
+}
+
+// Surfaces up to this roughness show emitting meshes in their traced reflection; rougher ones use the analytic highlight.
+// The two shares add up to one, so every lamp has exactly one reflection.
+float SurfelTracedEmitterShare(float EffRough)
+{
+    return 1.0 - smoothstep(0.12, 0.35, EffRough);
 }
 
 //------------------------------------------------------------------------------------------------------------------------
@@ -949,7 +959,8 @@ float EvaluateSurfelMsm4Visibility(float4 M, float Dist, float RawRad)
     float V2 = max(M.y - M.x * M.x, 3.0e-4);
     float D4 = max(0.0, Z * Z - M.y);
     float V4 = max(M.w - M.y * M.y, 1.5e-4);
-    return lerp(0.08, 1.0, smoothstep(0.16, 1.0, min(V2 / (V2 + D2 * D2), V4 / (V4 + D4 * D4))));
+    // 8 % of every hidden surfel used to leak through walls
+    return lerp(0.01, 1.0, smoothstep(0.16, 1.0, min(V2 / (V2 + D2 * D2), V4 / (V4 + D4 * D4))));
 }
 
 #ifdef SURFEL_DEPTH_ATLAS_RW

@@ -21,7 +21,7 @@
 [[vk::binding(11, 0)]] StructuredBuffer<uint>                     sSurfelGrid;
 [[vk::binding(12, 0)]] StructuredBuffer<float4>                   sSurfelIrrRead;
 [[vk::binding(13, 0)]] RWStructuredBuffer<float4>                 sSurfelIrrWrite;
-[[vk::binding(14, 0)]] RWStructuredBuffer<float4>                 sSurfelMsme;       // P1: [0]=(ShortMean.rgb, Variance), [1]=(LongY, LongY2, Inconsistency, BlendDelay)
+[[vk::binding(14, 0)]] RWStructuredBuffer<float4>                 sSurfelMsme;       // P1: [0]=(ShortMean.rgb, Variance), [1]=(LongY, UnshadowedY, Inconsistency, BlendDelay)
 [[vk::binding(15, 0)]] RWStructuredBuffer<float4>                 sSurfelDepthAtlas; // P2: 4x4 MSM4 radial depth atlas (16 x float4 per surfel)
 [[vk::binding(16, 0)]] RWStructuredBuffer<float>                  sSurfelGuide;      // P2: 6x6 guided hemisphere directional luminance weights (36 x float per surfel)
 [[vk::binding(17, 0)]] StructuredBuffer<uint>                     sActiveCounters;   // [0]=StdCount, [1]=HiCount, [2]=AllCount
@@ -61,6 +61,7 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
     bool  GeomMoved       = ((FlagsMask & 256u) != 0u);
     bool  AnyMove         = LumTopoChanged || LightsChanged || GeomMoved;
     bool  ResetCloud      = IsWarmup && (FrameIdx == 0u);
+    uint  FlushTick       = SurfelLightFlushTick(FlagsMask);
     uint  IBase           = SurfelIdx * 4u;
     uint  MBase           = SurfelIdx * 2u;
 
@@ -104,6 +105,10 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
     float3 TopDiff[2];
     TopDiff[0] = float3(0.0); TopDiff[1] = float3(0.0);
     float3 ResidualUnshadowed = float3(0.0);
+    float  UnshadowedY        = 0.0;         // Light that would arrive here without shadows; exact, so free of noise
+    float  ResidualImp        = 0.0;
+    uint   ResidualPick       = 0xFFFFFFFFu; // One weaker light, drawn by its share, stands for all of them in the shadow test
+    uint   PickSeed           = SurfelPcgHash(SeedBase ^ (StepCounter * 7919u));
 
     for (uint Li = 0u; Li < LumCount; ++Li)
     {
@@ -118,34 +123,42 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
         float3 DiffIrr = EvaluateSurfelLuminaireDiffuse(Lum, IesProfiles, uFrame.SceneMeta.w, SPos, SNorm);
         float  Imp     = dot(DiffIrr, float3(0.2126, 0.7152, 0.0722));
         if (Imp <= 1.0e-4) continue;
+        UnshadowedY += Imp;
 
+        uint   DropIdx  = Li;
+        float  DropImp  = Imp;
+        float3 DropDiff = DiffIrr;
         if (Imp > TopImp.x)
         {
-            if (TopIdx.y != 0xFFFFFFFFu) ResidualUnshadowed += TopDiff[1] * 0.45;
+            DropIdx = TopIdx.y; DropImp = TopImp.y; DropDiff = TopDiff[1];
             TopIdx.y = TopIdx.x; TopImp.y = TopImp.x; TopDiff[1] = TopDiff[0];
             TopIdx.x = Li;       TopImp.x = Imp;      TopDiff[0] = DiffIrr;
         }
         else if (Imp > TopImp.y)
         {
-            if (TopIdx.y != 0xFFFFFFFFu) ResidualUnshadowed += TopDiff[1] * 0.45;
+            DropIdx = TopIdx.y; DropImp = TopImp.y; DropDiff = TopDiff[1];
             TopIdx.y = Li;       TopImp.y = Imp;      TopDiff[1] = DiffIrr;
         }
-        else
+        if (DropIdx != 0xFFFFFFFFu)
         {
-            ResidualUnshadowed += DiffIrr * 0.45;
+            ResidualUnshadowed += DropDiff;
+            ResidualImp        += DropImp;
+            PickSeed            = SurfelPcgHash(PickSeed);
+            if (SurfelHashToUnit(PickSeed) * ResidualImp < DropImp) ResidualPick = DropIdx;
         }
     }
 
     // Trace deterministic Top-2 NEE CWBVH8 shadow rays through ONE shared traversal site
-    float3 DirectNeeIrr = ResidualUnshadowed;
+    // (the weaker lights used to add 45 % of their light without any shadow test, which lit rooms through their walls)
+    float3 DirectNeeIrr = float3(0.0);
     [loop]
-    for (uint Sr = 0u; Sr < 2u; ++Sr)
+    for (uint Sr = 0u; Sr < 3u; ++Sr)
     {
-        uint Li = (Sr == 0u) ? TopIdx.x : TopIdx.y;
+        uint Li = (Sr == 0u) ? TopIdx.x : ((Sr == 1u) ? TopIdx.y : ResidualPick);
         if (Li == 0xFFFFFFFFu) continue;
         GpuSurfelLuminaire64 LumS = Luminaires[Li];
         // 256 steps instead of 32, because 240 accumulated updates repeated the same shadow samples
-        float2 Xi = SurfelSampleR2((StepCounter & 255u) * 2u + Sr, Jitter2D);
+        float2 Xi = SurfelSampleR2((StepCounter & 255u) * 3u + Sr, Jitter2D);
         SurfelEmitterSample Sp = SampleSurfelLuminaireShadowRay(LumS, RayOrigin, Xi, uFrame.QualityKnobs.y);
         if (dot(Sp.RayDir, SNorm) > -0.05)
         {
@@ -154,10 +167,14 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
                 RayOrigin, Sp.RayDir, 0.006, Sp.RayDist);
             if (!Occluded)
             {
-                DirectNeeIrr += TopDiff[Sr];
+                DirectNeeIrr += (Sr < 2u) ? TopDiff[Sr] : ResidualUnshadowed;
             }
         }
     }
+
+    // How far the lights themselves changed for this surfel since its last update
+    float PrevUnshadowedY = PrevMsme1.y;
+    float LightStep       = (!IsWarmup && PrevSampCount > 1.5 && PrevUnshadowedY >= 0.0) ? SurfelLightStep(UnshadowedY, PrevUnshadowedY, 0.0) : 0.0;
 
     // 2. Cosine-Weighted Hemisphere CWBVH8 Multi-Bounce Indirect Rays -> SH1 (Coherent Bucketed RayCount from SurfelActiveCompact!)
     float3 IndL0  = float3(0.0);
@@ -178,7 +195,7 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
         uint  GBase36 = SurfelIdx * 36u;
         uint  DBase16 = SurfelIdx * 16u;
         float PGuide  = IsWarmup ? 0.0 : clamp((PrevSampCount - 3.0) * 0.055, 0.0, 0.62);
-        if (LightsChanged || LumTopoChanged || PrevIncon > 0.45) { PGuide = min(PGuide, 0.15); }
+        if (LightStep > 0.25 || FlushTick > 0u || PrevIncon > 0.45) { PGuide = min(PGuide, 0.15); }
 
         float TotalG = 0.0;
         if (PGuide > 0.01)
@@ -193,8 +210,8 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
 
         float ZMax    = max(SRad * 6.0, 2.5);
         float InvZMax = 1.0 / ZMax;
-        float AlphaD  = (PrevSampCount < 2.0) ? 0.55 : ((AnyMove || IsDynamicChange) ? 0.25 : max(0.06, 1.0 / (PrevSampCount * 0.5 + 2.0)));
-        float AlphaG  = (PrevSampCount < 3.0) ? 0.45 : ((AnyMove || PrevIncon > 0.40) ? 0.26 : 0.10);
+        float AlphaD  = (PrevSampCount < 2.0) ? 0.55 : max(GeomMoved ? 0.12 : 0.06, 1.0 / (PrevSampCount * 0.5 + 2.0));
+        float AlphaG  = (PrevSampCount < 3.0) ? 0.45 : ((LightStep > 0.25 || FlushTick > 0u || PrevIncon > 0.40) ? 0.26 : 0.10);
 
         [loop]
         for (uint R = 0u; R < RayCount; ++R)
@@ -302,7 +319,7 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
         {
             SurfelGatherResult Neigh = EvaluateWorldSurfelGi(
                 uFrame, sSurfelGeometry, sSurfelGrid, sSurfelIrrRead, sSurfelDepthAtlas,
-                SPos, SNorm, SNorm, SInst, false, false);
+                SPos, SNorm, SNorm, SInst, false, true); // Neighbours behind a wall must not share their light
             if (Neigh.ActiveCount >= 2u && Neigh.Coverage > 0.35)
             {
                 float Maturity  = saturate(PrevSampCount / 32.0);
@@ -348,7 +365,7 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
         float  SampY    = dot(IndL0,     float3(0.2126, 0.7152, 0.0722));
 
         // MSME hue-preserving firefly rejection on matured surfels (clamps isolated single-ray spikes without muting real changes)
-        if (!IsWarmup && !LumTopoChanged && Prev0.w >= 8.0)
+        if (!IsWarmup && FlushTick == 0u && Prev0.w >= 8.0)
         {
             float MaxExpectedY = max(0.50, ShortY + 3.8 * sqrt(PrevVariance) + 0.35 * LongY);
             if (SampY > MaxExpectedY)
@@ -370,24 +387,27 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
         float  DiffY      = SampY - LongY;
         float  NextVar    = clamp(lerp(PrevVariance, DiffY * DiffY, (Prev0.w < 6.0) ? 0.30 : 0.14), 1.0e-5, 16.0);
         float  NextLongY  = lerp(PrevMsme1.x, SampY, 0.08);
-        float  NextLongY2 = lerp(PrevMsme1.y, SampY * SampY, 0.08);
 
         float  RelDev     = abs(NextShortY - LongY) / max(0.05, sqrt(NextVar) + 0.05 * max(NextShortY, LongY));
         float  RawIncon   = saturate((RelDev - 0.80) * 0.65);
         float  NextIncon  = IsWarmup ? 0.0 : saturate(lerp(PrevIncon, RawIncon, 0.28));
         float  BlendDelay = saturate(lerp(PrevMsme1.w, (NextIncon > 0.25) ? 1.0 : 0.0, 0.35));
 
-        float SampleCap   = LumTopoChanged ? 4.0 : (LightsChanged ? 5.0 : (GeomMoved ? 10.0 : (IsDynamicChange ? 16.0 : 240.0)));
+        // The first three sweeps after a switched light replace the value, one bounce each; then the average starts again.
+        // Otherwise only a surfel whose own light changed shortens its memory. All surfels used to fall back to 4..10 samples
+        // as soon as anything moved anywhere, so the whole level showed the noise of two rays.
+        float LocalCap    = lerp((AnyMove || IsDynamicChange) ? 32.0 : 240.0, 12.0, saturate(max(LightStep * 2.0, NextIncon)));
+        float SampleCap   = (FlushTick > 0u) ? max(0.0, float(FlushTick) - 3.0) : LocalCap;
         float PrevSamples = min(Prev0.w, SampleCap);
         float NextSamples = min(240.0, PrevSamples + 1.0);
         float BaseAlpha   = IsWarmup ? ((FrameIdx <= 1u) ? 1.0 : (1.0 / float(FrameIdx))) : (1.0 / NextSamples);
 
         // Adaptive MSME blend: calm 1/240 when steady, surges smoothly up to 0.52 locally when dynamic lights/emissives move!
         float MsmeBoost   = IsWarmup ? 0.0 : (NextIncon * NextIncon * 0.34 * (0.55 + 0.45 * BlendDelay));
-        float AlphaInd    = clamp(max(BaseAlpha, max(MsmeBoost, LightsChanged ? 0.42 : 0.0)), BaseAlpha, IsWarmup ? 1.0 : 0.55);
-        float AlphaTot    = IsWarmup
+        float AlphaInd    = clamp(max(BaseAlpha, MsmeBoost), BaseAlpha, IsWarmup ? 1.0 : max(BaseAlpha, 0.55));
+        float AlphaDir    = IsWarmup
             ? ((FrameIdx <= 1u) ? 1.0 : (1.0 / float(FrameIdx)))
-            : max(max(AlphaInd, MsmeBoost * 1.15), LumTopoChanged ? 0.60 : (LightsChanged ? 0.52 : (GeomMoved ? 0.32 : AlphaInd)));
+            : max(BaseAlpha, max((AnyMove || IsDynamicChange) ? 0.08 : 0.0, 0.60 * smoothstep(0.04, 0.50, LightStep)));
 
         // Gently relax effective sample counter on high local inconsistency so MSME converges rapidly then stabilizes again
         float EffectiveSamples = IsWarmup ? NextSamples : lerp(NextSamples, min(NextSamples, 12.0), NextIncon * 0.55);
@@ -396,13 +416,20 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
         float3 NextX   = lerp(Prev1.xyz, IndL1x, AlphaInd);
         float3 NextY   = lerp(Prev2.xyz, IndL1y, AlphaInd);
         float3 NextZ   = lerp(Prev3.xyz, IndL1z, AlphaInd);
-        float3 NextTot = lerp(PrevTot, SampleTotRad, AlphaTot);
+
+        // Direct light keeps its own average. Scaling it by the exact change of the unshadowed light follows a lamp that moves,
+        // dims or goes out at once and without noise; the shadow rays only have to correct what the shadows changed.
+        float3 Reflect = DiffReflectance * kSurfelInvPi;
+        float  Follow  = (!IsWarmup && Prev0.w > 1.5 && PrevUnshadowedY > 1.0e-4) ? min(4.0, UnshadowedY / PrevUnshadowedY) : 1.0;
+        float3 PrevDir = max(float3(0.0), PrevTot - Reflect * Prev0.xyz) * Follow;
+        float3 NextDir = lerp(PrevDir, Reflect * DirectNeeIrr, AlphaDir);
+        float3 NextTot = min(float3(22.0), NextDir + Reflect * Next0);
 
         sSurfelIrrWrite[IBase + 0u] = float4(Next0, EffectiveSamples);
         sSurfelIrrWrite[IBase + 1u] = float4(NextX, NextTot.x);
         sSurfelIrrWrite[IBase + 2u] = float4(NextY, NextTot.y);
         sSurfelIrrWrite[IBase + 3u] = float4(NextZ, NextTot.z);
         sSurfelMsme[MBase + 0u]     = float4(NextShort, NextVar);
-        sSurfelMsme[MBase + 1u]     = float4(NextLongY, NextLongY2, NextIncon, BlendDelay);
+        sSurfelMsme[MBase + 1u]     = float4(NextLongY, UnshadowedY, NextIncon, BlendDelay);
     }
 }

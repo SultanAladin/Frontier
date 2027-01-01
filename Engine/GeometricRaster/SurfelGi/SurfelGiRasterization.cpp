@@ -120,6 +120,13 @@ void TransitionImagesToGeneral(VkCommandBuffer Cmd, std::span<const VkImage> Ima
     return Enabled;
 }
 
+// Temporary diagnostic: one line per tick that says what happened to the light history and why
+[[nodiscard]] bool TemporalLogEnabled() noexcept
+{
+    static const bool Enabled = (std::getenv("FRONTIER_TEMPORAL_LOG") != nullptr);
+    return Enabled;
+}
+
 } // namespace
 
 SurfelGiRasterization::~SurfelGiRasterization()
@@ -529,7 +536,7 @@ bool SurfelGiRasterization::Initialize(
         !EnsureDeviceBuffer(SurfelLightPodBuffer,           64ull * sizeof(GpuSurfelLightPod96), SsbUsage) ||
         !EnsureDeviceBuffer(SurfelIesBuffer,                16ull * 4096ull * 4ull, SsbUsage) ||
         !EnsureDeviceBuffer(SurfelBlueNoiseBuffer,          kSurfelBlueNoiseRanks.size() * sizeof(uint32_t), SsbUsage) ||
-        !EnsureDeviceBuffer(SurfelInstanceMotionBuffer,     512ull * sizeof(GpuSurfelInstanceMotion32), SsbUsage) ||
+        !EnsureDeviceBuffer(SurfelInstanceMotionBuffer,     512ull * sizeof(GpuSurfelInstanceMotion48), SsbUsage) ||
         !EnsureDeviceBuffer(DummyZeroBuffer,                256ull, SsbUsage) ||
         !EnsureDeviceBuffer(ActiveSurfelCountersBuffer,     256ull, SsbUsage) ||
         !EnsureDeviceBuffer(ActiveSurfelQueueBuffer,        static_cast<uint64_t>(kSurfelPoolCapacity) * 3ull * sizeof(uint32_t), SsbUsage) ||
@@ -933,6 +940,7 @@ void SurfelGiRasterization::ResetTemporalHistory() noexcept
     HasPrevFrameHistory         = false;
     LastCallerFrameIndex        = UINT32_MAX;
     LightBurstFramesRemaining   = 0u;
+    LightFlushTick              = 0u;
     ShadowSettleFramesRemaining = 0u;
 }
 
@@ -1926,32 +1934,33 @@ void SurfelGiRasterization::UploadPendingLuminaireMaterials(
         CachedLuminaireSig = LumSig;
         OutLightsChanged   = !Force;
         PackedSurfelLuminaires Packed = PackUnifiedSurfelLuminaires(Scene);
-        bool PoseJumpChanged = false;
+        // Only a light that appears, disappears or is switched makes the light history of the whole level worthless. A light that
+        // moves, dims or changes colour is followed per surfel and per pixel, exactly where its contribution changes. Dropping
+        // everything for a light that moved 0.35 m in one tick reset the screen on every tick behind a moving car.
+        bool LightSwitched = false;
         if (!Force && PrevUploadedLuminaires.size() == Packed.Luminaires.size())
         {
-            for (std::size_t Li = 0u; Li < Packed.Luminaires.size(); ++Li)
+            for (std::size_t Li = 0u; Li < Packed.Luminaires.size() && !LightSwitched; ++Li)
             {
-                const auto& PrevL = PrevUploadedLuminaires[Li];
-                const auto& CurrL = Packed.Luminaires[Li];
-                const float Dx = CurrL.CenterAndCategory[0] - PrevL.CenterAndCategory[0];
-                const float Dy = CurrL.CenterAndCategory[1] - PrevL.CenterAndCategory[1];
-                const float Dz = CurrL.CenterAndCategory[2] - PrevL.CenterAndCategory[2];
-                if (Dx * Dx + Dy * Dy + Dz * Dz > 0.35f * 0.35f)
-                {
-                    PoseJumpChanged = true;
-                    break;
-                }
+                const float* const Before   = PrevUploadedLuminaires[Li].RadianceAndExtra;
+                const float* const After    = Packed.Luminaires[Li].RadianceAndExtra;
+                const float        Earlier  = Mathematics::EvaluateRec709Luminance(Before[0], Before[1], Before[2]);
+                const float        Latest   = Mathematics::EvaluateRec709Luminance(After[0], After[1], After[2]);
+                const float        Stronger = std::max(Earlier, Latest);
+                LightSwitched = Stronger > 1.0e-3f && std::min(Earlier, Latest) < Stronger * 0.02f;
             }
         }
         PrevUploadedLuminaires = Packed.Luminaires;
-        const bool FluxStepChanged =
-            !Force && (CachedTotalLumFlux >= 0.0f) &&
-            ((CachedTotalLumFlux > 1.0e-3f && Packed.TotalFluxPower < CachedTotalLumFlux * 0.65f) ||
-             (Packed.TotalFluxPower > std::max(0.10f, CachedTotalLumFlux * 1.50f)) ||
-             (CachedTotalLumFlux > 1.0e-3f && Packed.TotalFluxPower <= 1.0e-3f));
         OutLumTopologyChanged =
             !Force &&
-            (((CachedLumTopologySig != 0ull) && (Packed.TopologyHash != CachedLumTopologySig)) || FluxStepChanged || PoseJumpChanged);
+            (((CachedLumTopologySig != 0ull) && (Packed.TopologyHash != CachedLumTopologySig)) || LightSwitched);
+        if (TemporalLogEnabled() && OutLumTopologyChanged)
+        {
+            std::fprintf(stderr, "[SurfelTemporal] all light history dropped: set=%d switched=%d lights=%zu flux=%.3f->%.3f\n",
+                         (CachedLumTopologySig != 0ull && Packed.TopologyHash != CachedLumTopologySig) ? 1 : 0,
+                         LightSwitched ? 1 : 0, Packed.Luminaires.size(),
+                         static_cast<double>(CachedTotalLumFlux), static_cast<double>(Packed.TotalFluxPower));
+        }
         CachedLumTopologySig  = Packed.TopologyHash;
         CachedTotalLumFlux    = Packed.TotalFluxPower;
         UploadedLumCount      = static_cast<uint32_t>(Packed.Luminaires.size());
@@ -2609,7 +2618,7 @@ bool SurfelGiRasterization::RecordSurfelGiFrame(
     // 5. Build per-instance pose & motion records (Z-up yaw + translation)
     const uint32_t InstCount = std::max<uint32_t>(1u, static_cast<uint32_t>(Scene.ClusterInstances.size()));
     PopulateCurrentInstancePoses(Scene);
-    ScratchMotionRecs.assign(InstCount, GpuSurfelInstanceMotion32 {});
+    ScratchMotionRecs.assign(InstCount, GpuSurfelInstanceMotion48 {});
     auto& CurrPoses  = ScratchCurrPoses;
     auto& MotionRecs = ScratchMotionRecs;
     bool AnyInstanceMoved = false;
@@ -2629,18 +2638,41 @@ bool SurfelGiRasterization::RecordSurfelGiFrame(
         {
             AnyInstanceMoved = true;
         }
-        MotionRecs[I].CurrTransAndYaw[0] = CurrP.WorldTranslation.X;
-        MotionRecs[I].CurrTransAndYaw[1] = CurrP.WorldTranslation.Y;
-        MotionRecs[I].CurrTransAndYaw[2] = CurrP.WorldTranslation.Z;
-        MotionRecs[I].CurrTransAndYaw[3] = CurrP.YawRadians;
-        MotionRecs[I].PrevTransAndYaw[0] = PrevP.WorldTranslation.X;
-        MotionRecs[I].PrevTransAndYaw[1] = PrevP.WorldTranslation.Y;
-        MotionRecs[I].PrevTransAndYaw[2] = PrevP.WorldTranslation.Z;
-        MotionRecs[I].PrevTransAndYaw[3] = PrevP.YawRadians;
+        // Pitch and roll count as well: a wheel turns about its axle and a car leans, which yaw alone cannot describe
+        float Turn[3][3] = { { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f } };
+        if (PrevP.EulerDegrees.X != CurrP.EulerDegrees.X || PrevP.EulerDegrees.Y != CurrP.EulerDegrees.Y || PrevP.EulerDegrees.Z != CurrP.EulerDegrees.Z)
+        {
+            Mathematics::Axis3D Now[3] {}, Then[3] {};
+            Mathematics::EvaluateEulerZyxBasisDegrees(CurrP.EulerDegrees, Now[0], Now[1], Now[2]);
+            Mathematics::EvaluateEulerZyxBasisDegrees(PrevP.EulerDegrees, Then[0], Then[1], Then[2]);
+            for (uint32_t Row = 0u; Row < 3u; ++Row)
+            {
+                for (uint32_t Column = 0u; Column < 3u; ++Column)
+                {
+                    Turn[Row][Column] = 0.0f;
+                    for (uint32_t Axis = 0u; Axis < 3u; ++Axis)
+                    {
+                        const float ThenRow[3]   = { Then[Axis].X, Then[Axis].Y, Then[Axis].Z };
+                        const float NowColumn[3] = { Now[Axis].X, Now[Axis].Y, Now[Axis].Z };
+                        Turn[Row][Column] += ThenRow[Row] * NowColumn[Column];
+                    }
+                }
+            }
+        }
+        const float Here[3]  = { CurrP.WorldTranslation.X, CurrP.WorldTranslation.Y, CurrP.WorldTranslation.Z };
+        const float There[3] = { PrevP.WorldTranslation.X, PrevP.WorldTranslation.Y, PrevP.WorldTranslation.Z };
+        float* const Rows[3] = { MotionRecs[I].CurrentToPreviousRow0, MotionRecs[I].CurrentToPreviousRow1, MotionRecs[I].CurrentToPreviousRow2 };
+        for (uint32_t Row = 0u; Row < 3u; ++Row)
+        {
+            Rows[Row][0] = Turn[Row][0];
+            Rows[Row][1] = Turn[Row][1];
+            Rows[Row][2] = Turn[Row][2];
+            Rows[Row][3] = There[Row] - (Turn[Row][0] * Here[0] + Turn[Row][1] * Here[1] + Turn[Row][2] * Here[2]);
+        }
     }
     PrevInstancePoses = CurrPoses;
     UploadedInstCount = InstCount;
-    UploadedInstCount = static_cast<uint32_t>(StageTable(SurfelInstanceMotionBuffer, MotionRecs.data(), MotionRecs.size() * sizeof(GpuSurfelInstanceMotion32)) / sizeof(GpuSurfelInstanceMotion32));
+    UploadedInstCount = static_cast<uint32_t>(StageTable(SurfelInstanceMotionBuffer, MotionRecs.data(), MotionRecs.size() * sizeof(GpuSurfelInstanceMotion48)) / sizeof(GpuSurfelInstanceMotion48));
 
     // 6. Update Toroidal Clipmap Residency & stage what fits into this tick
     if (!std::exchange(FieldSynchronized, false))
@@ -2687,11 +2719,22 @@ bool SurfelGiRasterization::RecordSurfelGiFrame(
         std::memcpy(PrevCamForwardFarZ, CamForwardFarZ, sizeof(CamForwardFarZ));
     }
 
-    const bool AnyDynamicEvent = LightsChanged || AnyInstanceMoved || SunMoved;
+    // The surfels need several sweeps to forget a light through all bounces, so the flush spans a few ticks instead of one
+    if (LumTopologyChanged && !NeedsWarmup)
+    {
+        LightFlushTick = 1u;
+    }
+    else if (LightFlushTick > 0u && !SameFrameParityRepeat)
+    {
+        LightFlushTick = (LightFlushTick < kLightFlushTicks) ? (LightFlushTick + 1u) : 0u;
+    }
+
+    const bool AnyDynamicEvent = LightsChanged || AnyInstanceMoved || SunMoved || LightFlushTick > 0u;
     if (AnyDynamicEvent)
     {
         LightBurstFramesRemaining   = 8u;
         ShadowSettleFramesRemaining = 6u;
+        HistorySettleTicks          = 48u;
     }
 
     // Tight screen-space AABB for selected instance outline dilation
@@ -2818,6 +2861,7 @@ bool SurfelGiRasterization::RecordSurfelGiFrame(
         const bool HybridDirectMode = (Config.SurfelDirectLighting == SurfelDirectLightingMode::HybridFourTier);
         if (UploadedPodCount > 0u && HybridDirectMode) FlagsMask |= 8192u;
         if (StaticClipmapActive && HybridDirectMode)   FlagsMask |= 16384u;
+        FlagsMask |= (LightFlushTick & 15u) << 15u;    // Bits 15..18: ticks since a light was added, removed or switched
 
         PopulateSharedSceneUniforms(
             U,
@@ -2865,6 +2909,12 @@ bool SurfelGiRasterization::RecordSurfelGiFrame(
     const bool UseHistPrev = SameFrameParityRepeat
         ? LastUsedHistPrev
         : (!InstantLightFlush && HasPrevFrameHistory && (Config.SurfelGiRenderMode == LastRenderMode) && (Config.DebugChannel == LastDebugChannel));
+    if (TemporalLogEnabled())
+    {
+        std::fprintf(stderr, "[SurfelTemporal] tick=%u history=%d lightschanged=%d topology=%d moved=%d sun=%d settle=%u size=%ux%u\n",
+                     InternalFrameCounter, UseHistPrev ? 1 : 0, LightsChanged ? 1 : 0, LumTopologyChanged ? 1 : 0,
+                     AnyInstanceMoved ? 1 : 0, SunMoved ? 1 : 0, ShadowSettleFramesRemaining, W, H);
+    }
     const uint32_t LiveFrameIdx = SameFrameParityRepeat ? LastLiveFrameIdx : InternalFrameCounter;
     const uint64_t MainUboOff   = WriteUboSlice(LiveFrameIdx, DynamicActive ? -1.0f : 0.0f, UseHistPrev);
 
@@ -3435,6 +3485,10 @@ bool SurfelGiRasterization::RecordSurfelGiFrame(
         if (LightBurstFramesRemaining > 0u)
         {
             --LightBurstFramesRemaining;
+        }
+        if (HistorySettleTicks > 0u)
+        {
+            --HistorySettleTicks;
         }
         if (ShadowSettleFramesRemaining > 0u)
         {

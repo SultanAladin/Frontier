@@ -3,14 +3,13 @@
 ============================================================================================================================================*/
 // Pass 4b: Joint Temporal Reprojection + Instant Sun-Shadow Motion Reset + SVGF Moment/Variance Estimation (@numthreads(8, 8, 1))
 //   - Reprojects Local Direct Diffuse/Specular, Dedicated SunVis, and Hi-Z GTAO using per-instance motion + plane-distance disocclusion
-//   - Dedicated SunVis immunity: instant reset (Alpha=1.0) on Sun rotation, object drag, settle frames, or deterministic visibility flip
-//     -> ZERO sun-shadow trailing on static floors!
+//   - History is rejected per pixel, where the light on that surface point changed; motion elsewhere on the screen does not matter
 //   - Preserves pristine temporal history in CurrHist* while seeding Step 0 of the 3-step SVGF A-Trous wavelet denoiser with variance!
 
 #include "SurfelGiCommon.slang"
 
 [[vk::binding(0, 0)]]  ConstantBuffer<GpuSurfelGiFrameUniforms>   uFrame;
-[[vk::binding(1, 0)]]  StructuredBuffer<GpuSurfelInstanceMotion32> InstMotion;
+[[vk::binding(1, 0)]]  StructuredBuffer<GpuSurfelInstanceMotion48> InstMotion;
 [[vk::binding(2, 0)]]  Texture2D<float4>                          tGBufPosMat;
 [[vk::binding(3, 0)]]  Texture2D<float4>                          tGBufNormDep;
 [[vk::binding(4, 0)]]  Texture2D<float4>                          tGBufGeomNorm;
@@ -128,13 +127,6 @@ void ComputeEntry(
 
     uint FlagsMask       = uint(uFrame.SkyGroundAndFlags.w + 0.5);
     bool HasPrevHist     = ((FlagsMask & 8u)    != 0u);
-    bool IsDynamic       = ((FlagsMask & 16u)   != 0u);
-    bool LumTopoChanged  = ((FlagsMask & 64u)   != 0u);
-    bool LightsChanged   = ((FlagsMask & 128u)  != 0u);
-    bool GeomMoved       = ((FlagsMask & 256u)  != 0u);
-    bool SunMoved        = ((FlagsMask & 2048u) != 0u);
-    bool ShadowSettle    = ((FlagsMask & 4096u) != 0u);
-    bool AnyDynamic      = LumTopoChanged || LightsChanged || GeomMoved || SunMoved;
 
     // 3x3 edge-aware neighborhood statistics + contact-preserving blocker/penumbra dilation
     float3 DiffM1       = CurrDiff;
@@ -283,39 +275,30 @@ void ComputeEntry(
                     //--------------------------------------------------------------------------------------------------
                     // 1. DEDICATED SUN VISIBILITY — INSTANT MOTION/DISOCCLUSION RESET (ZERO SUN SHADOW GHOSTING!)
                     //--------------------------------------------------------------------------------------------------
-                    float SunVisDelta = abs(CurrSunVis - HistSunVis);
-                    if (SunMoved || GeomMoved || SunVisDelta > 0.30)
-                    {
-                        // Deterministic Sun ray flipped or Sun/occluder moved -> lock 100% immediately!
-                        OutSunVis   = CurrSunVis;
-                        OutSunBlock = CurrSunBlock;
-                    }
-                    else if (ShadowSettle)
-                    {
-                        // 6-frame post-motion settle window -> rapid convergence, zero stuck residual ghost
-                        OutSunVis   = lerp(HistSunVis,   CurrSunVis,   0.70);
-                        OutSunBlock = lerp(HistSunBlock, CurrSunBlock, 0.70);
-                    }
-                    else
-                    {
-                        // Static steady state -> fast 5-frame penumbra smoothing (Alpha=0.20)
-                        float SunAlpha = (SubpixelMove > 0.35) ? 0.35 : 0.20;
-                        OutSunVis   = lerp(HistSunVis,   CurrSunVis,   SunAlpha);
-                        OutSunBlock = (CurrSunBlock > 0.005) ? lerp(HistSunBlock, CurrSunBlock, 0.35) : (HistSunBlock * 0.65);
-                    }
+                    // The sun ray is exact, so a real change shows as a large step right here. A car that moves somewhere else
+                    // used to switch off this average for the whole screen.
+                    float SunStep  = smoothstep(0.08, 0.30, abs(CurrSunVis - HistSunVis));
+                    float SunAlpha = lerp((SubpixelMove > 0.35) ? 0.35 : 0.20, 1.0, SunStep);
+                    OutSunVis   = lerp(HistSunVis, CurrSunVis, SunAlpha);
+                    OutSunBlock = lerp((CurrSunBlock > 0.005) ? lerp(HistSunBlock, CurrSunBlock, 0.35) : (HistSunBlock * 0.65), CurrSunBlock, SunStep);
 
                     //--------------------------------------------------------------------------------------------------
                     // 2. LOCAL DIRECT DIFFUSE / SPECULAR + SVGF MOMENTS (Fast, Variance-Clamped)
                     //--------------------------------------------------------------------------------------------------
-                    float GammaD = (AnyDynamic || ShadowSettle) ? 1.15 : lerp(2.0, 1.35, saturate(SubpixelMove));
-                    float GammaS = (AnyDynamic || ShadowSettle) ? 1.05 : 1.50;
+                    // Local lights are evaluated without random samples, so the distance between this frame and the history of the
+                    // same surface point is the change of the light itself; the spread of the neighbourhood covers shadow edges.
+                    float CurrLuma  = SurfelLuma(CurrDiff);
+                    float LightStep = max(
+                        SurfelLightStep(CurrLuma, HistM1, 0.50 * SurfelLuma(DiffStd) + 0.005),
+                        SurfelLightStep(SurfelLuma(CurrSpec), SurfelLuma(HistSpec), 1.00 * SurfelLuma(SpecStd) + 0.01));
+                    float Changed   = smoothstep(0.03, 0.30, LightStep);
+                    float GammaD    = lerp(lerp(2.0, 1.35, saturate(SubpixelMove)), 1.15, Changed);
+                    float GammaS    = lerp(1.50, 1.05, Changed);
                     float3 ClampedDiff = clamp(HistDiff, max(float3(0.0), DiffMean - DiffStd * GammaD), DiffMean + DiffStd * GammaD);
                     float3 ClampedSpec = clamp(HistSpec, max(float3(0.0), SpecMean - SpecStd * GammaS), SpecMean + SpecStd * GammaS);
 
-                    float MaxAge   = LumTopoChanged ? 2.0 : ((LightsChanged || GeomMoved) ? 3.0 : (ShadowSettle ? 4.0 : (IsDynamic ? 6.0 : 12.0)));
-                    float NewAge   = min(HistAge + 1.0, MaxAge);
-                    float AlphaMin = LumTopoChanged ? 0.65 : (LightsChanged ? 0.48 : (GeomMoved ? 0.42 : (ShadowSettle ? 0.32 : (IsDynamic ? 0.18 : 0.10))));
-                    float Alpha    = max(AlphaMin, 1.0 / max(1.0, NewAge));
+                    float NewAge   = lerp(min(HistAge + 1.0, 12.0), 2.0, Changed);
+                    float Alpha    = max(lerp(0.10, 0.80, Changed), 1.0 / max(1.0, NewAge));
                     if (SubpixelMove > 0.35)
                     {
                         Alpha = max(Alpha, 0.22);
@@ -326,7 +309,6 @@ void ComputeEntry(
                     OutLocalVis = lerp(HistLocVis,  CurrLocalVis, Alpha);
                     OutHistAge  = NewAge;
 
-                    float CurrLuma = dot(CurrDiff, float3(0.2126, 0.7152, 0.0722));
                     float MomAlpha = max(Alpha, 0.20);
                     OutM1 = lerp(HistM1, CurrLuma,            MomAlpha);
                     OutM2 = lerp(HistM2, CurrLuma * CurrLuma, MomAlpha);
@@ -336,7 +318,8 @@ void ComputeEntry(
                     //--------------------------------------------------------------------------------------------------
                     // 3. HI-Z GTAO TEMPORAL STABILIZATION (Feeds Joint SVGF A-Trous -> Zero Blue-Noise Stipple!)
                     //--------------------------------------------------------------------------------------------------
-                    float AoAlpha = (GeomMoved || ShadowSettle) ? 0.38 : ((SubpixelMove > 0.35) ? 0.22 : 0.12);
+                    // One frame of occlusion is off by up to 0.25 from its mean; only a larger step is a moved object
+                    float AoAlpha = lerp((SubpixelMove > 0.35) ? 0.16 : 0.10, 0.60, smoothstep(0.25, 0.55, abs(CurrAo - HistAo)));
                     OutAo    = lerp(HistAo, CurrAo, AoAlpha);
                     float3 BlendN = lerp(HistBentN, CurrBentN, AoAlpha);
                     OutBentN = (dot(BlendN, BlendN) > 1.0e-5) ? normalize(BlendN) : ShadeN;

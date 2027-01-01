@@ -12,7 +12,7 @@
 
 [[vk::binding(0, 0)]]  ConstantBuffer<GpuSurfelGiFrameUniforms>   uFrame;
 [[vk::binding(1, 0)]]  StructuredBuffer<GpuSurfelMaterial80>      Materials;
-[[vk::binding(2, 0)]]  StructuredBuffer<GpuSurfelInstanceMotion32> InstMotion;
+[[vk::binding(2, 0)]]  StructuredBuffer<GpuSurfelInstanceMotion48> InstMotion;
 [[vk::binding(3, 0)]]  Texture2D<float4>                          tGBufPosMat;
 [[vk::binding(4, 0)]]  Texture2D<float4>                          tGBufNormDep;
 [[vk::binding(5, 0)]]  Texture2D<float4>                          tGBufGeomNorm;
@@ -95,11 +95,6 @@ void ComputeEntry(uint3 Gtid : SV_GroupThreadID, uint3 Gid : SV_GroupID)
         {
             uint  FlagsMask      = uint(uFrame.SkyGroundAndFlags.w + 0.5);
             bool  HasPrevHist    = ((FlagsMask & 8u) != 0u);
-            bool  IsDynamic      = ((FlagsMask & 16u) != 0u);
-            bool  LumTopoChanged = ((FlagsMask & 64u) != 0u);
-            bool  LightsChanged  = ((FlagsMask & 128u) != 0u);
-            bool  GeomMoved      = ((FlagsMask & 256u) != 0u);
-            bool  AnyMove        = LumTopoChanged || LightsChanged || GeomMoved;
 
             EffRough             = (Mat.CoatWeight > 0.12) ? min(Mat.Roughness, max(0.04, Mat.CoatRoughness)) : Mat.Roughness;
             float3 ViewDir       = normalize(uFrame.CamOriginTanX.xyz - WorldPos);
@@ -116,6 +111,9 @@ void ComputeEntry(uint3 Gtid : SV_GroupThreadID, uint3 Gid : SV_GroupID)
             float3 AccM2   = float3(0.0);
             float  AccDist = 0.0;
             float  AccW    = 0.0;
+            float  LeadW   = 0.0;         // The strongest sample names the reflected object
+            float  LeadDistance = 0.0;
+            uint   LeadToken    = 0u;
             float  InvNormDep = 1.0 / max(0.20, NormDep.w);
 
             // Crisp mirror / clearcoat surfaces (EffRough < 0.045) gather only the 2x2 nearest half-res quadrant (4 taps instead of 9)!
@@ -171,6 +169,12 @@ void ComputeEntry(uint3 Gtid : SV_GroupThreadID, uint3 Gid : SV_GroupID)
                         AccM2   += (Hrd.xyz * Hrd.xyz) * W;
                         AccDist += HitDistS * W;
                         AccW    += W;
+                        if (W > LeadW)
+                        {
+                            LeadW        = W;
+                            LeadDistance = HitDistS;
+                            LeadToken    = uint(max(0.0, Hmeta.x + 0.5)) >> 2u;
+                        }
                     }
                 }
             }
@@ -236,8 +240,15 @@ void ComputeEntry(uint3 Gtid : SV_GroupThreadID, uint3 Gid : SV_GroupID)
                         bool   HasVirtRefl  = false;
                         if (TracedRefl && EffRough < 0.25 && SpatHitDist > 0.10)
                         {
-                            float3 VirtWorld     = WorldPos + MirrorDir * SpatHitDist;
-                            float3 PrevVirtWorld = ComputeSurfelPrevWorldPos(InstMotion, uFrame.GridAndVisMeta.w, VirtWorld, InstIdx);
+                            // A reflection is seen at the mirror image of the reflected point, behind the surface. Looking up the point
+                            // itself fetched the history from where the lamp stands instead of where its reflection was, and a lamp that
+                            // moved left its old reflection behind: two lights at different angles.
+                            float3 ReflectedNow  = WorldPos + MirrorDir * LeadDistance;
+                            float3 ReflectedThen = (LeadToken > 0u)
+                                ? ComputeSurfelPrevWorldPos(InstMotion, uFrame.GridAndVisMeta.w, ReflectedNow, LeadToken - 1u)
+                                : ReflectedNow;
+                            float3 NormalThen    = normalize(ComputeSurfelPrevWorldPos(InstMotion, uFrame.GridAndVisMeta.w, WorldPos + ShadeN, InstIdx) - PrevWorld);
+                            float3 PrevVirtWorld = ReflectedThen - NormalThen * (2.0 * dot(ReflectedThen - PrevWorld, NormalThen));
                             float2 VirtPrevF;
                             float  VirtClipW;
                             if (ProjectToPrevFrame(uFrame, PrevVirtWorld, VirtPrevF, VirtClipW))
@@ -289,13 +300,16 @@ void ComputeEntry(uint3 Gtid : SV_GroupThreadID, uint3 Gid : SV_GroupID)
                             float3 PrevViewDir  = normalize(uFrame.PrevCamOriginTanX.xyz - PrevWorld);
                             float  ViewDelta    = 1.0 - saturate(dot(PrevViewDir, ViewDir));
 
-                            float  GammaRefl    = (AnyMove || IsDynamic) ? 1.35 : lerp(2.65, 1.25, saturate(SubpixelMove + ViewDelta * 25.0));
+                            // Like the other passes: average, unless the reflection differs by more than its samples scatter
+                            float  Changed      = smoothstep(0.10, 0.55, SurfelLightStep(SurfelLuma(SpatRefl), SurfelLuma(HRefl), 1.25 * SurfelLuma(SpatStd) + 0.01));
+                            float  Parallax     = saturate(SubpixelMove + ViewDelta * 25.0);
+                            float  GammaRefl    = lerp(lerp(2.65, HasVirtRefl ? 1.80 : 1.25, Parallax), 1.15, Changed);
                             float3 ClampedHRefl = clamp(HRefl, max(float3(0.0), SpatRefl - SpatStd * GammaRefl), SpatRefl + SpatStd * GammaRefl);
 
-                            float MaxRA     = LumTopoChanged ? 2.0 : (LightsChanged ? 3.5 : (GeomMoved ? 5.0 : (IsDynamic ? 7.0 : ((SubpixelMove > 0.35) ? 10.0 : 28.0))));
-                            ReflAge         = min(MaxRA, PrevRA + 1.0);
+                            float MaxRA     = (SubpixelMove > 0.35 && !HasVirtRefl) ? 10.0 : 28.0;
+                            ReflAge         = lerp(min(MaxRA, PrevRA + 1.0), 2.0, Changed);
                             float ViewBoost = saturate(ViewDelta * (HasVirtRefl ? 14.0 : (42.0 / max(0.08, EffRough))));
-                            float ReflBase  = LumTopoChanged ? 0.55 : (LightsChanged ? 0.42 : (GeomMoved ? 0.32 : (SubpixelMove > 0.25 ? 0.30 : max(0.06, 1.0 / ReflAge))));
+                            float ReflBase  = max((SubpixelMove > 0.25) ? (HasVirtRefl ? 0.10 : 0.30) : 0.06, max(1.0 / ReflAge, 0.60 * Changed));
                             float ReflAlpha = clamp(max(ReflBase, ViewBoost), 0.06, 0.90);
 
                             TempRefl = lerp(ClampedHRefl, SpatRefl, ReflAlpha);

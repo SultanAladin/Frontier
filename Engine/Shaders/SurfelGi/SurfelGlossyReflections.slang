@@ -56,7 +56,7 @@ float3 SampleGgxReflectDirBasis(float2 Xi, float3 T, float3 B, float3 N, float3 
     return L;
 }
 
-float3 EvaluateReflHitRadiance(SurfelRayHit Hit, float3 IncomingDir, float ConeSpread)
+float3 EvaluateReflHitRadiance(SurfelRayHit Hit, float3 IncomingDir, float ConeSpread, float EmitterShare)
 {
     SurfelPbrMaterial HMat = UnpackSurfelMaterial(Materials, Hit.MatSlot, uFrame.GridAndVisMeta.z);
     if ((HMat.Flags & kSurfelMatFlagSkyDome) != 0u)
@@ -66,7 +66,7 @@ float3 EvaluateReflHitRadiance(SurfelRayHit Hit, float3 IncomingDir, float ConeS
     SurfelGatherResult Gi = EvaluateWorldSurfelGi(
         uFrame, sSurfelGeometry, sSurfelGrid, sSurfelIrrRead, sSurfelDepthAtlas,
         Hit.WorldPos, Hit.WorldNormal, Hit.GeomNormal, Hit.InstIdx, false, false);
-    float3 ConeFilteredEmission = min(HMat.Emission, float3(12.0)) / (1.0 + ConeSpread * 5.0);
+    float3 ConeFilteredEmission = min(HMat.Emission, float3(12.0)) * (EmitterShare / (1.0 + ConeSpread * 5.0));
     return max(ConeFilteredEmission, Gi.TotalRadiosity);
 }
 
@@ -267,7 +267,7 @@ void ComputeEntry(uint3 Gtid : SV_GroupThreadID, uint3 Gid : SV_GroupID)
         RayOrig, RayDir, 0.006, RayTMax, false);
 
     float  ConeSpread = FullResBvhDirect ? 0.0 : (Hit.Hit ? Hit.Distance * max(0.0, EffRough - 0.025) : 0.0);
-    float3 HitRad     = Hit.Hit ? EvaluateReflHitRadiance(Hit, RayDir, ConeSpread) : EvaluateSurfelSkyEnvironment(uFrame, RayDir);
+    float3 HitRad     = Hit.Hit ? EvaluateReflHitRadiance(Hit, RayDir, ConeSpread, SurfelTracedEmitterShare(EffRough)) : EvaluateSurfelSkyEnvironment(uFrame, RayDir);
     float  HitDist    = Hit.Hit ? clamp(Hit.Distance, 0.05, 64.0) : 64.0;
 
     if (FullResBvhDirect)
@@ -278,6 +278,8 @@ void ComputeEntry(uint3 Gtid : SV_GroupThreadID, uint3 Gid : SV_GroupID)
     {
         float RoughConeCap = lerp(16.0, 3.8, saturate((EffRough - 0.03) * 6.0));
         outHalfReflRadDist[OutPx] = float4(min(HitRad * RisWeight, float3(RoughConeCap)), HitDist);
-        outHalfReflMeta[OutPx]    = float4(float(SubIdx), EffRough, BrdfPdf, float(MatSlot));
+        // The reflected object travels with the sample, because its motion moves the reflection; half floats are exact up to 2047
+        uint HitToken = (Hit.Hit && Hit.InstIdx < 510u) ? (Hit.InstIdx + 1u) : 0u;
+        outHalfReflMeta[OutPx]    = float4(float(SubIdx + 4u * HitToken), EffRough, BrdfPdf, float(MatSlot));
     }
 }

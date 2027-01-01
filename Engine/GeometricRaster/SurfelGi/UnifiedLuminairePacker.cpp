@@ -1248,6 +1248,12 @@ PackedSurfelLuminaires PackUnifiedSurfelLuminaires(const WorldSceneSpecification
         ++Out.Tier3StaticLightCount;
     }
 
+    // Bit 9 marks emitters taken from visible meshes: a mirror already shows the mesh, so its analytic highlight gives way there
+    for (std::size_t Li = Records.size() - std::min<std::size_t>(Records.size(), Out.EmissiveAdded); Li < Records.size(); ++Li)
+    {
+        Out.LuminaireTierMeta[Li] |= 0x200u;
+    }
+
     return Out;
 }
 

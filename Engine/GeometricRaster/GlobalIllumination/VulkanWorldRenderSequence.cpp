@@ -287,9 +287,11 @@ static_assert(sizeof(GpuDrawIndirectCmd16) == 16u, "GpuDrawIndirectCmd16 must eq
     return Out;
 }
 
-[[nodiscard]] std::array<VkDescriptorType, 53u> MakeWorldComputeSlotTypes(bool UseHwRtSlot40 = false) noexcept
+constexpr uint32_t kWorldComputeSlotCount = 54u;
+
+[[nodiscard]] std::array<VkDescriptorType, kWorldComputeSlotCount> MakeWorldComputeSlotTypes(bool UseHwRtSlot40 = false) noexcept
 {
-    std::array<VkDescriptorType, 53u> SlotTypes {};
+    std::array<VkDescriptorType, kWorldComputeSlotCount> SlotTypes {};
     SlotTypes.fill(VK_DESCRIPTOR_TYPE_STORAGE_BUFFER);
     SlotTypes[0]  = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
     SlotTypes[27] = VK_DESCRIPTOR_TYPE_STORAGE_IMAGE;          // PrimaryVisImg2D
@@ -912,8 +914,8 @@ void VulkanWorldRenderSequence::LaunchBackgroundIsaPrewarm()
             }
 
             const auto SlotTypes = MakeWorldComputeSlotTypes();
-            std::array<VkDescriptorSetLayoutBinding, 53u> LayoutEntries {};
-            for (uint32_t B = 0u; B < 53u; ++B)
+            std::array<VkDescriptorSetLayoutBinding, kWorldComputeSlotCount> LayoutEntries {};
+            for (uint32_t B = 0u; B < kWorldComputeSlotCount; ++B)
             {
                 LayoutEntries[B].binding         = B;
                 LayoutEntries[B].descriptorType  = SlotTypes[B];
@@ -1097,6 +1099,11 @@ void VulkanWorldRenderSequence::TeardownSequence() noexcept
         }
         InstrumentRasterizerInitAttempted = false;
         BoundDevice->ReleaseBuffer(CockpitDisplayAtlasBuffer);
+        for (DeviceBufferResource& Motion : InstanceMotionBuffers)
+        {
+            BoundDevice->ReleaseBuffer(Motion);
+        }
+        EarlierInstancePoses.clear();
         BoundDevice->ReleaseBuffer(EmissiveTriangleBuffer);
         BoundDevice->ReleaseBuffer(EmissiveClusterBuffer);
         BoundDevice->ReleaseBuffer(SurfelRadiosityBuffer);
@@ -1215,6 +1222,7 @@ void VulkanWorldRenderSequence::TeardownSequence() noexcept
     CachedPortalBufferSignature     = 0ull;
     CachedClipBufferSignature       = 0ull;
     CachedSurfelLightSignature      = 0ull;
+    CachedLightSetSignature         = 0ull;
     MaskSliceOffsetBytes            = 256ull;
     CachedNaniteCutSignature        = 0u;
     CachedResidentTransformSig      = 0u;
@@ -1315,6 +1323,59 @@ bool VulkanWorldRenderSequence::EnsureInstanceTransformPrograms()
 bool VulkanWorldRenderSequence::QueryHardwareGpuActive() const noexcept
 {
     return BoundDevice != nullptr && BoundDevice->QueryHardwareAccelerated();
+}
+
+void VulkanWorldRenderSequence::WriteInstanceMotion(const WorldSceneSpecification& Scene, bool KeepPoses)
+{
+    // Rows of the rigid transform that takes a point on an instance to where it was in the last tick of the main view
+    const std::size_t Count = Scene.ClusterInstances.size();
+    InstanceMotionRows.assign(std::max<std::size_t>(1u, Count) * 12u, 0.0f);
+    std::vector<InstancePose> Poses(Count);
+    for (std::size_t Index = 0u; Index < Count; ++Index)
+    {
+        const RigidClusterInstance& Instance = Scene.ClusterInstances[Index];
+        Poses[Index] = { { Instance.WorldTranslation.X, Instance.WorldTranslation.Y, Instance.WorldTranslation.Z },
+                         { Instance.RotationXDegrees, Instance.RotationYDegrees, Instance.RotationZDegrees } };
+        const InstancePose& Now  = Poses[Index];
+        const InstancePose& Then = (EarlierInstancePoses.size() == Count) ? EarlierInstancePoses[Index] : Now;
+
+        float Turn[3][3] = { { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f } };
+        if (Now.EulerDegrees != Then.EulerDegrees)
+        {
+            Mathematics::Axis3D NowAxes[3] {}, ThenAxes[3] {};
+            Mathematics::EvaluateEulerZyxBasisDegrees({ Now.EulerDegrees[0], Now.EulerDegrees[1], Now.EulerDegrees[2] }, NowAxes[0], NowAxes[1], NowAxes[2]);
+            Mathematics::EvaluateEulerZyxBasisDegrees({ Then.EulerDegrees[0], Then.EulerDegrees[1], Then.EulerDegrees[2] }, ThenAxes[0], ThenAxes[1], ThenAxes[2]);
+            for (uint32_t Row = 0u; Row < 3u; ++Row)
+            {
+                for (uint32_t Column = 0u; Column < 3u; ++Column)
+                {
+                    Turn[Row][Column] = 0.0f;
+                    for (uint32_t Axis = 0u; Axis < 3u; ++Axis)
+                    {
+                        const float ThenRow[3]   = { ThenAxes[Axis].X, ThenAxes[Axis].Y, ThenAxes[Axis].Z };
+                        const float NowColumn[3] = { NowAxes[Axis].X, NowAxes[Axis].Y, NowAxes[Axis].Z };
+                        Turn[Row][Column] += ThenRow[Row] * NowColumn[Column];
+                    }
+                }
+            }
+        }
+        float* const Rows = InstanceMotionRows.data() + Index * 12u;
+        for (uint32_t Row = 0u; Row < 3u; ++Row)
+        {
+            Rows[Row * 4u + 0u] = Turn[Row][0];
+            Rows[Row * 4u + 1u] = Turn[Row][1];
+            Rows[Row * 4u + 2u] = Turn[Row][2];
+            Rows[Row * 4u + 3u] = Then.Translation[Row] - (Turn[Row][0] * Now.Translation[0] + Turn[Row][1] * Now.Translation[1] + Turn[Row][2] * Now.Translation[2]);
+        }
+    }
+    // One buffer per tick in flight, so the GPU never reads rows that are being written
+    UploadHostVisibleBuffer(
+        InstanceMotionBuffers[FrameSequenceIndex % InstanceMotionBuffers.size()],
+        InstanceMotionRows.data(), InstanceMotionRows.size() * sizeof(float), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
+    if (KeepPoses)
+    {
+        EarlierInstancePoses = std::move(Poses);
+    }
 }
 
 bool VulkanWorldRenderSequence::QueryNeedsTemporalSettleFrame() const noexcept
@@ -1669,6 +1730,8 @@ void VulkanWorldRenderSequence::PurgeSceneResidencyForLevelSwitch() noexcept
     CachedPortalBufferSignature    = 0ull;
     CachedClipBufferSignature      = 0ull;
     CachedSurfelLightSignature     = 0ull;
+    CachedLightSetSignature        = 0ull;
+    EarlierInstancePoses.clear();
     LastEmissiveInputSignature     = 0ull;
     CachedCockpitDisplayAtlasGen   = 0ull;
 
@@ -6834,7 +6897,7 @@ bool VulkanWorldRenderSequence::DispatchGpuScenePrecompute(
     uint8_t* UniformHostBytes = reinterpret_cast<uint8_t*>(PrecomputeUniformBuffer.HostAddress);
     EnsureBufferCapacity(ActiveClusterMaskBuffer, MaskSliceOffsetBytes * 2ull, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
 
-    auto ConstructPrecomputeSlots = [&](uint64_t UniOffs, bool UseHwRtSlot40 = false) -> std::array<ComputeSlotDescriptor, 53u>
+    auto ConstructPrecomputeSlots = [&](uint64_t UniOffs, bool UseHwRtSlot40 = false) -> std::array<ComputeSlotDescriptor, kWorldComputeSlotCount>
     {
         ComputeSlotDescriptor Slot40 { 40u, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, CwbvhTlasNodeBuffer.BufferHandle, VK_WHOLE_SIZE };
         if (UseHwRtSlot40 && QueryHardwareRaysReady())
@@ -6898,6 +6961,7 @@ bool VulkanWorldRenderSequence::DispatchGpuScenePrecompute(
             { 50u, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, TemporalIndirectBufferB.BufferHandle,         VK_WHOLE_SIZE },
             { 51u, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, TemporalMomentsBufferA.BufferHandle,          VK_WHOLE_SIZE },
             { 52u, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, TemporalMomentsBufferB.BufferHandle,          VK_WHOLE_SIZE },
+            { 53u, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, InstanceMotionBuffers[FrameSequenceIndex % InstanceMotionBuffers.size()].BufferHandle, VK_WHOLE_SIZE },
         }};
     };
 
@@ -7721,13 +7785,43 @@ void VulkanWorldRenderSequence::SynchronizeStokesSurfelPortalBuffers(
             MixLightF32(std::round(Inst.WorldTranslation.Z * 10.0f));
         }
     }
+    // Only a light that appears, disappears or is switched makes the whole light history worthless. Everything that moves, dims or
+    // changes colour is followed per pixel in the temporal step. The position of every shadow caster, rounded to 10 cm, used to
+    // be part of the test, so a driving car dropped the history of the whole screen on every tick.
+    uint64_t LightSetSig = Constants::Fnv1a64OffsetBasis;
+    auto MixLightSet = [&](uint64_t V)
+    {
+        LightSetSig ^= V;
+        LightSetSig *= Constants::Fnv1a64Prime;
+    };
+    auto QueryLit = [](const Mathematics::LinearRGB& Rgb) noexcept -> uint64_t { return (Rgb.R + Rgb.G + Rgb.B) > 1.0e-3f ? 1ull : 0ull; };
+    MixLightSet(QueryLit(Scene.Sun.SolarIrradiance));
+    MixLightSet(QueryLit(Scene.SkyRadiance));
+    MixLightSet(Scene.AreaLights.size());
+    for (const auto& Quad : Scene.AreaLights) MixLightSet(QueryLit(Quad.EmittedRadiance));
+    MixLightSet(Scene.PhotometricRadiators.size());
+    for (const auto& Lamp : Scene.PhotometricRadiators) MixLightSet(QueryLit(Lamp.PeakIntensityRgb));
+    MixLightSet(Scene.PointLights.size());
+    for (const auto& Pt : Scene.PointLights) MixLightSet(Pt.Intensity > 1.0e-3f ? QueryLit(Pt.Color) : 0ull);
+    MixLightSet(UploadedEmissiveClusterCount);
+    if (LightSetSig != CachedLightSetSignature)
+    {
+        if (CachedLightSetSignature != 0ull)
+        {
+            TemporalHistoryValid = false;
+            if (std::getenv("FRONTIER_TEMPORAL_LOG") != nullptr)
+            {
+                std::fprintf(stderr, "[WorldTemporal] all light history dropped: a light was added, removed or switched\n");
+            }
+        }
+        CachedLightSetSignature = LightSetSig;
+    }
     if (SurfelLightSig != CachedSurfelLightSignature)
     {
         if (CachedSurfelLightSignature != 0ull)
         {
-            // Instant 1-frame light-switch clearance for High-End GTX SVGF: never let turned-off lights linger in PrevTempInd!
-            TemporalHistoryValid             = false;
-            HighEndSvgfSettleFramesRemaining = 6u;
+            // The average needs this many ticks to follow; an editor that renders on demand keeps rendering until then
+            HighEndSvgfSettleFramesRemaining = 24u;
         }
         CachedSurfelLightSignature = SurfelLightSig;
     }
@@ -9467,6 +9561,9 @@ bool VulkanWorldRenderSequence::ExecuteWorldRenderDispatch(
         LastRenderedUsedSurfelGi = false;
     }
     else if (LowVramBudgetAdapter &&
+             // A level with a portal draws Surfel GI through this path, and then the history buffers are in use. Releasing them here
+             // dropped the light history and drained the GPU on every tick, so such a level never averaged anything on small cards.
+             Config.Engine != WorldRenderEngine::SurfelGi &&
              Config.Engine != WorldRenderEngine::RealTimeGiHighEnd &&
              Config.Engine != WorldRenderEngine::PathTracerGameRealtime &&
              Config.Engine != WorldRenderEngine::PathTracerSceneFinalRender &&
@@ -10484,6 +10581,7 @@ bool VulkanWorldRenderSequence::ExecuteWorldRenderDispatch(
     Uniforms.MotionBlurParams1[1] = Config.MotionBlurVelocityUvOverrideY;
     Uniforms.MotionBlurParams1[2] = static_cast<float>(std::min(2u, Config.MotionBlurStyleIndex));
     Uniforms.MotionBlurParams1[3] = Config.MotionBlurDirectionalAngleRad;
+    WriteInstanceMotion(Scene, !Config.SecondaryView);
     Uniforms.PrevCameraOriginTanX[0]   = PrevMotionBlurCameraBasis.CameraOrigin.X;
     Uniforms.PrevCameraOriginTanX[1]   = PrevMotionBlurCameraBasis.CameraOrigin.Y;
     Uniforms.PrevCameraOriginTanX[2]   = PrevMotionBlurCameraBasis.CameraOrigin.Z;
@@ -10605,7 +10703,7 @@ bool VulkanWorldRenderSequence::ExecuteWorldRenderDispatch(
     const uint32_t HighEndBvhOrdinalPre  = static_cast<uint32_t>(WorldRenderEngine::RealTimeGiHighEnd);
     const bool     PathTracePre          = (EngIdxPre == 4u || EngIdxPre == 5u) && (Config.DebugChannel == 0u);
 
-    auto BuildLazyViewportSlots = []() -> std::array<VkDescriptorType, 53u>
+    auto BuildLazyViewportSlots = []() -> std::array<VkDescriptorType, kWorldComputeSlotCount>
     {
         return MakeWorldComputeSlotTypes();
     };
@@ -10794,6 +10892,10 @@ bool VulkanWorldRenderSequence::ExecuteWorldRenderDispatch(
         TemporalHistoryValid = false;
     }
     Uniforms.PrevCameraUpPad[3] = (TemporalSvgfEnabled && TemporalHistoryValid) ? 1.0f : 0.0f;
+    if (TemporalSvgfEnabled && std::getenv("FRONTIER_TEMPORAL_LOG") != nullptr)
+    {
+        std::fprintf(stderr, "[WorldTemporal] tick=%u history=%d size=%ux%u\n", FrameIndex, TemporalHistoryValid ? 1 : 0, WidthPx, HeightPx);
+    }
     {
         const uint32_t RawFrameSeq = Uniforms.DenoiseStepParams[3];
         const uint32_t TempSeqBits = TemporalSvgfEnabled ? (RawFrameSeq & 1023u) : 0u;
@@ -10898,7 +11000,7 @@ bool VulkanWorldRenderSequence::ExecuteWorldRenderDispatch(
     WriteStamp(1u, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT);
 
     EnsureBufferCapacity(ActiveClusterMaskBuffer, MaskSliceOffsetBytes * 2ull, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
-    auto ConstructStepSlots = [&](uint64_t UniOffset, bool SwapPingPong, bool UseHwRtSlot40 = false) -> std::array<ComputeSlotDescriptor, 53u>
+    auto ConstructStepSlots = [&](uint64_t UniOffset, bool SwapPingPong, bool UseHwRtSlot40 = false) -> std::array<ComputeSlotDescriptor, kWorldComputeSlotCount>
     {
         const auto& InShadow      = SwapPingPong ? PongShadowAoBuffer : PingShadowAoBuffer;
         const auto& OutShadow     = SwapPingPong ? PingShadowAoBuffer : PongShadowAoBuffer;
@@ -10972,6 +11074,7 @@ bool VulkanWorldRenderSequence::ExecuteWorldRenderDispatch(
             { 50u, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, CurrTempInd.BufferHandle,                     VK_WHOLE_SIZE },
             { 51u, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, PrevTempMom.BufferHandle,                     VK_WHOLE_SIZE },
             { 52u, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, CurrTempMom.BufferHandle,                     VK_WHOLE_SIZE },
+            { 53u, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, InstanceMotionBuffers[FrameSequenceIndex % InstanceMotionBuffers.size()].BufferHandle, VK_WHOLE_SIZE },
         }};
     };
 

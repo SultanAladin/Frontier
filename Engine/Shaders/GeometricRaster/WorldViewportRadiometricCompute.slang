@@ -279,6 +279,7 @@ struct GpuClusterInstance128
 [[vk::binding(50, 0)]] RWStructuredBuffer<float4>                    CurrTemporalIndirect; // xyz = CurrAccumIndirectRgb, w = CurrHistoryLen
 [[vk::binding(51, 0)]] StructuredBuffer<float4>                      PrevTemporalMoments;  // x = MeanLum, y = MeanLumSq, z = asfloat(PackOctN), w = LinearCamDist
 [[vk::binding(52, 0)]] RWStructuredBuffer<float4>                    CurrTemporalMoments;  // x = MeanLum, y = MeanLumSq, z = asfloat(PackOctN), w = LinearCamDist
+[[vk::binding(53, 0)]] StructuredBuffer<float4>                      InstanceMotionRows;   // 3 rows per instance: rigid transform from this tick to the last one
 
 float4 UnpackCockpitAtlasTexelLinear(uint PackedRgba8)
 {
@@ -6731,6 +6732,9 @@ void DenoiseCompositeEntry(uint3 DispatchThreadID : SV_DispatchThreadID)
     float3 OutIndirIrrad = InIndir.xyz;
     float  OutIndirMask  = InIndir.w;
     float3 OutDirectDiff = InDirectDiff.xyz;
+    float3 IndirMean     = float3(0.0);
+    float3 IndirSpread   = float3(0.0);
+    bool   SpreadKnown   = false;
 
     // Step 0 race-free half-res indirect + AO joint-bilateral upsample (reads PingIndirectIrradiance written
     // by HalfResIndirectEntry / HalfResHighEndGiEntry with SwapPingPong=true; writes full-res PongIndirectIrradiance).
@@ -6751,6 +6755,7 @@ void DenoiseCompositeEntry(uint3 DispatchThreadID : SV_DispatchThreadID)
         float3 SumIndir        = float3(0.0);
         float  SumAo           = 0.0;
         float  SumW            = 0.0;
+        float3 SumIndirSq      = float3(0.0);
         float3 RelaxedSumIndir = float3(0.0);
         float  RelaxedSumAo    = 0.0;
         float  RelaxedSumW     = 0.0;
@@ -6784,7 +6789,8 @@ void DenoiseCompositeEntry(uint3 DispatchThreadID : SV_DispatchThreadID)
                 float  W         = WSpatial * WPlane * WDist * WNrm;
 
                 float4 SamplePack = PingIndirectIrradiance[HY * HalfW + HX];
-                SumIndir += SamplePack.xyz * W;
+                SumIndir   += SamplePack.xyz * W;
+                SumIndirSq += SamplePack.xyz * SamplePack.xyz * W;
                 SumAo    += SamplePack.w * W;
                 SumW     += W;
 
@@ -6800,6 +6806,9 @@ void DenoiseCompositeEntry(uint3 DispatchThreadID : SV_DispatchThreadID)
             float InvW    = 1.0 / SumW;
             OutIndirIrrad = SumIndir * InvW;
             OutDiffAo     = SumAo * InvW;
+            IndirMean     = OutIndirIrrad;
+            IndirSpread   = sqrt(max(float3(0.0), SumIndirSq * InvW - IndirMean * IndirMean));
+            SpreadKnown   = true;
         }
         else if (RelaxedSumW > 1.0e-5)
         {
@@ -6849,7 +6858,22 @@ void DenoiseCompositeEntry(uint3 DispatchThreadID : SV_DispatchThreadID)
 
             if (WorldUniforms.PrevCameraForwardValid.w > 0.5 && WorldUniforms.PrevCameraUpPad.w > 0.5)
             {
-                float3 PrevRel = CenterPos.xyz - WorldUniforms.PrevCameraOriginTanX.xyz;
+                // Where this point of the object was in the last tick. Only the camera used to be taken back, so everything on a moving
+                // car looked up the light history of the ground or the sky behind it.
+                float3 EarlierPos  = CenterPos.xyz;
+                float3 EarlierN    = CenterN;
+                uint   MotionToken = DecodePackedInstPlus1(CenterNorm.w);
+                if (MotionToken > 0u)
+                {
+                    uint   RowBase = (MotionToken - 1u) * 3u;
+                    float4 Row0    = InstanceMotionRows[RowBase + 0u];
+                    float4 Row1    = InstanceMotionRows[RowBase + 1u];
+                    float4 Row2    = InstanceMotionRows[RowBase + 2u];
+                    float4 Here    = float4(CenterPos.xyz, 1.0);
+                    EarlierPos = float3(dot(Row0, Here), dot(Row1, Here), dot(Row2, Here));
+                    EarlierN   = float3(dot(Row0.xyz, CenterN), dot(Row1.xyz, CenterN), dot(Row2.xyz, CenterN));
+                }
+                float3 PrevRel = EarlierPos - WorldUniforms.PrevCameraOriginTanX.xyz;
                 float  PrevZ   = dot(PrevRel, WorldUniforms.PrevCameraForwardValid.xyz);
                 if (PrevZ > 0.05)
                 {
@@ -6891,7 +6915,7 @@ void DenoiseCompositeEntry(uint3 DispatchThreadID : SV_DispatchThreadID)
                                 if (DepthErr > 0.08) continue;
                                 float  TapVis = 1.0;
                                 float3 PrevN  = UnpackOctNormal20Vis12(asuint(PMom.z), TapVis);
-                                if (dot(CenterN, PrevN) < 0.85) continue;
+                                if (dot(EarlierN, PrevN) < 0.85) continue;
 
                                 float4 PInd = PrevTemporalIndirect[PIdx];
                                 if (PInd.w <= 0.0) continue;
@@ -6917,9 +6941,70 @@ void DenoiseCompositeEntry(uint3 DispatchThreadID : SV_DispatchThreadID)
                             float  PrevLen  = PrevLenSum * InvPW;
                             float  PrevM1   = PrevM1Sum  * InvPW;
                             float  PrevM2   = PrevM2Sum  * InvPW;
-                            HistLen         = min(PrevLen + 1.0, 16.0);
+
+                            // The neighbourhood tells how far honest samples scatter. History inside that range is kept; history outside
+                            // belongs to light that is gone or has moved, and is rejected here and only here.
+                            float3 DirMean  = OutDirectDiff;
+                            float3 DirSq    = OutDirectDiff * OutDirectDiff;
+                            float  VisMean  = OutAreaEmVis;
+                            float  VisSq    = OutAreaEmVis * OutAreaEmVis;
+                            float3 IndMean  = OutIndirIrrad;
+                            float3 IndSq    = OutIndirIrrad * OutIndirIrrad;
+                            float  TapCount = 1.0;
+                            [loop]
+                            for (int NY = -1; NY <= 1; ++NY)
+                            {
+                                [loop]
+                                for (int NX = -1; NX <= 1; ++NX)
+                                {
+                                    int QX = int(DispatchThreadID.x) + NX;
+                                    int QY = int(DispatchThreadID.y) + NY;
+                                    if ((NX == 0 && NY == 0) || QX < 0 || QY < 0 || QX >= int(Width) || QY >= int(Height)) continue;
+                                    uint   QIdx = uint(QY) * Width + uint(QX);
+                                    float4 QPos = GBufPosMask[QIdx];
+                                    if (QPos.w <= 0.0 || abs(dot(QPos.xyz - CenterPos.xyz, CenterN)) > 0.02 + 0.01 * CurrCamZ) continue;
+                                    if (dot(normalize(GBufNormAo[QIdx].xyz), CenterN) < 0.90) continue;
+                                    float3 QDir = PingDirectDiffuse[QIdx].xyz;
+                                    float  QVis = PingShadowAo[QIdx].w;
+                                    DirMean  += QDir;
+                                    DirSq    += QDir * QDir;
+                                    VisMean  += QVis;
+                                    VisSq    += QVis * QVis;
+                                    if (!SpreadKnown)
+                                    {
+                                        float3 QInd = PingIndirectIrradiance[QIdx].xyz;
+                                        IndMean += QInd;
+                                        IndSq   += QInd * QInd;
+                                    }
+                                    TapCount += 1.0;
+                                }
+                            }
+                            DirMean /= TapCount;
+                            VisMean /= TapCount;
+                            float3 DirSpread = sqrt(max(float3(0.0), DirSq / TapCount - DirMean * DirMean));
+                            float  VisSpread = sqrt(max(0.0, VisSq / TapCount - VisMean * VisMean));
+                            if (!SpreadKnown)
+                            {
+                                IndMean    /= TapCount;
+                                IndirMean   = IndMean;
+                                IndirSpread = sqrt(max(float3(0.0), IndSq / TapCount - IndMean * IndMean));
+                            }
+
+                            float3 IndReach = IndirSpread * 1.75 + IndirMean * 0.10 + 0.002;
+                            float3 DirReach = DirSpread   * 1.50 + DirMean   * 0.04 + 0.002;
+                            float  VisReach = VisSpread   * 1.50 + 0.04;
+                            float3 KeptInd  = clamp(PrevInd, max(float3(0.0), IndirMean - IndReach), IndirMean + IndReach);
+                            float3 KeptDir  = clamp(PrevDir, max(float3(0.0), DirMean - DirReach), DirMean + DirReach);
+                            float  KeptVis  = clamp(PrevVis, VisMean - VisReach, VisMean + VisReach);
+                            float  LostInd  = dot(abs(PrevInd - KeptInd), float3(0.2126, 0.7152, 0.0722)) / max(0.02, dot(max(PrevInd, IndirMean), float3(0.2126, 0.7152, 0.0722)));
+                            float  LostDir  = dot(abs(PrevDir - KeptDir), float3(0.2126, 0.7152, 0.0722)) / max(0.02, dot(max(PrevDir, DirMean), float3(0.2126, 0.7152, 0.0722)));
+                            PrevInd = KeptInd;
+                            PrevDir = KeptDir;
+                            PrevVis = KeptVis;
+
+                            HistLen         = lerp(min(PrevLen + 1.0, 16.0), 3.0, smoothstep(0.05, 0.50, LostInd));
                             float  Alpha    = max(0.08, 1.0 / HistLen);
-                            float  DirAlpha = max(0.14, 1.0 / min(HistLen, 10.0));
+                            float  DirAlpha = max(lerp(0.14, 0.50, smoothstep(0.03, 0.40, LostDir)), 1.0 / min(HistLen, 10.0));
                             OutIndirIrrad   = lerp(PrevInd, OutIndirIrrad, Alpha);
                             OutDirectDiff   = lerp(PrevDir, OutDirectDiff, DirAlpha);
                             OutAreaEmVis    = lerp(PrevVis, OutAreaEmVis,  DirAlpha);

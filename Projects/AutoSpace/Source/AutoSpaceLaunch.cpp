@@ -28,6 +28,7 @@
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include <utility>
 #include <string_view>
 #include <vector>
 
@@ -224,6 +225,36 @@ void PrintDrivingControlsLegend()
     return ExplicitRoot;
 }
 
+//------------------------------------------------------------------------------------------------------------------------
+//                                    MOTION PROOF (DETERMINISTIC LIVE VS CONVERGED CAPTURE)
+//------------------------------------------------------------------------------------------------------------------------
+
+// Scripted motion through the ordinary game loop with a fixed step. Every live frame is captured; afterwards each captured
+// pose is restored, all light history is dropped and the same pose is rendered until it has converged. Comparing the two
+// separates flicker and lag from real change. Diagnostic only: without --motion-proof none of this runs.
+struct MotionProofPlan
+{
+    std::string           Scenario       {};
+    std::filesystem::path Directory      { "MotionProof" };
+    uint32_t              WarmTicks      = 24u;         // [cnt] - Moving ticks before the first capture
+    uint32_t              LiveTicks      = 12u;         // [cnt] - Consecutive captured ticks
+    uint32_t              ConvergeTicks  = 48u;         // [cnt] - Still ticks per reference
+    uint32_t              ReferencePoses = 12u;         // [cnt] - First live poses that receive a reference
+    double                StepSeconds    = 1.0 / 30.0;  // [s]   - Simulation step
+
+    [[nodiscard]] bool Active() const noexcept { return !Scenario.empty(); }
+};
+
+struct MotionProofPose
+{
+    Frontier::GeometricRaster::PerspectiveCameraBasis                               Camera               {};
+    decltype(Frontier::GeometricRaster::WorldSceneSpecification::ClusterInstances)     ClusterInstances     {};
+    decltype(Frontier::GeometricRaster::WorldSceneSpecification::AreaLights)           AreaLights           {};
+    decltype(Frontier::GeometricRaster::WorldSceneSpecification::PhotometricRadiators) PhotometricRadiators {};
+    decltype(Frontier::GeometricRaster::WorldSceneSpecification::PointLights)          PointLights          {};
+    decltype(Frontier::GeometricRaster::WorldSceneSpecification::MaterialRegister)     MaterialRegister     {};
+};
+
 } // namespace
 
 int main(int ArgumentCount, char** ArgumentVector)
@@ -260,6 +291,7 @@ int main(int ArgumentCount, char** ArgumentVector)
     bool                  TriggerInitialClusterBoot = false;
     bool                  RequestEosLogin           = false;
     bool                  RequestEosPortal          = false;
+    MotionProofPlan       ProofPlan {};
 
     for (int Idx = 1; Idx < ArgumentCount; ++Idx)
     {
@@ -381,6 +413,30 @@ int main(int ArgumentCount, char** ArgumentVector)
                 ActiveRenderEngine = Frontier::GeometricRaster::WorldRenderEngine::MatCap;
             else if (Mode == "pathtrace" || Mode == "pt")
                 ActiveRenderEngine = Frontier::GeometricRaster::WorldRenderEngine::PathTracerGameRealtime;
+        }
+        else if (Arg.starts_with("--motion-proof="))
+        {
+            ProofPlan.Scenario = std::string(Arg.substr(15u));
+        }
+        else if (Arg.starts_with("--proof-dir="))
+        {
+            ProofPlan.Directory = std::filesystem::path(Arg.substr(12u));
+        }
+        else if (Arg.starts_with("--proof-warm="))
+        {
+            ProofPlan.WarmTicks = static_cast<uint32_t>(std::max(1l, std::strtol(RawArg + 13, nullptr, 10)));
+        }
+        else if (Arg.starts_with("--proof-live="))
+        {
+            ProofPlan.LiveTicks = static_cast<uint32_t>(std::max(1l, std::strtol(RawArg + 13, nullptr, 10)));
+        }
+        else if (Arg.starts_with("--proof-converge="))
+        {
+            ProofPlan.ConvergeTicks = static_cast<uint32_t>(std::max(0l, std::strtol(RawArg + 17, nullptr, 10)));
+        }
+        else if (Arg.starts_with("--proof-references="))
+        {
+            ProofPlan.ReferencePoses = static_cast<uint32_t>(std::max(0l, std::strtol(RawArg + 19, nullptr, 10)));
         }
         else if (Arg.starts_with("--hmi-cam="))
         {
@@ -971,16 +1027,30 @@ int main(int ArgumentCount, char** ArgumentVector)
     AutoSpace::StudioLobbyId  RequestedStudioLobby = ActiveLobby;
     std::vector<EarlierLobby> EarlierLobbies {};
 
+    std::vector<MotionProofPose> ProofPoses {};
+    uint32_t                     ProofTick          = 0u;
+    uint32_t                     ProofReference     = 0u;
+    uint32_t                     ProofReferenceTick = 0u;
+    uint32_t                     ProofStillTicks    = 0u;
+    bool                         ProofPurged        = false;
+    uint32_t                     ProofRouteStep     = 0u; // "levels": lobbies visited so far
+    uint32_t                     ProofStayTicks     = 0u;
+    struct ProofTouch { float X = 0.0f; float Y = 0.0f; };
+    std::vector<ProofTouch>      ProofTouches {};         // "hmi": cursor positions that are clicked one after the other
+    decltype(ProofPoses[0].AreaLights) ProofBaseAreaLights {};
+    decltype(ProofPoses[0].ClusterInstances) ProofBaseInstances {};
+
     while (RuntimeLoop.QueryRunning())
     {
+        const bool   ProofConverging = ProofPlan.Active() && ProofTick >= ProofPlan.WarmTicks + ProofPlan.LiveTicks;
         const auto   NowClock = std::chrono::steady_clock::now();
-        const double WallDt   = HeadlessWindow ? (1.0 / 60.0) : std::clamp(
+        const double WallDt   = ProofPlan.Active() ? ProofPlan.StepSeconds : HeadlessWindow ? (1.0 / 60.0) : std::clamp(
             std::chrono::duration<double>(NowClock - PreviousClock).count(),
             1.0 / 240.0,
             0.05);
         PreviousClock = NowClock;
 
-        if (!Session.ExecuteInteractiveTick(WallDt))
+        if (!ProofConverging && !Session.ExecuteInteractiveTick(WallDt))
         {
             break;
         }
@@ -1005,6 +1075,18 @@ int main(int ArgumentCount, char** ArgumentVector)
             RequestedStudioLobby = RequestedLobby;
             Session.StartStudioLobby(RequestedLobby);
         };
+
+        if (ProofPlan.Scenario == "levels" && ActiveLobby == RequestedStudioLobby && ++ProofStayTicks > 6u)
+        {
+            // The same call as the keys 4, 1 and 4 again, with a few driven ticks in between
+            if (ProofRouteStep >= 3u)
+            {
+                break;
+            }
+            TrySwitchLobby((ProofRouteStep % 2u == 0u) ? AutoSpace::StudioLobbyId::StudioLobby4TrainingGround : AutoSpace::StudioLobbyId::StudioLobby1Cyclorama);
+            ++ProofRouteStep;
+            ProofStayTicks = 0u;
+        }
 
         std::string SwitchDiag {};
         if (auto PreparedLobby = Session.TakeStudioLobby(SwitchDiag); PreparedLobby != nullptr)
@@ -1355,6 +1437,11 @@ int main(int ArgumentCount, char** ArgumentVector)
                 DriveDir.HandbrakeNormalized = HandbrakeHeld ? 1.0f : 0.0f;
             }
             DriveDir.SteeringNormalized = SmoothedSteerInput;
+            if (ProofPlan.Scenario == "drive" || ProofPlan.Scenario == "levels")
+            {
+                DriveDir.ThrottleNormalized = 0.80f;
+                DriveDir.SteeringNormalized = 0.10f;
+            }
             DriveDir.ShiftUpRequested   = ShiftUpPressed;
             DriveDir.ShiftDownRequested = ShiftDownPressed;
             LastThrottle01              = DriveDir.ThrottleNormalized;
@@ -1531,10 +1618,18 @@ int main(int ArgumentCount, char** ArgumentVector)
             HmiPanel.ClickFlashSeconds = std::max(0.0f, HmiPanel.ClickFlashSeconds - static_cast<float>(WallDt));
         }
         HmiPanel.HoveredButton = AutoSpace::HmiButtonId::None;
-        if (DrivingCamActive && InteriorViewActive && InputReading.PointerSeeded && WindowWidthPx > 0u && WindowHeightPx > 0u)
+        const bool ProofPointer = ProofPlan.Scenario == "hmi" && DrivingCamActive && InteriorViewActive && ProofTick >= 2u;
+        if (ProofPointer && ProofTouches.empty())
         {
-            const float CursorNormX = std::clamp(InputReading.PositionX / static_cast<float>(WindowWidthPx), 0.0f, 1.0f);
-            const float CursorNormY = std::clamp(InputReading.PositionY / static_cast<float>(WindowHeightPx), 0.0f, 1.0f);
+            // Spots on the dock and the cards of the home screen, as seen by the cockpit screen camera
+            ProofTouches = { { 0.445f, 0.747f }, { 0.535f, 0.747f }, { 0.685f, 0.747f }, { 0.735f, 0.747f }, { 0.62f, 0.55f } };
+        }
+        const ProofTouch ProofNow   = ProofPointer ? ProofTouches[(ProofTick / 2u) % ProofTouches.size()] : ProofTouch {};
+        const bool       ProofPress = ProofPointer && ProofTick % 2u == 0u;
+        if (DrivingCamActive && InteriorViewActive && (InputReading.PointerSeeded || ProofPointer) && WindowWidthPx > 0u && WindowHeightPx > 0u)
+        {
+            const float CursorNormX = ProofPointer ? ProofNow.X : std::clamp(InputReading.PositionX / static_cast<float>(WindowWidthPx), 0.0f, 1.0f);
+            const float CursorNormY = ProofPointer ? ProofNow.Y : std::clamp(InputReading.PositionY / static_cast<float>(WindowHeightPx), 0.0f, 1.0f);
             const auto Hit = CockpitUi.EvaluateHmiRayHit(ActiveCamera, CursorNormX, CursorNormY, HeroPosWorld, HeroYawWorldDeg);
             if (Hit.HitScreen)
             {
@@ -1553,10 +1648,19 @@ int main(int ArgumentCount, char** ArgumentVector)
                     (Hit.TouchCommand == HmiTouchCommand::MessengerChatScrollbarScrub) ||
                     (Hit.TouchCommand == HmiTouchCommand::MessengerThreadScrollbarScrub);
 
-                if (InputReading.QueryButtonPressed(0u))
+                if (InputReading.QueryButtonPressed(0u) || ProofPress)
                 {
+                    if (ProofPress)
+                    {
+                        std::cerr << "[MotionProof] click at (" << CursorNormX << "," << CursorNormY << ") command=" << static_cast<uint32_t>(Hit.TouchCommand)
+                                  << " page before=" << static_cast<uint32_t>(CockpitUi.QueryHmiPage()) << "\n";
+                    }
                     bool ConsumedByUi = false;
                     ApplyHmiSyncDelta(CockpitUi.ApplyHmiPointer(Hit.U, Hit.V, true, false, &ConsumedByUi));
+                    if (ProofPress)
+                    {
+                        std::cerr << "[MotionProof] screen position (" << Hit.U << "," << Hit.V << ") handled by the interface=" << ConsumedByUi << "\n";
+                    }
                     if (!ConsumedByUi && Hit.TouchCommand != HmiTouchCommand::None)
                     {
                         ApplyHmiSyncDelta(CockpitUi.ApplyHmiTouchCommand(Hit.TouchCommand, Hit.V));
@@ -1778,6 +1882,83 @@ int main(int ArgumentCount, char** ArgumentVector)
             }
         }
 
+        if (ProofPlan.Active() && !ProofConverging)
+        {
+            const float ProofTime = static_cast<float>(ProofTick * ProofPlan.StepSeconds);
+            const bool  OrbMoves  = ProofPlan.Scenario == "orb" || ProofPlan.Scenario == "dolly";
+            if (ProofTick == 0u)
+            {
+                ProofBaseAreaLights = Scene.AreaLights;
+                ProofBaseInstances  = Scene.ClusterInstances;
+            }
+            if (!OrbMoves && ProofPlan.Scenario != "drive")
+            {
+                Session.AccessLobbyLifecycle().ApplySimulationTime(2.0);
+            }
+            if (ProofPlan.Scenario == "camera" || ProofPlan.Scenario == "dolly")
+            {
+                const float Angle = 0.50f * ProofTime;
+                const auto  Arm   = ActiveCamera.CameraOrigin - ActiveCamera.TargetPoint;
+                ActiveCamera.CameraOrigin = {
+                    ActiveCamera.TargetPoint.X + Arm.X * std::cos(Angle) - Arm.Y * std::sin(Angle),
+                    ActiveCamera.TargetPoint.Y + Arm.X * std::sin(Angle) + Arm.Y * std::cos(Angle),
+                    ActiveCamera.CameraOrigin.Z
+                };
+            }
+            else if (ProofPlan.Scenario == "arealight" && !ProofBaseAreaLights.empty())
+            {
+                Scene.AreaLights[0u].CenterWorld.X = ProofBaseAreaLights[0u].CenterWorld.X + 1.2f * std::sin(2.5f * ProofTime);
+                ++Scene.DynamicLightGeneration;
+            }
+            else if (ProofPlan.Scenario == "switch" && !ProofBaseAreaLights.empty())
+            {
+                if (ProofTick >= ProofPlan.WarmTicks + 2u)
+                {
+                    Scene.AreaLights[0u].EmittedRadiance = { 0.0f, 0.0f, 0.0f };
+                    ++Scene.DynamicLightGeneration;
+                }
+            }
+            else if (ProofPlan.Scenario == "object")
+            {
+                // The hero car slides sideways under still lights; its parts stand within one car length of the spawn point
+                for (std::size_t Part = 0u; Part < Scene.ClusterInstances.size(); ++Part)
+                {
+                    const auto& Base  = ProofBaseInstances[Part];
+                    const auto  Away  = Base.WorldTranslation - HeroPosWorld;
+                    const bool  Small = Base.PyramidAsset != nullptr && Base.LocalHalfExtents.X < 3.5f && Base.AnalyticalShapeCode == 0u;
+                    if (Small && Away.X * Away.X + Away.Y * Away.Y < 2.6f * 2.6f && std::abs(Away.Z) < 1.2f)
+                    {
+                        Scene.ClusterInstances[Part].WorldTranslation.X = Base.WorldTranslation.X + 0.9f * std::sin(2.2f * ProofTime);
+                    }
+                }
+            }
+            if (ProofTick >= ProofPlan.WarmTicks && ProofPoses.size() == ProofTick - ProofPlan.WarmTicks)
+            {
+                ProofPoses.push_back({ ActiveCamera, Scene.ClusterInstances, Scene.AreaLights, Scene.PhotometricRadiators, Scene.PointLights, Scene.MaterialRegister });
+            }
+        }
+        else if (ProofConverging)
+        {
+            if (ProofReference >= std::min<std::size_t>(ProofPlan.ReferencePoses, ProofPoses.size()) || ProofPlan.ConvergeTicks == 0u)
+            {
+                break;
+            }
+            const MotionProofPose& Pose = ProofPoses[ProofReference];
+            Scene.ClusterInstances      = Pose.ClusterInstances;
+            Scene.AreaLights            = Pose.AreaLights;
+            Scene.PhotometricRadiators  = Pose.PhotometricRadiators;
+            Scene.PointLights           = Pose.PointLights;
+            Scene.MaterialRegister      = Pose.MaterialRegister;
+            ActiveCamera                = Pose.Camera;
+            SyncedGpuThisCycle          = false;
+            if (!std::exchange(ProofPurged, true) && GpuWorldReady)
+            {
+                // The same path as a level load, so nothing of the moving frames can remain in the reference
+                GpuRenderer.PurgeSceneResidencyForLevelSwitch();
+                SceneGpuDirty = true;
+            }
+        }
+
         bool CyclePresented = false;
         if (GpuWorldReady)
         {
@@ -1941,7 +2122,44 @@ int main(int ArgumentCount, char** ArgumentVector)
             }
         }
 
-        if (RenderCycleLimit > 0u && PresentedCycles >= RenderCycleLimit)
+        // Objects dissolve in while a level streams, so neither live nor reference ticks count before that has ended
+        ProofStillTicks = GpuRenderer.QueryGeometryStreamReading().Running ? 0u : ProofStillTicks + 1u;
+        if (ProofPlan.Scenario == "levels" && CyclePresented)
+        {
+            std::cerr << "[MotionProof] level=" << AutoSpace::LobbyPolicyEngine::QuerySlug(ActiveLobby) << " stay=" << ProofStayTicks
+                      << " physics=" << Session.InspectLobbyLifecycle().QueryHeroVehiclePhysicsActive()
+                      << " hero=(" << HeroPosWorld.X << "," << HeroPosWorld.Y << ")\n";
+            if (ProofStayTicks == 6u)
+            {
+                (void)SavePresentedThumbnailTo(ProofPlan.Directory / ("level_" + std::to_string(ProofRouteStep) + ".png"));
+            }
+        }
+        else if (ProofPlan.Active() && CyclePresented && ProofStillTicks >= 3u)
+        {
+            char ProofName[64] {};
+            if (!ProofConverging)
+            {
+                if (ProofTick >= ProofPlan.WarmTicks)
+                {
+                    std::snprintf(ProofName, sizeof(ProofName), "live_%03u.png", ProofTick - ProofPlan.WarmTicks);
+                    (void)SavePresentedThumbnailTo(ProofPlan.Directory / ProofName);
+                }
+                ++ProofTick;
+            }
+            else if (++ProofReferenceTick >= ProofPlan.ConvergeTicks)
+            {
+                std::snprintf(ProofName, sizeof(ProofName), "reference_%03u.png", ProofReference);
+                (void)SavePresentedThumbnailTo(ProofPlan.Directory / ProofName);
+                ++ProofReference;
+                ProofReferenceTick = 0u;
+                ProofPurged        = false;
+            }
+            std::cerr << "[MotionProof] tick=" << PresentedCycles << " live=" << !ProofConverging << " pose=" << (ProofConverging ? ProofReference : ProofTick)
+                      << " ms=" << std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - NowClock).count()
+                      << " hero=(" << HeroPosWorld.X << "," << HeroPosWorld.Y << "," << HeroPosWorld.Z << ")\n";
+        }
+
+        if (!ProofPlan.Active() && RenderCycleLimit > 0u && PresentedCycles >= RenderCycleLimit)
         {
             break;
         }

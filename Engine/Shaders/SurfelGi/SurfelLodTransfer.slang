@@ -98,7 +98,7 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
     bool  Settled  = (WSum > 1.0e-6) && (O0.w > 0.5);
     float MsmeInv  = 1.0 / max(1.0e-6, WSum);
     sSurfelMsme[Mb + 0u] = Settled ? float4(M0.xyz * MsmeInv, max(M0.w * MsmeInv, 1.0e-5)) : float4(O0.xyz, 0.03);
-    sSurfelMsme[Mb + 1u] = Settled ? float4(M1.xy * MsmeInv, 0.0, 0.0) : float4(LumaSeed, LumaSeed * LumaSeed, 0.25, 0.0);
+    sSurfelMsme[Mb + 1u] = Settled ? float4(M1.xy * MsmeInv, 0.0, 0.0) : float4(LumaSeed, -1.0, 0.25, 0.0); // -1: no earlier light to compare with
 
     // P2: Inherit 4x4 Radial Depth Atlas + 6x6 Guided Hemisphere weights from primary parent/child source
     uint DBaseDst = Dst * 16u;

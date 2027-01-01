@@ -15,7 +15,7 @@
 [[vk::binding(5, 0)]]  StructuredBuffer<GpuCwbvhTlasInstance128>  TlasInstances;
 [[vk::binding(6, 0)]]  StructuredBuffer<uint>                     TlasPrimIndices;
 [[vk::binding(7, 0)]]  StructuredBuffer<GpuSurfelMaterial80>      Materials;
-[[vk::binding(8, 0)]]  StructuredBuffer<GpuSurfelInstanceMotion32> InstMotion;
+[[vk::binding(8, 0)]]  StructuredBuffer<GpuSurfelInstanceMotion48> InstMotion;
 [[vk::binding(9, 0)]]  StructuredBuffer<float4>                   sSurfelGeometry;
 [[vk::binding(10, 0)]] StructuredBuffer<uint>                     sSurfelGrid;
 [[vk::binding(11, 0)]] StructuredBuffer<float4>                   sSurfelIrrRead;
@@ -552,12 +552,7 @@ void ComputeEntry(uint3 Gtid : SV_GroupThreadID, uint3 Gid : SV_GroupID)
     bool EnableRefl       = ((FlagsMask & 2u) != 0u);
     bool EnableContactRay = ((FlagsMask & 4u) != 0u);
     bool HasPrevHist      = ((FlagsMask & 8u) != 0u);
-    bool IsDynamic        = ((FlagsMask & 16u) != 0u) || (uFrame.ClipmapMeta.w < -0.5);
-    bool LumTopoChanged      = ((FlagsMask & 64u) != 0u);
-    bool LightsChanged       = ((FlagsMask & 128u) != 0u);
-    bool GeomMoved           = ((FlagsMask & 256u) != 0u);
     bool UseSurfelCacheRefl  = ((FlagsMask & 1024u) != 0u);
-    bool AnyMove             = LumTopoChanged || LightsChanged || GeomMoved;
     bool EnableHiZGtao    = (uFrame.DebugAndGtaoMeta.y != 0u);
     uint QualityTier      = uFrame.DebugAndGtaoMeta.w;
     bool IsThinGlass      = (!DoneEarly) && ((Mat.Flags & kSurfelMatFlagThinGlass) != 0u);
@@ -849,14 +844,19 @@ void ComputeEntry(uint3 Gtid : SV_GroupThreadID, uint3 Gid : SV_GroupID)
                     float3 HGi          = AccGi.xyz / AccW;
                     float  HAo          = AccGi.w   / AccW;
                     float  SubpixelMove = length(PrevF - float2(Px));
-                    // Same rule as SurfelGiMatteResolve, otherwise matte and glossy tiles would settle differently
-                    bool   StillLight   = !AnyMove && !IsDynamic;
-                    float3 ClampedHGi   = StillLight ? HGi : clamp(HGi, max(float3(0.0), GiMean - GiStd * 1.45), GiMean + GiStd * 1.45);
+                    // Diffuse light from the surfels does not depend on the view, and it is smooth over 3x3 pixels. What differs from
+                    // the history by more than the surfels scatter is light that changed here; only that part may pass at once.
+                    float  FreshY     = SurfelLuma(GiMean);
+                    float  HistoryY   = SurfelLuma(HGi);
+                    float  Changed    = smoothstep(0.08, 0.40, SurfelLightStep(FreshY, HistoryY, 1.25 * SurfelLuma(GiStd) + 0.06 * max(FreshY, HistoryY)));
+                    float3 BoundedHGi = lerp(HGi, clamp(HGi, max(float3(0.0), GiMean - GiStd * 1.45), GiMean + GiStd * 1.45), Changed);
+                    uint   FlushTick  = SurfelLightFlushTick(FlagsMask);
 
-                    float GiAlpha = LumTopoChanged ? 0.40 : (LightsChanged ? 0.28 : (GeomMoved ? 0.22 : (IsDynamic ? 0.16 : 0.06)));
-                    float AoAlpha = max((StillLight && SubpixelMove > 0.35) ? 0.168 : 0.10, GiAlpha * 1.4);
+                    // After a switched light the picture restarts together with the surfels
+                    float GiAlpha = (FlushTick > 0u) ? 1.0 / max(1.0, float(FlushTick) - 3.0) : lerp(0.06, 0.45, Changed);
+                    float AoAlpha = lerp((SubpixelMove > 0.35) ? 0.168 : 0.10, 0.60, smoothstep(0.15, 0.45, abs(HAo - CombinedAo)));
 
-                    ResolvedGi = lerp(ClampedHGi, IndirectIrr, GiAlpha);
+                    ResolvedGi = lerp(BoundedHGi, IndirectIrr, GiAlpha);
                     ResolvedAo = lerp(HAo,        CombinedAo,  AoAlpha);
                 }
             }

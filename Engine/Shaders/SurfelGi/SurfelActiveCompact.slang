@@ -52,6 +52,7 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
     bool  GeomMoved       = ((FlagsMask & 256u) != 0u);
     bool  AnyMove         = LumTopoChanged || LightsChanged || GeomMoved;
     bool  ResetCloud      = IsWarmup && (FrameIdx == 0u);
+    bool  LightFlush      = (SurfelLightFlushTick(FlagsMask) > 0u);
 
     uint   IBase         = SIdx * 4u;
     uint   MBase         = SIdx * 2u;
@@ -68,7 +69,7 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
     //   Motion/Converging -> 1/4; Converged Quiet Steady-State -> 1/8
     uint StaggerMask  = 3u;
     uint StaggerShift = 2u;
-    if (IsWarmup || IsFresh)
+    if (IsWarmup || IsFresh || LightFlush)
     {
         StaggerMask  = 0u;
         StaggerShift = 0u;
@@ -96,7 +97,7 @@ void ComputeEntry(uint3 Tid : SV_DispatchThreadID)
     {
         RayCount = max(2u, CfgRays);
     }
-    else if (HighPriority || IsFresh)
+    else if (HighPriority || IsFresh || LightFlush)
     {
         RayCount = min(CfgRays + ((PrevIncon > 0.55 || PrevVariance > 0.25) ? 2u : 1u), 8u);
     }
