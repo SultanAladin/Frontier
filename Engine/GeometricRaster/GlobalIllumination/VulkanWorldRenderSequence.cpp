@@ -10784,10 +10784,12 @@ bool VulkanWorldRenderSequence::ExecuteWorldRenderDispatch(
     const bool     TemporalSvgfEnabled   =
         !PathTracePre &&
         (EngIdxPre == SurfelGiOrdinalPre || EngIdxPre == HighEndBvhOrdinalPre) &&
+        !Config.SecondaryView &&
         NeedsTemporalSvgfDebug;
-    if (WidthPx != TemporalHistoryWidthPx ||
-        HeightPx != TemporalHistoryHeightPx ||
-        EngIdxPre != TemporalHistoryEngineIndex)
+    if (!Config.SecondaryView &&
+        (WidthPx != TemporalHistoryWidthPx ||
+         HeightPx != TemporalHistoryHeightPx ||
+         EngIdxPre != TemporalHistoryEngineIndex))
     {
         TemporalHistoryValid = false;
     }
@@ -11371,7 +11373,7 @@ bool VulkanWorldRenderSequence::ExecuteWorldRenderDispatch(
                 --HighEndSvgfSettleFramesRemaining;
             }
         }
-        else
+        else if (!Config.SecondaryView)
         {
             TemporalHistoryValid             = false;
             HighEndSvgfSettleFramesRemaining = 0u;
@@ -11403,8 +11405,12 @@ bool VulkanWorldRenderSequence::ExecuteWorldRenderDispatch(
             return false;
         }
     }
-    PrevMotionBlurCameraBasis    = Basis;
-    HasPrevMotionBlurCameraBasis = true;
+    if (!Config.SecondaryView)
+    {
+        // The in-car camera must not become the "last camera" of the main view
+        PrevMotionBlurCameraBasis    = Basis;
+        HasPrevMotionBlurCameraBasis = true;
+    }
 
     WriteStamp(8u, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT);
     {

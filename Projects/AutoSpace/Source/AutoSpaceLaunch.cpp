@@ -1709,6 +1709,7 @@ int main(int ArgumentCount, char** ArgumentVector)
                 HmiCfg.DebugChannel        = 0u;
                 // The feed is a live view, so it must not pull the rest of an arriving level into one tick
                 HmiCfg.CompleteLevelReadback = false;
+                HmiCfg.SecondaryView         = true;
                 const auto HmiCam = AutoSpace::VehicleCockpitInstrumentation::BuildHmiFeedCamera(
                     HeroPosWorld,
                     HeroYawWorldDeg,

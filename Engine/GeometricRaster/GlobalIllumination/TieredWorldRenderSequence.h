@@ -174,6 +174,7 @@ struct WorldRenderConfiguration
     uint32_t                              SelectedClusterInstanceIndex = UINT32_MAX;          // [idx] - Highlighted ClusterInstances[] index (UINT32_MAX => none)
     Mathematics::Scalar3D                 SelectionOutlineColor        { 1.00f, 0.58f, 0.08f }; // [rgb] - Linear/sRGB-calibrated selection silhouette color
     float                                 SelectionOutlineWidthPx      = 2.0f;                // [px]  - Silhouette outline thickness in pixels [1..3]
+    bool                                  SecondaryView          = false;  // [-]    - An extra view such as the in-car camera; it neither reads nor replaces the light history of the main view
     bool                                  CompleteLevelReadback = true;    // [-]    - A readback first finishes an arriving level (stills); live views turn this off and keep the upload limit
 };
 
