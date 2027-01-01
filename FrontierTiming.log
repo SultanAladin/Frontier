@@ -1,0 +1,19 @@
+[HostHardwareProfile] GPU='NVIDIA GeForce GTX 1650 SUPER' Tier=MidRangeGtx VRAM=4144MiB LowVRAM=YES TrueHWRayQuery=NO (DriverRQ=NO) | CPU=2C/4T (BakeWorkers=1) | RAM=8154MiB | Storage=RotationalHdd (BakePack=YES) | PCIe=Gen2x16 (Now=Gen2 Source=NVML Measured=0MB/s) | Upload=5MB/tick Loading=25MB/tick DecodeThreads=3 ReadDepth=1 ReadChunk=8MB ReadAhead=267.208MB Staging=133.604MB Networks=267.208MB HardwareRT=NO Override=NO TierVerified=NO
+[SharedAccelerationRepository] CWBVH8 Batch=38 | MemHits=0 DiskHits=0 Baked=38 (LPT Workers=1) | 4053.84 ms
+[SharedAccelerationRepository] SurfelLOD Batch=38 | MemHits=0 DiskHits=0 Baked=38 (LPT Workers=1) | 1705.12 ms
+[SharedAccelerationRepository] CWBVH8 Batch=31 | MemHits=0 DiskHits=0 Baked=31 (LPT Workers=1) | 1428.98 ms
+[SharedAccelerationRepository] CWBVH8 Batch=12 | MemHits=0 DiskHits=0 Baked=12 (LPT Workers=1) | 409.51 ms
+[SharedAccelerationRepository] CWBVH8 Batch=34 | MemHits=2 DiskHits=0 Baked=32 (LPT Workers=1) | 2202.38 ms
+[SharedAccelerationRepository] CWBVH8 Batch=21 | MemHits=7 DiskHits=0 Baked=14 (LPT Workers=1) | 1545.31 ms
+[SharedAccelerationRepository] SurfelLOD Batch=32 | MemHits=5 DiskHits=0 Baked=26 (LPT Workers=1) | 318.80 ms
+[SharedAccelerationRepository] SurfelLOD Batch=34 | MemHits=2 DiskHits=0 Baked=32 (LPT Workers=1) | 3474.17 ms
+[SharedAccelerationRepository] SurfelLOD Batch=21 | MemHits=9 DiskHits=0 Baked=12 (LPT Workers=1) | 415.28 ms
+[SharedAccelerationRepository] CWBVH8 Batch=17 | MemHits=9 DiskHits=0 Baked=8 (LPT Workers=1) | 510.80 ms
+[SharedAccelerationRepository] SurfelLOD Batch=27 | MemHits=12 DiskHits=0 Baked=5 (LPT Workers=1) | 300.38 ms
+[SharedAccelerationRepository] CWBVH8 Batch=20 | MemHits=0 DiskHits=0 Baked=20 (LPT Workers=1) | 1999.77 ms
+[SharedAccelerationRepository] SurfelLOD Batch=20 | MemHits=15 DiskHits=0 Baked=5 (LPT Workers=1) | 545.70 ms
+[SharedAccelerationRepository] CWBVH8 Batch=31 | MemHits=0 DiskHits=0 Baked=31 (LPT Workers=1) | 345.57 ms
+[SharedAccelerationRepository] SurfelLOD Batch=31 | MemHits=6 DiskHits=0 Baked=25 (LPT Workers=1) | 372.91 ms
+[HostHardwareProfile] GPU='NVIDIA GeForce GTX 1650 SUPER' Tier=MidRangeGtx VRAM=4144MiB LowVRAM=YES TrueHWRayQuery=NO (DriverRQ=NO) | CPU=2C/4T (BakeWorkers=1) | RAM=8154MiB | Storage=RotationalHdd (BakePack=YES) | PCIe=Gen2x16 (Now=Gen2 Source=NVML Measured=0MB/s) | Upload=5MB/tick Loading=25MB/tick DecodeThreads=3 ReadDepth=1 ReadChunk=8MB ReadAhead=267.208MB Staging=133.604MB Networks=267.208MB HardwareRT=NO Override=NO TierVerified=NO
+[SharedAccelerationRepository] CWBVH8 Batch=36 | MemHits=0 DiskHits=0 Baked=36 (LPT Workers=1) | 2570.02 ms
+[SharedAccelerationRepository] SurfelLOD Batch=36 | MemHits=0 DiskHits=0 Baked=36 (LPT Workers=1) | 687.60 ms

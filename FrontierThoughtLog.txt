@@ -1,0 +1,24 @@
+============================== FRONTIER THOUGHT LOG ==============================
+Timing telemetry buffered entirely in RAM; flushed once at application close.
+Session: 151.9 s | Samples: 95640 | Overwritten (ring lapped): 0 | Dropped after close: 0
+Sorted by total time. Avg/P95 from a 1024-sample reservoir per name.
+
+Name                                                 Calls    Total ms     Avg us    P50 us    P95 us    Max us   Share
+------------------------------------------------------------------------------------------------------------------
+Host.Frame                                              20042  147555.902    7362.33   1443.20  26836.20 15405295.20  45.82%
+Host.EditorTick                                         14713   56465.785    3837.82     86.80  27807.30 207576.60  17.53%
+Editor.Tick                                             14713   56441.220    3836.15     85.20  27805.10 207574.70  17.53%
+Editor.ViewportRaster                                    2181   54842.152   25145.42  24680.00  31993.90 207498.00  17.03%
+Editor.ImGuiPresent                                     14713    6224.394     423.05    370.20    824.00  22479.30   1.93%
+Editor.ViewportInteraction                              13926     189.546      13.61      8.90     20.30   1216.60   0.06%
+Inspector.Rebuild                                         565     120.169     212.69    193.40    321.40  10725.20   0.04%
+Inspector.ConstructActive                                 565      97.484     172.54    153.50    259.70  10601.80   0.03%
+Render.WorldViewportWithEngine                              2      61.971   30985.35  23904.90  23904.90  38065.80   0.02%
+Editor.GizmoOverlayRefresh                                 60      32.957     549.28    479.30    802.60   2081.40   0.01%
+Editor.ObjectPick                                           6       4.609     768.15    706.70    728.00   1177.20   0.00%
+Editor.ObjectPick.GpuReadback                               6       3.079     513.13    453.20    490.30    888.80   0.00%
+Inspector.RetainedReplay                                14148       2.619       0.19      0.20      0.30     77.10   0.00%
+
+Frame summary (scopes named *.Frame):
+  Host.Frame                                         frames=20042  avg=7.362 ms (135.8 fps)  worst=15405.295 ms
+==================================================================================
