@@ -49,7 +49,7 @@ void GrowTomato(ContiguousSurface& Skin, const GrowthSettings& Settings, GrowthR
     Plan.Thorns = 26u; Plan.ThornsPerSite = 3u; Plan.ThornFrom = 0u;
     // Divided leaves with a big end leaflet
     Plan.Foliage.Leaf = FormulateCropLeaf(0.055f, 0.028f, 0.45f, 0.55f, 0x7C9A54u, 0x5E8A46u, 0x6E9450u);
-    Plan.Foliage.Leaflets = 4u; Plan.Foliage.RachisLength = 0.11f; Plan.Foliage.RachisRadius = 0.0012f; Plan.Foliage.PerSite = 1u; Plan.Foliage.Sites = 6u; Plan.Foliage.Angle = 0.95f;
+    Plan.Foliage.Leaflets = 4u; Plan.Foliage.RachisLength = 0.11f; Plan.Foliage.RachisRadius = 0.0012f; Plan.Foliage.PerSite = 1u; Plan.Foliage.Sites = 6u; Plan.FoliageFrom = 0u; Plan.Foliage.Angle = 0.95f;
     // Yellow star flowers whose anthers form a cone
     Plan.Flower = Contiguous::FormulateOpenFlower(5u, 0.011f, 0.0075f, 0xD8C846u, 0xE8D84Au, 0xE0D048u, 5u);
     Plan.Flower.Opening = 1.35f; Plan.Flower.Petal.FootWidth = 0.30f;
@@ -59,6 +59,7 @@ void GrowTomato(ContiguousSurface& Skin, const GrowthSettings& Settings, GrowthR
     Plan.FlowerShare = 0.60f; Plan.Umbel = 4u; Plan.Pedicel = 0.018f; Plan.PedicelRadius = 0.0011f; Plan.PedicelPigment = DecodePigment(0x86A05Au);
     // Glossy red berries in hanging clusters
     Plan.Fruit = FormulateBerryFruit(0.048f, 0.042f, 0x9E3A28u, 0xC83824u, 0xD24A32u);
+    Plan.Fruit.BeakPigment = DecodePigment(0x6E8C54u);
     Plan.Fruits = 5u; Plan.FruitShare = 0.55f;
     Plan.Root = { .TapLength = 0.30f, .TapSpread = 0.75f, .TapTip = 0.12f, .LateralCount = 14u, .LateralLength = 0.28f, .LateralRadius = 0.05f, .LateralDip = 0.55f, .BranchCount = 3u, .Pigment = DecodePigment(0xA88E6Au), .TipPigment = DecodePigment(0xC8B088u) };
     Contiguous::GrowShrub(Skin, Settings, Plan, Random);
@@ -71,7 +72,7 @@ void GrowChilli(ContiguousSurface& Skin, const GrowthSettings& Settings, GrowthR
     Plan.Tiers = { { Contiguous::FormulateTwig(0.38f, 0.0060f, 0.0036f, 0x86A05Au, 0x94AA62u, 20u, 7u, 0.30f, 0.25f), 3u, 0.72f, 0.28f, 0.90f, 0.68f } };
     // Smooth lance leaves
     Plan.Foliage.Leaf = FormulateCropLeaf(0.095f, 0.040f, 0.28f, 0.55f, 0x7C9A54u, 0x5E8A46u, 0x6E9450u);
-    Plan.Foliage.Sites = 5u; Plan.Foliage.Angle = 0.95f;
+    Plan.FoliageFrom = 0u; Plan.Foliage.Sites = 5u; Plan.Foliage.Angle = 0.95f;
     // Nodding white flowers
     Plan.Flower = Contiguous::FormulateOpenFlower(6u, 0.0085f, 0.0050f, 0xE4E2D4u, 0xE8E6DAu, 0xE0DCCCu, 5u);
     Plan.Flower.Opening = 1.05f;
@@ -93,7 +94,7 @@ void GrowAubergine(ContiguousSurface& Skin, const GrowthSettings& Settings, Grow
     Plan.Foliage.Leaf = FormulateCropLeaf(0.170f, 0.115f, 0.50f, 0.45f, 0x7A8E5Eu, 0x5C7A48u, 0x6E8C54u);
     Plan.Foliage.Leaf.SpeckShare = 0.20f; Plan.Foliage.Leaf.SpeckSize = 0.008f; Plan.Foliage.Leaf.Undulation = 0.16f; Plan.Foliage.Leaf.Waves = 7.0f;
     Plan.Foliage.Leaf.Lobing = 0.30f; Plan.Foliage.Leaf.LobeCount = 4.0f;
-    Plan.Foliage.Sites = 5u; Plan.Foliage.Angle = 1.0f;
+    Plan.FoliageFrom = 0u; Plan.Foliage.Sites = 5u; Plan.Foliage.Angle = 1.0f;
     // Violet flowers with yellow anther cones
     Plan.Flower = Contiguous::FormulateOpenFlower(5u, 0.016f, 0.013f, 0x6A4890u, 0x7A5AA2u, 0x6A4E94u, 5u);
     Plan.Flower.Opening = 1.15f;
@@ -101,6 +102,7 @@ void GrowAubergine(ContiguousSurface& Skin, const GrowthSettings& Settings, Grow
     Plan.FlowerShare = 0.55f; Plan.Umbel = 2u; Plan.Pedicel = 0.020f; Plan.PedicelRadius = 0.0013f; Plan.PedicelPigment = DecodePigment(0x7A8C56u);
     // The great glossy fruit, its foot clasped by the green calyx
     Plan.Fruit = FormulateBerryFruit(0.095f, 0.036f, 0x382848u, 0x442C54u, 0x382848u, 0.010f);
+    Plan.Fruit.BeakPigment = DecodePigment(0x6E8C54u);
     Plan.Fruit.FootPigment = DecodePigment(0x6E8C54u); // [-] - The calyx keeps its green over the fruit foot
     Plan.Fruits = 2u; Plan.FruitShare = 0.55f;
     Plan.Root = { .TapLength = 0.28f, .TapSpread = 0.70f, .TapTip = 0.12f, .LateralCount = 13u, .LateralLength = 0.24f, .LateralRadius = 0.05f, .LateralDip = 0.55f, .BranchCount = 3u, .Pigment = DecodePigment(0xA88E6Au), .TipPigment = DecodePigment(0xC8B088u) };
@@ -116,17 +118,19 @@ void GrowCucumber(ContiguousSurface& Skin, const GrowthSettings& Settings, Growt
     // Tendrils coil from every site
     Plan.Thorn = { .Length = 0.075f, .Radius = 0.00035f, .Hook = 2.30f, .HookOnset = 0.35f, .Sway = 0.10f, .Sides = 3u, .Segments = 4u, .Tissue = TissueCategory::Lamina, .FootPigment = DecodePigment(0x86A05Au), .TipPigment = DecodePigment(0x92A860u) };
     Plan.Thorns = 10u; Plan.ThornsPerSite = 1u; Plan.ThornFrom = 0u;
-    Plan.Foliage.Leaf = FormulateGourdLeaf(0.140f, 0.115f, 0x86A05Eu, 0x6A8E4Cu, 0x7A9C56u);
-    Plan.Foliage.Sites = 5u; Plan.Foliage.Angle = 1.05f;
+    Plan.Foliage.Leaf = FormulateGourdLeaf(0.180f, 0.150f, 0x86A05Eu, 0x6A8E4Cu, 0x7A9C56u);
+    Plan.Foliage.Leaf.Undulation = 0.05f; Plan.Foliage.Leaf.SpeckShare = 0.12f; Plan.Foliage.Leaf.SpeckSize = 0.005f;
+    Plan.FoliageFrom = 0u; Plan.Foliage.Sites = 6u; Plan.Foliage.Angle = 1.28f;
     // Golden bells at the leaf axils
     Plan.Flower = Contiguous::FormulateBell(0.028f, 0.020f, 0xE8C43Cu, 0xEFC838u, 0xE0B836u);
     Plan.FlowerShare = 0.55f; Plan.Umbel = 1u; Plan.Pedicel = 0.010f; Plan.PedicelRadius = 0.0010f; Plan.PedicelPigment = DecodePigment(0x86A05Au);
     // Warty green fruit that hangs under the stem
-    Plan.Fruit = FormulateBerryFruit(0.160f, 0.021f, 0x38702Cu, 0x3E7A2Eu, 0x446E30u, 0.006f);
+    Plan.Fruit = FormulateBerryFruit(0.190f, 0.024f, 0x38702Cu, 0x3E7A2Eu, 0x446E30u, 0.006f);
+    Plan.Fruit.BeakPigment = DecodePigment(0x5A7A36u);
     Plan.Fruit.Flatness = 0.95f; Plan.Fruit.Curve = 0.22f;
     Plan.Fruit.ThornCount = 46u;
     Plan.Fruit.Thorn = { .Length = 0.0022f, .Radius = 0.00028f, .Sway = 0.10f, .Sides = 3u, .Segments = 1u, .Tissue = TissueCategory::Thorn, .FootPigment = DecodePigment(0x4A6A2Cu), .TipPigment = DecodePigment(0x5A7A36u) };
-    Plan.Fruits = 3u; Plan.FruitShare = 0.50f;
+    Plan.Fruits = 3u; Plan.FruitShare = 0.70f;
     Plan.Root = { .TapLength = 0.24f, .TapSpread = 0.75f, .TapTip = 0.12f, .LateralCount = 14u, .LateralLength = 0.28f, .LateralRadius = 0.04f, .LateralDip = 0.60f, .BranchCount = 3u, .Pigment = DecodePigment(0xA88E6Au), .TipPigment = DecodePigment(0xC8B088u) };
     Contiguous::GrowShrub(Skin, Settings, Plan, Random);
 }
@@ -139,15 +143,17 @@ void GrowPumpkin(ContiguousSurface& Skin, const GrowthSettings& Settings, Growth
     Plan.Tiers = { { Contiguous::FormulateTwig(0.85f, 0.0075f, 0.0045f, 0x8A9E58u, 0x96AA60u, 40u, 9u, 0.60f, 0.50f), 2u, 0.85f, 0.25f, 0.92f, 0.72f } };
     Plan.Thorn = { .Length = 0.0050f, .Radius = 0.00035f, .Sway = 0.15f, .Sides = 3u, .Segments = 1u, .Tissue = TissueCategory::Thorn, .FootPigment = DecodePigment(0xC4BE8Eu), .TipPigment = DecodePigment(0xD2CC9Eu) };
     Plan.Thorns = 20u; Plan.ThornsPerSite = 2u; Plan.ThornFrom = 0u;
-    Plan.Foliage.Leaf = FormulateGourdLeaf(0.240f, 0.220f, 0x86A05Eu, 0x688C4Au, 0x789A54u);
-    Plan.Foliage.Sites = 4u; Plan.Foliage.Angle = 1.10f;
+    Plan.Foliage.Leaf = FormulateGourdLeaf(0.300f, 0.270f, 0x86A05Eu, 0x688C4Au, 0x789A54u);
+    Plan.Foliage.Leaf.Undulation = 0.04f; Plan.Foliage.Leaf.SpeckShare = 0.06f; Plan.Foliage.Leaf.SpeckSize = 0.007f;
+    Plan.FoliageFrom = 0u; Plan.Foliage.Sites = 5u; Plan.Foliage.Angle = 1.32f;
     // Great trumpets of golden paper
     Plan.Flower = Contiguous::FormulateBell(0.075f, 0.048f, 0xE8B838u, 0xEFC43Au, 0xE0B036u);
     Plan.FlowerShare = 0.50f; Plan.Umbel = 1u; Plan.Pedicel = 0.030f; Plan.PedicelRadius = 0.0022f; Plan.PedicelPigment = DecodePigment(0x8A9E58u);
     // The fruit: a ribbed globe on a ridged stalk
-    Plan.Fruit = FormulateBerryFruit(0.130f, 0.150f, 0xC87828u, 0xD08432u, 0xC87828u);
+    Plan.Fruit = FormulateBerryFruit(0.170f, 0.185f, 0xC87828u, 0xD08432u, 0xC87828u);
+    Plan.Fruit.BeakPigment = DecodePigment(0xB89044u);
     Plan.Fruit.FootRatio = 0.12f; Plan.Fruit.Ribs = 10u; Plan.Fruit.RibDepth = 0.06f;
-    Plan.Fruits = 1u; Plan.FruitShare = 0.45f;
+    Plan.Fruits = 2u; Plan.FruitShare = 0.85f;
     Plan.Root = { .TapLength = 0.30f, .TapSpread = 0.80f, .TapTip = 0.12f, .LateralCount = 15u, .LateralLength = 0.32f, .LateralRadius = 0.045f, .LateralDip = 0.60f, .BranchCount = 3u, .Pigment = DecodePigment(0xA88E6Au), .TipPigment = DecodePigment(0xC8B088u) };
     Contiguous::GrowShrub(Skin, Settings, Plan, Random);
 }
@@ -163,13 +169,13 @@ void GrowPea(ContiguousSurface& Skin, const GrowthSettings& Settings, GrowthRand
     Plan.Thorns = 12u; Plan.ThornsPerSite = 1u; Plan.ThornFrom = 0u;
     // Pinnate leaves with a big end leaflet
     Plan.Foliage.Leaf = FormulateCropLeaf(0.042f, 0.026f, 0.40f, 0.55f, 0x8CA45Eu, 0x6E9450u, 0x7E9C56u);
-    Plan.Foliage.Leaflets = 3u; Plan.Foliage.RachisLength = 0.075f; Plan.Foliage.RachisRadius = 0.0008f; Plan.Foliage.PerSite = 2u; Plan.Foliage.Sites = 5u; Plan.Foliage.Angle = 0.95f;
+    Plan.Foliage.Leaflets = 3u; Plan.Foliage.RachisLength = 0.075f; Plan.Foliage.RachisRadius = 0.0008f; Plan.Foliage.PerSite = 2u; Plan.Foliage.Sites = 5u; Plan.FoliageFrom = 0u; Plan.Foliage.Angle = 0.95f;
     // White standard, pale wings and keel
     Plan.Flower = FormulatePapilionaceousFlower(0.013f, 0.010f, 0xE8E4DCu, 0xE4D8D4u, 0xD8C2C4u, false);
     Plan.FlowerShare = 0.55f; Plan.Umbel = 2u; Plan.Pedicel = 0.014f; Plan.PedicelRadius = 0.0009f; Plan.PedicelPigment = DecodePigment(0x8CA45Eu);
     // Straight pods that fatten over their seeds
     Plan.Fruit = FormulatePod(0.075f, 0.011f, 6u, 0x6E9450u, 0x7AA050u, 0x74A04Cu);
-    Plan.Fruits = 3u; Plan.FruitShare = 0.50f;
+    Plan.Fruits = 3u; Plan.FruitShare = 0.70f;
     Plan.Root = { .TapLength = 0.30f, .TapSpread = 0.60f, .TapTip = 0.14f, .LateralCount = 12u, .LateralLength = 0.22f, .LateralRadius = 0.04f, .LateralDip = 0.60f, .BranchCount = 3u, .Pigment = DecodePigment(0xA88E6Au), .TipPigment = DecodePigment(0xC8B088u) };
     Contiguous::GrowShrub(Skin, Settings, Plan, Random);
 }
@@ -182,7 +188,7 @@ void GrowBroadBean(ContiguousSurface& Skin, const GrowthSettings& Settings, Grow
     Plan.Tiers = { { Contiguous::FormulateTwig(0.62f, 0.0080f, 0.0050f, 0x86A05Au, 0x94AA62u, 30u, 8u, 0.22f, 0.15f), 2u, 0.70f, 0.30f, 0.90f, 0.72f } };
     // Great unpaired leaflets
     Plan.Foliage.Leaf = FormulateCropLeaf(0.115f, 0.060f, 0.42f, 0.52f, 0x7E9C56u, 0x5E8C48u, 0x6E9450u);
-    Plan.Foliage.Sites = 4u; Plan.Foliage.Angle = 1.0f;
+    Plan.FoliageFrom = 0u; Plan.Foliage.Sites = 4u; Plan.Foliage.Angle = 1.0f;
     // White standard with a black boss over dark wings
     Plan.Flower = FormulatePapilionaceousFlower(0.016f, 0.014f, 0xE8E2D8u, 0x6E5252u, 0x5C4244u, true);
     Plan.FlowerShare = 0.50f; Plan.Umbel = 3u; Plan.Pedicel = 0.006f; Plan.PedicelRadius = 0.0012f; Plan.PedicelPigment = DecodePigment(0x86A05Au);
@@ -201,16 +207,16 @@ void GrowBroccoli(ContiguousSurface& Skin, const GrowthSettings& Settings, Growt
     Plan.Rosette.LeafCount  = 20u;
     Plan.Rosette.Leaf       = FormulateCropLeaf(0.26f, 0.170f, 0.55f, 0.40f, 0x8CA468u, 0x6E9454u, 0x82A060u);
     Plan.Rosette.Leaf.Fold  = 0.65f; Plan.Rosette.Leaf.FoldTip = 0.55f;
-    Plan.Rosette.Leaf.SpeckShare = 0.24f; Plan.Rosette.Leaf.SpeckSize = 0.005f; // [0-1] - The waxy bloom
+    Plan.Rosette.Leaf.SpeckShare = 0.14f; Plan.Rosette.Leaf.SpeckSize = 0.004f; // [0-1] - The waxy bloom
     Plan.Rosette.Leaf.Undulation = 0.16f; Plan.Rosette.Leaf.Waves = 7.0f; Plan.Rosette.Leaf.Lobing = 0.22f; Plan.Rosette.Leaf.LobeCount = 4.0f;
     Plan.Rosette.CoreRadius = 0.030f; Plan.Rosette.CoreHeight = 0.026f;
     Plan.Rosette.InnerAngle = 0.34f; Plan.Rosette.OuterAngle = 1.30f; Plan.Rosette.YoungScale = 0.44f;
     // The head: thick branches crowded with green buds
     Plan.Stalk.Category = StalkCategory::Tiered;
     Plan.Stalk.Axis = Contiguous::FormulateTwig(0.34f, 0.0110f, 0.0070f, 0x8CA468u, 0x96AC70u, 18u, 9u, 0.10f, 0.10f);
-    Plan.Stalk.Branches = 7u; Plan.Stalk.BranchLength = 0.095f; Plan.Stalk.BranchAngle = 0.60f; Plan.Stalk.BranchRise = 0.35f;
-    Plan.Stalk.Flowers = 14u; Plan.Stalk.FlowerFrom = 0.30f; Plan.Stalk.FlowerAngle = 0.85f;
-    Plan.Stalk.Flower = FormulateBrassicaFlower(0.0050f, 0.0040f, 0x9EB46Au, 0xAAB870u, 0x9EB46Au);
+    Plan.Stalk.Branches = 9u; Plan.Stalk.BranchLength = 0.075f; Plan.Stalk.BranchAngle = 0.55f; Plan.Stalk.BranchRise = 0.45f;
+    Plan.Stalk.Flowers = 18u; Plan.Stalk.FlowerFrom = 0.25f; Plan.Stalk.FlowerAngle = 0.90f;
+    Plan.Stalk.Flower = FormulateBrassicaFlower(0.0085f, 0.0062f, 0x8CA45Cu, 0x9AB060u, 0x8CA45Cu);
     Plan.Stalk.BudShare = 0.85f; // [0-1] - The curd is buds before it ever flowers
     Plan.Stalks = 1u; Plan.Terminal = true;
     Plan.Root = { .TapLength = 0.26f, .TapSpread = 0.62f, .TapTip = 0.10f, .LateralCount = 14u, .LateralLength = 0.22f, .LateralRadius = 0.045f, .LateralDip = 0.55f, .BranchCount = 3u, .Pigment = DecodePigment(0xA88E6Au), .TipPigment = DecodePigment(0xC8B088u) };

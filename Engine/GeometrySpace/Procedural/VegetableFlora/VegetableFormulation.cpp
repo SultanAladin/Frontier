@@ -54,10 +54,10 @@ Contiguous::BladeShape FormulateGourdLeaf(float Length, float Width, uint32_t Fo
     Leaf.Waves       = 5.0f;
     Leaf.ToothCount  = 10u;              // [cnt] - Rough marginal teeth
     Leaf.Tooth       = { .Length = Width * 0.045f, .Radius = 0.0004f, .Sides = 3u, .Segments = 2u, .Tissue = Contiguous::TissueCategory::Lamina, .FootPigment = DecodePigment(Middle), .TipPigment = DecodePigment(Tip) };
-    Leaf.SpeckShare  = 0.16f;            // [0-1] - Rough, pale-blotched surface
-    Leaf.SpeckSize   = Width * 0.035f;
-    Leaf.RibShare    = 0.6f;             // [-] - Palmate veins reach into every lobe
-    Leaf.RibPigment  = DecodePigment(Foot);
+    Leaf.SpeckShare  = 0.10f;            // [0-1] - Rough, pale-blotched surface
+    Leaf.SpeckSize   = Width * 0.030f;
+    Leaf.RibShare    = 0.34f;            // [-] - Palmate veins reach into every lobe
+    Leaf.RibPigment  = DecodePigment(Middle);
     Leaf.Variation   = 0.16f;
     return Leaf;
 }

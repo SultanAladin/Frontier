@@ -1,7 +1,7 @@
 /*============================================================================================================================================
                                                        VEGETATIONPORTRAITLAUNCH.CPP
 ============================================================================================================================================*/
-// 🧩 Grows one registered species and writes a lit .png portrait; usage: <arboreal|herbaceous>.<token> <file.png> [key=number ...]
+// 🧩 Grows one registered species and writes a lit .png portrait; usage: <arboreal|herbaceous|vegetable>.<token> <file.png> [key=number ...]
 
 //------------------------------------------------------------------------------------------------------------------------
 //                                                        INCLUDES
@@ -12,6 +12,7 @@
 #include "Engine/GeometrySpace/Procedural/Arboreal/TreeSpeciesRegistry.h"
 #include "Engine/GeometrySpace/Procedural/Herbaceous/PlantSpeciesRegistry.h"
 #include "Engine/GeometrySpace/Procedural/Herbaceous/StandConstruction.h"
+#include "Engine/GeometrySpace/Procedural/VegetableFlora/VegetableGenerator.h"
 #include "Exhibits/VegetationPortraits/Code/PortraitRasterizer.h"
 
 #include <algorithm>
@@ -74,7 +75,7 @@ int main(int ArgumentCount, char** Arguments)
 {
     if (ArgumentCount < 3)
     {
-        std::printf("usage: vegetation_portrait <arboreal|herbaceous>.<token> <file.png> [seed= detail= yaw= pitch= fov= distance= fx= fy= fz= organ= pick= zoom= soil= isolate= along= side= under= width= height= sky= staff= <parameter>=]\n");
+        std::printf("usage: vegetation_portrait <arboreal|herbaceous|vegetable>.<token> <file.png> [seed= detail= yaw= pitch= fov= distance= fx= fy= fz= organ= pick= zoom= soil= isolate= along= side= under= width= height= sky= staff= <parameter>=]\n");
         return 2;
     }
     const std::string                      Identity = Arguments[1];
@@ -131,6 +132,44 @@ int main(int ArgumentCount, char** Arguments)
         Scene.AppendSurface(Geometry.Foliage, {}, [](uint32_t) { return TissueCategory::Lamina; });
         Scene.AppendSurface(Geometry.Fruit, {}, [](uint32_t) { return TissueCategory::Opaque; });
         std::printf("%s: %.1f m x %.1f m, %u limbs, %u leaves, %u + %u tris", Token.c_str(), static_cast<double>(Geometry.Statistics.Height), static_cast<double>(Geometry.Statistics.Spread), Geometry.Statistics.LimbCount, Geometry.Statistics.LeafCount, Geometry.Statistics.WoodTriangles, Geometry.Statistics.FoliageTriangles);
+    }
+    else if (Identity.starts_with("vegetable."))
+    {
+        // 📝 One closed ContiguousSurface: the pigment of every vertex is already final, the tissue id rides on LimbIndex
+        const VegetableFlora::VegetableEntry* Species = VegetableFlora::RetrieveVegetableEntry(Token);
+        if (Species == nullptr) return 3;
+        VegetableFlora::GrowthSettings Configuration {};
+        Configuration.Seed      = static_cast<uint32_t>(Read("seed", 1.0f));
+        Configuration.Detail    = Read("detail", 1.0f);
+        Configuration.Maturity  = Read("maturity", 1.0f);
+        Configuration.Flowering = Read("flowering", 1.0f);
+        Configuration.Drought   = Read("drought", 0.0f);
+        const Contiguous::ContiguousSurface Skin = VegetableFlora::ConstructSpecimen(*Species, Configuration);
+        PolygonSurface Surface {};
+        Surface.Vertices.reserve(Skin.Vertices.size());
+        for (const Contiguous::SkinVertex& Entry : Skin.Vertices)
+        {
+            Surface.Vertices.push_back({ Entry.Position, Entry.Normal, Entry.Pigment, { Entry.Grain, Entry.Position.Z }, 1.0f, static_cast<uint32_t>(Entry.Tissue) });
+        }
+        Surface.Faces.reserve(Skin.Triangles.size() / 3u);
+        for (uint32_t FaceIndex = 0u; FaceIndex < Skin.Triangles.size() / 3u; ++FaceIndex)
+        {
+            Surface.Faces.push_back({ { Skin.Triangles[3u * FaceIndex], Skin.Triangles[3u * FaceIndex + 1u], Skin.Triangles[3u * FaceIndex + 2u], Arboreal::VacantCorner } });
+        }
+        const auto Resolve = [](uint32_t LimbIndex)
+        {
+            switch (static_cast<Contiguous::TissueCategory>(LimbIndex))
+            {
+                case Contiguous::TissueCategory::Lamina: return TissueCategory::Lamina;
+                case Contiguous::TissueCategory::Petal:  return TissueCategory::Petal;
+                case Contiguous::TissueCategory::Anther: return TissueCategory::Petal;
+                case Contiguous::TissueCategory::Papery: return TissueCategory::Lamina;
+                default:                                 return TissueCategory::Opaque;
+            }
+        };
+        if (Read("soil", 1.0f) < 0.5f) Settings.GroundEnabled = false;
+        Scene.AppendSurface(Surface, {}, Resolve);
+        std::printf("%s: %u specimens, %u tris", Token.c_str(), 1u, static_cast<uint32_t>(Surface.Faces.size()));
     }
     else
     {

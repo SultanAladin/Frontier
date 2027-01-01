@@ -105,16 +105,16 @@ void GrowMaize(ContiguousSurface& Skin, const GrowthSettings& Settings, GrowthRa
     // Long arching blades that clasp the stalk at their foot
     Plan.Foliage.Leaf = FormulateCropBlade(0.85f, 0.075f, 0.55f, 1.30f, 0x8AA45Au, 0x6E9448u, 0x84A052u);
     Plan.Foliage.Leaf.FootWidth = 1.0f; Plan.Foliage.Leaf.FootPigment = DecodePigment(0x92A45Eu); Plan.Foliage.Leaf.VeinSpacing = 0.0075f;
-    Plan.Foliage.Sites = 12u; Plan.Foliage.PerSite = 1u; Plan.Foliage.Angle = 1.28f; Plan.Foliage.From = 0.10f;
+    Plan.FoliageFrom = 0u; Plan.Foliage.Sites = 12u; Plan.Foliage.PerSite = 1u; Plan.Foliage.Angle = 1.28f; Plan.Foliage.From = 0.10f;
     // The tassel: a plume of narrow papery branches with hanging anthers
-    Plan.Flower = Contiguous::FormulateOpenFlower(6u, 0.052f, 0.0050f, 0xC2B074u, 0xCDBC80u, 0xC6B478u, 9u);
-    Plan.Flower.Whorls = 2u; Plan.Flower.Opening = 0.62f; Plan.Flower.OpeningStep = 0.20f; Plan.Flower.InnerScale = 0.85f;
-    Plan.Flower.Petal.Tissue = TissueCategory::Papery; Plan.Flower.Petal.Fold = 0.55f; Plan.Flower.Petal.Bend = -0.65f;
-    Plan.Flower.Stamen.Length = 0.014f; Plan.Flower.Stamen.Radius = 0.0005f; Plan.Flower.Stamen.KnobRadius = 0.0009f; Plan.Flower.Stamen.KnobLength = 0.0024f;
+    Plan.Flower = Contiguous::FormulateOpenFlower(6u, 0.030f, 0.0042f, 0xC2B074u, 0xCDBC80u, 0xC6B478u, 9u);
+    Plan.Flower.Whorls = 2u; Plan.Flower.Opening = 0.55f; Plan.Flower.OpeningStep = 0.20f; Plan.Flower.InnerScale = 0.85f;
+    Plan.Flower.Petal.Tissue = TissueCategory::Papery; Plan.Flower.Petal.Fold = 0.55f; Plan.Flower.Petal.Bend = -0.85f;
+    Plan.Flower.Stamen.Length = 0.012f; Plan.Flower.Stamen.Radius = 0.0005f; Plan.Flower.Stamen.KnobRadius = 0.0009f; Plan.Flower.Stamen.KnobLength = 0.0024f;
     Plan.Flower.Stamen.KnobPigment = DecodePigment(0xD8B868u);
-    Plan.FlowerShare = 0.85f; Plan.Umbel = 1u; Plan.Pedicel = 0.0f;
+    Plan.FlowerShare = 1.0f; Plan.Umbel = 20u; Plan.Pedicel = 0.055f; Plan.PedicelRadius = 0.0007f; Plan.PedicelPigment = DecodePigment(0xC2B074u);
     // Ears hug the stalk with rows of kernels and a silk brush
-    Plan.Fruit = FormulateMaizeCob(0.170f, 0.033f, 14u, 0xC8B068u, 0xD2A852u, 0xC8A050u, 0xD8C088u);
+    Plan.Fruit = FormulateMaizeCob(0.190f, 0.038f, 14u, 0xC8B068u, 0xD2A852u, 0xC8A050u, 0xD8C088u);
     Plan.Fruits = 2u; Plan.FruitShare = 0.90f;
     // Husk bracts of folded green paper beside the ears
     Plan.Thorn = { .Length = 0.085f, .Radius = 0.0030f, .Flatness = 0.14f, .Sway = 0.05f, .Droop = 0.55f, .Sides = 4u, .Segments = 3u, .Tissue = TissueCategory::Papery, .FootPigment = DecodePigment(0x9EAE6Au), .TipPigment = DecodePigment(0xAAB472u) };
@@ -155,11 +155,12 @@ void GrowSunflower(ContiguousSurface& Skin, const GrowthSettings& Settings, Grow
     Plan.Stems = 1u; Plan.StandRadius = 0.010f; Plan.Splay = 0.08f;
     Plan.Tiers = { { Contiguous::FormulateTwig(1.70f, 0.017f, 0.012f, 0x86A05Eu, 0x9AA868u, 40u, 12u, 0.10f, 0.05f), 0u } };
     // Rough cordate leaves on long petioles
-    Plan.Foliage.Leaf = FormulateGourdLeaf(0.200f, 0.140f, 0x7E9C56u, 0x648448u, 0x74924Eu);
+    Plan.Foliage.Leaf = FormulateGourdLeaf(0.520f, 0.400f, 0x8AA45Eu, 0x5E8A42u, 0x6E9448u);
     Plan.Foliage.Leaf.FootWidth = 0.55f; Plan.Foliage.Leaf.Ribbing = 0.0035f;
-    Plan.Foliage.Sites = 10u; Plan.Foliage.PerSite = 1u; Plan.Foliage.Angle = 1.22f; Plan.Foliage.From = 0.12f;
+    Plan.Foliage.Leaf.SpeckShare = 0.08f; Plan.Foliage.Leaf.SpeckSize = 0.005f; Plan.Foliage.Leaf.Undulation = 0.04f; Plan.Foliage.Leaf.Waves = 4.0f;
+    Plan.FoliageFrom = 0u; Plan.Foliage.Sites = 12u; Plan.Foliage.PerSite = 1u; Plan.Foliage.Angle = 1.22f; Plan.Foliage.From = 0.10f;
     // One great head of golden rays round a domed disc of tube florets
-    Plan.Flower = FormulateSunflowerHead(0.055f, 0.018f, 0.016f, 0xE0B838u, 0xEFCF3Cu, 0xE8C43Cu, 0x7A4A26u);
+    Plan.Flower = FormulateSunflowerHead(0.115f, 0.036f, 0.052f, 0xE0B838u, 0xEFCF3Cu, 0xE8C43Cu, 0x7A4A26u);
     Plan.FlowerShare = 1.0f; Plan.Umbel = 1u; Plan.Pedicel = 0.010f; Plan.PedicelRadius = 0.0028f; Plan.PedicelPigment = DecodePigment(0x86A05Eu);
     // Seeds are the florets themselves; a few ripe heads nod
     Plan.FruitShare = 0.0f;

@@ -45,7 +45,7 @@ void GrowCarrot(ContiguousSurface& Skin, const GrowthSettings& Settings, GrowthR
     Plan.Feathered.Leaf = { .Length = 0.020f, .Width = 0.0060f, .Thickness = 0.0005f, .FootWidth = 0.45f, .WidestPosition = 0.6f, .TipPower = 2.4f, .TipExponent = 0.5f, .Fold = 0.25f, .Rows = 6u, .Columns = 6u, .FootPigment = DecodePigment(0x8EA66Cu), .Pigment = DecodePigment(0x6E8E50u), .TipPigment = DecodePigment(0x7E9C5Eu) };
     Plan.Feathered.Leaflets = 5u; Plan.Feathered.RachisLength = 0.16f; Plan.Feathered.RachisRadius = 0.0016f; Plan.Feathered.PerSite = 2u; Plan.Feathered.Sites = 1u; Plan.Feathered.Terminal = true;
     Plan.Culms = 1u; Plan.Culm = Contiguous::FormulateTwig(0.75f, 0.0050f, 0.0030f, 0x8E9E60u, 0x9EAA6Cu, 30u, 8u, 0.18f, 0.05f); Plan.CulmLeaves = 0u;
-    Plan.Head = HeadCategory::Umbel; Plan.HeadLength = 0.0f; Plan.HeadBranches = 0u; Plan.HeadBranchLength = 0.050f; Plan.HeadFlowers = 60u; Plan.PedicelSpread = 0.30f; Plan.HeadAngle = 1.15f;
+    Plan.Head = HeadCategory::Umbel; Plan.HeadLength = 0.0f; Plan.HeadBranches = 0u; Plan.HeadBranchLength = 0.055f; Plan.HeadFlowers = 96u; Plan.PedicelSpread = 0.30f; Plan.HeadAngle = 1.15f;
     Plan.Flower = FormulateUmbelFlower(0.0028f, 0xE8E4C8u, 0xF0ECD4u, 0xE0DABEu, 5u);
     Plan.BudShare = 0.10f; Plan.FruitShare = 0.35f;
     Plan.Fruit = { .Length = 0.0040f, .Radius = 0.0022f, .FootRatio = 0.5f, .TipRatio = 0.5f, .ThornCount = 16u, .Thorn = { .Length = 0.0016f, .Radius = 0.0002f, .Sides = 3u, .Segments = 1u, .Tissue = TissueCategory::Thorn, .FootPigment = DecodePigment(0xC2AE84u), .TipPigment = DecodePigment(0xD2C294u) }, .Rows = 6u, .Columns = 7u, .Tissue = TissueCategory::Papery, .FootPigment = DecodePigment(0xB8A47Eu), .Pigment = DecodePigment(0xC2B088u), .TipPigment = DecodePigment(0xAE9C74u) };
@@ -122,8 +122,8 @@ void GrowOnion(ContiguousSurface& Skin, const GrowthSettings& Settings, GrowthRa
 {
     TussockPlan Plan {};
     // Two or three tubes that swell at the foot into a brown-skinned bulb
-    Plan.CrownRadius = 0.040f; Plan.CrownHeight = 0.024f; Plan.Blades = 8u; Plan.InnerAngle = 0.30f; Plan.OuterAngle = 0.55f; Plan.DeadShare = 0.0f;
-    Plan.Blade = FormulateCropBlade(0.40f, 0.016f, 2.75f, 0.55f, 0x8CA460u, 0x749450u, 0x86A05Cu); // [rad] - Folded into a tube
+    Plan.CrownRadius = 0.046f; Plan.CrownHeight = 0.044f; Plan.Blades = 9u; Plan.InnerAngle = 0.30f; Plan.OuterAngle = 0.55f; Plan.DeadShare = 0.0f;
+    Plan.Blade = FormulateCropBlade(0.48f, 0.026f, 2.95f, 0.55f, 0xB08C50u, 0x749450u, 0x86A05Cu); // [rad] - Folded into a tube; the foot keeps the golden bulb skin
     Plan.Blade.Thickness = 0.0014f; Plan.Blade.VeinSpacing = 0.004f; Plan.Blade.Rows = 36u; Plan.Blade.Columns = 10u;
     Plan.Culms = 1u; Plan.Culm = Contiguous::FormulateTwig(0.95f, 0.0070f, 0.0044f, 0x92A45Eu, 0xA2AC64u, 36u, 9u, 0.06f, 0.06f); Plan.CulmLeaves = 0u;
     Plan.Head = HeadCategory::Umbel; Plan.HeadLength = 0.0f; Plan.HeadBranches = 0u; Plan.HeadBranchLength = 0.075f; Plan.HeadFlowers = 110u; Plan.PedicelSpread = 0.30f; Plan.HeadAngle = 1.35f;
