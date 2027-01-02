@@ -1,0 +1,111 @@
+adapter: SwiftShader Device (Subzero), separate transfer queue: no
+level: 94.7 MB of copies when loaded at once; the edited object changes 7.57 % of the pixels
+add while streaming                largest tick   22.06 MB (  0.54 above the limit), total   52.01 MB,  10 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+remove while streaming             largest tick   22.00 MB (  0.48 above the limit), total   55.59 MB,  10 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+add to a finished level            largest tick   10.28 MB (  0.00 above the limit), total   10.82 MB,  10 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+remove from a finished level       largest tick    0.48 MB (  0.00 above the limit), total    0.48 MB,   0 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+two edits in a row, first          largest tick   22.00 MB (  0.48 above the limit), total   55.59 MB,  10 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+add after two quick edits          largest tick   10.28 MB (  0.00 above the limit), total   10.82 MB,  10 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+empty level filled again           largest tick   21.52 MB (  0.00 above the limit), total   94.73 MB,  19 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+half a level added at once         largest tick   21.52 MB (  0.00 above the limit), total   64.63 MB,  18 ticks, lost at once   0.00 %, wrong at the end 0.000 %  ok
+edit: PASSED
+edit: passed
+
+adapter: SwiftShader Device (Subzero), separate transfer queue: no
+level: 94.7 MB of copies when loaded at once; the edited object changes 7.57 % of the pixels
+submission 0 refused, image held back, wrong at the end 0.000 %  ok
+submission 1 refused, image held back, wrong at the end 0.000 %  ok
+submission 2 refused, image shown, wrong at the end 0.000 %  ok
+submission 3 refused, image shown, wrong at the end 0.000 %  ok
+submission 4 refused, image shown, wrong at the end 0.000 %  ok
+submission 5 refused, image shown, wrong at the end 0.000 %  ok
+refused: PASSED
+refused: passed
+
+adapter: SwiftShader Device (Subzero), separate transfer queue: no
+level: 94.7 MB of copies when loaded at once; the edited object changes 7.57 % of the pixels
+allocation 0 refused                           level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+allocation 1 never made                        level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 0 refused       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 1 refused       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 2 refused       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 3 refused       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 4 refused       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 5 refused       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, allocation 6 never made    level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+arriving level, no memory for 40 ticks         level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+arriving level, 0.5 MB free for 40 ticks       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+arriving level, 4 MB free for 40 ticks         level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+finished level, no memory for 40 ticks         level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+finished level, 0.5 MB free for 40 ticks       level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+finished level, 4 MB free for 40 ticks         level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, no memory for 40 ticks     level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, 0.5 MB free for 40 ticks   level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+half a level added, 4 MB free for 40 ticks     level kept, lost on the way   0.00 %, wrong at the end 0.000 %  ok
+memory: PASSED
+memory: passed
+
+adapter: SwiftShader Device (Subzero), separate transfer queue: no
+load     first tick  15.25 MB, largest  21.52 MB ( 0.00 above the limit), total 103.17 MB,  20 ticks, images missing 0, darkest image  28.52 (before   0.00)  ok
+remove   first tick   6.77 MB, largest   6.77 MB ( 0.00 above the limit), total   8.82 MB,   3 ticks, images missing 0, darkest image  84.04 (before  82.66)  ok
+starved  first tick   1.63 MB, largest  10.28 MB ( 0.00 above the limit), total  19.21 MB,  25 ticks, images missing 0, darkest image  84.01 (before  84.10)  ok
+surfel: PASSED
+surfel: passed
+
+adapter: SwiftShader Device (Subzero), separate transfer queue: no
+sky radiance           change noticed in the same tick  ok
+sky fill gain          change noticed in the same tick  ok
+GI intensity           change noticed in the same tick  ok
+shadow softness        change noticed in the same tick  ok
+trace distance         change noticed in the same tick  ok
+sun irradiance         change noticed in the same tick  ok
+emission strength      change noticed in the same tick  ok
+emission tint          change noticed in the same tick  ok
+base weight            change noticed in the same tick  ok
+coat weight            change noticed in the same tick  ok
+transmission           change noticed in the same tick  ok
+IES profile contents   change noticed in the same tick  ok
+area light rig         change noticed in the same tick  ok
+point light rig        not in this level
+light: PASSED
+light: FAILED (exit code -11)
+
+adapter: SwiftShader Device (Subzero), separate transfer queue: no
+a sky change without the flag differs from a flagged one by 0.0000 of 255 at most  ok
+sky: PASSED
+sky: passed
+
+adapter: SwiftShader Device (Subzero), separate transfer queue: no
+longest usual loop 99.0 ms
+switch to level 2: main loop stood still for    157.5 ms at most, new level after    963.9 ms,    8 images of the old level meanwhile, 32 instances
+switch to level 3: main loop stood still for    103.9 ms at most, new level after    729.6 ms,   11 images of the old level meanwhile, 34 instances
+switch to level 2: main loop stood still for     77.1 ms at most, new level after    250.0 ms,    4 images of the old level meanwhile, 32 instances
+switch: PASSED
+switch: passed
+
+adapter: SwiftShader Device (Subzero), separate transfer queue: no
+records and objects ahead of their geometry 0, missing 0  ok
+materials: PASSED
+materials: passed
+
+adapter: SwiftShader Device (Subzero), separate transfer queue: no
+tick   0 streaming warmup waiting upload  21.52 MB, rays    7 nodes, brightness  28.52 (reference 84.07), step 0.00 / 0.00 %, off 60.87 / 94.71 %
+tick   1 streaming warmup waiting upload  19.95 MB, rays   13 nodes, brightness  35.68 (reference 84.07), step 7.22 / 10.02 %, off 55.51 / 86.48 %
+tick   2 streaming warmup waiting upload  21.52 MB, rays   17 nodes, brightness  42.28 (reference 84.07), step 8.58 / 11.83 %, off 49.13 / 76.85 %
+tick   3 streaming warmup waiting upload  21.52 MB, rays   27 nodes, brightness  48.69 (reference 84.07), step 8.77 / 11.93 %, off 42.59 / 67.10 %
+tick   4 streaming warmup waiting upload  18.63 MB, rays   47 nodes, brightness  54.67 (reference 84.07), step 8.69 / 11.92 %, off 36.03 / 57.46 %
+tick   5 streaming warmup waiting upload   0.00 MB, rays   47 nodes, brightness  58.23 (reference 84.07), step 10.47 / 11.94 %, off 30.78 / 55.38 %
+tick  10 streaming warmup waiting upload   0.00 MB, rays   47 nodes, brightness  78.26 (reference 84.07), step 0.66 / 0.39 %, off 6.36 / 2.81 %
+tick  19 complete  warmup done    upload   0.00 MB, rays   47 nodes, brightness  82.22 (reference 84.07), step 2.84 / 0.10 %, off 2.12 / 0.12 %
+tick  20 complete  warmup done    upload   0.00 MB, rays   47 nodes, brightness  82.41 (reference 84.07), step 0.28 / 0.12 %, off 1.94 / 0.10 %
+tick  30 complete  warmup done    upload   0.00 MB, rays   47 nodes, brightness  83.09 (reference 84.07), step 0.12 / 0.09 %, off 1.20 / 0.01 %
+tick  40 complete  warmup done    upload   0.00 MB, rays   47 nodes, brightness  83.51 (reference 84.07), step 0.13 / 0.13 %, off 0.89 / 0.11 %
+tick  46 complete  warmup done    upload   0.00 MB, rays   47 nodes, brightness  83.68 (reference 84.07), step 0.11 / 0.10 %, off 0.70 / 0.00 %
+tick  47 complete  warmup done    upload   0.00 MB, rays   47 nodes, brightness  83.69 (reference 84.07), step 0.11 / 0.11 %, off 0.75 / 0.11 %
+tick  48 complete  warmup done    upload   0.00 MB, rays   47 nodes, brightness  83.74 (reference 84.07), step 0.12 / 0.12 %, off 0.73 / 0.10 %
+largest tick 21.52 MB, final image off by 0.733, 0.10 % of the pixels
+readback of a live view: level keeps streaming  ok
+readback of a still: level finished  ok
+lighting: PASSED
+lighting: passed
+

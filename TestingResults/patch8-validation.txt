@@ -1,0 +1,80 @@
+Preparing worktree (detached HEAD 504f5db)
+Updating files:  66% (2609/3918)Updating files:  67% (2626/3918)Updating files:  68% (2665/3918)Updating files:  69% (2704/3918)Updating files:  70% (2743/3918)Updating files:  71% (2782/3918)Updating files:  72% (2821/3918)Updating files:  73% (2861/3918)Updating files:  74% (2900/3918)Updating files:  75% (2939/3918)Updating files:  76% (2978/3918)Updating files:  77% (3017/3918)Updating files:  78% (3057/3918)Updating files:  79% (3096/3918)Updating files:  80% (3135/3918)Updating files:  81% (3174/3918)Updating files:  82% (3213/3918)Updating files:  83% (3252/3918)Updating files:  84% (3292/3918)Updating files:  85% (3331/3918)Updating files:  86% (3370/3918)Updating files:  87% (3409/3918)Updating files:  88% (3448/3918)Updating files:  89% (3488/3918)Updating files:  90% (3527/3918)Updating files:  91% (3566/3918)Updating files:  92% (3605/3918)Updating files:  93% (3644/3918)Updating files:  94% (3683/3918)Updating files:  95% (3723/3918)Updating files:  95% (3725/3918)Updating files:  96% (3762/3918)Updating files:  97% (3801/3918)Updating files:  98% (3840/3918)Updating files:  99% (3879/3918)Updating files: 100% (3918/3918)Updating files: 100% (3918/3918), done.
+machine:  Linux 6.1.158+ x86_64
+cpu:       Intel(R) Xeon(R) Processor @ 2.60GHz
+compiler: g++ (Debian 12.2.0-14+deb12u1) 12.2.0
+options:  -std=c++20 -O2 -Wall -Wextra
+== baseline: surfel residency
+capacity  6000: recentres 35, surfels swapped 4508, lowest kept samples 6, detail steps 0, longest update 1.55 ms, largest upload 1.16 MB
+capacity  7000: recentres 35, surfels swapped 14474, lowest kept samples 6, detail steps 3, longest update 2.53 ms, largest upload 2.50 MB
+capacity  8000: recentres 35, surfels swapped 16692, lowest kept samples 6, detail steps 0, longest update 2.83 ms, largest upload 1.21 MB
+capacity  9000: recentres 35, surfels swapped 16692, lowest kept samples 6, detail steps 0, longest update 1.28 ms, largest upload 1.21 MB
+capacity 10000: recentres 35, surfels swapped 16692, lowest kept samples 6, detail steps 0, longest update 3.87 ms, largest upload 1.21 MB
+capacity 65536: recentres 35, surfels swapped 16692, lowest kept samples 6, detail steps 0, longest update 3.98 ms, largest upload 1.21 MB
+== baseline: hardware limits
+ok    GTX 1080 takes the software ray path
+FAIL  T1000 (TU117) takes the software ray path
+ok    RTX 2060 takes the hardware ray path
+ok    RTX 4070 takes the hardware ray path
+== baseline: some checks failed
+== changed: surfel residency
+capacity  6000: recentres 35, surfels swapped 4508, lowest kept samples 48, detail steps 0, longest update 4.91 ms, largest upload 1.16 MB
+capacity  7000: recentres 35, surfels swapped 14474, lowest kept samples 48, detail steps 3, longest update 5.68 ms, largest upload 2.50 MB
+capacity  8000: recentres 35, surfels swapped 16692, lowest kept samples 48, detail steps 0, longest update 3.60 ms, largest upload 1.21 MB
+capacity  9000: recentres 35, surfels swapped 16692, lowest kept samples 48, detail steps 0, longest update 1.01 ms, largest upload 1.21 MB
+capacity 10000: recentres 35, surfels swapped 16692, lowest kept samples 48, detail steps 0, longest update 1.07 ms, largest upload 1.21 MB
+capacity 65536: recentres 35, surfels swapped 16692, lowest kept samples 48, detail steps 0, longest update 1.01 ms, largest upload 1.21 MB
+== changed: hardware limits
+ok    GTX 1080 takes the software ray path
+ok    T1000 (TU117) takes the software ray path
+ok    RTX 2060 takes the hardware ray path
+ok    RTX 4070 takes the hardware ray path
+ok    an unknown link keeps 4 MB per tick
+ok    NVMe with 16 threads decodes on 15
+ok    HDD decodes on 8 threads because one separate reader owns the disk
+ok    unknown storage keeps 4 threads
+ok    two threads leave one for the main loop
+ok    an idle Gen4 x16 link is not rated as Gen1
+ok    four lanes upload less than sixteen
+ok    a timed 6000 MB/s copy sets 10 MB per tick
+ok    small copies are ignored
+ok    a timed copy lifts the limit of an unknown link
+[HostHardwareProfile] GPU='Any' Tier=HighEndRtx VRAM=8192MiB LowVRAM=NO TrueHWRayQuery=YES (DriverRQ=YES) | CPU=4C/8T (BakeWorkers=3) | RAM=16384MiB | Storage=Unknown (BakePack=NO) | PCIe=Gen0x0 (Now=Gen0 Source=Unknown Measured=12000MB/s) | Upload=20MB/tick Loading=48MB/tick DecodeThreads=4 ReadDepth=2 ReadChunk=2MB ReadAhead=512MB Staging=256MB Networks=536.871MB HardwareRT=YES Override=NO TierVerified=NO
+== surfel temporal path, both versions in one binary
+largest change per tick [%]: baseline 17.121, transfer only 5.768, history only 1.363, both 0.525
+average change per tick [%]: baseline 0.839, transfer only 0.265, history only 0.259, both 0.128
+== geometry stream schedule, changed code only
+HDD  (120 MB/s, 10 ms seek): blocking usable after 664 ms with 36.5 MB in one tick, streaming usable after 600 ms, complete after 2067 ms, largest tick 1.2 MB
+SATA (500 MB/s, 0.1 ms): blocking usable after 77 ms with 36.5 MB in one tick, streaming usable after 83 ms, complete after 233 ms, largest tick 6.5 MB
+NVMe (3000 MB/s, 0.05 ms): blocking usable after 14 ms with 36.5 MB in one tick, streaming usable after 33 ms, complete after 67 ms, largest tick 19.0 MB
+== level edits, surfel uploads and background builds, changed code only
+      10000 edits, 9890 without a new buffer
+ok    no two objects ever share a place
+ok    kept objects never move, and a refused placement changes nothing
+ok    nine of ten random edits need no new buffer
+      limit  0.50 MB: 20 ticks, largest  0.50 MB
+ok    every byte arrives once and no tick exceeds its limit
+ok    the headers arrive together
+      limit  2.00 MB:  5 ticks, largest  2.00 MB
+ok    every byte arrives once and no tick exceeds its limit
+ok    the headers arrive together
+      limit  2.70 MB:  4 ticks, largest  2.70 MB
+ok    every byte arrives once and no tick exceeds its limit
+ok    the headers arrive together
+      limit 40.00 MB:  1 ticks, largest  9.27 MB
+ok    every byte arrives once and no tick exceeds its limit
+ok    the headers arrive together
+ok    bytes that change after their copy are copied again
+ok    after eight quick key presses the last level is shown
+ok    levels that were skipped are not built
+ok    a failed build gives its reason once
+ok    every level is destroyed, also when the program ends during a build
+      longest wait of the main loop 0.001 ms
+ok    the main loop does not wait for a build of 60 ms
+      PCIe 0 x16:  4.00 MB per tick,  8.00 MB while loading,  2.00 MB for surfels
+      PCIe 1 x16:  2.50 MB per tick, 12.50 MB while loading,  3.12 MB for surfels
+      PCIe 3 x16:  9.85 MB per tick, 48.00 MB while loading, 12.00 MB for surfels
+      PCIe 4 x16: 19.69 MB per tick, 48.00 MB while loading, 12.00 MB for surfels
+      PCIe 5 x16: 39.39 MB per tick, 48.00 MB while loading, 12.00 MB for surfels
+ok    the surfel share fits the headers and never exceeds the loading limit of the link
+PASSED

@@ -1,0 +1,136 @@
+== item 2: A failed background load is reported and not repeated
+-- 13b09e1
+failed load: sessions opened on the main thread 1, reports 0, reason ''
+finished load: sessions opened 1
+-- this checkout
+[EditorLifecycle] level load failed: missing file
+failed load: sessions opened on the main thread 0, reports 1, reason 'missing file'
+finished load: sessions opened 1
+
+== item 5: Copies use the separate transfer queue
+-- 13b09e1
+adapter: SwiftShader Device (Subzero) (software)
+25165836 bytes: accepted yes, correct yes
+separate family: no, submissions on another queue: 0 of 8
+-- this checkout
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+25165836 bytes: accepted yes, correct yes
+separate family: no, submissions on another queue: 0 of 8
+
+== item 5: Copies work on the main queue alone
+-- 13b09e1
+adapter: SwiftShader Device (Subzero) (software)
+25165836 bytes: accepted yes, correct yes
+-- this checkout
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+25165836 bytes: accepted yes, correct yes
+
+== item 5: Every byte arrives with the default queue
+-- 13b09e1
+adapter: SwiftShader Device (Subzero) (software)
+25165836 bytes: accepted yes, correct yes
+-- this checkout
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+25165836 bytes: accepted yes, correct yes
+
+== item 7: A refused submission loses no upload
+-- 13b09e1
+[VulkanInterchange] ERROR: vkQueueSubmit failed (VkResult=-2 - VK_ERROR_OUT_OF_DEVICE_MEMORY)
+[VulkanInterchange] ERROR: vkQueueSubmit failed (VkResult=-2 - VK_ERROR_OUT_OF_DEVICE_MEMORY)
+adapter: SwiftShader Device (Subzero) (software)
+submission 1 refused: reader ran and saw old bytes, upload is lost afterwards
+submission 2 refused: reader was held back, upload arrived afterwards
+-- this checkout
+[VulkanInterchange] ERROR: vkQueueSubmit failed (VkResult=-2 - VK_ERROR_OUT_OF_DEVICE_MEMORY)
+[DeviceUpload] the queue refused 1 copies (1 refusals so far); they are kept and submitted again
+[VulkanInterchange] ERROR: submission held back because waiting uploads were refused
+[VulkanInterchange] ERROR: vkQueueSubmit failed (VkResult=-2 - VK_ERROR_OUT_OF_DEVICE_MEMORY)
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+submission 1 refused: reader was held back, upload arrived afterwards
+submission 2 refused: reader was held back, upload arrived afterwards
+
+== item 7: A refused section stays hidden and is copied again
+-- 13b09e1
+refused write 0: section 0 is shown but its bytes are missing
+refused write 1: section 0 is shown but its bytes are missing
+refused write 2: section 3 is shown but its bytes are missing
+refused write 3: section 3 is shown but its bytes are missing
+refused write 4: section 6 is shown but its bytes are missing
+refused write 5: section 6 is shown but its bytes are missing
+refused write 6: section 9 is shown but its bytes are missing
+refused write 7: section 9 is shown but its bytes are missing
+refused write 8: section 1 is shown but its bytes are missing
+refused write 9: section 1 is shown but its bytes are missing
+refused write 10: section 1 is shown but its bytes are missing
+refused write 11: section 4 is shown but its bytes are missing
+refused write 12: section 4 is shown but its bytes are missing
+refused write 13: section 7 is shown but its bytes are missing
+refused write 14: section 7 is shown but its bytes are missing
+refused write 15: section 7 is shown but its bytes are missing
+refused write 16: section 10 is shown but its bytes are missing
+refused write 17: section 10 is shown but its bytes are missing
+refused write 18: section 2 is shown but its bytes are missing
+refused write 19: section 2 is shown but its bytes are missing
+refused write 20: section 2 is shown but its bytes are missing
+refused write 21: section 5 is shown but its bytes are missing
+refused write 22: section 5 is shown but its bytes are missing
+refused write 23: section 5 is shown but its bytes are missing
+24 of 24 refused writes lost geometry
+-- this checkout
+[FrontierWorld] geometry upload refused in 1 ticks so far; 5 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 5 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 4 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 4 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 3 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 3 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 2 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 2 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 1 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 1 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 3 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 2 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 2 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 1 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 1 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 3 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 2 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 2 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 1 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 2 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 2 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 1 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 2 sections stay hidden and are retried
+[FrontierWorld] geometry upload refused in 1 ticks so far; 2 sections stay hidden and are retried
+0 of 24 refused writes lost geometry
+
+== item 11: HardwareRayTracingEnabled switches hardware rays off
+-- 13b09e1
+limit on: used, limit off: still used
+-- this checkout
+limit on: used, limit off: not used
+
+
+RESULT
+PASS        item 2   A failed background load is reported and not repeated
+NOT PROVEN  item 5   Copies use the separate transfer queue (needs a real GPU with a separate family)
+PASS        item 5   Copies work on the main queue alone
+PASS        item 5   Every byte arrives with the default queue
+PASS        item 7   A refused submission loses no upload
+PASS        item 7   A refused section stays hidden and is copied again
+PASS        item 11  HardwareRayTracingEnabled switches hardware rays off
+NOT COVERED item 1   AutoSpace level switch off the main thread: not implemented
+NOT COVERED item 3   Unflagged light changes as fast as flagged ones: not implemented
+NOT COVERED item 4   Flicker after a LOD split or merge: surfel code not changed, swap test not run here
+NOT COVERED item 6   Upload limits during surfel GI warm-up: not implemented
+NOT COVERED item 8   Texture streaming: not implemented
+NOT COVERED item 9   Materials and objects with their geometry: not implemented
+NOT COVERED item 10  Usable level no later than a blocking load: not implemented
+NOT COVERED item 12  FrontierFullBuild on Linux and Windows: run your workflow
+NOT COVERED item -   Surfel GI time and image error against 504f5db: no check written
+NOT COVERED item -   Level switch in the editor on a real disk: no check written
+NOT COVERED item -   Hardware tier and TierVerified: no check written
+NOT COVERED item -   "Not verified" table of REPORT.md: no check written

@@ -1,0 +1,91 @@
+/home/user/Frontier/Experimental/Research/LevelLoading/UploadRecovery/SplitQueueLayer/SplitQueueLayer.cpp:6:10: fatal error: vulkan/vk_layer.h: No such file or directory
+    6 | #include <vulkan/vk_layer.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+== upload limit
+79 ticks, largest 8.00 MB, complete yes
+
+== An image arrives in the general layout, and the later of two uploads wins, own queues
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+
+== An image larger than a staging block arrives, own queues
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+
+== An image without staging memory is kept, and no reader runs before it, own queues
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+
+== A refused submission loses no image, own queues
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+
+== No copy reaches a released buffer or image, own queues
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+
+== Discarded copies give their staging memory back, own queues
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+
+== A refused main queue half is submitted again without a second copy or an idle queue, own queues
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+
+== An image arrives in the general layout, and the later of two uploads wins, main queue
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+
+== An image larger than a staging block arrives, main queue
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+
+== An image without staging memory is kept, and no reader runs before it, main queue
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+
+== A refused submission loses no image, main queue
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+
+== No copy reaches a released buffer or image, main queue
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+
+== Discarded copies give their staging memory back, main queue
+[VulkanInterchange] copies use the main queue
+adapter: SwiftShader Device (Subzero) (software)
+VK_LAYER_KHRONOS_validation is not installed
+
+
+RESULT
+PASS        item 7  No result of WriteDeviceBuffer is discarded
+PASS        item 6  The surfel warmup does not lift the upload limit
+PASS        item 5  Surfel GI records no copies of its own
+PASS        item 6  Every tick stays within the limit, and a 96 MB section still arrives
+NOT PROVEN  item 5  An image arrives in the general layout, and the later of two uploads wins (own queues)
+NOT PROVEN  item 5  An image larger than a staging block arrives (own queues)
+NOT PROVEN  item 5  An image without staging memory is kept, and no reader runs before it (own queues)
+NOT PROVEN  item 5  A refused submission loses no image (own queues)
+NOT PROVEN  item 5  No copy reaches a released buffer or image (own queues)
+NOT PROVEN  item 5  Discarded copies give their staging memory back (own queues)
+NOT PROVEN  item 5  A refused main queue half is submitted again without a second copy or an idle queue (own queues)
+NOT RUN     item 5  An image arrives in the general layout, and the later of two uploads wins (main queue)
+NOT RUN     item 5  An image larger than a staging block arrives (main queue)
+NOT RUN     item 5  An image without staging memory is kept, and no reader runs before it (main queue)
+NOT RUN     item 5  A refused submission loses no image (main queue)
+NOT RUN     item 5  No copy reaches a released buffer or image (main queue)
+NOT RUN     item 5  Discarded copies give their staging memory back (main queue)
